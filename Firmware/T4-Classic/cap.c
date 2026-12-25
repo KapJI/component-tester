@@ -57,7 +57,7 @@ uint8_t SetUpDelayTimer(uint8_t Cycles)
 
   /*
    *  adjust cycles for DelayTimer():
-   *  - -4 for function call
+   *  - -4 for function call (RCALL by linker relaxation + NOP)
    *  - -3 for starting timer
    *  - -2 for waiting loop
    *  - -4 for stopping timer
@@ -97,6 +97,10 @@ uint8_t SetUpDelayTimer(uint8_t Cycles)
 
 void DelayTimer(void)
 {
+  /* The waiting loop checks the flag every 3 cycles. A NOP keeps the original
+     timing, which can't be done by changing the number of timer cycles. */
+  asm volatile("nop\n\t"::);      /* RCALL is one cycle faster than CALL */
+
   TCNT0 = 0;                       /* reset counter to 0 */
   TCCR0B = (1 << CS00);            /* start timer by setting prescaler */
 
@@ -462,7 +466,7 @@ uint8_t SetupDelayTimer(uint8_t Cycles)
 
   /*
    *  adjust cycles for DelayTimer():
-   *  - -4 for function call
+   *  - -4 for function call (RCALL by linker relaxation + NOP)
    *  - -3 for starting timer
    *  - -2 for waiting loop
    *  - -4 for stopping timer
@@ -502,6 +506,10 @@ uint8_t SetupDelayTimer(uint8_t Cycles)
 
 void DelayTimer(void)
 {
+  /* The waiting loop checks the flag every 3 cycles. A NOP keeps the original
+     timing, which can't be done by changing the number of timer cycles. */
+  asm volatile("nop\n\t"::);      /* RCALL is one cycle faster than CALL */
+
   TCNT0 = 0;                       /* reset counter to 0 */
   TCCR0B = (1 << CS00);            /* start timer by setting prescaler */
 
