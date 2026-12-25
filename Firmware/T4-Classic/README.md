@@ -56,19 +56,39 @@ The commands below use the default programmer of the [Makefile](Makefile), an AV
    ```
 
 2. Run `make upload`.
-3. If the backup comes from a build with the same EEPROM layout, restore it with the command below. Otherwise run Adjustment again and save it to profile 1.
+3. If the backup comes from a build with the same EEPROM layout, restore it with the command below. If it's from a default build without the RCL monitor, [move the calibration](#move-the-calibration-to-the-rcl-monitor-layout) first. Otherwise run Adjustment again and save it to profile 1.
 
    ```sh
    avrdude -c avrispmkII -P usb -B 1.0 -p m328p -U eeprom:w:backup.bin:r
    ```
 
-The EEPROM also holds texts and tables, and enabling or disabling features moves them. The RCL monitor moved them too, so full backups from before it was added don't fit: the tester shows "EEPROM mismatch". The profiles themselves have the same format and can be copied. They're the 22 bytes from the lower address of `NV_Adjust_1` and `NV_Adjust_2` in the output of `avr-nm`, without the leading `0081`. Without `SW_MONITOR_RCL` the layout is still that of the first Classic image. Builds with other adjustment profiles, such as `R_MULTIOFFSET` or `CAP_MULTIOFFSET`, store a layout identifier. All builds refuse the EEPROM data of other layouts. Data of such builds from before the identifier was added can't be told apart, so write the `.eep` file and run Adjustment again. If the tester shows "EEPROM mismatch" and turns off, write the `.eep` file of the same build.
+The EEPROM also holds texts and tables, and enabling or disabling features moves them. The RCL monitor moved them too, so full backups from before it was added don't fit: the tester shows "EEPROM mismatch". The calibration can be [moved](#move-the-calibration-to-the-rcl-monitor-layout). Without `SW_MONITOR_RCL` the layout is still that of the first Classic image. Builds with other adjustment profiles, such as `R_MULTIOFFSET` or `CAP_MULTIOFFSET`, store a layout identifier. All builds refuse the EEPROM data of other layouts. Data of such builds from before the identifier was added can't be told apart, so write the `.eep` file and run Adjustment again. If the tester shows "EEPROM mismatch" and turns off, write the `.eep` file of the same build.
+
+### Move the calibration to the RCL monitor layout
+
+The adjustment profiles have the same format with and without the RCL monitor, but another address:
+
+| Default build | Start | Bytes |
+| --- | --- | --- |
+| Without the monitor, such as the first Classic image | 731 (0x2DB) | 22 |
+| With the monitor | 743 (0x2E7) | 22 |
+
+After building, copy the profiles from the backup into a copy of the new EEPROM image:
+
+```sh
+avr-objcopy -Iihex -Obinary ComponentTester.eep moved.bin
+dd if=backup.bin of=moved.bin bs=1 skip=731 seek=743 count=22 conv=notrunc
+```
+
+Then follow the steps above and write `moved.bin` instead of `backup.bin` in step 3. Don't change `ComponentTester.eep` itself: `make upload` and `make prog_ee` create it again and write the defaults. Afterwards use Show Values in the menu to check the calibration.
+
+These addresses are only for the default configuration. For other builds with the same profile format, the start is the lower address of `NV_Adjust_1` and `NV_Adjust_2` in the output of `avr-nm ComponentTester`, without the leading `0081`. That address is hexadecimal.
 
 ## Board and calibration
 
 The LCD uses PD0 for reset, PD1 for command/data, PD2 for clock, PD3 for serial data and PD5 for chip select. The board uses contrast 11, no flips and zero column offset.
 
-A chip erase also clears calibration on this board. Back up the full 1,024-byte EEPROM and verify the backup before erasing. For a compatible 1.57m build, restore the saved EEPROM and verify the readback. The generated ComponentTester.eep contains defaults. Profile 1 loads on a normal startup.
+A chip erase also clears calibration on this board. Back up the full 1,024-byte EEPROM and verify the backup before erasing. For a build with the same EEPROM layout, restore the saved EEPROM and verify the readback. The generated ComponentTester.eep contains defaults. Profile 1 loads on a normal startup.
 
 ## Simulate the LCD
 
