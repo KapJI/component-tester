@@ -64,6 +64,7 @@ compile() {
 
 # Build a copy, check the size and compare it with the base. The images are
 # left in the folder in the formats used by the simulator.
+# The base has to build too, except for configurations its check.sh doesn't have.
 # usage: build NAME [OPTION...]
 build() {
   name=$1
@@ -86,8 +87,12 @@ build() {
     tar -xf "$tmp/base.tar" -C "$tmp/$name-base"
     if (cd "$tmp/$name-base" && compile "$@"); then
       old=$tmp/$name-base/sizes
+    elif [ "$name" = default ] ||
+      grep -qs "^build $name\( \|\$\)" "$tmp/$name-base/check.sh"; then
+      cat "$tmp/$name-base/build.log"
+      fail "the base doesn't build: $name"
     else
-      echo "The base doesn't build in this configuration."
+      echo "New configuration, not compared: the base doesn't build it."
     fi
   fi
   report "$name" "$old" | tee "$tmp/report"

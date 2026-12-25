@@ -101,7 +101,8 @@ entry('TestKey',()=>{
  }
  let rows=Array.from({length:8},(_,i)=>Buffer.from(d.slice(sym.lines+i*17,sym.lines+i*17+16)).toString('latin1').split('\0')[0]);
  console.log(fixtures,rows.filter(Boolean),d[sym.cardShown],start/8e6);
- if(fixtures in SCREENS)assert.equal(hash,SCREENS[fixtures],fixtures+".pgm has changed");}
+ assert(Object.hasOwn(SCREENS,fixtures),"No expected hash for "+fixtures+", its screen has "+hash);
+ assert.equal(hash,SCREENS[fixtures],fixtures+".pgm has changed");}
 });
 let ticks=0,wakes=0,pressed=false,done=false;
 entry('MilliSleep',()=>{if(!start && d[24]+256*d[25]===1500)screenshot("boot");if(start && d[24]===5&&d[25]===0)ticks++});
