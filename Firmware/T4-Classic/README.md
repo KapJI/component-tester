@@ -35,13 +35,15 @@ The simulator compares every pixel with a SHA-256 in [sim.cjs](sim.cjs). Screens
 
 ## Flash
 
-`make upload` writes the firmware and the default EEPROM image, so it **erases your calibration**. The programmer settings are at the top of the [Makefile](Makefile).
+`make upload` writes the firmware and the default EEPROM image, so it **erases your calibration**.
 
-1. Back up the EEPROM twice and compare the files. Replace `usbasp` with your programmer.
+The commands below use the default programmer of the [Makefile](Makefile), an AVRISP mkII or compatible. For another one, change the `avrdude` options in steps 1 and 3 and pass the same values in step 2. For a USBasp that's `-c usbasp -P usb -B 20` and `make upload PROGRAMMER=usbasp PORT=usb OPTIONS="-B 20"`. To see the upload command without running it, add `-n`.
+
+1. Back up the EEPROM twice and compare the files.
 
    ```sh
-   avrdude -c usbasp -p m328p -U eeprom:r:backup.bin:r
-   avrdude -c usbasp -p m328p -U eeprom:r:backup2.bin:r
+   avrdude -c avrispmkII -P usb -B 1.0 -p m328p -U eeprom:r:backup.bin:r
+   avrdude -c avrispmkII -P usb -B 1.0 -p m328p -U eeprom:r:backup2.bin:r
    cmp backup.bin backup2.bin
    ```
 
@@ -49,7 +51,7 @@ The simulator compares every pixel with a SHA-256 in [sim.cjs](sim.cjs). Screens
 3. If the backup comes from a build with the same EEPROM layout, restore it with the command below. Otherwise run Adjustment again and save it to profile 1.
 
    ```sh
-   avrdude -c usbasp -p m328p -U eeprom:w:backup.bin:r
+   avrdude -c avrispmkII -P usb -B 1.0 -p m328p -U eeprom:w:backup.bin:r
    ```
 
 The EEPROM also holds texts and tables, and enabling or disabling features moves them. The default configuration still has the layout of the first Classic image. If the tester shows "EEPROM mismatch" and turns off, write the `.eep` file of the same build.
