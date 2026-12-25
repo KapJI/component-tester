@@ -1469,6 +1469,8 @@ uint8_t SmallCap(Capacitor_Type *Cap)
 
        /* allow some difference caused by the different voltage resolutions
           (4.88 vs. 1.07) */
+       TempLong = 0;                         /* no correction by default */
+
        if ((Ticks2 > 0) &&                   /* prevent division by zero */
            ((Offset < -4) || (Offset > 4)))  /* difference too large */
        {
@@ -1484,9 +1486,24 @@ uint8_t SmallCap(Capacitor_Type *Cap)
          TempLong = Offset;                  /* delta */
          TempLong *= Ticks;                  /* * U_ref */
          TempLong /= Ticks2;                 /* / U_c_bandgap */
+       }
 
+       /*
+        *  Ignore invalid readings:
+        *  - The bandgap reference is 1.1V +/-100mV. So neither the correction
+        *    nor the new offset can be larger.
+        */
+
+       TempByte = 0;                         /* invalid by default */
+       Offset = NV.RefOffset;                /* current offset */
+
+       if ((Ticks2 > 0) &&
+           (TempLong >= -100) && (TempLong <= 100) &&
+           (Offset + TempLong >= -100) && (Offset + TempLong <= 100))
+       {
          NV.RefOffset += (int8_t)TempLong;   /* update offset */
          Ticks += (int8_t)TempLong;          /* update local U_bandgap */
+         TempByte = 1;                       /* valid readings */
        }
 
 
@@ -1502,7 +1519,7 @@ uint8_t SmallCap(Capacitor_Type *Cap)
       Offset = U_c - Ticks;
 
       /* limit offset to a valid range of -50mV - 50mV */
-      if ((Offset > -50) && (Offset < 50))
+      if (TempByte && (Offset > -50) && (Offset < 50))
       {
         NV.CompOffset = Offset;         /* update offset */
       }
