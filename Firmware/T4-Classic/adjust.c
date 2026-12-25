@@ -723,7 +723,8 @@ uint8_t SelfAdjustment(void)
           /* probe pair 1-2 */
           UpdateProbes2(PROBE_2, PROBE_1);   /* update probes (#2 and #1) */
           Val1 = SmallResistor(0);           /* get R in 0.01 Ohm */
-          if (Val1 < 150)                    /* within limit (< 1.5 Ohm) */
+          /* within limit (< 1.5 Ohm) and probes discharged */
+          if ((Val1 < 150) && (Check.Found != COMP_ERROR))
           {
             #ifdef R_MULTIOFFSET
             RSum1 += Val1;                   /* add R to probe pair sum */
@@ -737,7 +738,8 @@ uint8_t SelfAdjustment(void)
           /* probe pair 1-3 */
           UpdateProbes2(PROBE_3, PROBE_1);   /* update probes (#3 and #1) */
           Val2 = SmallResistor(0);           /* get R in 0.01 Ohm */
-          if (Val2 < 150)                    /* within limit (< 1.5 Ohm) */
+          /* within limit (< 1.5 Ohm) and probes discharged */
+          if ((Val2 < 150) && (Check.Found != COMP_ERROR))
           {
             #ifdef R_MULTIOFFSET
             RSum2 += Val2;                   /* add R to probe pair sum */
@@ -751,7 +753,8 @@ uint8_t SelfAdjustment(void)
           /* probe pair 2-3 */
           UpdateProbes2(PROBE_3, PROBE_2);   /* update probes (#3 and #2) */
           Val3 = SmallResistor(0);           /* get R in 0.01 Ohm */
-          if (Val3 < 150)                    /* within limit (< 1.5 Ohm) */
+          /* within limit (< 1.5 Ohm) and probes discharged */
+          if ((Val3 < 150) && (Check.Found != COMP_ERROR))
           {
             #ifdef R_MULTIOFFSET
             RSum3 += Val3;                   /* add R to probe pair sum */
