@@ -9,7 +9,7 @@ Custom firmware for the yellow, one-button LCR-T4 with an ATmega328P, 8 MHz crys
 
 **Modified on 25 December 2026.** T4 Classic adds graphical result screens and an LCD simulator to ComponentTester 1.57m and enables auto-hold with a 60-second timeout.
 
-Press TEST briefly to measure once and hold the result for 60 seconds. Tap to measure again or double-press for the menu. Hold TEST for about 0.7 seconds at startup to select continuous mode for that session.
+Press TEST briefly to measure once and hold the result for 60 seconds. Tap to measure again or double-press for the menu. Hold TEST for about 0.7 seconds at startup to select continuous mode for that session. Release it within 2 seconds. A longer hold also ignores your saved calibration and uses the defaults for that session.
 
 [Preview eight simulated screens](preview.png). The result layouts are in [T4.inc](T4.inc). The display driver in [ST7565R.c](ST7565R.c) captures formatted readings from [main.c](main.c). Board and UI settings are in [config_328.h](config_328.h) and [config.h](config.h).
 
