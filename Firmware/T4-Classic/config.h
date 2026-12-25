@@ -80,7 +80,7 @@
  *    reference
  */
 
-//#define HW_REF25
+#define HW_REF25
 
 
 /*
@@ -949,7 +949,7 @@
  *  - uncomment to enable
  */
 
-//#define UI_AUTOHOLD
+#define UI_AUTOHOLD
 
 
 /*
@@ -1068,7 +1068,7 @@
  *  - uncomment to enable, also adjust timeout (in s)
  */
 
-//#define POWER_OFF_TIMEOUT     60
+#define POWER_OFF_TIMEOUT     60
 
 
 /*
@@ -1169,7 +1169,7 @@
  *  - uncomment to enable
  */
 
-//#define UI_PROBE_REVERSED
+#define UI_PROBE_REVERSED
 
 
 /*
@@ -1278,7 +1278,7 @@
  *  - uncomment to enable
  */
 
-//#define UI_CENTER_ALIGN
+#define UI_CENTER_ALIGN
 
 
 /*

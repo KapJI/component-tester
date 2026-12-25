@@ -57,6 +57,19 @@
 /* fonts and symbols */
 /* vertically aligned, vertical bit order flipped, bank-wise grouping */
 #include "font_6x8_vf.h"
+/* Keep 8x8 for the menus and reuse the release's 8x16 face on result screens. */
+#define FONT_8X16_VFP
+#define FontData TallFont
+#define FontTable TallTable
+#include "font_8x16_vfp.h"
+#undef FontData
+#undef FontTable
+#undef FONT_8X16_VFP
+#undef FONT_BYTES_N
+#undef FONT_BYTES_X
+#undef FONT_BYTES_Y
+#undef FONT_SIZE_X
+#undef FONT_SIZE_Y
 #include "font_8x8_vf.h"
 #include "font_8x16_vfp.h"
 #include "font_6x8_iso8859-2_vf.h"
@@ -285,6 +298,8 @@ void LCD_DotPos(uint8_t x, uint8_t y)
 
 
 
+#include "T4.inc"
+
 /*
  *  set LCD character position
  *  - since we can't read the LCD and don't use a RAM buffer
@@ -376,6 +391,7 @@ void LCD_ClearLine(uint8_t Line)
 
 void LCD_Clear(void)
 {
+  cardShown = 0;
   uint8_t           n = 1;         /* counter */
 
   /* we have to clear all dots manually :( */
@@ -501,6 +517,12 @@ void LCD_Init(void)
 
 void LCD_Char(unsigned char Char)
 {
+  if (capturing)
+  {
+    if (UI.CharPos_Y >= 1 && UI.CharPos_Y <= 8 && UI.CharPos_X >= 1 && UI.CharPos_X <= 16)
+      lines[UI.CharPos_Y-1][UI.CharPos_X++ - 1] = Char;
+    return;
+  }
   uint8_t           *Table;        /* pointer to table */
   uint8_t           Index;         /* font index */
   uint16_t          Offset;        /* address offset */
@@ -561,6 +583,13 @@ void LCD_Char(unsigned char Char)
 
 void LCD_Cursor(uint8_t Mode)
 {
+  if (cardShown)
+  {
+    /* Keep the stock blinking cursor clear of the terminal numbers. */
+    LCD_DotPos(120, 0);
+    for (uint8_t n=0; n<4; n++) LCD_Data(Mode ? 0x0f : 0xff);
+    return;
+  }
   LCD_CharPos(LCD_CHAR_X, LCD_CHAR_Y);       /* move to bottom right */
 
   if (Mode)              /* cursor on */

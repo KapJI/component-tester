@@ -1,0 +1,46 @@
+# T4 Classic
+
+Custom firmware for the yellow, one-button LCR-T4 with an ATmega328P, 8 MHz crystal and 128 × 64 ST7565R LCD. Based on Markus Reschke’s [ComponentTester 1.57m release](https://github.com/madires/Transistortester-Warehouse/tree/f179bb71ac35fdba88ae77c8d99fa48bf65704ab/Firmware/m-firmware). The upstream manual is in [README](./README) and the license is in [EUPL-v1.2.txt](EUPL-v1.2.txt).
+
+Press TEST briefly to measure once and hold the result for 60 seconds. Tap to measure again or double-press for the menu. Hold TEST for about 0.7 seconds at startup to select continuous mode for that session.
+
+[Preview eight simulated screens](preview.png). The result layouts are in [T4.inc](T4.inc). The display driver in [ST7565R.c](ST7565R.c) captures formatted readings from [main.c](main.c). Board and UI settings are in [config_328.h](config_328.h) and [config.h](config.h).
+
+## Build
+
+From the repository root, change to `Firmware/T4-Classic`. With Arduino AVR GCC 7.3.0 (7.3.0-atmel3.6.1-arduino7) on PATH, run the following commands.
+
+```sh
+make ComponentTester.hex ComponentTester.eep
+avr-size -C --mcu=atmega328p ComponentTester
+shasum -a 256 ComponentTester.hex
+```
+
+The first verified Classic image used 32,540 bytes of flash, leaving 228 bytes free. Its HEX file has SHA-256 `98f782271ffa58784390cf2d5121d01c4c272abfcfd54e13a1c6601d62ffbec6`.
+
+## Board and calibration
+
+The LCD uses PD0 for reset, PD1 for command/data, PD2 for clock, PD3 for serial data and PD5 for chip select. The board uses contrast 11, no flips and zero column offset.
+
+A chip erase also clears calibration on this board. Back up the full 1,024-byte EEPROM and verify the backup before erasing. For a compatible 1.57m build, restore the saved EEPROM and verify the readback. The generated ComponentTester.eep contains defaults. Profile 1 loads on a normal startup.
+
+## Simulate the LCD
+
+After building, use Node.js and npm to run the simulator. It injects example readings and decodes LCD signals from the AVR program. It checks rendering and button behaviour without measuring real components.
+
+```sh
+npm install --ignore-scripts --no-save avr8js@0.21.1
+avr-objcopy -Iihex -Obinary ComponentTester.hex flash.bin
+avr-objcopy -Iihex -Obinary ComponentTester.eep eeprom.bin
+avr-nm -n ComponentTester > symbols
+avr-objdump -d ComponentTester > dis
+for f in r r13 r23 cap leak diode schottky reverse npn pnp dual l none
+do
+  node sim.cjs "$f"
+done
+node sim.cjs r tap
+node sim.cjs r continuous
+node sim.cjs r timeout
+```
+
+Each example produces a 128 × 64 PGM file. The preview enlarges those pixels and approximates the green backlight. The timeout check counts 12,000 five-millisecond waits and checks that PD6 goes low. The 60.36-second estimate includes 16,384 oscillator startup cycles per wake that the simulator omits. Check timing, calibration and accuracy on the physical board after installation.

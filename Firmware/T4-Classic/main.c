@@ -27,6 +27,9 @@
 #include "functions.h"        /* external functions */
 #include "colors.h"           /* color definitions */
 
+void T4_Begin(uint8_t a, uint8_t b);
+void T4_Finish(void);
+
 
 /*
  *  local variables
@@ -584,6 +587,7 @@ void Show_Resistor(void)
 
   if (Check.Resistors == 1)        /* single resistor */
   {
+    T4_Begin(R1->A, R1->B);
     R2 = NULL;                     /* disable second resistor */
     Pin = R1->A;                   /* make A the first pin */
   }
@@ -880,6 +884,7 @@ void Show_Capacitor(void)
   Display_UseTitleColor();         /* use title color */
   #endif
 
+  T4_Begin(MaxCap->A, MaxCap->B);
   Display_ProbeNumber(MaxCap->A);  /* display pin #1 */
   Display_EEString(Cap_str);       /* display capacitor symbol */
   Display_ProbeNumber(MaxCap->B);  /* display pin #2 */
@@ -902,6 +907,10 @@ void Show_Capacitor(void)
   ESR = MeasureESR(MaxCap);        /* measure ESR */
   if (ESR < UINT16_MAX)            /* if successful */
   {
+    Display_NextLine();
+    Display_Char('E');
+    Display_Char('S');
+    Display_Char('R');
     Display_Space();
     Display_Value(ESR, -2, LCD_CHAR_OMEGA);  /* display ESR */
   }
@@ -1118,6 +1127,9 @@ void Show_Diode(void)
    *  display diode(s) and pinout in line #1
    */
 
+  if (Check.Diodes == 1 || (Check.Diodes == 2 && !CapFlag))
+    T4_Begin(D1->A, D1->C);
+
   /* first diode */
   if (A < 3)        /* common anode or anti-parallel: show C first */
   {
@@ -1247,6 +1259,7 @@ void Show_Diode(void)
   else                                  /* two diodes */
   {
     /* show Uf of second diode */
+    if (!CapFlag) Display_NextLine();
     Display_Value(D2->V_f, -3, 'V');
   }
 
@@ -2777,7 +2790,11 @@ int main(void)
   #ifdef UI_CENTER_ALIGN
     Display_CenterLine(2);                   /* center block: 2 lines */
     Display_EEString_Center(Tester_str);     /* display: Component Tester */
-    Display_NL_EEString_Center(Version_str); /* display firmware version */
+    LCD_CharPos(4, UI.CharPos_Y+1);
+    Display_EEString(Version_str);
+    Display_Space();
+    Display_Char('T');
+    Display_Char('4');
   #else
     Display_EEString(Tester_str);       /* display: Component Tester */
     Display_NL_EEString(Version_str);   /* display firmware version */
@@ -3141,6 +3158,8 @@ show_component:
       break;
 
     case COMP_BJT:            /* BJT */
+      if (!(Check.Type & TYPE_PARASITIC) && Check.Resistors == 0 && Check.Diodes <= 2)
+        T4_Begin(Semi.A, Semi.B);
       Show_BJT();
       break;
 
@@ -3185,6 +3204,7 @@ show_component:
     #endif
 
     default:                  /* no component found */
+      if (Check.Found == COMP_NONE) T4_Begin(0, 0);
       Show_Fail();
       break;
   }
@@ -3194,6 +3214,7 @@ show_component:
   #endif
 
   #ifdef SW_SYMBOLS
+  T4_Finish();
   /* display fancy pinout for 3-pin semiconductors */
   if (Check.Found >= COMP_BJT)     /* 3-pin semi */
   {
