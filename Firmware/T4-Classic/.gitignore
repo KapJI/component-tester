@@ -11,6 +11,7 @@
 /node_modules/
 *.bin
 *.pgm
+/failed-screens/
 /symbols
 /dis
 .DS_Store

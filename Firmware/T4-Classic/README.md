@@ -27,7 +27,11 @@ The first verified Classic image used 32,540 bytes of flash, leaving 228 bytes f
 
 ## Check
 
-`./check.sh` builds the default configuration from scratch in a temporary folder, checks that it fits the ATmega328P and runs all simulator examples below. It needs the compiler, Node.js and npm. GitHub Actions runs the same script on every pull request and on `master`.
+`./check.sh` builds the default configuration from scratch in a temporary folder, checks that it fits the ATmega328P and runs all simulator examples below. It needs the compiler, Node.js and npm. GitHub Actions runs the same script on every pull request and on `master`, with the Node.js version in [.node-version](.node-version).
+
+`./check.sh origin/master` also builds that revision, reports the change in memory use and fails on new compiler warnings.
+
+The simulator compares every pixel with a SHA-256 in [sim.cjs](sim.cjs). Screens that differ are saved in `failed-screens`, and GitHub Actions attaches them to the run. If a change is intended, look at the new screen before updating its hash.
 
 ## Board and calibration
 
