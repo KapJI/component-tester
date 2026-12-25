@@ -1,3 +1,8 @@
+<!--
+SPDX-License-Identifier: EUPL-1.2
+Copyright (c) 2026 Ruslan Sayfutdinov
+-->
+
 # T4 Classic
 
 Custom firmware for the yellow, one-button LCR-T4 with an ATmega328P, 8 MHz crystal and 128 × 64 ST7565R LCD. Based on Markus Reschke’s [ComponentTester 1.57m release](https://github.com/madires/Transistortester-Warehouse/tree/f179bb71ac35fdba88ae77c8d99fa48bf65704ab/Firmware/m-firmware). The upstream manual is in [README](./README) and the license is in [EUPL-v1.2.txt](EUPL-v1.2.txt).

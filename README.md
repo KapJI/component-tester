@@ -1,3 +1,8 @@
+<!--
+SPDX-License-Identifier: EUPL-1.2
+Modified by Ruslan Sayfutdinov, 2026-12-25
+-->
+
 # T4 Classic
 
 T4 Classic is firmware for the yellow, one-button **LCR-T4 component tester**.

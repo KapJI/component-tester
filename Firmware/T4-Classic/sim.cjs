@@ -1,3 +1,8 @@
+/*
+ * SPDX-License-Identifier: EUPL-1.2
+ * Copyright (c) 2026 Ruslan Sayfutdinov
+ */
+
 const fs=require('fs'),a=require('avr8js'),assert=require('node:assert/strict');
 const flash=fs.readFileSync("flash.bin"),ee=fs.readFileSync("eeprom.bin");
 assert(flash.length<=32768&&ee.length<=1024);

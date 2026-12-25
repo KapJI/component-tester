@@ -1,3 +1,8 @@
+/*
+ * SPDX-License-Identifier: EUPL-1.2
+ * Copyright (c) 2026 Ruslan Sayfutdinov
+ */
+
 void LCD_CharPos(uint8_t x, uint8_t y);
 void LCD_Char(unsigned char c);
 /* Classic result screens for the 128x64 T4. Reuse Markus's numeric

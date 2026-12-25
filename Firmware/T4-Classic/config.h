@@ -1,3 +1,8 @@
+/*
+ * SPDX-License-Identifier: EUPL-1.2
+ * Modified by Ruslan Sayfutdinov, 2026-12-25
+ */
+
 /* ************************************************************************
  *
  *   global configuration, setup and settings
