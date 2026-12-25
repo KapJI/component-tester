@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: EUPL-1.2
+# Copyright (c) 2026 Ruslan Sayfutdinov
+
+name: T4 Classic
+
+# No path filters: a required check that doesn't run would block the PR.
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  t4-classic:
+    name: T4 Classic
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      TOOLCHAIN: avr-gcc-7.3.0-atmel3.6.1-arduino7-x86_64-pc-linux-gnu.tar.bz2
+      # From https://downloads.arduino.cc/packages/package_index.json
+      TOOLCHAIN_SHA256: bd8c37f6952a2130ac9ee32c53f6a660feb79bee8353c8e289eb60fdcefed91e
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Arduino AVR GCC
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o "$TOOLCHAIN" "https://downloads.arduino.cc/tools/$TOOLCHAIN"
+          echo "$TOOLCHAIN_SHA256  $TOOLCHAIN" | sha256sum -c -
+          mkdir toolchain
+          tar -xjf "$TOOLCHAIN" -C toolchain --strip-components=1
+          echo "$RUNNER_TEMP/toolchain/bin" >> "$GITHUB_PATH"
+
+      - name: Build and test
+        run: Firmware/T4-Classic/check.sh
