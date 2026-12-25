@@ -193,15 +193,20 @@ static void transistor(void)
   UI.SymbolLine = 0;
 }
 
+/* Show a text that is not stored in the EEPROM. */
+void T4_Message(const char *s, uint8_t line)
+{
+  LCD_CharPos(1, line);
+  while (*s)
+    LCD_Char(*s++);
+}
+
 /* Show the captured text without a diagram. */
 static void plain(void)
 {
   for (uint8_t i = 0; i < 8; i++)
-    if (lines[i][0]) {
-      LCD_CharPos(1, i + 1);
-      for (char *s = lines[i]; *s; s++)
-        LCD_Char(*s);
-    }
+    if (lines[i][0])
+      T4_Message(lines[i], i + 1);
 }
 
 void T4_Finish(void)
