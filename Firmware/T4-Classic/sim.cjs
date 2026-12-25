@@ -3,7 +3,7 @@
  * Copyright (c) 2026 Ruslan Sayfutdinov
  */
 
-const fs=require('fs'),a=require('avr8js'),assert=require('node:assert/strict');
+const fs=require('fs'),a=require('avr8js'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 const flash=fs.readFileSync("flash.bin"),ee=fs.readFileSync("eeprom.bin");
 assert(flash.length<=32768&&ee.length<=1024);
 const prog=new Uint16Array(16384).fill(0xffff);new Uint8Array(prog.buffer).set(flash);
@@ -49,11 +49,29 @@ function sample(){
  default:throw Error("Unknown fixture " + fixtures);
  }
 }
+// SHA-256 of the 128 x 64 pixels. Look at the PGM file before changing one.
+const SCREENS={
+ r:"0f4a7a832c96f26226b6f31ed4cbb850bf5368c7442fab2fe32e686e0d6abdf7",
+ r13:"37302bf4f25a24f133df5dd74ce12d6b351d86471bf172c63b6e84de1f70dfd0",
+ r23:"16cfacc7d73c6b682a4ebdc45bc43fe65696d6757bdc86f01eabbef6ccf81249",
+ cap:"773933657252b5354cee0cf4525aa51572806a45a959e1caa84ab35e85030e3d",
+ leak:"eaac9d6db4ffef871177ad147a449b3e4343751d33f020fc9d9b45045ede90c5",
+ diode:"2020aaee976e7d347badb24ee4c7dbb2aaf61a5333b40030ba42c12edc7475dc",
+ schottky:"6d1093e25b464e527807bd4131d052fb3124df0f6ee7558d6084d10f284b8846",
+ reverse:"9384b80ae218025306eb839273026a26f302a333c8528d657cb3aca635cf3bb1",
+ npn:"1f58b0c810708304ac0ee6c3f01a44c7f2b5f4795c6b1ef8dd1cc34305420a65",
+ pnp:"c736e1a4632bee1f7ccdefc131b55a3aac4645f596dce0102c7e7dea96f39020",
+ dual:"5b5e811292e89998f91ab14b4ea6c2d67a25660c5ac7b6f763649c6290cfdad6",
+ l:"270ff34b339030e616744224483497aaf4663883e637e5786ef083ba336d79d4",
+ none:"c32395ae58f206317fec9a72985f8dd08ee89b6f37fada34725c6857d14a06e7",
+};
 let released=false,start=0,off=0,runs=0;
 function screenshot(name){
  let pic=Buffer.alloc(128*64);
  for(let y=0;y<64;y++)for(let x=0;x<128;x++)pic[y*128+x]=display[(y>>3)*132+x]&(1<<(y%8))?0:255;
+ const hash=crypto.createHash('sha256').update(pic).digest('hex');
  fs.writeFileSync(name+'.pgm',Buffer.concat([Buffer.from('P5\n128 64\n255\n'),pic]));
+ return hash;
 }
 let hooks=new Map();
 function entry(name,fn){assert(sym[name],name);hooks.set(sym[name]/2,fn)}
@@ -65,7 +83,7 @@ entry('GetLeakageCurrent',()=>{d.set([...u32(fixtures=="schottky"?1030:0),-9],sy
 entry('MeasureESR',()=>skip(37));
 entry('TestKey',()=>{
  if(!runs)return;
- if(!start){start=cpu.cycles;screenshot(fixtures);
+ if(!start){start=cpu.cycles;const hash=screenshot(fixtures);
  assert.equal(d[sym.cardShown],1);
  assert.equal(d[sym.Cfg]&1,mode==="continuous"?0:1);
  assert.ok(display[0]===255&&display[127]===255);
@@ -82,7 +100,8 @@ entry('TestKey',()=>{
    }
  }
  let rows=Array.from({length:8},(_,i)=>Buffer.from(d.slice(sym.lines+i*17,sym.lines+i*17+16)).toString('latin1').split('\0')[0]);
- console.log(fixtures,rows.filter(Boolean),d[sym.cardShown],start/8e6);}
+ console.log(fixtures,rows.filter(Boolean),d[sym.cardShown],start/8e6);
+ if(fixtures in SCREENS)assert.equal(hash,SCREENS[fixtures],fixtures+".pgm has changed");}
 });
 let ticks=0,wakes=0,pressed=false,done=false;
 entry('MilliSleep',()=>{if(!start && d[24]+256*d[25]===1500)screenshot("boot");if(start && d[24]===5&&d[25]===0)ticks++});
