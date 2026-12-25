@@ -5,6 +5,7 @@
 
 void LCD_CharPos(uint8_t x, uint8_t y);
 void LCD_Char(unsigned char c);
+void Show_Error(void);
 /* Classic result screens for the 128x64 T4. Reuse Markus's numeric
  * formatting and measurement order. The other screens use the stock UI. */
 #include <string.h>
@@ -192,6 +193,22 @@ static void transistor(void)
   UI.SymbolLine = 0;
 }
 
+/* Show a text that is not stored in the EEPROM. */
+void T4_Message(const char *s, uint8_t line)
+{
+  LCD_CharPos(1, line);
+  while (*s)
+    LCD_Char(*s++);
+}
+
+/* Show the captured text without a diagram. */
+static void plain(void)
+{
+  for (uint8_t i = 0; i < 8; i++)
+    if (lines[i][0])
+      T4_Message(lines[i], i + 1);
+}
+
 void T4_Finish(void)
 {
   if (!capturing) return;
@@ -199,9 +216,15 @@ void T4_Finish(void)
   uint8_t type = Check.Found;
   const char *title;
   if (type == COMP_ERROR) {
-    LCD_CharPos(1, 1);
-    for (const char *s = "Discharge error"; *s; s++)
-      LCD_Char(*s);
+    /* Keep what was measured before the discharge failed. */
+    plain();
+    Display_NextLine();
+    Show_Error();
+    return;
+  }
+  if (type != COMP_BJT && lines[4][0]) {
+    /* The diagrams have room for three lines of values. */
+    plain();
     return;
   }
   if (type == COMP_BJT) {
@@ -210,12 +233,7 @@ void T4_Finish(void)
     for (uint8_t i = 2; i < 8; i++)
       if (strlen(lines[i]) > 10) basic = 0;
     if (!basic) {
-      for (uint8_t i = 0; i < 8; i++)
-        if (lines[i][0]) {
-          LCD_CharPos(1, i + 1);
-          for (char *s = lines[i]; *s; s++)
-            LCD_Char(*s);
-        }
+      plain();
       return;
     }
     title = (Check.Type & TYPE_NPN) ? "NPN" : "PNP";

@@ -1,3 +1,8 @@
+/*
+ * SPDX-License-Identifier: EUPL-1.2
+ * Modified by Ruslan Sayfutdinov, 2026-12-25
+ */
+
 /* ************************************************************************
  *
  *   probing testpins
@@ -522,7 +527,8 @@ uint16_t GetFactor(uint16_t U_in, uint8_t ID)
   {
     TabStart = 300;                          /* table starts at 1000mV */
     TabStep = 25;                            /* 25mV steps between entries */
-    TabIndex = (NUM_LARGE_CAP - 2);          /* entries in table - 2 */
+    /* the last slot is unused, keep it to preserve the EEPROM layout */
+    TabIndex = (NUM_LARGE_CAP - 3);          /* used entries in table - 2 */
     Table = (uint16_t *)&LargeCap_table[0];  /* pointer to table */
   }
   #ifdef SW_INDUCTOR
@@ -553,7 +559,11 @@ uint16_t GetFactor(uint16_t U_in, uint8_t ID)
   Diff = TabStep - Diff;                /* difference to next entry */
 
   /* prevent index overflow */
-  if (Index > TabIndex) Index = TabIndex;
+  if (Index > TabIndex)
+  {
+    Index = TabIndex;                   /* last pair of entries */
+    Diff = 0;                           /* take last entry */
+  }
 
   /* get values for index and next entry */
   Table += Index;                       /* advance to index */

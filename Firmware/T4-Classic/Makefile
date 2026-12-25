@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: EUPL-1.2
+# Modified by Ruslan Sayfutdinov, 2026-12-25
+
 #
 #  Makefile
 #
@@ -143,7 +146,8 @@ CFLAGS += -funsigned-char -funsigned-bitfields -fpack-struct -fshort-enums
 CFLAGS += -MD -MP -MT $(*F).o -MF dep/$(@F).d
 
 # linker flags
-LDFLAGS = -mmcu=${MCU} -Wl,-Map=${NAME}.map
+# relax: use shorter calls and jumps to save flash
+LDFLAGS = -mmcu=${MCU} -Wl,-relax -Wl,-Map=${NAME}.map
 ifeq (${OPTIMIZE_VECTORS},yes)
   LDFLAGS += -nostartfiles
 endif
@@ -191,20 +195,86 @@ all: ${NAME} ${NAME}.hex ${NAME}.eep ${NAME}.lss size
 
 
 #
+#  memory limits (in bytes)
+#
+
+ifneq ($(filter ${MCU},atmega328 atmega328pb atmega324p),)
+  FLASH_SIZE = 32768
+  SRAM_SIZE = 2048
+  EEPROM_SIZE = 1024
+endif
+ifeq (${MCU},atmega640)
+  FLASH_SIZE = 65536
+  SRAM_SIZE = 8192
+  EEPROM_SIZE = 4096
+endif
+ifeq (${MCU},atmega644)
+  FLASH_SIZE = 65536
+  SRAM_SIZE = 4096
+  EEPROM_SIZE = 2048
+endif
+ifeq (${MCU},atmega1280)
+  FLASH_SIZE = 131072
+  SRAM_SIZE = 8192
+  EEPROM_SIZE = 4096
+endif
+ifeq (${MCU},atmega1284)
+  FLASH_SIZE = 131072
+  SRAM_SIZE = 16384
+  EEPROM_SIZE = 4096
+endif
+ifeq (${MCU},atmega2560)
+  FLASH_SIZE = 262144
+  SRAM_SIZE = 8192
+  EEPROM_SIZE = 4096
+endif
+
+# SRAM reserved for the stack
+STACK_SIZE = 384
+
+
+#
 #  link
 #
+
+# remove incomplete files, otherwise the next run would use them
+.DELETE_ON_ERROR:
+
+# check that the firmware fits
+# (some toolchains link oversized images without an error)
+define CHECK_SIZE
+@avr-size -A ${NAME} | awk \
+	  -v flash=${FLASH_SIZE} -v sram=${SRAM_SIZE} \
+	  -v eeprom=${EEPROM_SIZE} -v stack=${STACK_SIZE} ' \
+	  $$1 == ".text" || $$1 == ".data" { f += $$2 } \
+	  $$1 == ".data" || $$1 == ".bss" || $$1 == ".noinit" { s += $$2 } \
+	  $$1 == ".eeprom" { e += $$2 } \
+	  END { \
+	    if (f == 0) { print "Error: no size information"; bad = 1 } \
+	    if (f > flash) { print "Error: flash " f " > " flash " bytes"; bad = 1 } \
+	    if (s + stack > sram) { print "Error: SRAM " s " + " stack " (stack) > " sram " bytes"; bad = 1 } \
+	    if (e > eeprom) { print "Error: EEPROM " e " > " eeprom " bytes"; bad = 1 } \
+	    exit bad \
+	  }'
+endef
 
 # link firmware
 $(NAME): ${OBJECTS}
 	 ${CC} ${LDFLAGS} ${OBJECTS} ${LIBDIRS} ${LIBS} -o ${NAME}
+	${CHECK_SIZE}
+
+# The hex files are always created again. So they are complete and belong to the
+# same build, even if they were damaged or replaced.
+.PHONY: FORCE
+FORCE:
 
 # create hex file of firmware
-%.hex: ${NAME}
+%.hex: ${NAME} FORCE
 	avr-objcopy -O ihex ${HEX_FLASH_FLAGS} $< $@
 
 # create hex file of EEPROM data
-%.eep: ${NAME}
-	-avr-objcopy ${HEX_EEPROM_FLAGS} -O ihex $< $@ || exit 0
+%.eep: ${NAME} FORCE
+	avr-objcopy ${HEX_EEPROM_FLAGS} -O ihex $< $@
 
 # create dump of firmware
 %.lss: ${NAME}
@@ -255,21 +325,27 @@ endif
 #  program MCU
 #
 
+# The firmware may be older than the memory limits. So check the size again before
+# starting the programmer.
+
 # program firmware and EEPROM data
 .PHONY: upload
 upload: ${NAME} ${NAME}.hex ${NAME}.eep ${NAME}.lss size
+	${CHECK_SIZE}
 	avrdude -c ${PROGRAMMER} -P ${PORT} -p ${PARTNO} ${OPTIONS} \
 	  -U flash:w:./${NAME}.hex:a -U eeprom:w:./${NAME}.eep:a
 
 # program firmware only
 .PHONY: prog_fw
 prog_fw: ${NAME} ${NAME}.hex ${NAME}.lss size
+	${CHECK_SIZE}
 	avrdude -c ${PROGRAMMER} -P ${PORT} -p ${PARTNO} ${OPTIONS} \
 	  -U flash:w:./${NAME}.hex:a
 
 # program EEPROM data only
 .PHONY: prog_ee
 prog_ee: ${NAME} ${NAME}.eep ${NAME}.lss size
+	${CHECK_SIZE}
 	avrdude -c ${PROGRAMMER} -P ${PORT} -p ${PARTNO} ${OPTIONS} \
 	  -U eeprom:w:./${NAME}.eep:a
 
@@ -285,7 +361,10 @@ dist: clean
 	  ${DIST}/*.h ${DIST}/*.c ${DIST}/*.S ${DIST}/bitmaps/*.h \
 	  ${DIST}/Makefile ${DIST}/README ${DIST}/CHANGES \
 	  ${DIST}/README.de ${DIST}/CHANGES.de ${DIST}/Clones \
-	  ${DIST}/EUPL-v1.2.txt ${DIST}/dep ${DIST}/gcrt1.inc-builder
+	  ${DIST}/EUPL-v1.2.txt ${DIST}/dep ${DIST}/gcrt1.inc-builder \
+	  ${DIST}/T4.inc ${DIST}/README.md ${DIST}/sim.cjs ${DIST}/test.cjs \
+	  ${DIST}/check.sh ${DIST}/.node-version \
+	  ${DIST}/preview.png ${DIST}/preview.png.license
 
 # clean up
 clean:

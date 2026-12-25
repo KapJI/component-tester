@@ -34,6 +34,7 @@
 
 void T4_Begin(uint8_t a, uint8_t b);
 void T4_Finish(void);
+void T4_Message(const char *s, uint8_t line);
 
 
 /*
@@ -2475,6 +2476,38 @@ void CheckBattery(void)
  * ************************************************************************ */
 
 
+#if defined (DATA_EEPROM) && defined (UI_ENGLISH)
+
+/*
+ *  check if EEPROM data matches firmware
+ *
+ *  returns:
+ *  - 0 if it matches
+ *  - 1 if not
+ */
+
+uint8_t EEPROM_Mismatch(void)
+{
+  static const char   Text[] PROGMEM = "Component Tester";
+  uint8_t             n;                /* counter */
+
+  #if EEPROM_LAYOUT > 0
+  /* other adjustment profiles than the default ones */
+  if (eeprom_read_byte(&NV_Layout) != EEPROM_LAYOUT) return 1;
+  #endif
+
+  for (n = 0; n < sizeof(Text); n++)
+  {
+    if (eeprom_read_byte(&Tester_str[n]) != pgm_read_byte(&Text[n])) return 1;
+  }
+
+  return 0;
+}
+
+#endif
+
+
+
 /*
  *  main function
  */
@@ -2761,6 +2794,29 @@ int main(void)
   /* set up port pin for flashlight control: off by default */
   FLASHLIGHT_PORT &= ~(1 << FLASHLIGHT_CTRL);   /* set pin low */
   FLASHLIGHT_DDR |= (1 << FLASHLIGHT_CTRL);     /* enable output */
+  #endif
+
+
+  #if defined (DATA_EEPROM) && defined (UI_ENGLISH)
+  /*
+   *  check EEPROM data
+   *  - Texts and tables are stored in the EEPROM and their addresses depend
+   *    on the enabled features.
+   *  - Tester_str is located behind them. So it's only at the expected
+   *    address if the EEPROM image belongs to this firmware.
+   *  - Builds with other adjustment profiles also have a layout identifier.
+   *  - The message has to be in RAM/Flash.
+   */
+
+  if (EEPROM_Mismatch())
+  {
+    T4_Message("EEPROM mismatch", 1);
+    T4_Message("Flash .eep file", 2);
+    MilliSleep(5000);                   /* give user some time to read */
+    POWER_PORT &= ~(1 << POWER_CTRL);   /* power off myself: set pin low */
+
+    return 0;                           /* exit program */
+  }
   #endif
 
 

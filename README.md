@@ -44,6 +44,12 @@ on PD3**. Boards sold as LCR-T4 can use different LCD wiring. Check the
 [pin map](Firmware/T4-Classic/README.md#board-and-calibration) against your
 board before programming it.
 
+Some newer LCR-T4 boards have an APT32F172K8T6, sometimes with a fake Atmel
+marking, or an LGT8F328. This firmware doesn't support them. Read the chip
+signature before erasing. An ATmega328P reports `1E 95 0F`. Other boards have
+the LCD data line on PD1 and need the other T4 pin assignment from the
+[Clones notes](Firmware/T4-Classic/Clones).
+
 Back up and verify your EEPROM before erasing the chip. Erasing can clear
 saved calibration, and a read-protected factory image may be impossible to
 recover. The generated EEPROM file contains default settings.

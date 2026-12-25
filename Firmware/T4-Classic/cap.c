@@ -1,3 +1,8 @@
+/*
+ * SPDX-License-Identifier: EUPL-1.2
+ * Modified by Ruslan Sayfutdinov, 2026-12-25
+ */
+
 /* ************************************************************************
  *
  *   capacitor measurements
@@ -52,7 +57,7 @@ uint8_t SetUpDelayTimer(uint8_t Cycles)
 
   /*
    *  adjust cycles for DelayTimer():
-   *  - -4 for function call
+   *  - -4 for function call (RCALL by linker relaxation + NOP)
    *  - -3 for starting timer
    *  - -2 for waiting loop
    *  - -4 for stopping timer
@@ -92,6 +97,10 @@ uint8_t SetUpDelayTimer(uint8_t Cycles)
 
 void DelayTimer(void)
 {
+  /* The waiting loop checks the flag every 3 cycles. A NOP keeps the original
+     timing, which can't be done by changing the number of timer cycles. */
+  asm volatile("nop\n\t"::);      /* RCALL is one cycle faster than CALL */
+
   TCNT0 = 0;                       /* reset counter to 0 */
   TCCR0B = (1 << CS00);            /* start timer by setting prescaler */
 
@@ -457,7 +466,7 @@ uint8_t SetupDelayTimer(uint8_t Cycles)
 
   /*
    *  adjust cycles for DelayTimer():
-   *  - -4 for function call
+   *  - -4 for function call (RCALL by linker relaxation + NOP)
    *  - -3 for starting timer
    *  - -2 for waiting loop
    *  - -4 for stopping timer
@@ -497,6 +506,10 @@ uint8_t SetupDelayTimer(uint8_t Cycles)
 
 void DelayTimer(void)
 {
+  /* The waiting loop checks the flag every 3 cycles. A NOP keeps the original
+     timing, which can't be done by changing the number of timer cycles. */
+  asm volatile("nop\n\t"::);      /* RCALL is one cycle faster than CALL */
+
   TCNT0 = 0;                       /* reset counter to 0 */
   TCCR0B = (1 << CS00);            /* start timer by setting prescaler */
 
@@ -1429,6 +1442,7 @@ uint8_t SmallCap(Capacitor_Type *Cap)
     {
       int16_t         Offset;
       int32_t         TempLong;
+      uint16_t        U_Vcc;            /* U_c with Vcc reference */
 
       /*
        *  We can self-adjust the offset of the internal bandgap reference
@@ -1445,18 +1459,21 @@ uint8_t SmallCap(Capacitor_Type *Cap)
        R_DDR = 0;                       /* stop discharging */
 
        Cfg.AutoScale = 0;               /* disable auto scaling */
-       Ticks = ReadU(Probes.Ch_1);      /* U_c with Vcc reference */
+       U_Vcc = ReadU(Probes.Ch_1);      /* U_c with Vcc reference */
        Cfg.AutoScale = 1;               /* enable auto scaling again */
        Ticks2 = ReadU(Probes.Ch_1);     /* U_c with bandgap reference */
 
        R_DDR = Probes.Rh_1;             /* resume discharging */
 
-       Offset = Ticks - Ticks2;         /* difference */
+       Offset = U_Vcc - Ticks2;         /* difference */
        Ticks = Cfg.Bandgap;             /* current U_bandgap incl. offset */
 
        /* allow some difference caused by the different voltage resolutions
           (4.88 vs. 1.07) */
-       if ((Offset < -4) || (Offset > 4))    /* difference too large */
+       TempLong = 0;                         /* no correction by default */
+
+       if ((Ticks2 > 0) &&                   /* prevent division by zero */
+           ((Offset < -4) || (Offset > 4)))  /* difference too large */
        {
          /*
           *  Calculate offset:
@@ -1470,9 +1487,26 @@ uint8_t SmallCap(Capacitor_Type *Cap)
          TempLong = Offset;                  /* delta */
          TempLong *= Ticks;                  /* * U_ref */
          TempLong /= Ticks2;                 /* / U_c_bandgap */
+       }
 
+       /*
+        *  Ignore invalid readings:
+        *  - The bandgap reference is 1.1V +/-100mV. So neither the correction
+        *    nor the new offset can be larger.
+        *  - The cap was just discharged to 980mV. Even 100nF keeps most of that
+        *    during both readings. Lower voltages mean that contact was lost.
+        */
+
+       TempByte = 0;                         /* invalid by default */
+       Offset = NV.RefOffset;                /* current offset */
+
+       if ((U_Vcc >= 500) && (Ticks2 >= 500) &&
+           (TempLong >= -100) && (TempLong <= 100) &&
+           (Offset + TempLong >= -100) && (Offset + TempLong <= 100))
+       {
          NV.RefOffset += (int8_t)TempLong;   /* update offset */
-         Ticks += (int8_t)Value;             /* update local U_bandgap */
+         Ticks += (int8_t)TempLong;          /* update local U_bandgap */
+         TempByte = 1;                       /* valid readings */
        }
 
 
@@ -1488,7 +1522,7 @@ uint8_t SmallCap(Capacitor_Type *Cap)
       Offset = U_c - Ticks;
 
       /* limit offset to a valid range of -50mV - 50mV */
-      if ((Offset > -50) && (Offset < 50))
+      if (TempByte && (Offset > -50) && (Offset < 50))
       {
         NV.CompOffset = Offset;         /* update offset */
       }

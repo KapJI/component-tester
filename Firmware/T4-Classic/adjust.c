@@ -1,3 +1,8 @@
+/*
+ * SPDX-License-Identifier: EUPL-1.2
+ * Modified by Ruslan Sayfutdinov, 2026-12-25
+ */
+
 /* ************************************************************************
  *
  *   self-adjustment functions
@@ -335,6 +340,53 @@ uint8_t CheckSum(void)
 
 
 /*
+ *  check adjustment values loaded from EEPROM
+ *  - The profiles have another size and address when R_MULTIOFFSET or
+ *    CAP_MULTIOFFSET is changed. The checksum alone doesn't catch that.
+ *
+ *  returns:
+ *  - 0 if not valid
+ *  - 1 if valid
+ */
+
+static uint8_t ValidAdjustment(void)
+{
+  Adjust_Type       Loaded;             /* loaded values */
+  #if defined (R_MULTIOFFSET) || defined (CAP_MULTIOFFSET)
+  uint8_t           n;                  /* counter */
+  #endif
+
+  if (NV.CheckSum == 0)            /* not updated yet */
+  {
+    /* must be the defaults */
+    Loaded = NV;
+    SetAdjustmentDefaults();
+    return (memcmp(&Loaded, &NV, sizeof(Adjust_Type)) == 0);
+  }
+
+  if (NV.CheckSum != CheckSum()) return 0;
+
+  /* same limits as for self-adjustment */
+  if ((NV.RiL >= 250) || (NV.RiH >= 280) || (NV.Contrast > 63)) return 0;
+
+  #ifdef R_MULTIOFFSET
+  for (n = 0; n < 3; n++) if (NV.RZero[n] >= 150) return 0;
+  #else
+  if (NV.RZero >= 150) return 0;
+  #endif
+
+  #ifdef CAP_MULTIOFFSET
+  for (n = 0; n < 3; n++) if (NV.CapZero[n] > 100) return 0;
+  #else
+  if (NV.CapZero > 100) return 0;
+  #endif
+
+  return 1;
+}
+
+
+
+/*
  *  manage storage of adjustment offsets and values
  *  - save/load values to/from EEPROM
  *
@@ -347,7 +399,6 @@ uint8_t CheckSum(void)
 
 void ManageAdjustmentStorage(uint8_t Mode, uint8_t ID)
 {
-  uint8_t      n;                            /* counter */
   uint8_t      *Addr_RAM = (uint8_t *)&NV;   /* pointer to RAM */
   uint8_t      *Addr_EE;                     /* pointer to EEPROM */
 
@@ -392,26 +443,21 @@ void ManageAdjustmentStorage(uint8_t Mode, uint8_t ID)
 
   if (Mode != STORAGE_SAVE)        /* read mode */
   {
-    n = CheckSum();                /* get checksum */
-
-    if (NV.CheckSum != 0)          /* EEPROM updated */
+    if (ValidAdjustment() == 0)    /* wrong checksum or values */
     {
-      if (NV.CheckSum != n)        /* mismatch */
-      {
-        /* tell user */
-        LCD_Clear();
-        #ifdef UI_CENTER_ALIGN
-          Display_CenterLine(2);                  /* center block: 2 lines */
-          Display_EEString_Center(Checksum_str);  /* display: Checksum */
-          Display_NL_EEString_Center(Error_str);  /* display: error! */
-        #else
-          Display_EEString(Checksum_str);    /* display: Checksum */
-          Display_NL_EEString(Error_str);    /* display: error! */
-        #endif
-        MilliSleep(2000);                    /* give user some time to read */
+      /* tell user */
+      LCD_Clear();
+      #ifdef UI_CENTER_ALIGN
+        Display_CenterLine(2);                  /* center block: 2 lines */
+        Display_EEString_Center(Checksum_str);  /* display: Checksum */
+        Display_NL_EEString_Center(Error_str);  /* display: error! */
+      #else
+        Display_EEString(Checksum_str);      /* display: Checksum */
+        Display_NL_EEString(Error_str);      /* display: error! */
+      #endif
+      MilliSleep(2000);                      /* give user some time to read */
 
-        SetAdjustmentDefaults();             /* set defaults */
-      }
+      SetAdjustmentDefaults();               /* set defaults */
     }
   }
 }
@@ -499,6 +545,30 @@ void ShowAdjustmentValues(void)
 
 
 /*
+ *  check if a capacitance measurement is valid for the zero offset
+ *  - Both probe IDs are the same if the measurement was skipped or failed.
+ *  - The final discharge can fail after the probe IDs were set.
+ *
+ *  requires:
+ *  - pointer to cap data structure
+ *
+ *  returns:
+ *  - 0 if not valid
+ *  - 1 if valid
+ */
+
+static uint8_t ValidCapZero(Capacitor_Type *Cap)
+{
+  if (Check.Found == COMP_ERROR) return 0;
+  if (Cap->A == Cap->B) return 0;
+
+  /* limit offset to 100pF */
+  return ((Cap->Scale == -12) && (Cap->Raw <= 100UL));
+}
+
+
+
+/*
  *  self adjustment
  *
  *  returns:
@@ -508,6 +578,7 @@ void ShowAdjustmentValues(void)
 
 uint8_t SelfAdjustment(void)
 {
+  Adjust_Type       Previous = NV;      /* previous offsets and values */
   uint8_t           Flag = 0;           /* return value & loop couner */
   uint8_t           Step;               /* step counter */
   uint8_t           DisplayFlag;        /* display flag */
@@ -599,6 +670,11 @@ uint8_t SelfAdjustment(void)
 
       DisplayFlag = 1;        /* display values by default */
 
+      /* Forget the last component or error. Otherwise the measurements
+         might be skipped. */
+      Check.Found = COMP_NONE;
+      Check.Diodes = 0;
+
 
       /*
        *  adjustment steps
@@ -648,7 +724,8 @@ uint8_t SelfAdjustment(void)
           /* probe pair 1-2 */
           UpdateProbes2(PROBE_2, PROBE_1);   /* update probes (#2 and #1) */
           Val1 = SmallResistor(0);           /* get R in 0.01 Ohm */
-          if (Val1 < 150)                    /* within limit (< 1.5 Ohm) */
+          /* within limit (< 1.5 Ohm) and probes discharged */
+          if ((Val1 < 150) && (Check.Found != COMP_ERROR))
           {
             #ifdef R_MULTIOFFSET
             RSum1 += Val1;                   /* add R to probe pair sum */
@@ -662,7 +739,8 @@ uint8_t SelfAdjustment(void)
           /* probe pair 1-3 */
           UpdateProbes2(PROBE_3, PROBE_1);   /* update probes (#3 and #1) */
           Val2 = SmallResistor(0);           /* get R in 0.01 Ohm */
-          if (Val2 < 150)                    /* within limit (< 1.5 Ohm) */
+          /* within limit (< 1.5 Ohm) and probes discharged */
+          if ((Val2 < 150) && (Check.Found != COMP_ERROR))
           {
             #ifdef R_MULTIOFFSET
             RSum2 += Val2;                   /* add R to probe pair sum */
@@ -676,7 +754,8 @@ uint8_t SelfAdjustment(void)
           /* probe pair 2-3 */
           UpdateProbes2(PROBE_3, PROBE_2);   /* update probes (#3 and #2) */
           Val3 = SmallResistor(0);           /* get R in 0.01 Ohm */
-          if (Val3 < 150)                    /* within limit (< 1.5 Ohm) */
+          /* within limit (< 1.5 Ohm) and probes discharged */
+          if ((Val3 < 150) && (Check.Found != COMP_ERROR))
           {
             #ifdef R_MULTIOFFSET
             RSum3 += Val3;                   /* add R to probe pair sum */
@@ -777,7 +856,7 @@ uint8_t SelfAdjustment(void)
           /* probe pair 1-2 */
           MeasureCap(PROBE_2, PROBE_1, 0);   /* measure C */
           /* limit offset to 100pF */
-          if ((Caps[0].Scale == -12) && (Caps[0].Raw <= 100UL))
+          if (ValidCapZero(&Caps[0]))
           {
             Val1 = (uint16_t)Caps[0].Raw;    /* get C (in pF) */
 
@@ -793,7 +872,7 @@ uint8_t SelfAdjustment(void)
           /* probe pair 1-3 */
           MeasureCap(PROBE_3, PROBE_1, 1);   /* measure C */
           /* limit offset to 100pF */
-          if ((Caps[1].Scale == -12) && (Caps[1].Raw <= 100UL))
+          if (ValidCapZero(&Caps[1]))
           {
             Val2 = (uint16_t)Caps[1].Raw;    /* get C (in pF) */
 
@@ -809,7 +888,7 @@ uint8_t SelfAdjustment(void)
           /* probe pair 2-3 */
           MeasureCap(PROBE_3, PROBE_2, 2);   /* measure C */
           /* limit offset to 100pF */
-          if ((Caps[2].Scale == -12) && (Caps[2].Raw <= 100UL))
+          if (ValidCapZero(&Caps[2]))
           {
             Val3 = (uint16_t)Caps[2].Raw;    /* get C (in pF) */
 
@@ -952,6 +1031,7 @@ uint8_t SelfAdjustment(void)
   }
   else                   /* missing adjustments */
   {
+    NV = Previous;       /* don't keep some of the new values */
     Flag = 0;            /* signal error */
   }
 

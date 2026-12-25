@@ -2,8 +2,10 @@
 # SPDX-License-Identifier: EUPL-1.2
 # Copyright (c) 2026 Ruslan Sayfutdinov
 
-# Build the default configuration from scratch, check that it fits the
-# ATmega328P and run the LCD simulator. Needs AVR GCC, Node.js and npm on PATH.
+# Build the default configuration and two with extra options from scratch, check
+# that they fit the ATmega328P and run the simulator and regression tests. Then
+# check that broken builds are refused and that the source archive is complete.
+# Needs AVR GCC, Node.js and npm on PATH.
 # Works on temporary copies and never starts a programmer.
 #
 #   ./check.sh [BASE]
@@ -169,6 +171,45 @@ fixtures() {
   [ -z "$failed" ] || fail "simulator: $name:$failed"
 }
 
+# usage: regression BUILD [OTHER_BUILD]
+regression() {
+  echo "== Regression tests: $1"
+  node --test-reporter=spec "$tmp/$1/test.cjs" "$tmp/$1" ${2:+"$tmp/$2"} ||
+    fail "regression tests: $1"
+}
+
+# A programming target has to stop before the programmer starts.
+# usage: refused TARGET DESCRIPTION [MAKE_ARGUMENT...]
+refused() {
+  target=$1
+  what=$2
+  shift 2
+  rm -f "$tmp/avrdude-started"
+  if PATH="$tmp/bin:$PATH" make "$target" "$@" > upload.log 2>&1; then
+    fail "make $target accepts $what"
+  fi
+  [ ! -e "$tmp/avrdude-started" ] || fail "avrdude is started despite $what"
+  echo "Refused: $target, $what ($(grep -m 1 'Error' upload.log))"
+}
+
+# Try it twice without cleaning up: a new build and what's left of it.
+# usage: no_upload DESCRIPTION [MAKE_ARGUMENT...]
+no_upload() {
+  rm -f ComponentTester ComponentTester.hex ComponentTester.eep
+  refused upload "$@"
+  refused upload "$@"
+}
+
+# usage: starts TARGET
+starts() {
+  rm -f "$tmp/avrdude-started"
+  PATH="$tmp/bin:$PATH" make "$1" > upload.log 2>&1 || {
+    cat upload.log
+    fail "make $1"
+  }
+  [ -e "$tmp/avrdude-started" ] || fail "make $1 doesn't start avrdude"
+}
+
 rm -f "$screens"/*.pgm
 avr-gcc --version | head -n 1
 node=$(node --version)
@@ -181,12 +222,78 @@ esac
 
 build default
 hashes
+build pairs R_MULTIOFFSET CAP_MULTIOFFSET
+build loss SW_C_VLOSS
 (cd "$tmp" && npm install --ignore-scripts --no-save --no-audit --no-fund \
   --prefix "$tmp" avr8js@0.21.1)
 
-fixtures default r r13 r23 cap leak diode schottky reverse npn pnp dual l none
-for mode in tap continuous timeout; do
+fixtures default r r13 r23 cap leak loss diode schottky reverse npn pnp dual \
+  l none discharge battery
+for mode in tap menu continuous timeout erased; do
   node sim.cjs r "$mode" || fail "simulator: $mode"
+done
+fixtures loss cap leak loss discharge battery
+
+regression default pairs
+regression pairs default
+regression loss
+
+echo "== Failing builds"
+cd "$tmp/default"
+cp ComponentTester.hex ComponentTester.eep "$tmp"
+mkdir "$tmp/bin"
+printf '#!/bin/sh\ntouch "%s"\n' "$tmp/avrdude-started" > "$tmp/bin/avrdude"
+chmod +x "$tmp/bin/avrdude"
+for target in upload prog_fw prog_ee; do
+  starts $target
+  refused $target "a flash overflow without a new build" FLASH_SIZE=30000
+  refused $target "an SRAM overflow without a new build" SRAM_SIZE=1600
+  refused $target "an EEPROM overflow without a new build" EEPROM_SIZE=700
+done
+# damaged images that are newer than the firmware have to be created again
+for f in hex eep; do
+  target=prog_fw
+  [ $f = hex ] || target=prog_ee
+  for t in $target upload; do
+    for damage in '1,$d' '6,$d' 20d; do    # empty, truncated, missing record
+      sed "$damage" "$tmp/ComponentTester.$f" > ComponentTester.$f
+      starts "$t"
+      cmp ComponentTester.$f "$tmp/ComponentTester.$f" ||
+        fail "make $t uses a damaged $f file"
+    done
+  done
+done
+echo "Damaged images are created again"
+no_upload "a flash overflow" FLASH_SIZE=30000
+no_upload "an SRAM overflow" SRAM_SIZE=1600
+no_upload "an EEPROM overflow" EEPROM_SIZE=700
+cat > "$tmp/bin/avr-objcopy" << EOF
+#!/bin/sh
+case "\$*" in *ComponentTester.eep*)
+  [ ! -e "$tmp/leave-empty" ] || : > ComponentTester.eep
+  exit 1 ;;
+esac
+exec "$(command -v avr-objcopy)" "\$@"
+EOF
+chmod +x "$tmp/bin/avr-objcopy"
+no_upload "a missing EEPROM image"
+touch "$tmp/leave-empty"
+no_upload "an empty EEPROM image after an error"
+
+echo "== Source archive"
+make dist > /dev/null
+mkdir "$tmp/dist"
+tar -xzf ./*.tgz -C "$tmp/dist"
+cd "$tmp"/dist/*
+make ComponentTester.hex ComponentTester.eep > build.log 2>&1 || {
+  cat build.log
+  fail "the archive does not build"
+}
+for f in ComponentTester.hex ComponentTester.eep; do
+  cmp "$f" "$tmp/$f" || fail "the archive builds another $f"
+done
+for f in .node-version check.sh sim.cjs test.cjs; do
+  [ -s "$f" ] || fail "$f is not in the archive"
 done
 
 echo "All checks passed"
