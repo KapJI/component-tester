@@ -340,6 +340,53 @@ uint8_t CheckSum(void)
 
 
 /*
+ *  check adjustment values loaded from EEPROM
+ *  - The profiles have another size and address when R_MULTIOFFSET or
+ *    CAP_MULTIOFFSET is changed. The checksum alone doesn't catch that.
+ *
+ *  returns:
+ *  - 0 if not valid
+ *  - 1 if valid
+ */
+
+static uint8_t ValidAdjustment(void)
+{
+  Adjust_Type       Loaded;             /* loaded values */
+  #if defined (R_MULTIOFFSET) || defined (CAP_MULTIOFFSET)
+  uint8_t           n;                  /* counter */
+  #endif
+
+  if (NV.CheckSum == 0)            /* not updated yet */
+  {
+    /* must be the defaults */
+    Loaded = NV;
+    SetAdjustmentDefaults();
+    return (memcmp(&Loaded, &NV, sizeof(Adjust_Type)) == 0);
+  }
+
+  if (NV.CheckSum != CheckSum()) return 0;
+
+  /* same limits as for self-adjustment */
+  if ((NV.RiL >= 250) || (NV.RiH >= 280) || (NV.Contrast > 63)) return 0;
+
+  #ifdef R_MULTIOFFSET
+  for (n = 0; n < 3; n++) if (NV.RZero[n] >= 150) return 0;
+  #else
+  if (NV.RZero >= 150) return 0;
+  #endif
+
+  #ifdef CAP_MULTIOFFSET
+  for (n = 0; n < 3; n++) if (NV.CapZero[n] > 100) return 0;
+  #else
+  if (NV.CapZero > 100) return 0;
+  #endif
+
+  return 1;
+}
+
+
+
+/*
  *  manage storage of adjustment offsets and values
  *  - save/load values to/from EEPROM
  *
@@ -352,7 +399,6 @@ uint8_t CheckSum(void)
 
 void ManageAdjustmentStorage(uint8_t Mode, uint8_t ID)
 {
-  uint8_t      n;                            /* counter */
   uint8_t      *Addr_RAM = (uint8_t *)&NV;   /* pointer to RAM */
   uint8_t      *Addr_EE;                     /* pointer to EEPROM */
 
@@ -397,26 +443,21 @@ void ManageAdjustmentStorage(uint8_t Mode, uint8_t ID)
 
   if (Mode != STORAGE_SAVE)        /* read mode */
   {
-    n = CheckSum();                /* get checksum */
-
-    if (NV.CheckSum != 0)          /* EEPROM updated */
+    if (ValidAdjustment() == 0)    /* wrong checksum or values */
     {
-      if (NV.CheckSum != n)        /* mismatch */
-      {
-        /* tell user */
-        LCD_Clear();
-        #ifdef UI_CENTER_ALIGN
-          Display_CenterLine(2);                  /* center block: 2 lines */
-          Display_EEString_Center(Checksum_str);  /* display: Checksum */
-          Display_NL_EEString_Center(Error_str);  /* display: error! */
-        #else
-          Display_EEString(Checksum_str);    /* display: Checksum */
-          Display_NL_EEString(Error_str);    /* display: error! */
-        #endif
-        MilliSleep(2000);                    /* give user some time to read */
+      /* tell user */
+      LCD_Clear();
+      #ifdef UI_CENTER_ALIGN
+        Display_CenterLine(2);                  /* center block: 2 lines */
+        Display_EEString_Center(Checksum_str);  /* display: Checksum */
+        Display_NL_EEString_Center(Error_str);  /* display: error! */
+      #else
+        Display_EEString(Checksum_str);      /* display: Checksum */
+        Display_NL_EEString(Error_str);      /* display: error! */
+      #endif
+      MilliSleep(2000);                      /* give user some time to read */
 
-        SetAdjustmentDefaults();             /* set defaults */
-      }
+      SetAdjustmentDefaults();               /* set defaults */
     }
   }
 }
