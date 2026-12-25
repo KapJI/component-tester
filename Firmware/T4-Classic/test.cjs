@@ -227,10 +227,14 @@ test('offset correction adds to the prior reference offset', () =>
   assert.deepEqual(smallCap(110066, [1110, 976, 976, 970], 3, 2), [9, 4]));
 
 test('offset correction refuses invalid reference readings', () => {
-  for (const refs of [[976, 1], [976, 0], [1, 976]])
+  for (const refs of [[976, 1], [976, 0], [1, 976], [0, 0], [0, 1], [1, 0], [1, 1], [4, 5],
+                      [20, 22], [100, 98], [499, 499], [500, 499], [499, 500]])
     for (const prior of [[3, 2], [-7, 12]])
       assert.deepEqual(smallCap(110066, [1110, 976, ...refs], ...prior), prior, String(refs));
 });
+
+test('offset correction accepts the lowest valid reference readings', () =>
+  assert.deepEqual(smallCap(110066, [1110, 976, 500, 500], 3, 2), [3, 10]));
 
 
 /* adjustment profiles */

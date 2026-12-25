@@ -1442,6 +1442,7 @@ uint8_t SmallCap(Capacitor_Type *Cap)
     {
       int16_t         Offset;
       int32_t         TempLong;
+      uint16_t        U_Vcc;            /* U_c with Vcc reference */
 
       /*
        *  We can self-adjust the offset of the internal bandgap reference
@@ -1458,13 +1459,13 @@ uint8_t SmallCap(Capacitor_Type *Cap)
        R_DDR = 0;                       /* stop discharging */
 
        Cfg.AutoScale = 0;               /* disable auto scaling */
-       Ticks = ReadU(Probes.Ch_1);      /* U_c with Vcc reference */
+       U_Vcc = ReadU(Probes.Ch_1);      /* U_c with Vcc reference */
        Cfg.AutoScale = 1;               /* enable auto scaling again */
        Ticks2 = ReadU(Probes.Ch_1);     /* U_c with bandgap reference */
 
        R_DDR = Probes.Rh_1;             /* resume discharging */
 
-       Offset = Ticks - Ticks2;         /* difference */
+       Offset = U_Vcc - Ticks2;         /* difference */
        Ticks = Cfg.Bandgap;             /* current U_bandgap incl. offset */
 
        /* allow some difference caused by the different voltage resolutions
@@ -1492,12 +1493,14 @@ uint8_t SmallCap(Capacitor_Type *Cap)
         *  Ignore invalid readings:
         *  - The bandgap reference is 1.1V +/-100mV. So neither the correction
         *    nor the new offset can be larger.
+        *  - The cap was just discharged to 980mV. Even 100nF keeps most of that
+        *    during both readings. Lower voltages mean that contact was lost.
         */
 
        TempByte = 0;                         /* invalid by default */
        Offset = NV.RefOffset;                /* current offset */
 
-       if ((Ticks2 > 0) &&
+       if ((U_Vcc >= 500) && (Ticks2 >= 500) &&
            (TempLong >= -100) && (TempLong <= 100) &&
            (Offset + TempLong >= -100) && (Offset + TempLong <= 100))
        {
