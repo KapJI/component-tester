@@ -6,10 +6,11 @@
 // Regression tests. They call functions of the compiled firmware and replace
 // only the hardware access below them, such as single ADC readings.
 //
-//   node test.cjs BUILD_DIR [OTHER_BUILD_DIR]
+//   node test.cjs BUILD_DIR [OTHER_BUILD_DIR...]
 //
-// The other build has a different EEPROM layout and is used for checking that
-// its EEPROM data and adjustment profiles are refused.
+// The other builds have different EEPROM layouts and are used for checking that
+// their EEPROM data and adjustment profiles are refused. The first one also has
+// another profile format.
 
 const fs = require('fs'), path = require('path'), a = require('avr8js');
 const test = require('node:test'), assert = require('node:assert/strict');
@@ -28,8 +29,8 @@ function load(dir) {
 }
 
 const args = process.argv.slice(2);
-assert(args.length, 'usage: node test.cjs BUILD_DIR [OTHER_BUILD_DIR]');
-const fw = load(args[0]), other = args[1] && load(args[1]);
+assert(args.length, 'usage: node test.cjs BUILD_DIR [OTHER_BUILD_DIR...]');
+const fw = load(args[0]), others = args.slice(1).map(load), other = others[0];
 const {sym} = fw, END = 0x3ffe;   // return address of the tested function
 const PROBES = 3, ERROR = 1, DISCHARGE = 1;
 const skip = () => {};            // hook for a void function
@@ -477,8 +478,26 @@ for (const id of IDS) {
 test('an EEPROM with another layout is detected',
      {skip: !other && 'needs a second build'}, () => {
   const p = profile(other, [65, 30, 35], [38, 42, 46]);
-  assert.notEqual(call(cpu(eeprom(other, 2, p)), 'EEPROM_Mismatch'), 0);
+  for (const o of others) {
+    assert.notEqual(call(cpu(eeprom(o, 2, profile(o))), 'EEPROM_Mismatch'), 0);
+    assert.notEqual(call(cpu(eeprom(o, 1, profile(o))), 'EEPROM_Mismatch'), 0);
+  }
   assert.equal(loadProfile(eeprom(other, 2, p), 2).warned, true);
+});
+
+// This keeps the adjustment when features are enabled or disabled.
+const same = others.find(o => o.size === fw.size);
+test('saved profiles can be copied from a layout with the same format',
+     {skip: !same && 'needs such a build'}, () => {
+  const values = {1: profile(fw, [20, 20, 20], [43, 43, 43], [-25, 11, 11]),
+                  2: profile(fw, [65, 65, 65], [38, 38, 38])};
+  const saved = eeprom(same, 1, values[1]), start = s => Math.min(s.NV_Adjust_1, s.NV_Adjust_2);
+  saved.set(values[2], same.sym.NV_Adjust_2);
+  const moved = eeprom(fw, 1);
+  moved.set(saved.slice(start(same.sym), start(same.sym) + 2 * fw.size), start(sym));
+  assert.equal(call(cpu(moved), 'EEPROM_Mismatch'), 0);
+  for (const id of IDS)
+    assert.deepEqual(loadProfile(moved, id), {warned: false, values: values[id].slice(0, -1)});
 });
 
 test('only other layouts than the default one have an identifier', () => {
