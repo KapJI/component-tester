@@ -11,7 +11,7 @@ Custom firmware for the yellow, one-button LCR-T4 with an ATmega328P, 8 MHz crys
 
 Press TEST briefly to measure once and hold the result for 60 seconds. Tap to measure again or double-press for the menu. Hold TEST for about 0.7 seconds at startup to select continuous mode for that session. Release it within 2 seconds. A longer hold also ignores your saved calibration and uses the defaults for that session.
 
-**RCL Monitor** in the menu keeps measuring one part between probes 1 and 3: a resistor or inductor, or a capacitor with its ESR. Double-press TEST to go back to the menu. The tester doesn't turn itself off while the monitor runs.
+**RCL Monitor** in the menu keeps measuring one part between probes 1 and 3: a resistor or inductor, or a capacitor with its ESR. Double-press TEST to go back to the menu. If a part can't be discharged, it shows the probe and the remaining voltage. The tester doesn't turn itself off while the monitor runs.
 
 [Preview eight simulated screens](preview.png). The result layouts are in [T4.inc](T4.inc). The display driver in [ST7565R.c](ST7565R.c) captures formatted readings from [main.c](main.c). Board and UI settings are in [config_328.h](config_328.h) and [config.h](config.h).
 
@@ -25,7 +25,7 @@ avr-size -C --mcu=atmega328p ComponentTester
 shasum -a 256 ComponentTester.hex
 ```
 
-The current image uses 32,466 bytes of flash, leaving 302 bytes free. Its HEX file has SHA-256 `2ba04d4b44ec12e305ae7efe40a8380d51aeda3b971d85b7d30ea63230129f82`, built with Ubuntu's AVR GCC 7.3.0. That compiler also reproduced the first Classic image, which was built with the Arduino one.
+The current image uses 32,470 bytes of flash, leaving 298 bytes free. Its HEX file has SHA-256 `f62081d7c087edbce5794407dae380be83031eaa54628eb2028c9d64a4a9e664`, built with Ubuntu's AVR GCC 7.3.0. That compiler also reproduced the first Classic image, which was built with the Arduino one.
 
 ## Check
 
@@ -89,7 +89,7 @@ node sim.cjs r menu
 node sim.cjs r continuous
 node sim.cjs r timeout
 node sim.cjs r erased
-for f in r l cap none
+for f in r l cap none battery
 do
   node sim.cjs "$f" monitor
 done

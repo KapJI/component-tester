@@ -48,8 +48,9 @@ const EXPECTED={
  npn:["BJT NPN",P1+P2+P3+"=CBE","hFE 214 e","Vbe 663mV","Cbe 19pF"],
  pnp:["BJT PNP",P1+P2+P3+"=CBE","hFE 132 e","Vbe 663mV","Iceo 24nA","Cbe 19pF"],
 };
-// Second line of the RCL monitor, which is started from the menu in "monitor" mode.
-const MONITOR={r:"3833"+OHM,l:"34"+OHM+" 330"+MICRO+"H",cap:"470nF 0.37"+OHM,none:"-"};
+// Lines of the RCL monitor, which is started from the menu in "monitor" mode.
+const MONITOR={r:["3833"+OHM],l:["34"+OHM+" 330"+MICRO+"H"],cap:["470nF 0.37"+OHM],none:["-"],
+ battery:["Battery?",P3+": 765mV"]};
 const u16=n=>[n&255,n>>8],u32=n=>[...u16(n),...u16(n>>16)];
 const write=(name,...v)=>d.set(v,sym[name]);
 const NPN=fixtures==="npn",rev=fixtures==="reverse",double=fixtures==="dual";
@@ -67,7 +68,7 @@ function sample(){
  write('Check',30,NPN?1:2,0,0,0,2,0,0,0,NPN?0:1);
  write('Semi',1,0,2,0,0,0,1,0,0,0,0,0,0,...u32(NPN?214:132),...u32(NPN?0:24),-9,...u32(19),-12);
  write('Diodes',NPN?1:2,NPN?2:1,...u16(714),...u16(561),NPN?1:0,NPN?0:1,...u16(695),...u16(566));break;
- case 'residual':break; // set by CheckProbes
+ case 'residual':case 'battery':break; // set by a failed discharge
  case "none":write('Check',0,0,0,0,0,0);break;
  default:throw Error("Unknown fixture " + fixtures);
  }
@@ -96,6 +97,7 @@ const SCREENS={
  "monitor-r":"8dc8222a50f7fdf6af30bdabfa341b6d3e533190d030250e190a701fa0d07a71",
  "monitor-l":"dd00b0efb5f68ba53df005980a49d7501f353fc48f69a69be11dd75ff9f6ec42",
  "monitor-cap":"a433471405ed09b066423f28ff6bbde67c5424d700712790897bbcd58b6ccdfb",
+ "monitor-battery":"cc015b3ae2fc808c28cfe7f954e7bec2b7ebf3626b0613661c2c3b92fcc23dcf",
  "monitor-none":"86c3e88dd58b6435cfd213597d4191f91417ed7385cfc6fd2e4a95bad0f19356",
  "loss-vloss":"95dbbd16718e5184bf9cffdd56897eccc2c5ca91fdf6800f0896bb8b13d97343",
  "discharge-vloss":"2cb60365f47a5c799eef1bd9d7c9db16115436826338f673ebcab16f258d81bb",
@@ -161,13 +163,17 @@ entry('TestKey',()=>{
 });
 if(mode==="monitor"){
  let grid=[],x=1,y=1,keys=0,running=false,rounds=0;
- const row=n=>Array.from(grid[n]||[],c=>c||" ").join("").trim();
+ const row=n=>Array.from(grid[n]||[],c=>c||" ").join("").replace(/^ +| +$/g,"");
  entry('LCD_Clear',()=>{grid=[];x=y=1});
  entry('LCD_ClearLine',()=>{const n=d[24]||y;grid[n]=(grid[n]||[]).slice(0,d[24]?0:x)});
- entry('LCD_CharPos',()=>{x=d[24];y=d[22]});
- entry('LCD_Char',()=>{(grid[y]??=[])[x++]=String.fromCharCode(d[24])});
+ const pos=hooks.get(sym.LCD_CharPos/2),char=hooks.get(sym.LCD_Char/2);
+ entry('LCD_CharPos',()=>{pos();x=d[24];y=d[22]});
+ entry('LCD_Char',()=>{char();(grid[y]??=[])[x++]=String.fromCharCode(d[24])});
  entry('CheckResistor',()=>{if(running&&fixtures!=="cap")sample();skip()});
- entry('MeasureCap',()=>{if(running&&fixtures==="cap")sample();skip()});
+ entry('MeasureCap',()=>{
+  if(running&&fixtures==="cap")sample();
+  if(running&&fixtures==="battery"&&rounds<2)failed(); // the battery is removed later
+  skip()});
  entry('Monitor_RCL',()=>{running=true});
  const result=hooks.get(sym.TestKey/2);
  entry('TestKey',()=>{
@@ -179,9 +185,10 @@ if(mode==="monitor"){
    return skip(item.slice(1).trim()==="RCL Monitor"?2:1);
   }
   if((d[24]|d[25]<<8)===5000)return skip(0); // it shows the probes first
-  assert.deepEqual([row(1),row(2)],["RCL Monitor",MONITOR[fixtures]]);
-  const hash=screenshot("monitor-"+fixtures);
-  assert.equal(hash,SCREENS["monitor-"+fixtures],"monitor-"+fixtures+".pgm has changed");
+  const screen=fixtures==="battery"&&rounds===2?"none":fixtures;
+  assert.deepEqual([1,2,3].map(row).filter(Boolean),["RCL Monitor",...MONITOR[screen]]);
+  const hash=screenshot("monitor-"+screen);
+  assert.equal(hash,SCREENS["monitor-"+screen],"monitor-"+screen+".pgm has changed");
   skip(++rounds>2?3:0); // two short presses end the monitor
  });
 }
@@ -214,7 +221,7 @@ console.log({runs,ticks,wakes,seconds});
 assert(off&&runs===1&&ticks===12000&&Math.abs(seconds-60)<2);
 while((d[0x2b]&64)&&cpu.cycles<off+24000000){a.avrInstruction(cpu);cpu.tick()}
 assert.equal(d[0x2b]&64,0);}
-if(mode==="monitor"){assert(done);console.log("Monitor OK:",MONITOR[fixtures])}
+if(mode==="monitor"){assert(done);console.log("Monitor OK:",...MONITOR[fixtures])}
 if(mode==="menu"){assert(menu&&runs===1);console.log("Menu OK")}
 if(mode=='continuous'){console.log({runs});assert(runs>1)}
 

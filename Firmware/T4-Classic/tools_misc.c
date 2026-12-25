@@ -1,3 +1,8 @@
+/*
+ * SPDX-License-Identifier: EUPL-1.2
+ * Modified by Ruslan Sayfutdinov, 2026-12-25
+ */
+
 /* ************************************************************************
  *
  *   misc tools (hardware and software options)
@@ -1793,9 +1798,14 @@ void Monitor_RCL(void)
      *  display measurement
      */
 
+    LCD_ClearLine(3);                   /* clear line #3 (error) */
     LCD_ClearLine2();                   /* clear line #2 */
 
-    if (Run == 1)                       /* no component */
+    if (Check.Found == COMP_ERROR)      /* discharge failed */
+    {
+      Show_Error();                     /* display: probe and voltage */
+    }
+    else if (Run == 1)                  /* no component */
     {
       Display_Minus();                  /* display: nothing */
     }

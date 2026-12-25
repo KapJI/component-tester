@@ -244,7 +244,7 @@ fixtures default r r13 r23 cap leak loss diode schottky reverse npn pnp dual \
 for mode in tap menu continuous timeout erased; do
   node sim.cjs r "$mode" || fail "simulator: $mode"
 done
-for f in r l cap none; do
+for f in r l cap none battery; do
   node sim.cjs "$f" monitor || fail "simulator: monitor, $f"
 done
 fixtures loss cap leak loss discharge battery
