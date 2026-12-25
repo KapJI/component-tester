@@ -2,8 +2,10 @@
 # SPDX-License-Identifier: EUPL-1.2
 # Copyright (c) 2026 Ruslan Sayfutdinov
 
-# Build the default configuration from scratch, check that it fits the
-# ATmega328P and run the LCD simulator. Needs AVR GCC, Node.js and npm on PATH.
+# Build the default configuration and two with extra options from scratch, check
+# that they fit the ATmega328P and run the simulator and regression tests. Then
+# check that broken builds are refused and that the source archive is complete.
+# Needs AVR GCC, Node.js and npm on PATH.
 # Works on temporary copies and never starts a programmer.
 #
 #   ./check.sh [BASE]
@@ -169,6 +171,26 @@ fixtures() {
   [ -z "$failed" ] || fail "simulator: $name:$failed"
 }
 
+# usage: regression BUILD [OTHER_BUILD]
+regression() {
+  echo "== Regression tests: $1"
+  node --test-reporter=spec "$tmp/$1/test.cjs" "$tmp/$1" ${2:+"$tmp/$2"} ||
+    fail "regression tests: $1"
+}
+
+# "make upload" has to stop before the programmer starts.
+# usage: no_upload DESCRIPTION [MAKE_ARGUMENT...]
+no_upload() {
+  what=$1
+  shift
+  rm -f ComponentTester ComponentTester.hex ComponentTester.eep "$tmp/avrdude-started"
+  if PATH="$tmp/bin:$PATH" make upload "$@" > upload.log 2>&1; then
+    fail "make upload accepts $what"
+  fi
+  [ ! -e "$tmp/avrdude-started" ] || fail "avrdude is started despite $what"
+  echo "Refused: $what ($(grep -m 1 'Error' upload.log))"
+}
+
 rm -f "$screens"/*.pgm
 avr-gcc --version | head -n 1
 node=$(node --version)
@@ -181,12 +203,55 @@ esac
 
 build default
 hashes
+build pairs R_MULTIOFFSET CAP_MULTIOFFSET
+build loss SW_C_VLOSS
 (cd "$tmp" && npm install --ignore-scripts --no-save --no-audit --no-fund \
   --prefix "$tmp" avr8js@0.21.1)
 
-fixtures default r r13 r23 cap leak diode schottky reverse npn pnp dual l none
-for mode in tap continuous timeout; do
+fixtures default r r13 r23 cap leak loss diode schottky reverse npn pnp dual \
+  l none discharge battery
+for mode in tap menu continuous timeout erased; do
   node sim.cjs r "$mode" || fail "simulator: $mode"
+done
+fixtures loss cap leak loss discharge battery
+
+regression default pairs
+regression pairs default
+regression loss
+
+echo "== Failing builds"
+cd "$tmp/default"
+cp ComponentTester.hex ComponentTester.eep "$tmp"
+mkdir "$tmp/bin"
+printf '#!/bin/sh\ntouch "%s"\n' "$tmp/avrdude-started" > "$tmp/bin/avrdude"
+chmod +x "$tmp/bin/avrdude"
+PATH="$tmp/bin:$PATH" make upload > upload.log 2>&1 || fail "make upload"
+[ -e "$tmp/avrdude-started" ] || fail "make upload doesn't start avrdude"
+no_upload "a flash overflow" FLASH_SIZE=30000
+no_upload "an SRAM overflow" SRAM_SIZE=1600
+no_upload "an EEPROM overflow" EEPROM_SIZE=700
+cat > "$tmp/bin/avr-objcopy" << EOF
+#!/bin/sh
+case "\$*" in *ComponentTester.eep*) exit 1 ;; esac
+exec "$(command -v avr-objcopy)" "\$@"
+EOF
+chmod +x "$tmp/bin/avr-objcopy"
+no_upload "a missing EEPROM image"
+
+echo "== Source archive"
+make dist > /dev/null
+mkdir "$tmp/dist"
+tar -xzf ./*.tgz -C "$tmp/dist"
+cd "$tmp"/dist/*
+make ComponentTester.hex ComponentTester.eep > build.log 2>&1 || {
+  cat build.log
+  fail "the archive does not build"
+}
+for f in ComponentTester.hex ComponentTester.eep; do
+  cmp "$f" "$tmp/$f" || fail "the archive builds another $f"
+done
+for f in .node-version check.sh sim.cjs test.cjs; do
+  [ -s "$f" ] || fail "$f is not in the archive"
 done
 
 echo "All checks passed"

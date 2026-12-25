@@ -27,7 +27,13 @@ The current image uses 31,810 bytes of flash, leaving 958 bytes free. Its HEX fi
 
 ## Check
 
-`./check.sh` builds the default configuration from scratch in a temporary folder, checks that it fits the ATmega328P and runs all simulator examples below. It needs the compiler, Node.js and npm. GitHub Actions runs the same script on every pull request and on `master`, with the Node.js version in [.node-version](.node-version).
+`./check.sh` works in a temporary folder and needs the compiler, Node.js and npm. GitHub Actions runs the same script on every pull request and on `master`, with the Node.js version in [.node-version](.node-version). It does the following:
+
+- Build the default configuration from scratch, and also one with `R_MULTIOFFSET` and `CAP_MULTIOFFSET` and one with `SW_C_VLOSS`. Check that each fits the ATmega328P.
+- Run the simulator examples below and compare the readings.
+- Run the regression tests in [test.cjs](test.cjs). They call the compiled measurement and adjustment functions with simulated ADC and timer inputs.
+- Check that `make upload` doesn't start the programmer if an image is too large or missing.
+- Build the source archive of `make dist` and compare the images.
 
 `./check.sh origin/master` also builds that revision, reports the change in memory use and fails on new compiler warnings.
 
@@ -72,13 +78,15 @@ avr-objcopy -Iihex -Obinary ComponentTester.hex flash.bin
 avr-objcopy -Iihex -Obinary ComponentTester.eep eeprom.bin
 avr-nm -n ComponentTester > symbols
 avr-objdump -d ComponentTester > dis
-for f in r r13 r23 cap leak diode schottky reverse npn pnp dual l none
+for f in r r13 r23 cap leak loss diode schottky reverse npn pnp dual l none discharge battery
 do
   node sim.cjs "$f"
 done
 node sim.cjs r tap
+node sim.cjs r menu
 node sim.cjs r continuous
 node sim.cjs r timeout
+node sim.cjs r erased
 ```
 
-Each example produces a 128 × 64 PGM file. The preview enlarges those pixels and approximates the green backlight. The timeout check counts 12,000 five-millisecond waits and checks that PD6 goes low. The 60.36-second estimate includes 16,384 oscillator startup cycles per wake that the simulator omits. Check timing, calibration and accuracy on the physical board after installation.
+The `discharge` and `battery` examples fail to discharge the probes after and before measuring, `menu` presses TEST twice, and `erased` starts with an empty EEPROM. Each example produces a 128 × 64 PGM file. The preview enlarges those pixels and approximates the green backlight. The timeout check counts 12,000 five-millisecond waits and checks that PD6 goes low. The 60.36-second estimate includes 16,384 oscillator startup cycles per wake that the simulator omits. Check timing, calibration and accuracy on the physical board after installation.

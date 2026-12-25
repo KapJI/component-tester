@@ -1,0 +1,334 @@
+/*
+ * SPDX-License-Identifier: EUPL-1.2
+ * Copyright (c) 2026 Ruslan Sayfutdinov
+ */
+
+// Regression tests. They call functions of the compiled firmware and replace
+// only the hardware access below them, such as single ADC readings.
+//
+//   node test.cjs BUILD_DIR [OTHER_BUILD_DIR]
+//
+// The other build has a different EEPROM layout and is used for checking that
+// its adjustment profiles are refused.
+
+const fs = require('fs'), path = require('path'), a = require('avr8js');
+const test = require('node:test'), assert = require('node:assert/strict');
+
+function load(dir) {
+  const read = (f, e) => fs.readFileSync(path.join(dir, f), e);
+  const sym = {};
+  for (const [, adr, name] of read('symbols', 'utf8').matchAll(/^(\w+) \w (\w+)$/gm))
+    sym[name] = parseInt(adr, 16) & 65535;
+  const ret = read('dis', 'utf8').match(/^ +([a-f0-9]+):\s+08 95\s+ret/m)[1];
+  // both profiles are stored back to back
+  const size = Math.abs(sym.NV_Adjust_1 - sym.NV_Adjust_2);
+  assert(size === 11 || size === 17, 'known profile formats');
+  return {flash: read('flash.bin'), eeprom: read('eeprom.bin'), sym, size,
+          ret: parseInt(ret, 16) / 2, pairs: size === 17};
+}
+
+const args = process.argv.slice(2);
+assert(args.length, 'usage: node test.cjs BUILD_DIR [OTHER_BUILD_DIR]');
+const fw = load(args[0]), other = args[1] && load(args[1]);
+const {sym} = fw, END = 0x3ffe;   // return address of the tested function
+const PROBES = 3, ERROR = 1, DISCHARGE = 1;
+const skip = () => {};            // hook for a void function
+const u16 = n => [n & 255, n >> 8], u32 = n => [...u16(n & 65535), ...u16(n >>> 16)];
+const s8 = n => n << 24 >> 24;
+
+function cpu(eeprom = fw.eeprom) {
+  const prog = new Uint16Array(16384).fill(0xffff);
+  new Uint8Array(prog.buffer).set(fw.flash);
+  const c = new a.CPU(prog, 2048), mem = c.eeprom = new a.EEPROMMemoryBackend(1024), d = c.data;
+  mem.memory.set(eeprom);
+  new a.AVREEPROM(c, mem);
+  new a.AVRTimer(c, a.timer0Config);
+  new a.AVRTimer(c, a.timer1Config);
+  for (const p of 'BCD') new a.AVRIOPort(c, a['port' + p + 'Config']);
+  c.adc = new a.AVRADC(c, a.adcConfig);
+  d.set(u16(0x8ee), 93);          // stack with END as return address
+  d[0x8ef] = END >> 8;
+  d[0x8f0] = END & 255;
+  d.set(u16(1100), sym.Cfg + 6);  // Cfg.Bandgap
+  d.set(u16(5000), sym.Cfg + 8);  // Cfg.Vcc
+  return c;
+}
+
+// Run a function until it returns. A hook replaces the function it's named after.
+// "watch" is called before each instruction and stops the run by returning true.
+function call(c, name, hooks = {}, watch, limit = 2e8) {
+  const map = new Map();
+  for (const f in hooks) {
+    // the display functions depend on the configuration
+    assert(sym[f] || /^(Display_|LCD_)/.test(f), f + ' exists');
+    if (sym[f]) map.set(sym[f] / 2, hooks[f]);
+  }
+  c.pc = sym[name] / 2;
+  while (c.pc !== END) {
+    assert(c.cycles < limit, name + ' returns');
+    const hook = map.get(c.pc);
+    if (hook) {
+      const v = hook(c.data);
+      if (v !== undefined) c.data.set(u16(v), 24);
+      c.pc = fw.ret;
+    }
+    if (watch?.(c)) return;
+    a.avrInstruction(c);
+    c.tick();
+  }
+  return c.data[24];
+}
+
+
+/* lookup tables */
+
+const TABLES = {   // name: [ID, first input, last input, last factor]
+  SmallCap: [1, 1000, 1400, 648], LargeCap: [2, 300, 1400, 4336], Inductor: [3, 200, 975, 271]};
+
+for (const [name, [id, first, last, end]] of Object.entries(TABLES))
+  test(`${name} table: endpoints and monotonic`, () => {
+    const factor = v => {
+      const c = cpu();
+      c.data.set(u16(v), 24);
+      c.data[22] = id;
+      call(c, 'GetFactor');
+      return c.data[24] | c.data[25] << 8;
+    };
+    assert.equal(factor(last), end);
+    assert.equal(factor(last + 1), end);
+    assert.equal(factor(last + 100), end);
+    assert(factor(last - 1) >= end);
+    assert.equal(factor(first - 1), factor(first));
+    assert.equal(factor(0), factor(first));
+    let prev = Infinity;
+    for (let v = first - 20; v <= last + 20; v++) {
+      const f = factor(v);
+      assert(f <= prev, `factor rises at ${v}`);
+      prev = f;
+    }
+  });
+
+
+/* self-adjustment */
+
+const CAPZERO = sym.NV + (fw.pairs ? 10 : 6), PRIOR = 43;
+const zeros = d => [...d.slice(CAPZERO, CAPZERO + (fw.pairs ? 3 : 1))];
+
+// Run an adjustment with a prior C0 of 43 pF. fail: [sample, 'before' or 'after']
+function adjust({check = [0], diodes = [], fail = []}) {
+  const c = cpu(), d = c.data;
+  d.set(check, sym.Check);
+  d.set(diodes, sym.Diodes);
+  d.fill(PRIOR, CAPZERO, CAPZERO + (fw.pairs ? 3 : 1));
+  let caps = 0, measured = false, samples = 0, resistors = 0;
+  const hooks = {
+    ShortCircuit: () => 1, TestKey: () => 0, ShowAdjustmentValues: skip,
+    // 0.10, 0.20 and 0.30 Ohms
+    SmallResistor: () => 10 + 10 * (resistors++ % PROBES),
+    ReadU_5ms: () => d[0x28] ? 4850 : 150,
+    LargeCap: () => {
+      if (caps === fail[0] && fail[1] === 'before') {
+        d.set([ERROR, DISCHARGE], sym.Check);
+        return 0;
+      }
+      // 38, 42 and 46 pF
+      const pF = 38 + 4 * ((caps - 1) % PROBES);
+      d.set([1, 0, -12, ...u32(pF), ...u32(pF)], d[24] | d[25] << 8);
+      measured = true;
+      samples++;
+      return 1;
+    },
+    DischargeProbes: () => {
+      if (measured && caps === fail[0] && fail[1] === 'after')
+        d.set([ERROR, DISCHARGE], sym.Check);
+    }};
+  for (const f of ['LCD_Clear', 'LCD_Char', 'Display_EEString', 'Display_EEString_Space',
+                   'Display_NextLine', 'Display_Value2', 'Display_Space', 'Display_Char'])
+    hooks[f] = skip;
+  const success = call(c, 'SelfAdjustment', hooks, ({pc}) => {
+    if (pc === sym.MeasureCap / 2) {
+      caps++;
+      measured = false;
+    }
+  });
+  return {success, samples, zeros: zeros(d), rzero: [...d.slice(sym.NV + 4, CAPZERO)]};
+}
+
+const PREVIOUS = {
+  'nothing': {},
+  'resistor': {check: [10, 0, 0, 0, 1, 0]},
+  'diode': {check: [20, 0, 0, 0, 0, 1], diodes: [0, 1]},
+  'reversed diode': {check: [20, 0, 0, 0, 0, 1], diodes: [1, 0]},
+  'NPN': {check: [30, 1, 0, 0, 0, 2], diodes: [1, 2, 0, 0, 0, 0, 1, 0]},
+  'failed discharge': {check: [ERROR, DISCHARGE]}};
+
+for (const [name, state] of Object.entries(PREVIOUS))
+  test(`adjustment after: ${name}`, () => {
+    const r = adjust(state);
+    assert.equal(r.success, 1);
+    assert.equal(r.samples, 15);
+    assert.deepEqual(r.zeros, fw.pairs ? [38, 42, 46] : [42]);
+    assert.deepEqual(r.rzero, fw.pairs ? [10, 0, 20, 0, 30, 0] : [20, 0]);
+  });
+
+for (const when of ['before', 'after'])
+  test(`adjustment refuses a failed discharge ${when} any sample`, () => {
+    for (let sample = 1; sample <= 15; sample++) {
+      const r = adjust({fail: [sample, when]});
+      assert.equal(r.success, 0, `sample ${sample}`);
+      assert.deepEqual(r.zeros, zeros(cpu().data).fill(PRIOR), `sample ${sample}`);
+    }
+  });
+
+
+/* comparator and reference offsets */
+
+// Measure a small capacitor. The timer stops at "raw", readings are in mV.
+function smallCap(raw, readings, ref, comp) {
+  const c = cpu(), d = c.data, offsets = sym.NV + fw.size - 4;
+  d.set(u16(sym.Caps), 24);
+  d.set([ref, comp], offsets);
+  let n = 0, start = 0;
+  call(c, 'SmallCap', {DischargeProbes: skip, ReadU: () => readings[n++]}, () => {
+    if (!d[0x81]) return;                        // timer 1 is stopped
+    start ||= c.cycles;
+    const captured = c.cycles - start >= raw + 64;
+    d[0x36] = captured ? d[0x36] | 0x20 : d[0x36] & ~0x20;    // ICF1
+    if (captured) d.set(u16(raw & 65535), 0x86);              // ICR1
+  }, 4e6);
+  // SW_C_VLOSS takes more readings afterwards
+  assert(n >= readings.length, 'all readings are used');
+  return [s8(d[offsets]), s8(d[offsets + 1])];
+}
+
+test('offset correction ignores the measured capacitance', () => {
+  for (const raw of [110062, 110066, 110071, 110082])
+    assert.deepEqual(smallCap(raw, [1110, 976, 976, 970], 0, 0), [6, 4]);
+});
+
+test('offset correction adds to the prior reference offset', () =>
+  assert.deepEqual(smallCap(110066, [1110, 976, 976, 970], 3, 2), [9, 4]));
+
+test('offset correction refuses invalid reference readings', () => {
+  for (const refs of [[976, 1], [976, 0], [1, 976]])
+    for (const prior of [[3, 2], [-7, 12]])
+      assert.deepEqual(smallCap(110066, [1110, 976, ...refs], ...prior), prior, String(refs));
+});
+
+
+/* adjustment profiles */
+
+const IDS = [1, 2];
+const DEFAULTS = [...fw.eeprom.slice(sym.NV_Adjust_1, sym.NV_Adjust_1 + fw.size - 1)];
+
+// profile with valid checksum: RiL 20 Ohms, RiH 22 Ohms, r and c for each pair
+function profile({pairs}, r = [20, 20, 20], c = [43, 43, 43], rest = [2, -3, 11]) {
+  const p = [...u16(200), ...u16(220), ...(pairs ? r : r.slice(0, 1)).flatMap(u16),
+             ...(pairs ? c : c.slice(0, 1)), ...rest].map(n => n & 255);
+  return [...p, p.reduce((x, y) => x + y) & 255 || 1];
+}
+
+function eeprom(build, id, data = []) {
+  const e = new Uint8Array(1024).fill(255);
+  e.set(build.eeprom);
+  e.set(data, build.sym['NV_Adjust_' + id]);
+  return e;
+}
+
+function loadProfile(image, id) {
+  const c = cpu(image), d = c.data;
+  let warned = false;
+  d[24] = 1;                                     // STORAGE_LOAD
+  d[22] = id;
+  const hooks = {LCD_Clear: () => { warned = true; }, MilliSleep: skip};
+  for (const f of ['Display_EEString', 'Display_NL_EEString', 'Display_EEString_Center',
+                   'Display_NL_EEString_Center', 'Display_CenterLine'])
+    hooks[f] = skip;
+  call(c, 'ManageAdjustmentStorage', hooks);
+  return {warned, values: [...d.slice(sym.NV, sym.NV + fw.size - 1)]};
+}
+
+for (const id of IDS) {
+  test(`profile ${id}: defaults and saved values load`, () => {
+    assert.deepEqual(loadProfile(eeprom(fw, id), id), {warned: false, values: DEFAULTS});
+    for (const p of [profile(fw), profile(fw, [0, 149, 30], [100, 0, 46], [-100, 100, 63])])
+      assert.deepEqual(loadProfile(eeprom(fw, id, p), id),
+                       {warned: false, values: p.slice(0, -1)});
+  });
+
+  test(`profile ${id}: damaged values are refused`, () => {
+    const p = profile(fw), refused = {warned: true, values: DEFAULTS};
+    for (let i = 0; i < p.length; i++) {
+      const bad = [...p];
+      bad[i] ^= 0x10;
+      assert.deepEqual(loadProfile(eeprom(fw, id, bad), id), refused, `byte ${i}`);
+    }
+    // a zero checksum means defaults
+    assert.deepEqual(loadProfile(eeprom(fw, id, [...p.slice(0, -1), 0]), id), refused);
+    // values out of range with a valid checksum
+    for (const bad of [profile(fw, [150, 150, 150]), profile(fw, [0, 0, 0], [101, 101, 101]),
+                       profile(fw, [0, 0, 0], [0, 0, 0], [0, 0, 64])])
+      assert.deepEqual(loadProfile(eeprom(fw, id, bad), id), refused);
+  });
+
+  test(`profile ${id}: saving and loading`, () => {
+    const c = cpu(), d = c.data, p = profile(fw);
+    d.set(p, sym.NV);
+    d[24] = 2;                                   // STORAGE_SAVE
+    d[22] = id;
+    call(c, 'ManageAdjustmentStorage');
+    const image = c.eeprom.memory;
+    assert.deepEqual(image, eeprom(fw, id, p), 'nothing else is changed');
+    assert.deepEqual(loadProfile(image, id), {warned: false, values: p.slice(0, -1)});
+    assert.deepEqual(loadProfile(image, 3 - id), {warned: false, values: DEFAULTS});
+  });
+
+  test(`profile ${id}: values from another layout are refused`,
+       {skip: !other && 'needs a second build'}, () => {
+    assert.notEqual(other.size, fw.size);
+    for (const r of [0, 1, 20, 149])
+      for (const c of [0, 43, 100])
+        for (const offsets of [[0, 0, 11], [2, -3, 11]]) {
+          const p = profile(other, [r, 20, 30], [c, 42, 46], offsets);
+          for (const saved of IDS) {
+            const l = loadProfile(eeprom(other, saved, p), id);
+            assert.deepEqual(l, {warned: true, values: DEFAULTS},
+                             `R ${r}, C ${c}, profile ${saved}`);
+          }
+        }
+  });
+}
+
+test('an erased or shifted EEPROM is detected', () => {
+  const shifted = new Uint8Array(1024).fill(255);
+  shifted.set(fw.eeprom.slice(1));
+  assert.equal(call(cpu(), 'EEPROM_Mismatch'), 0);
+  assert.notEqual(call(cpu(new Uint8Array(1024).fill(255)), 'EEPROM_Mismatch'), 0);
+  assert.notEqual(call(cpu(shifted), 'EEPROM_Mismatch'), 0);
+});
+
+
+/* ESR pulse timing */
+
+// MCU cycles from starting the ADC to switching the pulse on and off, measured
+// with the first Classic image (81fbf58)
+const PULSE = [134, 152];
+
+test('ESR pulses have the original timing', () => {
+  const c = cpu(), d = c.data, conversions = [];
+  let busy = 0, ddr = 0;
+  c.adc.channelValues.fill(1);
+  d.set([2, 0, -9, ...u32(470), ...u32(470)], sym.Caps);
+  d.set(u16(sym.Caps), 24);
+  call(c, 'MeasureESR', {DischargeProbes: skip, DischargeCap: skip}, () => {
+    if (d[0x7a] & 0x40 && !busy) conversions.push({start: c.cycles, edges: []});
+    // Rl is switched on or off while the ADC is running
+    if (d[0x24] !== ddr && busy) conversions.at(-1).edges.push(c.cycles - conversions.at(-1).start);
+    busy = d[0x7a] & 0x40;
+    ddr = d[0x24];
+    return conversions.length > 24;
+  });
+  const pulses = conversions.map(x => x.edges).filter(x => x.length);
+  assert(pulses.length >= 6);
+  for (const p of pulses) assert.deepEqual(p, PULSE);
+});
