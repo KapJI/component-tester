@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: EUPL-1.2
+# Modified by Ruslan Sayfutdinov, 2026-12-25
+
 #
 #  Makefile
 #
@@ -143,7 +146,8 @@ CFLAGS += -funsigned-char -funsigned-bitfields -fpack-struct -fshort-enums
 CFLAGS += -MD -MP -MT $(*F).o -MF dep/$(@F).d
 
 # linker flags
-LDFLAGS = -mmcu=${MCU} -Wl,-Map=${NAME}.map
+# relax: use shorter calls and jumps to save flash
+LDFLAGS = -mmcu=${MCU} -Wl,-relax -Wl,-Map=${NAME}.map
 ifeq (${OPTIMIZE_VECTORS},yes)
   LDFLAGS += -nostartfiles
 endif
