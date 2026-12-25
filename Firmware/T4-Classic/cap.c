@@ -1,3 +1,8 @@
+/*
+ * SPDX-License-Identifier: EUPL-1.2
+ * Modified by Ruslan Sayfutdinov, 2026-12-25
+ */
+
 /* ************************************************************************
  *
  *   capacitor measurements
@@ -1456,7 +1461,8 @@ uint8_t SmallCap(Capacitor_Type *Cap)
 
        /* allow some difference caused by the different voltage resolutions
           (4.88 vs. 1.07) */
-       if ((Offset < -4) || (Offset > 4))    /* difference too large */
+       if ((Ticks2 > 0) &&                   /* prevent division by zero */
+           ((Offset < -4) || (Offset > 4)))  /* difference too large */
        {
          /*
           *  Calculate offset:
@@ -1472,7 +1478,7 @@ uint8_t SmallCap(Capacitor_Type *Cap)
          TempLong /= Ticks2;                 /* / U_c_bandgap */
 
          NV.RefOffset += (int8_t)TempLong;   /* update offset */
-         Ticks += (int8_t)Value;             /* update local U_bandgap */
+         Ticks += (int8_t)TempLong;          /* update local U_bandgap */
        }
 
 
