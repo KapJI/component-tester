@@ -195,12 +195,65 @@ all: ${NAME} ${NAME}.hex ${NAME}.eep ${NAME}.lss size
 
 
 #
+#  memory limits (in bytes)
+#
+
+ifneq ($(filter ${MCU},atmega328 atmega328pb atmega324p),)
+  FLASH_SIZE = 32768
+  SRAM_SIZE = 2048
+  EEPROM_SIZE = 1024
+endif
+ifeq (${MCU},atmega640)
+  FLASH_SIZE = 65536
+  SRAM_SIZE = 8192
+  EEPROM_SIZE = 4096
+endif
+ifeq (${MCU},atmega644)
+  FLASH_SIZE = 65536
+  SRAM_SIZE = 4096
+  EEPROM_SIZE = 2048
+endif
+ifeq (${MCU},atmega1280)
+  FLASH_SIZE = 131072
+  SRAM_SIZE = 8192
+  EEPROM_SIZE = 4096
+endif
+ifeq (${MCU},atmega1284)
+  FLASH_SIZE = 131072
+  SRAM_SIZE = 16384
+  EEPROM_SIZE = 4096
+endif
+ifeq (${MCU},atmega2560)
+  FLASH_SIZE = 262144
+  SRAM_SIZE = 8192
+  EEPROM_SIZE = 4096
+endif
+
+# SRAM reserved for the stack
+STACK_SIZE = 384
+
+
+#
 #  link
 #
 
-# link firmware
+# link firmware and remove it again if it doesn't fit
+# (some toolchains link oversized images without an error)
 $(NAME): ${OBJECTS}
 	 ${CC} ${LDFLAGS} ${OBJECTS} ${LIBDIRS} ${LIBS} -o ${NAME}
+	@avr-size -A ${NAME} | awk \
+	  -v flash=${FLASH_SIZE} -v sram=${SRAM_SIZE} \
+	  -v eeprom=${EEPROM_SIZE} -v stack=${STACK_SIZE} ' \
+	  $$1 == ".text" || $$1 == ".data" { f += $$2 } \
+	  $$1 == ".data" || $$1 == ".bss" || $$1 == ".noinit" { s += $$2 } \
+	  $$1 == ".eeprom" { e += $$2 } \
+	  END { \
+	    if (f == 0) { print "Error: no size information"; bad = 1 } \
+	    if (f > flash) { print "Error: flash " f " > " flash " bytes"; bad = 1 } \
+	    if (s + stack > sram) { print "Error: SRAM " s " + " stack " (stack) > " sram " bytes"; bad = 1 } \
+	    if (e > eeprom) { print "Error: EEPROM " e " > " eeprom " bytes"; bad = 1 } \
+	    exit bad \
+	  }' || { rm -f ${NAME}; exit 1; }
 
 # create hex file of firmware
 %.hex: ${NAME}
