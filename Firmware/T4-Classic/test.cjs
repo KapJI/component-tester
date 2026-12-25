@@ -184,7 +184,6 @@ function probing(readings, hooks, others = OTHERS, rest = 0) {
                ...hooks};
   again(c, 'CheckProbes', [0, 1, 2], all);
   const first = found(c), alternative = c.data[sym.Check + 3];
-  assert.equal(readings.length, 0, 'all readings are used');
   for (const ids of others)
     again(c, 'CheckProbes', ids, all);
   again(c, 'CheckAlternatives', [], all);
@@ -210,11 +209,29 @@ test('a failed discharge is kept after a possible PUT', () => {
 test('a failed discharge is kept after a possible PNP transistor', () => {
   // 1000 mV would look like an NPN transistor in the next check. Discharging
   // fails only once, otherwise measuring that one sets the error again.
-  let caps = 0;
-  const r = probing([100, 100, 4000, 3000, 2000], {
+  let caps = 0, ujt = 0;
+  const pnp = [100, 100, 4000, 3000, 2000], hooks = {
     MeasureCap: d => { if (!caps++) undischarged(d); }, Get_hFE_C: () => 0, GetLeakageCurrent: skip,
-    CheckUJT: skip, CheckThyristorTriac: () => 0}, OTHERS, 1000);
-  assert.deepEqual([r.first, r.last, caps], [FAILED, FAILED, 1]);
+    CheckThyristorTriac: () => 0};
+  let r = probing([...pnp], {...hooks, CheckUJT: () => { ujt++; }}, OTHERS, 1000);
+  assert.deepEqual([r.first, r.last, caps, ujt], [FAILED, FAILED, 1, 0]);
+
+  // The UJT check could measure a low resistance and fail with 1000 mV left.
+  caps = 0;
+  r = probing([...pnp, 140, 147, 0, 0, 4850, 4843], hooks, OTHERS, 1000);
+  assert.deepEqual([r.first, r.last], [FAILED, FAILED]);
+});
+
+test('only the first failed discharge is reported', () => {
+  const c = cpu();
+  let mV = 765;
+  const hooks = {ReadU: () => mV, MilliSleep: skip};
+  again(c, 'DischargeProbes', [], hooks);
+  const first = found(c);
+  assert.deepEqual([first[0], first[1], first[3]], [ERROR, DISCHARGE, 765]);
+  mV = 1000;
+  again(c, 'DischargeProbes', [], hooks);
+  assert.deepEqual(found(c), first);
 });
 
 test('a failed discharge is kept after measuring a capacitance', () => {

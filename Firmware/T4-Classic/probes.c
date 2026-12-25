@@ -414,17 +414,20 @@ void DischargeProbes(void)
     }
     else if (Counter > Limit)           /* no decrease for some time */
     {
-      /* might be a battery or a super cap */
-      Check.Found = COMP_ERROR;         /* report error */
-      Check.Type = TYPE_DISCHARGE;      /* discharge problem */
-      Check.Probe = ID;                 /* save probe */
-
-      /* measure unloaded voltage */
+      /* might be a battery or a super cap: measure unloaded voltage */
       Flags = DATA_read_byte(&Pin_table[ID]);
       ADC_DDR &= ~Flags;                /* remove direct pull-down */
       Flags = DATA_read_byte(&Rh_table[ID]) | DATA_read_byte(&Rl_table[ID]);
       R_DDR &= ~Flags;                  /* disable load resistors */
-      Check.U = ReadU(Channel);         /* get and save voltage */
+      U_c = ReadU(Channel);             /* get voltage */
+
+      if (Check.Found != COMP_ERROR)    /* keep the first error */
+      {
+        Check.Found = COMP_ERROR;       /* report error */
+        Check.Type = TYPE_DISCHARGE;    /* discharge problem */
+        Check.Probe = ID;               /* save probe */
+        Check.U = U_c;                  /* save voltage */
+      }
 
       Counter = 0;                      /* end loop */
     }
@@ -1068,7 +1071,8 @@ void CheckProbes(uint8_t Probe1, uint8_t Probe2, uint8_t Probe3)
      *  check for UJT
      */
 
-    if (Check.Done == DONE_NONE)        /* not sure yet */
+    if ((Check.Done == DONE_NONE) &&    /* not sure yet */
+        (Check.Found != COMP_ERROR))
     {
       CheckUJT();
     }
