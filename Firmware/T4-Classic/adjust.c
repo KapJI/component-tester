@@ -504,6 +504,30 @@ void ShowAdjustmentValues(void)
 
 
 /*
+ *  check if a capacitance measurement is valid for the zero offset
+ *  - Both probe IDs are the same if the measurement was skipped or failed.
+ *  - The final discharge can fail after the probe IDs were set.
+ *
+ *  requires:
+ *  - pointer to cap data structure
+ *
+ *  returns:
+ *  - 0 if not valid
+ *  - 1 if valid
+ */
+
+static uint8_t ValidCapZero(Capacitor_Type *Cap)
+{
+  if (Check.Found == COMP_ERROR) return 0;
+  if (Cap->A == Cap->B) return 0;
+
+  /* limit offset to 100pF */
+  return ((Cap->Scale == -12) && (Cap->Raw <= 100UL));
+}
+
+
+
+/*
  *  self adjustment
  *
  *  returns:
@@ -782,15 +806,12 @@ uint8_t SelfAdjustment(void)
            *  measure the probe pair capacitance
            *  - take raw capacitance value (no offset considered)
            *  - we expect a value less than 100pF
-           *  - both probe IDs are the same if the measurement was skipped or
-           *    failed
            */
 
           /* probe pair 1-2 */
           MeasureCap(PROBE_2, PROBE_1, 0);   /* measure C */
           /* limit offset to 100pF */
-          if ((Caps[0].A != Caps[0].B) &&
-              (Caps[0].Scale == -12) && (Caps[0].Raw <= 100UL))
+          if (ValidCapZero(&Caps[0]))
           {
             Val1 = (uint16_t)Caps[0].Raw;    /* get C (in pF) */
 
@@ -806,8 +827,7 @@ uint8_t SelfAdjustment(void)
           /* probe pair 1-3 */
           MeasureCap(PROBE_3, PROBE_1, 1);   /* measure C */
           /* limit offset to 100pF */
-          if ((Caps[1].A != Caps[1].B) &&
-              (Caps[1].Scale == -12) && (Caps[1].Raw <= 100UL))
+          if (ValidCapZero(&Caps[1]))
           {
             Val2 = (uint16_t)Caps[1].Raw;    /* get C (in pF) */
 
@@ -823,8 +843,7 @@ uint8_t SelfAdjustment(void)
           /* probe pair 2-3 */
           MeasureCap(PROBE_3, PROBE_2, 2);   /* measure C */
           /* limit offset to 100pF */
-          if ((Caps[2].A != Caps[2].B) &&
-              (Caps[2].Scale == -12) && (Caps[2].Raw <= 100UL))
+          if (ValidCapZero(&Caps[2]))
           {
             Val3 = (uint16_t)Caps[2].Raw;    /* get C (in pF) */
 
