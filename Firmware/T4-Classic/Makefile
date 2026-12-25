@@ -237,11 +237,13 @@ STACK_SIZE = 384
 #  link
 #
 
-# link firmware and remove it again if it doesn't fit
+# remove incomplete files, otherwise the next run would use them
+.DELETE_ON_ERROR:
+
+# check that the firmware fits
 # (some toolchains link oversized images without an error)
-$(NAME): ${OBJECTS}
-	 ${CC} ${LDFLAGS} ${OBJECTS} ${LIBDIRS} ${LIBS} -o ${NAME}
-	@avr-size -A ${NAME} | awk \
+define CHECK_SIZE
+@avr-size -A ${NAME} | awk \
 	  -v flash=${FLASH_SIZE} -v sram=${SRAM_SIZE} \
 	  -v eeprom=${EEPROM_SIZE} -v stack=${STACK_SIZE} ' \
 	  $$1 == ".text" || $$1 == ".data" { f += $$2 } \
@@ -253,7 +255,19 @@ $(NAME): ${OBJECTS}
 	    if (s + stack > sram) { print "Error: SRAM " s " + " stack " (stack) > " sram " bytes"; bad = 1 } \
 	    if (e > eeprom) { print "Error: EEPROM " e " > " eeprom " bytes"; bad = 1 } \
 	    exit bad \
-	  }' || { rm -f ${NAME}; exit 1; }
+	  }'
+endef
+
+# check that a hex file has data and an end record, otherwise remove it
+define CHECK_HEX
+@grep -q '^:......00' $(1) && grep -q '^:00000001FF' $(1) || \
+	  { echo "Error: $(1) is incomplete, run make again"; rm -f $(1); exit 1; }
+endef
+
+# link firmware
+$(NAME): ${OBJECTS}
+	 ${CC} ${LDFLAGS} ${OBJECTS} ${LIBDIRS} ${LIBS} -o ${NAME}
+	${CHECK_SIZE}
 
 # create hex file of firmware
 %.hex: ${NAME}
@@ -312,21 +326,31 @@ endif
 #  program MCU
 #
 
+# The images may be older than the memory limits or come from a failed build.
+# So check them again before starting the programmer.
+
 # program firmware and EEPROM data
 .PHONY: upload
 upload: ${NAME} ${NAME}.hex ${NAME}.eep ${NAME}.lss size
+	${CHECK_SIZE}
+	$(call CHECK_HEX,${NAME}.hex)
+	$(call CHECK_HEX,${NAME}.eep)
 	avrdude -c ${PROGRAMMER} -P ${PORT} -p ${PARTNO} ${OPTIONS} \
 	  -U flash:w:./${NAME}.hex:a -U eeprom:w:./${NAME}.eep:a
 
 # program firmware only
 .PHONY: prog_fw
 prog_fw: ${NAME} ${NAME}.hex ${NAME}.lss size
+	${CHECK_SIZE}
+	$(call CHECK_HEX,${NAME}.hex)
 	avrdude -c ${PROGRAMMER} -P ${PORT} -p ${PARTNO} ${OPTIONS} \
 	  -U flash:w:./${NAME}.hex:a
 
 # program EEPROM data only
 .PHONY: prog_ee
 prog_ee: ${NAME} ${NAME}.eep ${NAME}.lss size
+	${CHECK_SIZE}
+	$(call CHECK_HEX,${NAME}.eep)
 	avrdude -c ${PROGRAMMER} -P ${PORT} -p ${PARTNO} ${OPTIONS} \
 	  -U eeprom:w:./${NAME}.eep:a
 

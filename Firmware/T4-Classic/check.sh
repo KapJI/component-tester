@@ -178,17 +178,36 @@ regression() {
     fail "regression tests: $1"
 }
 
-# "make upload" has to stop before the programmer starts.
-# usage: no_upload DESCRIPTION [MAKE_ARGUMENT...]
-no_upload() {
-  what=$1
-  shift
-  rm -f ComponentTester ComponentTester.hex ComponentTester.eep "$tmp/avrdude-started"
-  if PATH="$tmp/bin:$PATH" make upload "$@" > upload.log 2>&1; then
-    fail "make upload accepts $what"
+# A programming target has to stop before the programmer starts.
+# usage: refused TARGET DESCRIPTION [MAKE_ARGUMENT...]
+refused() {
+  target=$1
+  what=$2
+  shift 2
+  rm -f "$tmp/avrdude-started"
+  if PATH="$tmp/bin:$PATH" make "$target" "$@" > upload.log 2>&1; then
+    fail "make $target accepts $what"
   fi
   [ ! -e "$tmp/avrdude-started" ] || fail "avrdude is started despite $what"
-  echo "Refused: $what ($(grep -m 1 'Error' upload.log))"
+  echo "Refused: $target, $what ($(grep -m 1 'Error' upload.log))"
+}
+
+# Try it twice without cleaning up: a new build and what's left of it.
+# usage: no_upload DESCRIPTION [MAKE_ARGUMENT...]
+no_upload() {
+  rm -f ComponentTester ComponentTester.hex ComponentTester.eep
+  refused upload "$@"
+  refused upload "$@"
+}
+
+# usage: starts TARGET
+starts() {
+  rm -f "$tmp/avrdude-started"
+  PATH="$tmp/bin:$PATH" make "$1" > upload.log 2>&1 || {
+    cat upload.log
+    fail "make $1"
+  }
+  [ -e "$tmp/avrdude-started" ] || fail "make $1 doesn't start avrdude"
 }
 
 rm -f "$screens"/*.pgm
@@ -225,18 +244,40 @@ cp ComponentTester.hex ComponentTester.eep "$tmp"
 mkdir "$tmp/bin"
 printf '#!/bin/sh\ntouch "%s"\n' "$tmp/avrdude-started" > "$tmp/bin/avrdude"
 chmod +x "$tmp/bin/avrdude"
-PATH="$tmp/bin:$PATH" make upload > upload.log 2>&1 || fail "make upload"
-[ -e "$tmp/avrdude-started" ] || fail "make upload doesn't start avrdude"
+for target in upload prog_fw prog_ee; do
+  starts $target
+  refused $target "a flash overflow without a new build" FLASH_SIZE=30000
+  refused $target "an SRAM overflow without a new build" SRAM_SIZE=1600
+  refused $target "an EEPROM overflow without a new build" EEPROM_SIZE=700
+done
+# images left by a failed build that are newer than the firmware
+for f in hex eep; do
+  target=prog_fw
+  [ $f = hex ] || target=prog_ee
+  for t in $target upload; do
+    : > ComponentTester.$f
+    refused "$t" "an empty $f file"
+    starts "$t"
+    head -n 5 "$tmp/ComponentTester.$f" > ComponentTester.$f
+    refused "$t" "an incomplete $f file"
+    starts "$t"
+  done
+done
 no_upload "a flash overflow" FLASH_SIZE=30000
 no_upload "an SRAM overflow" SRAM_SIZE=1600
 no_upload "an EEPROM overflow" EEPROM_SIZE=700
 cat > "$tmp/bin/avr-objcopy" << EOF
 #!/bin/sh
-case "\$*" in *ComponentTester.eep*) exit 1 ;; esac
+case "\$*" in *ComponentTester.eep*)
+  [ ! -e "$tmp/leave-empty" ] || : > ComponentTester.eep
+  exit 1 ;;
+esac
 exec "$(command -v avr-objcopy)" "\$@"
 EOF
 chmod +x "$tmp/bin/avr-objcopy"
 no_upload "a missing EEPROM image"
+touch "$tmp/leave-empty"
+no_upload "an empty EEPROM image after an error"
 
 echo "== Source archive"
 make dist > /dev/null
