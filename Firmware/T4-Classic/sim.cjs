@@ -41,7 +41,7 @@ const EXPECTED={
  cap:CAPS,leak:[...CAPS,"I_l 11nA"],
  loss:[...CAPS,"I_l 11nA",...LOSS?["V_l 1.2%"]:[]],
  discharge:[...CAPS.slice(0,2),"I_l 11nA",...LOSS?["V_l 1.2%"]:[]],
- battery:[],none:[],
+ battery:[],residual:[],none:[],
  diode:[P2+AK+P1,"Vf 668mV ","C 7pF"],reverse:[P1+AK+P3,"Vf 668mV ","C 7pF"],
  schottky:[P2+AK+P1,"Vf 302mV (140)","I_R 1030nA","C 7pF"],
  dual:[P1+KA+P2+KA+P1,"Vf 3390mV ","788mV"],
@@ -65,6 +65,8 @@ function sample(){
  write('Check',30,NPN?1:2,0,0,0,2,0,0,0,NPN?0:1);
  write('Semi',1,0,2,0,0,0,1,0,0,0,0,0,0,...u32(NPN?214:132),...u32(NPN?0:24),-9,...u32(19),-12);
  write('Diodes',NPN?1:2,NPN?2:1,...u16(714),...u16(561),NPN?1:0,NPN?0:1,...u16(695),...u16(566));break;
+ // low resistance with a discharge that failed during the measurement
+ case 'residual':write('Check',0,0,0,0,1,0);write('Resistors',1,0,-2,...u32(100));failed();drawn="";break;
  case "none":write('Check',0,0,0,0,0,0);break;
  default:throw Error("Unknown fixture " + fixtures);
  }
@@ -87,6 +89,7 @@ const SCREENS={
  // with a failed discharge
  discharge:"46e4c782501c64b0561eec5db6e15ffa4b93137a4a37c757c1ed467bd5ad96e5",
  battery:"45ebb34770a8f1f8f6bdb7ab0bc169d86efbbca7867b3771e42a627e5d3c3c2d",
+ residual:"45ebb34770a8f1f8f6bdb7ab0bc169d86efbbca7867b3771e42a627e5d3c3c2d",
  // a fourth value is only shown with SW_C_VLOSS
  loss:"eaac9d6db4ffef871177ad147a449b3e4343751d33f020fc9d9b45045ede90c5",
  "loss-vloss":"95dbbd16718e5184bf9cffdd56897eccc2c5ca91fdf6800f0896bb8b13d97343",
@@ -119,7 +122,7 @@ entry('TestKey',()=>{
  if(!runs)return;
  if(!start){start=cpu.cycles;const hash=screenshot(fixtures);
  // more lines than fit on a card, and errors, are shown as text
- const text=fixtures==="discharge"||fixtures==="battery"||fixtures==="loss"&&LOSS;
+ const text=["discharge","battery","residual"].includes(fixtures)||fixtures==="loss"&&LOSS;
  assert.equal(d[sym.cardShown],text?0:1);
  assert.equal(d[sym.Cfg]&1,mode==="continuous"?0:1);
  if(!text)assert.ok(display[0]===255&&display[127]===255);

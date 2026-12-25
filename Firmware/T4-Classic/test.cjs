@@ -109,6 +109,57 @@ for (const [name, [id, first, last, end]] of Object.entries(TABLES))
   });
 
 
+/* low resistance */
+
+// Measure a resistor below 10 Ohms between two probes. The probes are at "low"
+// and "high" mV while it's measured and "left" mV remain after discharging.
+// "known" is the result of the opposite direction in 0.01 Ohms.
+function lowResistor({left = 0, low = 150, high = 150, known}) {
+  const c = cpu(), d = c.data, readings = [140, 147, 0, 0, 4850, 4843];
+  d.set([200, 0, 220, 0, 20, 0], sym.NV);        // R0 is 0.20 Ohms
+  if (fw.pairs) d.set([20, 0, 20, 0], sym.NV + 6);
+  d[24] = 1;                                     // probe IDs
+  d[22] = 0;
+  d[20] = 2;
+  call(c, 'UpdateProbes');
+  d.set(u16(0x8ee), 93);                         // start again with a new stack
+  d[0x8ef] = END >> 8;
+  d[0x8f0] = END & 255;
+  if (known !== undefined) {
+    d.set([1, 0, -2, ...u32(known)], sym.Resistors);
+    d[sym.Check + 4] = 1;
+  }
+  c.writeData(0x7a, 0x86);                       // enable the ADC
+  c.adc.channelValues.fill(low / 1000);
+  c.adc.channelValues[1] = high / 1000;
+  const read = () => readings.length ? readings.shift() : left;
+  call(c, 'CheckResistor', {ReadU: read, ReadU_5ms: read, MilliSleep: skip});
+  const check = d.slice(sym.Check, sym.Check + 9), r = sym.Resistors;
+  return {found: check[0], type: check[1], probe: check[6], mV: check[7] | check[8] << 8,
+          resistors: Array.from({length: check[4]}, (_, i) =>
+            [s8(d[r + 7 * i + 2]), d[r + 7 * i + 3] | d[r + 7 * i + 4] << 8])};
+}
+
+test('low resistance is measured, also of a short', () => {
+  const short = lowResistor({});
+  assert.deepEqual(short.resistors, [[-2, 0]]);
+  assert.equal(lowResistor({known: 0}).found, 10);
+  const ohm = lowResistor({high: 158});
+  assert.equal(ohm.resistors.length, 1);
+  const [scale, value] = ohm.resistors[0];
+  // 8 mV at 6.9 mA minus R0
+  assert(scale === -2 && Math.abs(value - 96) < 10, String(value));
+  assert.equal(lowResistor({high: 158, known: 100}).found, 10);
+});
+
+test('a failed discharge is not a low resistance', () => {
+  for (const known of [undefined, 0, 100])
+    assert.deepEqual(lowResistor({left: 765, known}), {
+      found: ERROR, type: DISCHARGE, probe: 0, mV: 765,
+      resistors: known === undefined ? [] : [[-2, known]]}, `known ${known}`);
+});
+
+
 /* self-adjustment */
 
 const CAPZERO = sym.NV + (fw.pairs ? 10 : 6), PRIOR = 43;
