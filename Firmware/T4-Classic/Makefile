@@ -258,23 +258,22 @@ define CHECK_SIZE
 	  }'
 endef
 
-# check that a hex file has data and an end record, otherwise remove it
-define CHECK_HEX
-@grep -q '^:......00' $(1) && grep -q '^:00000001FF' $(1) || \
-	  { echo "Error: $(1) is incomplete, run make again"; rm -f $(1); exit 1; }
-endef
-
 # link firmware
 $(NAME): ${OBJECTS}
 	 ${CC} ${LDFLAGS} ${OBJECTS} ${LIBDIRS} ${LIBS} -o ${NAME}
 	${CHECK_SIZE}
 
+# The hex files are always created again. So they are complete and belong to the
+# same build, even if they were damaged or replaced.
+.PHONY: FORCE
+FORCE:
+
 # create hex file of firmware
-%.hex: ${NAME}
+%.hex: ${NAME} FORCE
 	avr-objcopy -O ihex ${HEX_FLASH_FLAGS} $< $@
 
 # create hex file of EEPROM data
-%.eep: ${NAME}
+%.eep: ${NAME} FORCE
 	avr-objcopy ${HEX_EEPROM_FLAGS} -O ihex $< $@
 
 # create dump of firmware
@@ -326,15 +325,13 @@ endif
 #  program MCU
 #
 
-# The images may be older than the memory limits or come from a failed build.
-# So check them again before starting the programmer.
+# The firmware may be older than the memory limits. So check the size again before
+# starting the programmer.
 
 # program firmware and EEPROM data
 .PHONY: upload
 upload: ${NAME} ${NAME}.hex ${NAME}.eep ${NAME}.lss size
 	${CHECK_SIZE}
-	$(call CHECK_HEX,${NAME}.hex)
-	$(call CHECK_HEX,${NAME}.eep)
 	avrdude -c ${PROGRAMMER} -P ${PORT} -p ${PARTNO} ${OPTIONS} \
 	  -U flash:w:./${NAME}.hex:a -U eeprom:w:./${NAME}.eep:a
 
@@ -342,7 +339,6 @@ upload: ${NAME} ${NAME}.hex ${NAME}.eep ${NAME}.lss size
 .PHONY: prog_fw
 prog_fw: ${NAME} ${NAME}.hex ${NAME}.lss size
 	${CHECK_SIZE}
-	$(call CHECK_HEX,${NAME}.hex)
 	avrdude -c ${PROGRAMMER} -P ${PORT} -p ${PARTNO} ${OPTIONS} \
 	  -U flash:w:./${NAME}.hex:a
 
@@ -350,7 +346,6 @@ prog_fw: ${NAME} ${NAME}.hex ${NAME}.lss size
 .PHONY: prog_ee
 prog_ee: ${NAME} ${NAME}.eep ${NAME}.lss size
 	${CHECK_SIZE}
-	$(call CHECK_HEX,${NAME}.eep)
 	avrdude -c ${PROGRAMMER} -P ${PORT} -p ${PARTNO} ${OPTIONS} \
 	  -U eeprom:w:./${NAME}.eep:a
 

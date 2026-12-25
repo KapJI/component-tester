@@ -250,19 +250,20 @@ for target in upload prog_fw prog_ee; do
   refused $target "an SRAM overflow without a new build" SRAM_SIZE=1600
   refused $target "an EEPROM overflow without a new build" EEPROM_SIZE=700
 done
-# images left by a failed build that are newer than the firmware
+# damaged images that are newer than the firmware have to be created again
 for f in hex eep; do
   target=prog_fw
   [ $f = hex ] || target=prog_ee
   for t in $target upload; do
-    : > ComponentTester.$f
-    refused "$t" "an empty $f file"
-    starts "$t"
-    head -n 5 "$tmp/ComponentTester.$f" > ComponentTester.$f
-    refused "$t" "an incomplete $f file"
-    starts "$t"
+    for damage in '1,$d' '6,$d' 20d; do    # empty, truncated, missing record
+      sed "$damage" "$tmp/ComponentTester.$f" > ComponentTester.$f
+      starts "$t"
+      cmp ComponentTester.$f "$tmp/ComponentTester.$f" ||
+        fail "make $t uses a damaged $f file"
+    done
   done
 done
+echo "Damaged images are created again"
 no_upload "a flash overflow" FLASH_SIZE=30000
 no_upload "an SRAM overflow" SRAM_SIZE=1600
 no_upload "an EEPROM overflow" EEPROM_SIZE=700
