@@ -43,6 +43,16 @@ Back up and verify your EEPROM before erasing the chip. Erasing can clear
 saved calibration, and a read-protected factory image may be impossible to
 recover. The generated EEPROM file contains default settings.
 
+## License
+
+The [T4 Classic firmware](Firmware/T4-Classic/) is licensed under the
+[European Union Public Licence v1.2 (EUPL-1.2)](LICENSE). Other projects
+and archives in this warehouse retain their own licensing terms.
+
+**Modified on 25 December 2026.** This fork of Markus Reschke's ComponentTester
+1.57m adds graphical result screens and an LCD simulator, enables auto-hold
+by default and sets the shutdown timeout to 60 seconds.
+
 ## Upstream resources
 
 This repository is a fork of [Transistortester Warehouse](https://github.com/madires/Transistortester-Warehouse).
