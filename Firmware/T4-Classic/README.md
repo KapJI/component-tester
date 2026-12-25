@@ -23,7 +23,7 @@ avr-size -C --mcu=atmega328p ComponentTester
 shasum -a 256 ComponentTester.hex
 ```
 
-The current image uses 31,986 bytes of flash, leaving 782 bytes free. Its HEX file has SHA-256 `49b4e2dba094cb72a68a0138d00e2c886ea62d4cb9b4762211f7e7e4df8fdb95`, built with Ubuntu's AVR GCC 7.3.0. That compiler also reproduced the first Classic image, which was built with the Arduino one.
+The current image uses 32,032 bytes of flash, leaving 736 bytes free. Its HEX file has SHA-256 `6bc723f091845d189828d1ca2ac415454032ff2fcf9861cc818c90a1fb116155`, built with Ubuntu's AVR GCC 7.3.0. That compiler also reproduced the first Classic image, which was built with the Arduino one.
 
 ## Check
 
@@ -32,7 +32,7 @@ The current image uses 31,986 bytes of flash, leaving 782 bytes free. Its HEX fi
 - Build the default configuration from scratch, and also one with `R_MULTIOFFSET` and `CAP_MULTIOFFSET` and one with `SW_C_VLOSS`. Check that each fits the ATmega328P.
 - Run the simulator examples below and compare the readings.
 - Run the regression tests in [test.cjs](test.cjs). They call the compiled measurement and adjustment functions with simulated ADC and timer inputs.
-- Check that `make upload` doesn't start the programmer if an image is too large or missing.
+- Check that `make upload`, `make prog_fw` and `make prog_ee` don't start the programmer if an image is too large, incomplete or missing, also when retrying.
 - Build the source archive of `make dist` and compare the images.
 
 `./check.sh origin/master` also builds that revision, reports the change in memory use and fails on new compiler warnings.
@@ -60,7 +60,7 @@ The commands below use the default programmer of the [Makefile](Makefile), an AV
    avrdude -c avrispmkII -P usb -B 1.0 -p m328p -U eeprom:w:backup.bin:r
    ```
 
-The EEPROM also holds texts and tables, and enabling or disabling features moves them. The default configuration still has the layout of the first Classic image. If the tester shows "EEPROM mismatch" and turns off, write the `.eep` file of the same build.
+The EEPROM also holds texts and tables, and enabling or disabling features moves them. The default configuration still has the layout of the first Classic image, so its backups stay valid. Builds with other adjustment profiles, such as `R_MULTIOFFSET` or `CAP_MULTIOFFSET`, store a layout identifier. They refuse the EEPROM data of other layouts, and the default build refuses theirs. Data of such builds from before the identifier was added can't be told apart, so write the `.eep` file and run Adjustment again. If the tester shows "EEPROM mismatch" and turns off, write the `.eep` file of the same build.
 
 ## Board and calibration
 
