@@ -65,8 +65,7 @@ function sample(){
  write('Check',30,NPN?1:2,0,0,0,2,0,0,0,NPN?0:1);
  write('Semi',1,0,2,0,0,0,1,0,0,0,0,0,0,...u32(NPN?214:132),...u32(NPN?0:24),-9,...u32(19),-12);
  write('Diodes',NPN?1:2,NPN?2:1,...u16(714),...u16(561),NPN?1:0,NPN?0:1,...u16(695),...u16(566));break;
- // low resistance with a discharge that failed during the measurement
- case 'residual':write('Check',0,0,0,0,1,0);write('Resistors',1,0,-2,...u32(100));failed();drawn="";break;
+ case 'residual':break; // set by CheckProbes
  case "none":write('Check',0,0,0,0,0,0);break;
  default:throw Error("Unknown fixture " + fixtures);
  }
@@ -106,10 +105,13 @@ function screenshot(name){
 let hooks=new Map();
 function entry(name,fn){assert(sym[name],name);hooks.set(sym[name]/2,fn)}
 function skip(value){cpu.pc=RET/2;if(value!==undefined){d[24]=value&255;d[25]=value>>8}}
-for (let f of ['CheckProbes','CheckAlternatives','MeasureCap'])entry(f,()=>skip());
+for (let f of ['CheckProbes','MeasureCap'])entry(f,()=>skip());
 let drawn=null,menu=false; // text written after the result screen is chosen
 const failed=()=>write('Check',1,1,...d.slice(sym.Check+2,sym.Check+6),2,...u16(765)); // probe 3
 entry('DischargeProbes',()=>{if(fixtures==='battery'&&!runs){failed();runs++;drawn=""}skip()});
+// 1 Ohm and a possible PUT (35) are found before discharging fails
+if(fixtures==='residual')entry('CheckProbes',()=>{
+ write('Check',0,0,0,35,1,0);write('Resistors',1,0,-2,...u32(100));failed();drawn="";skip()});
 entry('SemiPinDesignators',()=>{sample();runs++});
 entry('MeasureInductor',()=>{write("Inductor",-6,...u32(330));skip(fixtures=='l'?1:0)});
 entry('GetLeakageCurrent',()=>{d.set([...u32(fixtures=="schottky"?1030:0),-9],sym.Semi+17);skip()});

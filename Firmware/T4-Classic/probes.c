@@ -1020,9 +1020,11 @@ void CheckProbes(uint8_t Probe1, uint8_t Probe2, uint8_t Probe3)
      *  - NPN BJT (common emitter circuit)
      *  - Thyristor and TRIAC
      *  - n-channel MOSFET (high side switching circuit) or IGBT
+     *  Skip this if the check above failed to discharge the probes.
      */
 
-    if (Check.Done == DONE_NONE)        /* not sure yet */
+    if ((Check.Done == DONE_NONE) &&    /* not sure yet */
+        (Check.Found != COMP_ERROR))
     {
       /*
        *  we assume:
@@ -1146,6 +1148,8 @@ void CheckProbes(uint8_t Probe1, uint8_t Probe2, uint8_t Probe3)
 void CheckAlternatives(void)
 {
   uint8_t           Flag = 0;
+
+  if (Check.Found == COMP_ERROR) return;     /* keep any error */
 
   /*
    *  problematic components:

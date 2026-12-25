@@ -1723,7 +1723,8 @@ void MeasureCap(uint8_t Probe1, uint8_t Probe2, uint8_t ID)
    *  - skip any transistor
    */
 
-  if (Check.Found < COMP_DIODE)    /* no semiconductor */
+  /* no semiconductor and no error */
+  if ((Check.Found < COMP_DIODE) && (Check.Found != COMP_ERROR))
   {
     /* low resistance might be a large cap */
     if (Check.Found == COMP_RESISTOR)

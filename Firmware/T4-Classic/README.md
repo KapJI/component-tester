@@ -23,7 +23,7 @@ avr-size -C --mcu=atmega328p ComponentTester
 shasum -a 256 ComponentTester.hex
 ```
 
-The current image uses 32,032 bytes of flash, leaving 736 bytes free. Its HEX file has SHA-256 `288020856797c736a4eabf10a50616e4e0433c0aa33b7aa46c7b070282caa827`, built with Ubuntu's AVR GCC 7.3.0. That compiler also reproduced the first Classic image, which was built with the Arduino one.
+The current image uses 32,048 bytes of flash, leaving 720 bytes free. Its HEX file has SHA-256 `57a4766d28bf1e1e917094d9c58128388a20a3801007f373b105cb5e20c4f389`, built with Ubuntu's AVR GCC 7.3.0. That compiler also reproduced the first Classic image, which was built with the Arduino one.
 
 ## Check
 
