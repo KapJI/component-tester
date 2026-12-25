@@ -289,7 +289,9 @@ dist: clean
 	  ${DIST}/*.h ${DIST}/*.c ${DIST}/*.S ${DIST}/bitmaps/*.h \
 	  ${DIST}/Makefile ${DIST}/README ${DIST}/CHANGES \
 	  ${DIST}/README.de ${DIST}/CHANGES.de ${DIST}/Clones \
-	  ${DIST}/EUPL-v1.2.txt ${DIST}/dep ${DIST}/gcrt1.inc-builder
+	  ${DIST}/EUPL-v1.2.txt ${DIST}/dep ${DIST}/gcrt1.inc-builder \
+	  ${DIST}/T4.inc ${DIST}/README.md ${DIST}/sim.cjs \
+	  ${DIST}/preview.png ${DIST}/preview.png.license
 
 # clean up
 clean:
