@@ -251,6 +251,94 @@ test('a failed discharge is kept after measuring a capacitance', () => {
 });
 
 
+/* RCL monitor */
+
+// Run the monitor until it has shown a number of readings, then press TEST twice.
+// Returns the second and third line, and checks that the probes aren't driven
+// while it waits for the button.
+function monitor(rounds, hooks) {
+  const c = cpu(), d = c.data, shown = [];
+  let grid = [], x = 1, y = 1;
+  d.set(DEFAULTS, sym.NV);
+  const idle = () => assert.deepEqual([d[0x27], d[0x28], d[0x24], d[0x25]], [0, 0, 0, 0]);
+  again(c, 'Monitor_RCL', [], {
+    MilliSleep: skip, ProbePinout: skip,
+    LCD_Clear: () => { grid = []; x = y = 1; },
+    LCD_ClearLine: () => { grid[d[24]] = []; },
+    LCD_CharPos: () => { x = d[24]; y = d[22]; },
+    LCD_Char: () => { (grid[y] ??= [])[x++] = String.fromCharCode(d[24]); },
+    Display_NextLine: () => { x = 1; y++; },
+    TestKey: () => {
+      idle();
+      shown.push([2, 3].map(n => (grid[n] || []).join('')).filter(Boolean).join(' '));
+      return shown.length < rounds ? 0 : 3;
+    }, ...hooks});
+  idle();
+  return shown;
+}
+
+const MONITOR = {skip: !sym.Monitor_RCL && 'needs the RCL monitor'};
+const WARNING = 'Battery? \n: 765mV', OHM = '\x04';
+
+// Voltage in mV with a resistor between the probes 1 and 3. The driven pins
+// have 20 or 22 Ohms.
+function resistorVoltage(d, ohm, probe) {
+  const node = n => {
+    let g = 1e-9, i = 0;
+    for (const [ddr, port, bit, r] of [[0x27, 0x28, n, 0], [0x24, 0x25, 2 * n, 680],
+                                       [0x24, 0x25, 2 * n + 1, 470000]])
+      if (d[ddr] >> bit & 1) {
+        const high = d[port] >> bit & 1, s = 1 / (r + (high ? 22 : 20));
+        g += s;
+        i += high ? 5000 * s : 0;
+      }
+    return [g, i];
+  };
+  const [g, i] = node(probe);
+  if (probe === 1) return Math.floor(i / g);
+  const [h, k] = node(2 - probe), s = 1 / ohm;
+  return Math.floor((i * (h + s) + k * s) / ((g + s) * (h + s) - s * s));
+}
+
+test('RCL monitor: the probes are not driven after measuring a resistor', MONITOR, () => {
+  const read = d => resistorVoltage(d, 9920, d[24] & 15);
+  const shown = monitor(3, {ReadU: read, ReadU_5ms: read, ReadU_20ms: read});
+  assert.equal(shown.length, 3);
+  for (const s of shown) {
+    assert(s.endsWith(OHM), s);
+    const ohm = parseFloat(s) * (s.includes('k') ? 1000 : 1);
+    assert(Math.abs(ohm - 9920) < 200, s);
+  }
+});
+
+test('RCL monitor: nothing is measured before the probes are discharged', MONITOR, () => {
+  let discharged = 0, measured = 0;
+  const shown = monitor(3, {
+    DischargeProbes: d => { if (++discharged < 3) undischarged(d); },
+    CheckResistor: () => { assert.equal(discharged, 3); measured++; },
+    LargeCap: () => { assert(discharged >= 3); return 1; }});
+  assert.deepEqual([shown, measured], [[WARNING, WARNING, '-'], 1]);
+});
+
+// A capacitor of 470 nF. Discharging fails before or after measuring the ESR.
+for (const when of ['before', 'after'])
+  test(`RCL monitor: a failed discharge ${when} measuring the ESR is shown`, MONITOR, () => {
+    let round = 0;
+    const shown = monitor(3, {
+      DischargeProbes: skip, CheckResistor: skip,
+      MeasureCap: d => {
+        d.set([2, 0, -9, ...u32(470), ...u32(470)], sym.Caps);
+        d[sym.Check] = COMP.CAPACITOR;
+      },
+      MeasureESR: d => {
+        if (++round !== 2) return 37;
+        undischarged(d);
+        return when === 'before' ? 65535 : 37;
+      }});
+    assert.deepEqual(shown, ['470nF 0.37' + OHM, WARNING, '470nF 0.37' + OHM]);
+  });
+
+
 /* self-adjustment */
 
 const CAPZERO = sym.NV + (fw.pairs ? 10 : 6), PRIOR = 43;
