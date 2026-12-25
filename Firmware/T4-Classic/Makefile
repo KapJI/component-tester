@@ -208,7 +208,7 @@ $(NAME): ${OBJECTS}
 
 # create hex file of EEPROM data
 %.eep: ${NAME}
-	-avr-objcopy ${HEX_EEPROM_FLAGS} -O ihex $< $@ || exit 0
+	avr-objcopy ${HEX_EEPROM_FLAGS} -O ihex $< $@
 
 # create dump of firmware
 %.lss: ${NAME}
