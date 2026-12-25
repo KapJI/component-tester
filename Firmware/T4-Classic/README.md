@@ -25,6 +25,10 @@ shasum -a 256 ComponentTester.hex
 
 The first verified Classic image used 32,540 bytes of flash, leaving 228 bytes free. Its HEX file has SHA-256 `98f782271ffa58784390cf2d5121d01c4c272abfcfd54e13a1c6601d62ffbec6`.
 
+## Check
+
+`./check.sh` builds the default configuration from scratch in a temporary folder, checks that it fits the ATmega328P and runs all simulator examples below. It needs the compiler, Node.js and npm. GitHub Actions runs the same script on every pull request and on `master`.
+
 ## Board and calibration
 
 The LCD uses PD0 for reset, PD1 for command/data, PD2 for clock, PD3 for serial data and PD5 for chip select. The board uses contrast 11, no flips and zero column offset.
