@@ -9,7 +9,7 @@
 //   node test.cjs BUILD_DIR [OTHER_BUILD_DIR]
 //
 // The other build has a different EEPROM layout and is used for checking that
-// its adjustment profiles are refused.
+// its EEPROM data and adjustment profiles are refused.
 
 const fs = require('fs'), path = require('path'), a = require('avr8js');
 const test = require('node:test'), assert = require('node:assert/strict');
@@ -319,6 +319,28 @@ for (const id of IDS) {
         }
   });
 }
+
+// Plausibility checks can't detect all values from another layout. Without a layout
+// identifier the default build accepted this per-pair profile as its profile 2.
+test('an EEPROM with another layout is detected',
+     {skip: !other && 'needs a second build'}, () => {
+  const p = profile(other, [65, 30, 35], [38, 42, 46]);
+  assert.notEqual(call(cpu(eeprom(other, 2, p)), 'EEPROM_Mismatch'), 0);
+  assert.equal(loadProfile(eeprom(other, 2, p), 2).warned, true);
+});
+
+test('only other layouts than the default one have an identifier', () => {
+  assert.equal('NV_Layout' in sym, fw.pairs);
+  if (!fw.pairs) return;
+  // also refuses per-pair data without an identifier and with another one
+  const legacy = fw.eeprom.filter((_, i) => i !== sym.NV_Layout);
+  assert.notEqual(call(cpu(legacy), 'EEPROM_Mismatch'), 0);
+  for (const id of [0, 1, 2, 4, 7, 255]) {
+    const e = Uint8Array.from(fw.eeprom);
+    e[sym.NV_Layout] = id;
+    assert.notEqual(call(cpu(e), 'EEPROM_Mismatch'), 0, `identifier ${id}`);
+  }
+});
 
 test('an erased or shifted EEPROM is detected', () => {
   const shifted = new Uint8Array(1024).fill(255);

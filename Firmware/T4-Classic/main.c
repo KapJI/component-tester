@@ -2491,6 +2491,11 @@ uint8_t EEPROM_Mismatch(void)
   static const char   Text[] PROGMEM = "Component Tester";
   uint8_t             n;                /* counter */
 
+  #if EEPROM_LAYOUT > 0
+  /* other adjustment profiles than the default ones */
+  if (eeprom_read_byte(&NV_Layout) != EEPROM_LAYOUT) return 1;
+  #endif
+
   for (n = 0; n < sizeof(Text); n++)
   {
     if (eeprom_read_byte(&Tester_str[n]) != pgm_read_byte(&Text[n])) return 1;
@@ -2799,6 +2804,7 @@ int main(void)
    *    on the enabled features.
    *  - Tester_str is located behind them. So it's only at the expected
    *    address if the EEPROM image belongs to this firmware.
+   *  - Builds with other adjustment profiles also have a layout identifier.
    *  - The message has to be in RAM/Flash.
    */
 

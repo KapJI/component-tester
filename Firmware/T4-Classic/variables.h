@@ -155,6 +155,45 @@
   #include "var_spanish.h"
 
 
+  /*
+   *  EEPROM layout
+   *  - Identifies builds with other adjustment profiles than the default ones.
+   *    Default builds have no identifier, so that existing backups stay valid.
+   *  - The identifier also moves Tester_str. So default builds and backups of
+   *    default builds don't match other layouts and vice versa.
+   */
+
+  #ifdef R_MULTIOFFSET
+    #define LAYOUT_R          1
+  #else
+    #define LAYOUT_R          0
+  #endif
+
+  #ifdef CAP_MULTIOFFSET
+    #define LAYOUT_CAP        2
+  #else
+    #define LAYOUT_CAP        0
+  #endif
+
+  #ifdef UI_THREE_PROFILES
+    #define LAYOUT_PROFILES   4
+  #else
+    #define LAYOUT_PROFILES   0
+  #endif
+
+  #ifdef HW_TOUCH
+    #define LAYOUT_TOUCH      8
+  #else
+    #define LAYOUT_TOUCH      0
+  #endif
+
+  #define EEPROM_LAYOUT       (LAYOUT_R + LAYOUT_CAP + LAYOUT_PROFILES + LAYOUT_TOUCH)
+
+  #if defined (DATA_EEPROM) && defined (UI_ENGLISH) && (EEPROM_LAYOUT > 0)
+    const uint8_t   NV_Layout EEMEM = EEPROM_LAYOUT;
+  #endif
+
+
   /* firmware */
   const unsigned char Version_str[] MEM_TYPE = "v1.57m";
 
