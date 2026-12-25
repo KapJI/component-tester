@@ -23,7 +23,7 @@ avr-size -C --mcu=atmega328p ComponentTester
 shasum -a 256 ComponentTester.hex
 ```
 
-The current image uses 32,032 bytes of flash, leaving 736 bytes free. Its HEX file has SHA-256 `6bc723f091845d189828d1ca2ac415454032ff2fcf9861cc818c90a1fb116155`, built with Ubuntu's AVR GCC 7.3.0. That compiler also reproduced the first Classic image, which was built with the Arduino one.
+The current image uses 32,020 bytes of flash, leaving 748 bytes free. Its HEX file has SHA-256 `2f66ae14ce14c7f2ebf47b6fe248d61705bbbb7140b173f2da064e5d6f3440b7`, built with Ubuntu's AVR GCC 7.3.0. That compiler also reproduced the first Classic image, which was built with the Arduino one.
 
 ## Check
 
@@ -32,7 +32,7 @@ The current image uses 32,032 bytes of flash, leaving 736 bytes free. Its HEX fi
 - Build the default configuration from scratch, and also one with `R_MULTIOFFSET` and `CAP_MULTIOFFSET` and one with `SW_C_VLOSS`. Check that each fits the ATmega328P.
 - Run the simulator examples below and compare the readings.
 - Run the regression tests in [test.cjs](test.cjs). They call the compiled measurement and adjustment functions with simulated ADC and timer inputs.
-- Check that `make upload`, `make prog_fw` and `make prog_ee` don't start the programmer if an image is too large, incomplete or missing, also when retrying.
+- Check that `make upload`, `make prog_fw` and `make prog_ee` don't start the programmer if an image is too large or missing, also when retrying, and that they replace damaged images.
 - Build the source archive of `make dist` and compare the images.
 
 `./check.sh origin/master` also builds that revision, reports the change in memory use and fails on new compiler warnings.
