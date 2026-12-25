@@ -215,16 +215,16 @@ void T4_Finish(void)
   capturing = 0;
   uint8_t type = Check.Found;
   const char *title;
-  if (type != COMP_BJT && lines[4][0]) {
-    /* The diagrams have room for three lines of values. */
-    plain();
-    return;
-  }
   if (type == COMP_ERROR) {
     /* Keep what was measured before the discharge failed. */
     plain();
     Display_NextLine();
     Show_Error();
+    return;
+  }
+  if (type != COMP_BJT && lines[4][0]) {
+    /* The diagrams have room for three lines of values. */
+    plain();
     return;
   }
   if (type == COMP_BJT) {
