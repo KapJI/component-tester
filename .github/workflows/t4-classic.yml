@@ -30,6 +30,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2 # the base to compare with
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: Firmware/T4-Classic/.node-version
+          package-manager-cache: false
 
       - name: Install Arduino AVR GCC
         run: |
@@ -40,5 +46,14 @@ jobs:
           tar -xjf "$TOOLCHAIN" -C toolchain --strip-components=1
           echo "$RUNNER_TEMP/toolchain/bin" >> "$GITHUB_PATH"
 
+      # HEAD^1 is the base of the pull request or the previous master
       - name: Build and test
-        run: Firmware/T4-Classic/check.sh
+        run: Firmware/T4-Classic/check.sh HEAD^1
+
+      - name: Save changed screens
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: failed-screens
+          path: Firmware/T4-Classic/failed-screens
+          if-no-files-found: ignore

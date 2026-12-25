@@ -4,7 +4,14 @@
 
 # Build the default configuration from scratch, check that it fits the
 # ATmega328P and run the LCD simulator. Needs AVR GCC, Node.js and npm on PATH.
-# Works on a temporary copy and never starts a programmer.
+# Works on temporary copies and never starts a programmer.
+#
+#   ./check.sh [BASE]
+#
+# BASE is a git revision, such as origin/master. It's built the same way to
+# report memory changes and to fail on new compiler warnings.
+#
+# Screens that differ from the expected ones are saved in failed-screens.
 
 set -eu
 
@@ -13,7 +20,9 @@ SRAM_SIZE=2048
 EEPROM_SIZE=1024
 STACK_SIZE=384    # SRAM reserved for the stack
 
+base=${1:-}
 src=$(cd "$(dirname "$0")" && pwd)
+screens=$src/failed-screens
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 trap 'exit 1' HUP INT TERM
@@ -23,50 +32,154 @@ fail() {
   exit 1
 }
 
-echo "== Build"
-mkdir "$tmp/build"
-(cd "$src" && tar -cf - --exclude ./node_modules --exclude ./dep .) |
-  (cd "$tmp/build" && tar -xf -)
-cd "$tmp/build"
-make clean > /dev/null
-make ComponentTester.hex ComponentTester.eep > build.log 2>&1 || {
-  cat build.log
-  fail "build failed"
+# Build the sources in the current folder with some options of config.h enabled.
+# usage: compile [OPTION...]
+compile() {
+  make clean > /dev/null
+  for option in "$@"; do
+    LC_ALL=C sed "s@^//\(#define $option\)@\1@" config.h > config.new
+    mv config.new config.h
+    LC_ALL=C grep -q "^#define $option" config.h || {
+      echo "no option $option" > build.log
+      return 1
+    }
+  done
+  make ComponentTester.hex ComponentTester.eep > build.log 2>&1 || return 1
+  for f in ComponentTester ComponentTester.hex ComponentTester.eep; do
+    [ -s "$f" ] || {
+      echo "$f is missing" >> build.log
+      return 1
+    }
+  done
+  # without folders and line numbers
+  LC_ALL=C grep -i 'warning:' build.log |
+    LC_ALL=C sed -e 's@^[^: ]*/@@' -e 's@:[0-9][0-9:]*:@:@' |
+    LC_ALL=C sort > warnings || true
+  avr-size -A ComponentTester | awk '
+    $1 == ".text" || $1 == ".data" { f += $2 }
+    $1 == ".data" || $1 == ".bss" || $1 == ".noinit" { s += $2 }
+    $1 == ".eeprom" { e += $2 }
+    END { print f + 0, s + 0, e + 0 }' > sizes
 }
-grep 'warning:' build.log || true
-for f in ComponentTester ComponentTester.hex ComponentTester.eep; do
-  [ -s "$f" ] || fail "$f is missing"
-done
+
+# Build a copy, check the size and compare it with the base. The images are
+# left in the folder in the formats used by the simulator.
+# usage: build NAME [OPTION...]
+build() {
+  name=$1
+  shift
+  echo "== Build: $name"
+  mkdir "$tmp/$name"
+  (cd "$src" && tar -cf - --exclude ./node_modules --exclude ./dep .) |
+    (cd "$tmp/$name" && tar -xf -)
+  cd "$tmp/$name"
+  compile "$@" || {
+    cat build.log
+    fail "build failed"
+  }
+  LC_ALL=C grep -i 'warning:' build.log || true
+
+  old=/dev/null
+  if [ -n "$base" ]; then
+    mkdir "$tmp/$name-base"
+    git -C "$src" archive "$base" . > "$tmp/base.tar" || fail "no revision $base"
+    tar -xf "$tmp/base.tar" -C "$tmp/$name-base"
+    if (cd "$tmp/$name-base" && compile "$@"); then
+      old=$tmp/$name-base/sizes
+    else
+      echo "The base doesn't build in this configuration."
+    fi
+  fi
+  report "$name" "$old" | tee "$tmp/report"
+  if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+    cat "$tmp/report" >> "$GITHUB_STEP_SUMMARY"
+  fi
+
+  read -r flash sram eeprom < sizes
+  [ "$flash" -gt 0 ] && [ "$eeprom" -gt 0 ] || fail "no size information"
+  [ "$flash" -le $FLASH_SIZE ] && [ "$eeprom" -le $EEPROM_SIZE ] &&
+    [ $((sram + STACK_SIZE)) -le $SRAM_SIZE ] || fail "the image does not fit"
+
+  if [ "$old" != /dev/null ]; then
+    LC_ALL=C comm -13 "$tmp/$name-base/warnings" warnings > new-warnings
+    [ ! -s new-warnings ] || {
+      cat new-warnings
+      fail "new compiler warnings"
+    }
+  fi
+
+  avr-objcopy -Iihex -Obinary ComponentTester.hex flash.bin
+  avr-objcopy -Iihex -Obinary ComponentTester.eep eeprom.bin
+  avr-nm -n ComponentTester > symbols
+  avr-objdump -d ComponentTester > dis
+}
+
+# Print a Markdown table with the used memory.
+# usage: report NAME BASE_SIZES
+report() {
+  awk -v name="$1" -v limits="$FLASH_SIZE $((SRAM_SIZE - STACK_SIZE)) $EEPROM_SIZE" '
+    FILENAME != "sizes" { split($0, old) }
+    FILENAME == "sizes" { split($0, new) }
+    END {
+      split("Flash,Static SRAM,EEPROM", label, ",")
+      split(limits, limit)
+      printf "\n**Memory: %s**\n\n", name
+      print "| Bytes | Used | Change | Free |"
+      print "| --- | ---: | ---: | ---: |"
+      for (i = 1; i <= 3; i++)
+        printf "| %s | %d | %s | %d |\n", label[i], new[i],
+          (1 in old) ? sprintf(new[i] == old[i] ? "%d" : "%+d", new[i] - old[i]) : "no base",
+          limit[i] - new[i]
+      print "\nThe stack reserve is not counted as free SRAM.\n"
+    }' "$2" sizes
+}
+
+hashes() {
+  if command -v sha256sum > /dev/null; then
+    sha256sum ComponentTester.hex ComponentTester.eep
+  else
+    shasum -a 256 ComponentTester.hex ComponentTester.eep
+  fi
+}
+
+# Run all fixtures before failing, so that all changed screens are saved.
+# usage: fixtures BUILD FIXTURE...
+fixtures() {
+  name=$1
+  shift
+  echo "== Simulator: $name"
+  cd "$tmp/$name"
+  failed=
+  for f in "$@"; do
+    rm -f "$f.pgm"
+    node sim.cjs "$f" || {
+      failed="$failed $f"
+      if [ -s "$f.pgm" ]; then
+        mkdir -p "$screens"
+        cp "$f.pgm" "$screens/$name-$f.pgm"
+        echo "Saved $screens/$name-$f.pgm"
+      fi
+    }
+  done
+  [ -z "$failed" ] || fail "simulator: $name:$failed"
+}
+
+rm -f "$screens"/*.pgm
 avr-gcc --version | head -n 1
-if command -v sha256sum > /dev/null; then
-  sha256sum ComponentTester.hex ComponentTester.eep
-else
-  shasum -a 256 ComponentTester.hex ComponentTester.eep
-fi
+node=$(node --version)
+echo "Node.js $node"
+wanted=$(cat "$src/.node-version")
+case $node in
+  "v$wanted".*) ;;
+  *) echo "Warning: GitHub Actions uses Node.js $wanted" ;;
+esac
 
-echo "== Size"
-avr-size -A ComponentTester | awk \
-  -v flash=$FLASH_SIZE -v sram=$SRAM_SIZE \
-  -v eeprom=$EEPROM_SIZE -v stack=$STACK_SIZE '
-  $1 == ".text" || $1 == ".data" { f += $2 }
-  $1 == ".data" || $1 == ".bss" || $1 == ".noinit" { s += $2 }
-  $1 == ".eeprom" { e += $2 }
-  END {
-    printf "Flash:  %5d of %5d bytes\n", f, flash
-    printf "SRAM:   %5d of %5d bytes, %d reserved for the stack\n", s, sram, stack
-    printf "EEPROM: %5d of %5d bytes\n", e, eeprom
-    exit !(f > 0 && e > 0 && f <= flash && s + stack <= sram && e <= eeprom)
-  }' || fail "the image does not fit"
+build default
+hashes
+(cd "$tmp" && npm install --ignore-scripts --no-save --no-audit --no-fund \
+  --prefix "$tmp" avr8js@0.21.1)
 
-echo "== Simulator"
-npm install --ignore-scripts --no-save --no-audit --no-fund avr8js@0.21.1
-avr-objcopy -Iihex -Obinary ComponentTester.hex flash.bin
-avr-objcopy -Iihex -Obinary ComponentTester.eep eeprom.bin
-avr-nm -n ComponentTester > symbols
-avr-objdump -d ComponentTester > dis
-for f in r r13 r23 cap leak diode schottky reverse npn pnp dual l none; do
-  node sim.cjs "$f" || fail "simulator: $f"
-done
+fixtures default r r13 r23 cap leak diode schottky reverse npn pnp dual l none
 for mode in tap continuous timeout; do
   node sim.cjs r "$mode" || fail "simulator: $mode"
 done
