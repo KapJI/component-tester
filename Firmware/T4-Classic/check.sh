@@ -228,7 +228,7 @@ build loss SW_C_VLOSS
   --prefix "$tmp" avr8js@0.21.1)
 
 fixtures default r r13 r23 cap leak loss diode schottky reverse npn pnp dual \
-  l none discharge battery
+  l none discharge battery residual
 for mode in tap menu continuous timeout erased; do
   node sim.cjs r "$mode" || fail "simulator: $mode"
 done

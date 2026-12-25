@@ -23,7 +23,7 @@ avr-size -C --mcu=atmega328p ComponentTester
 shasum -a 256 ComponentTester.hex
 ```
 
-The current image uses 32,020 bytes of flash, leaving 748 bytes free. Its HEX file has SHA-256 `2f66ae14ce14c7f2ebf47b6fe248d61705bbbb7140b173f2da064e5d6f3440b7`, built with Ubuntu's AVR GCC 7.3.0. That compiler also reproduced the first Classic image, which was built with the Arduino one.
+The current image uses 32,066 bytes of flash, leaving 702 bytes free. Its HEX file has SHA-256 `ae24a1441d7db28e62fc64a5fe488272770041df78c45a3990ea6bc92b9b8670`, built with Ubuntu's AVR GCC 7.3.0. That compiler also reproduced the first Classic image, which was built with the Arduino one.
 
 ## Check
 
@@ -78,7 +78,7 @@ avr-objcopy -Iihex -Obinary ComponentTester.hex flash.bin
 avr-objcopy -Iihex -Obinary ComponentTester.eep eeprom.bin
 avr-nm -n ComponentTester > symbols
 avr-objdump -d ComponentTester > dis
-for f in r r13 r23 cap leak loss diode schottky reverse npn pnp dual l none discharge battery
+for f in r r13 r23 cap leak loss diode schottky reverse npn pnp dual l none discharge battery residual
 do
   node sim.cjs "$f"
 done
@@ -89,4 +89,4 @@ node sim.cjs r timeout
 node sim.cjs r erased
 ```
 
-The `discharge` and `battery` examples fail to discharge the probes after and before measuring, `menu` presses TEST twice, and `erased` starts with an empty EEPROM. Each example produces a 128 × 64 PGM file. The preview enlarges those pixels and approximates the green backlight. The timeout check counts 12,000 five-millisecond waits and checks that PD6 goes low. The 60.36-second estimate includes 16,384 oscillator startup cycles per wake that the simulator omits. Check timing, calibration and accuracy on the physical board after installation.
+The `battery`, `residual` and `discharge` examples fail to discharge the probes before, during and after measuring, `menu` presses TEST twice, and `erased` starts with an empty EEPROM. Each example produces a 128 × 64 PGM file. The preview enlarges those pixels and approximates the green backlight. The timeout check counts 12,000 five-millisecond waits and checks that PD6 goes low. The 60.36-second estimate includes 16,384 oscillator startup cycles per wake that the simulator omits. Check timing, calibration and accuracy on the physical board after installation.

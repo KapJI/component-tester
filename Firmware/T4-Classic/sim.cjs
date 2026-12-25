@@ -41,7 +41,7 @@ const EXPECTED={
  cap:CAPS,leak:[...CAPS,"I_l 11nA"],
  loss:[...CAPS,"I_l 11nA",...LOSS?["V_l 1.2%"]:[]],
  discharge:[...CAPS.slice(0,2),"I_l 11nA",...LOSS?["V_l 1.2%"]:[]],
- battery:[],none:[],
+ battery:[],residual:[],none:[],
  diode:[P2+AK+P1,"Vf 668mV ","C 7pF"],reverse:[P1+AK+P3,"Vf 668mV ","C 7pF"],
  schottky:[P2+AK+P1,"Vf 302mV (140)","I_R 1030nA","C 7pF"],
  dual:[P1+KA+P2+KA+P1,"Vf 3390mV ","788mV"],
@@ -65,6 +65,7 @@ function sample(){
  write('Check',30,NPN?1:2,0,0,0,2,0,0,0,NPN?0:1);
  write('Semi',1,0,2,0,0,0,1,0,0,0,0,0,0,...u32(NPN?214:132),...u32(NPN?0:24),-9,...u32(19),-12);
  write('Diodes',NPN?1:2,NPN?2:1,...u16(714),...u16(561),NPN?1:0,NPN?0:1,...u16(695),...u16(566));break;
+ case 'residual':break; // set by CheckProbes
  case "none":write('Check',0,0,0,0,0,0);break;
  default:throw Error("Unknown fixture " + fixtures);
  }
@@ -87,6 +88,7 @@ const SCREENS={
  // with a failed discharge
  discharge:"46e4c782501c64b0561eec5db6e15ffa4b93137a4a37c757c1ed467bd5ad96e5",
  battery:"45ebb34770a8f1f8f6bdb7ab0bc169d86efbbca7867b3771e42a627e5d3c3c2d",
+ residual:"45ebb34770a8f1f8f6bdb7ab0bc169d86efbbca7867b3771e42a627e5d3c3c2d",
  // a fourth value is only shown with SW_C_VLOSS
  loss:"eaac9d6db4ffef871177ad147a449b3e4343751d33f020fc9d9b45045ede90c5",
  "loss-vloss":"95dbbd16718e5184bf9cffdd56897eccc2c5ca91fdf6800f0896bb8b13d97343",
@@ -103,10 +105,13 @@ function screenshot(name){
 let hooks=new Map();
 function entry(name,fn){assert(sym[name],name);hooks.set(sym[name]/2,fn)}
 function skip(value){cpu.pc=RET/2;if(value!==undefined){d[24]=value&255;d[25]=value>>8}}
-for (let f of ['CheckProbes','CheckAlternatives','MeasureCap'])entry(f,()=>skip());
+for (let f of ['CheckProbes','MeasureCap'])entry(f,()=>skip());
 let drawn=null,menu=false; // text written after the result screen is chosen
 const failed=()=>write('Check',1,1,...d.slice(sym.Check+2,sym.Check+6),2,...u16(765)); // probe 3
 entry('DischargeProbes',()=>{if(fixtures==='battery'&&!runs){failed();runs++;drawn=""}skip()});
+// 1 Ohm and a possible PUT (35) are found before discharging fails
+if(fixtures==='residual')entry('CheckProbes',()=>{
+ write('Check',0,0,0,35,1,0);write('Resistors',1,0,-2,...u32(100));failed();drawn="";skip()});
 entry('SemiPinDesignators',()=>{sample();runs++});
 entry('MeasureInductor',()=>{write("Inductor",-6,...u32(330));skip(fixtures=='l'?1:0)});
 entry('GetLeakageCurrent',()=>{d.set([...u32(fixtures=="schottky"?1030:0),-9],sym.Semi+17);skip()});
@@ -119,7 +124,7 @@ entry('TestKey',()=>{
  if(!runs)return;
  if(!start){start=cpu.cycles;const hash=screenshot(fixtures);
  // more lines than fit on a card, and errors, are shown as text
- const text=fixtures==="discharge"||fixtures==="battery"||fixtures==="loss"&&LOSS;
+ const text=["discharge","battery","residual"].includes(fixtures)||fixtures==="loss"&&LOSS;
  assert.equal(d[sym.cardShown],text?0:1);
  assert.equal(d[sym.Cfg]&1,mode==="continuous"?0:1);
  if(!text)assert.ok(display[0]===255&&display[127]===255);

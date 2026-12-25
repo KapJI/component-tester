@@ -109,6 +109,147 @@ for (const [name, [id, first, last, end]] of Object.entries(TABLES))
   });
 
 
+/* low resistance */
+
+// Measure a resistor below 10 Ohms between two probes. The probes are at "low"
+// and "high" mV while it's measured and "left" mV remain after discharging.
+// "known" is the result of the opposite direction in 0.01 Ohms.
+function lowResistor({left = 0, low = 150, high = 150, known}) {
+  const c = cpu(), d = c.data, readings = [140, 147, 0, 0, 4850, 4843];
+  d.set([200, 0, 220, 0, 20, 0], sym.NV);        // R0 is 0.20 Ohms
+  if (fw.pairs) d.set([20, 0, 20, 0], sym.NV + 6);
+  d[24] = 1;                                     // probe IDs
+  d[22] = 0;
+  d[20] = 2;
+  call(c, 'UpdateProbes');
+  d.set(u16(0x8ee), 93);                         // start again with a new stack
+  d[0x8ef] = END >> 8;
+  d[0x8f0] = END & 255;
+  if (known !== undefined) {
+    d.set([1, 0, -2, ...u32(known)], sym.Resistors);
+    d[sym.Check + 4] = 1;
+  }
+  c.writeData(0x7a, 0x86);                       // enable the ADC
+  c.adc.channelValues.fill(low / 1000);
+  c.adc.channelValues[1] = high / 1000;
+  const read = () => readings.length ? readings.shift() : left;
+  call(c, 'CheckResistor', {ReadU: read, ReadU_5ms: read, MilliSleep: skip});
+  const check = d.slice(sym.Check, sym.Check + 9), r = sym.Resistors;
+  return {found: check[0], type: check[1], probe: check[6], mV: check[7] | check[8] << 8,
+          resistors: Array.from({length: check[4]}, (_, i) =>
+            [s8(d[r + 7 * i + 2]), d[r + 7 * i + 3] | d[r + 7 * i + 4] << 8])};
+}
+
+test('low resistance is measured, also of a short', () => {
+  const short = lowResistor({});
+  assert.deepEqual(short.resistors, [[-2, 0]]);
+  assert.equal(lowResistor({known: 0}).found, 10);
+  const ohm = lowResistor({high: 158});
+  assert.equal(ohm.resistors.length, 1);
+  const [scale, value] = ohm.resistors[0];
+  // 8 mV at 6.9 mA minus R0
+  assert(scale === -2 && Math.abs(value - 96) < 10, String(value));
+  assert.equal(lowResistor({high: 158, known: 100}).found, 10);
+});
+
+test('a failed discharge is not a low resistance', () => {
+  for (const known of [undefined, 0, 100])
+    assert.deepEqual(lowResistor({left: 765, known}), {
+      found: ERROR, type: DISCHARGE, probe: 0, mV: 765,
+      resistors: known === undefined ? [] : [[-2, known]]}, `known ${known}`);
+});
+
+
+/* failed discharge while probing */
+
+const COMP = {CAPACITOR: 11, PUT: 35};
+const found = ({data: d}) => [d[sym.Check], d[sym.Check + 1], d[sym.Check + 6],
+                              d[sym.Check + 7] | d[sym.Check + 8] << 8];
+
+// Start another call after the last one has returned.
+function again(c, name, args, hooks) {
+  c.data.set(u16(0x8ee), 93);
+  c.data[0x8ef] = END >> 8;
+  c.data[0x8f0] = END & 255;
+  args.forEach((v, i) => { c.data[24 - 2 * i] = v; });
+  call(c, name, hooks);
+}
+
+// Check the probes 1, 2 and 3 with readings in mV, then the other combinations.
+// "rest" is used for more readings than expected.
+const OTHERS = [[1, 0, 2], [0, 2, 1], [2, 0, 1], [1, 2, 0], [2, 1, 0]];
+function probing(readings, hooks, others = OTHERS, rest = 0) {
+  const c = cpu(), read = () => readings.length ? readings.shift() : rest;
+  const all = {ReadU: read, ReadU_5ms: read, MilliSleep: skip, CheckDepletionModeFET: skip,
+               ...hooks};
+  again(c, 'CheckProbes', [0, 1, 2], all);
+  const first = found(c), alternative = c.data[sym.Check + 3];
+  for (const ids of others)
+    again(c, 'CheckProbes', ids, all);
+  again(c, 'CheckAlternatives', [], all);
+  return {first, alternative, last: found(c)};
+}
+
+// Fail to discharge probe 3 with 765 mV left.
+const undischarged = d => {
+  d.set([ERROR, DISCHARGE], sym.Check);
+  d.set([2, ...u16(765)], sym.Check + 6);
+};
+const FAILED = [ERROR, DISCHARGE, 2, 765];
+
+test('a failed discharge is kept after a possible PUT', () => {
+  // conducting until the gate is pulled up
+  const put = [4000, 4000, 4000, 4000, 4900, 4000, 4800, 0];
+  const r = probing([...put], {DischargeProbes: undischarged});
+  assert.deepEqual(r, {first: FAILED, alternative: COMP.PUT, last: FAILED});
+  // the PUT is still found without a failure
+  assert.equal(probing([...put], {CheckDiode: skip, CheckResistor: skip}, []).last[0], COMP.PUT);
+});
+
+test('a failed discharge is kept after a possible PNP transistor', () => {
+  // 1000 mV would look like an NPN transistor in the next check. Discharging
+  // fails only once, otherwise measuring that one sets the error again.
+  let caps = 0, ujt = 0;
+  const pnp = [100, 100, 4000, 3000, 2000], hooks = {
+    MeasureCap: d => { if (!caps++) undischarged(d); }, Get_hFE_C: () => 0, GetLeakageCurrent: skip,
+    CheckThyristorTriac: () => 0};
+  let r = probing([...pnp], {...hooks, CheckUJT: () => { ujt++; }}, OTHERS, 1000);
+  assert.deepEqual([r.first, r.last, caps, ujt], [FAILED, FAILED, 1, 0]);
+
+  // The UJT check could measure a low resistance and fail with 1000 mV left.
+  caps = 0;
+  r = probing([...pnp, 140, 147, 0, 0, 4850, 4843], hooks, OTHERS, 1000);
+  assert.deepEqual([r.first, r.last], [FAILED, FAILED]);
+});
+
+test('only the first failed discharge is reported', () => {
+  const c = cpu();
+  let mV = 765;
+  const hooks = {ReadU: () => mV, MilliSleep: skip};
+  again(c, 'DischargeProbes', [], hooks);
+  const first = found(c);
+  assert.deepEqual([first[0], first[1], first[3]], [ERROR, DISCHARGE, 765]);
+  mV = 1000;
+  again(c, 'DischargeProbes', [], hooks);
+  assert.deepEqual(found(c), first);
+});
+
+test('a failed discharge is kept after measuring a capacitance', () => {
+  for (const fails of [true, false]) {
+    const c = cpu();
+    again(c, 'MeasureCap', [2, 0, 0], {
+      DischargeProbes: skip, LargeCap: () => 2,
+      SmallCap: d => {
+        d.set([1, 0, -9, ...u32(470), ...u32(470)], d[24] | d[25] << 8);
+        if (fails) undischarged(d);
+        return 0;
+      }});
+    if (fails) assert.deepEqual(found(c), FAILED);
+    else assert.equal(found(c)[0], COMP.CAPACITOR);
+  }
+});
+
+
 /* self-adjustment */
 
 const CAPZERO = sym.NV + (fw.pairs ? 10 : 6), PRIOR = 43;

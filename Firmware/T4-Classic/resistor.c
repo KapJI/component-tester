@@ -507,6 +507,7 @@ void CheckResistor(void)
           {
             /* run low resistance measurement (in 0.01 Ohms) */
             Value2 = (uint32_t)SmallResistor(1);
+            if (Check.Found == COMP_ERROR) return;     /* skip on error */
 
             /* check for valid result */
             Value1 = Value * 2;         /* allow 100% tolerance */
