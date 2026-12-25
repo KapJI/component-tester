@@ -115,17 +115,19 @@ const CAPZERO = sym.NV + (fw.pairs ? 10 : 6), PRIOR = 43;
 const PRIOR_R = fw.pairs ? [77, 0, 77, 0, 77, 0] : [77, 0];
 const zeros = d => [...d.slice(CAPZERO, CAPZERO + (fw.pairs ? 3 : 1))];
 
+const PRIOR_NV = [201, 0, 221, 0, ...PRIOR_R, ...Array(fw.pairs ? 3 : 1).fill(PRIOR), 2, -3 & 255, 11, 99];
+
 // Run an adjustment with a prior C0 of 43 pF and R0 of 0.77 Ohms.
-// fail: [capacitance sample, 'before' or 'after'], failR: resistance sample
-function adjust({check = [0], diodes = [], fail = [], failR}) {
+// fail: [capacitance sample, 'before' or 'after'], failR: resistance sample,
+// low and high: mV across the internal resistors, skip: step ended by a key press
+function adjust({check = [0], diodes = [], fail = [], failR, low = 150, high = 150, skip: step}) {
   const c = cpu(), d = c.data;
   d.set(check, sym.Check);
   d.set(diodes, sym.Diodes);
-  d.fill(PRIOR, CAPZERO, CAPZERO + (fw.pairs ? 3 : 1));
-  d.set(PRIOR_R, sym.NV + 4);
-  let caps = 0, measured = false, samples = 0, resistors = 0;
+  d.set(PRIOR_NV, sym.NV);
+  let steps = 0, caps = 0, measured = false, samples = 0, resistors = 0;
   const hooks = {
-    ShortCircuit: () => 1, TestKey: () => 0, ShowAdjustmentValues: skip,
+    ShortCircuit: () => 1, TestKey: () => ++steps === step ? 1 : 0, ShowAdjustmentValues: skip,
     // 0.10, 0.20 and 0.30 Ohms
     SmallResistor: () => {
       if (++resistors === failR) {
@@ -134,7 +136,7 @@ function adjust({check = [0], diodes = [], fail = [], failR}) {
       }
       return 10 + 10 * ((resistors - 1) % PROBES);
     },
-    ReadU_5ms: () => d[0x28] ? 4850 : 150,
+    ReadU_5ms: () => d[0x28] ? 5000 - high : low,
     LargeCap: () => {
       if (caps === fail[0] && fail[1] === 'before') {
         d.set([ERROR, DISCHARGE], sym.Check);
@@ -160,7 +162,7 @@ function adjust({check = [0], diodes = [], fail = [], failR}) {
       measured = false;
     }
   });
-  return {success, samples, zeros: zeros(d), rzero: [...d.slice(sym.NV + 4, CAPZERO)]};
+  return {success, samples, nv: [...d.slice(sym.NV, sym.NV + fw.size)], zeros: zeros(d), rzero: [...d.slice(sym.NV + 4, CAPZERO)]};
 }
 
 const PREVIOUS = {
@@ -185,7 +187,7 @@ for (const when of ['before', 'after'])
     for (let sample = 1; sample <= 15; sample++) {
       const r = adjust({fail: [sample, when]});
       assert.equal(r.success, 0, `sample ${sample}`);
-      assert.deepEqual(r.zeros, zeros(cpu().data).fill(PRIOR), `sample ${sample}`);
+      assert.deepEqual(r.nv, PRIOR_NV, `sample ${sample}`);
     }
   });
 
@@ -193,7 +195,16 @@ test('adjustment refuses a failed discharge at any resistance sample', () => {
   for (let sample = 1; sample <= 15; sample++) {
     const r = adjust({failR: sample});
     assert.equal(r.success, 0, `sample ${sample}`);
-    assert.deepEqual(r.rzero, PRIOR_R, `sample ${sample}`);
+    assert.deepEqual(r.nv, PRIOR_NV, `sample ${sample}`);
+  }
+});
+
+test('failed adjustment keeps all previous values', () => {
+  // internal resistance out of range, or a skipped step
+  for (const failure of [{low: 200}, {high: 220}, {skip: 1}, {skip: 6}, {skip: 11}, {skip: 16}]) {
+    const r = adjust(failure);
+    assert.equal(r.success, 0, JSON.stringify(failure));
+    assert.deepEqual(r.nv, PRIOR_NV, JSON.stringify(failure));
   }
 });
 

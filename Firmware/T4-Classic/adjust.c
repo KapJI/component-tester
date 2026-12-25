@@ -578,6 +578,7 @@ static uint8_t ValidCapZero(Capacitor_Type *Cap)
 
 uint8_t SelfAdjustment(void)
 {
+  Adjust_Type       Previous = NV;      /* previous offsets and values */
   uint8_t           Flag = 0;           /* return value & loop couner */
   uint8_t           Step;               /* step counter */
   uint8_t           DisplayFlag;        /* display flag */
@@ -1030,6 +1031,7 @@ uint8_t SelfAdjustment(void)
   }
   else                   /* missing adjustments */
   {
+    NV = Previous;       /* don't keep some of the new values */
     Flag = 0;            /* signal error */
   }
 
