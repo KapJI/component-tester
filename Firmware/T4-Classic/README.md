@@ -33,6 +33,27 @@ The current image uses 31,810 bytes of flash, leaving 958 bytes free. Its HEX fi
 
 The simulator compares every pixel with a SHA-256 in [sim.cjs](sim.cjs). Screens that differ are saved in `failed-screens`, and GitHub Actions attaches them to the run. If a change is intended, look at the new screen before updating its hash.
 
+## Flash
+
+`make upload` writes the firmware and the default EEPROM image, so it **erases your calibration**. The programmer settings are at the top of the [Makefile](Makefile).
+
+1. Back up the EEPROM twice and compare the files. Replace `usbasp` with your programmer.
+
+   ```sh
+   avrdude -c usbasp -p m328p -U eeprom:r:backup.bin:r
+   avrdude -c usbasp -p m328p -U eeprom:r:backup2.bin:r
+   cmp backup.bin backup2.bin
+   ```
+
+2. Run `make upload`.
+3. If the backup comes from a build with the same EEPROM layout, restore it with the command below. Otherwise run Adjustment again and save it to profile 1.
+
+   ```sh
+   avrdude -c usbasp -p m328p -U eeprom:w:backup.bin:r
+   ```
+
+The EEPROM also holds texts and tables, and enabling or disabling features moves them. The default configuration still has the layout of the first Classic image. If the tester shows "EEPROM mismatch" and turns off, write the `.eep` file of the same build.
+
 ## Board and calibration
 
 The LCD uses PD0 for reset, PD1 for command/data, PD2 for clock, PD3 for serial data and PD5 for chip select. The board uses contrast 11, no flips and zero column offset.
