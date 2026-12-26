@@ -6,6 +6,7 @@
 void LCD_CharPos(uint8_t x, uint8_t y);
 void LCD_Char(unsigned char c);
 void Show_Error(void);
+extern const unsigned char Version_str[];
 /* Classic result screens for the 128x64 T4. Reuse Markus's numeric
  * formatting and measurement order. The other screens use the stock UI.
  *
@@ -19,7 +20,9 @@ static char lines[8][17];
 static uint8_t capturing, cardShown, pinA, pinB;
 
 /* Prepared texts of the card */
-static uint8_t kind;              /* COMP_... or CARD_DIODES */
+static uint8_t kind;              /* COMP_... or one of these */
+#define CARD_SPLASH      200
+#define CARD_PROBING     201
 #define CARD_DIODES      203      /* two anti-parallel diodes */
 static const char *title, *value;
 
@@ -37,6 +40,14 @@ void T4_Begin(uint8_t a, uint8_t b)
   pinB = b;
   memset(lines, 0, sizeof lines);
   capturing = 1;
+}
+
+/* Show a text that is not stored in the EEPROM. */
+void T4_Message(const char *s, uint8_t line)
+{
+  LCD_CharPos(1, line);
+  while (*s)
+    LCD_Char(*s++);
 }
 
 static void dot(uint8_t x, uint8_t y)
@@ -98,6 +109,38 @@ static void diode(uint8_t x, uint8_t y, uint8_t right)
     box(x + (i - 5) * dir, y - r, 1, 2 * r + 1);
   }
   box(x + 5 * dir, y - 5, 1, 11);
+}
+
+/* Startup screen: a chip with the firmware name */
+static void splash(void)
+{
+  for (uint8_t x = 18; x < 110; x += 12) {
+    box(x, 8, 6, 4);
+    box(x, 40, 6, 4);
+  }
+  box(10, 12, 108, 28);
+  box(10, 22, 4, 8);      /* notch */
+  box(14, 23, 1, 6);
+  box(15, 34, 3, 3);      /* mark of pin 1 */
+  textAt(26, 19, "T4 Classic", TALL);
+  centered(48, lines[0]);
+}
+
+/* The battery status is captured as "Bat 9.36V ok". */
+static void probing(void)
+{
+  const char *s = lines[0] + 4;
+  uint8_t x = 49 - 4 * strlen(s);
+  box(x, 17, 23, 11);
+  box(x + 1, 18, 21, 9);
+  box(x + 23, 20, 2, 5);
+  /* One bar for each 0.6 V from 6.7 V to 9.1 V. The tester turns off at 6.4 V. */
+  uint16_t level = 6700;
+  for (uint8_t i = 2; i < 22 && Cfg.Vbat >= level; i += 4, level += 600)
+    box(x + i, 19, 3, 7);
+  textAt(x + 29, 19, s, NORMAL);
+  centered(36, value);
+  terminals();
 }
 
 static void pair(void)
@@ -199,9 +242,16 @@ static void transistor(void)
 
 static void draw(void)
 {
+  if (kind == CARD_SPLASH) {
+    splash();
+    return;
+  }
   box(0, 0, 128, 10);
   centered(1, title);
   switch (kind) {
+    case CARD_PROBING:
+      probing();
+      break;
     case CARD_DIODES:
       diodeRow(23, &Diodes[0], value);
       diodeRow(47, &Diodes[1], lines[2]);
@@ -233,12 +283,22 @@ static void show(uint8_t k)
   cardShown = 1;
 }
 
-/* Show a text that is not stored in the EEPROM. */
-void T4_Message(const char *s, uint8_t line)
+void T4_Splash(void)
 {
-  LCD_CharPos(1, line);
-  while (*s)
-    LCD_Char(*s++);
+  T4_Begin(0, 0);
+  T4_Message("based on ", 1);
+  Display_EEString(Version_str);
+  capturing = 0;
+  show(CARD_SPLASH);
+}
+
+/* Show the captured battery status and a note. */
+void T4_Probing(const char *note)
+{
+  capturing = 0;
+  title = "Probing...";
+  value = note;
+  show(CARD_PROBING);
 }
 
 /* Show the captured text without a diagram. */

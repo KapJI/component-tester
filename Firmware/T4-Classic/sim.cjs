@@ -77,6 +77,9 @@ function sample(){
 }
 // SHA-256 of the 128 x 64 pixels. Look at the PGM file before changing one.
 const SCREENS={
+ boot:"0525ae2eccb8b37359906dcf16e1f179d7db4f90a08cadec2952cb360088926c",
+ probing:"d67b90894b5d4bf8231544f010b1ca6258aec7e766f64fec391bc9352e1d0cd9",
+ "probing-cap":"7f66106073fc02de6e8f4682fd1aa6df4c111507d9086fc3ca705b8e9df7b5ea",
  r:"b7901c25bce57fd0faab3f479e5ee81022f0784f89359adf5284033d00caba92",
  r13:"615785b23063f06a784a8036b7bd9508b90e3c001bb67b8fa335b9a96221ad69",
  r23:"78da41a2a90534dee8e137c8306810c165562534ccf61ea8f0090f3f0a3634b5",
@@ -113,10 +116,17 @@ function screenshot(name){
  fs.writeFileSync(name+'.pgm',Buffer.concat([Buffer.from('P5\n128 64\n255\n'),pic]));
  return hash;
 }
+function checkScreen(name){
+ const hash=screenshot(name);
+ assert.equal(hash,SCREENS[name],name+".pgm has changed");
+}
 let hooks=new Map();
 function entry(name,fn){assert(sym[name],name);hooks.set(sym[name]/2,fn)}
 function skip(value){cpu.pc=RET/2;if(value!==undefined){d[24]=value&255;d[25]=value>>8}}
-for (let f of ['CheckProbes','MeasureCap'])entry(f,()=>skip());
+for (let f of ['CheckProbes','MeasureCap'])entry(f,()=>{
+ // the first run shows the battery, then a note while looking for capacitors
+ if(!runs)checkScreen("probing");else if(runs===1&&!start&&f==='MeasureCap'&&[0,10].includes(d[sym.Check]))checkScreen("probing-cap");
+ skip()});
 let drawn=null,menu=false; // text written after the result screen is chosen
 const failed=()=>write('Check',1,1,...d.slice(sym.Check+2,sym.Check+6),2,...u16(765)); // probe 3
 entry('DischargeProbes',()=>{if(fixtures==='battery'&&!runs){failed();runs++;drawn=""}skip()});
@@ -199,7 +209,7 @@ if(mode==="monitor"){
  });
 }
 let ticks=0,wakes=0,pressed=false,done=false;
-entry('MilliSleep',()=>{if(!start && d[24]+256*d[25]===1500)screenshot("boot");if(start && d[24]===5&&d[25]===0)ticks++});
+entry('MilliSleep',()=>{if(!start && d[24]+256*d[25]===1500)checkScreen("boot");if(start && d[24]===5&&d[25]===0)ticks++});
 entry('__vector_7',()=>{if(start && (d[0x53]&14)===6)wakes++});
 entry("PowerOff",()=>off=cpu.cycles);
 const release=mode=="continuous"?5600000:800000;

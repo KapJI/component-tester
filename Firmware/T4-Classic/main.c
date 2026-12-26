@@ -35,6 +35,8 @@
 void T4_Begin(uint8_t a, uint8_t b);
 void T4_Finish(void);
 void T4_Message(const char *s, uint8_t line);
+void T4_Probing(const char *note);
+void T4_Splash(void);
 
 
 /*
@@ -2849,13 +2851,7 @@ int main(void)
   #endif
 
   #ifdef UI_CENTER_ALIGN
-    Display_CenterLine(2);                   /* center block: 2 lines */
-    Display_EEString_Center(Tester_str);     /* display: Component Tester */
-    LCD_CharPos(4, UI.CharPos_Y+1);
-    Display_EEString(Version_str);
-    Display_Space();
-    Display_Char('T');
-    Display_Char('4');
+    T4_Splash();                             /* display name and version */
   #else
     Display_EEString(Tester_str);       /* display: Component Tester */
     Display_NL_EEString(Version_str);   /* display firmware version */
@@ -3006,7 +3002,9 @@ cycle_start:
     /* battery monitoring */
     CheckBattery();                     /* check battery voltage */
                                         /* will power off on low battery */
-    ShowBattery();                      /* display (line #1) battery status */
+    T4_Begin(0, 0);                     /* for the probing screen */
+    ShowBattery();                      /* get battery status */
+    T4_Probing("");                     /* display battery status and probing */
   #endif
 
 
@@ -3046,17 +3044,6 @@ cycle_start:
   }
   #endif
 
-  /* display start of probing */
-  #ifdef UI_CENTER_ALIGN
-    Display_CenterLine(1);                   /* center block: 1 line */
-    /* move text left by one char for optional ' C' */
-    UI.CharMax_X--;                          /* simulate shorter line */
-    Display_EEString_Center(Probing_str);    /* display: probing... */
-    UI.CharMax_X++;                          /* original line size */
-  #else
-    Display_NL_EEString(Probing_str);        /* display (line #2): probing... */
-  #endif
-
   /* try to discharge any connected component */
   DischargeProbes();
   if (Check.Found == COMP_ERROR)   /* discharge failed */
@@ -3091,8 +3078,7 @@ cycle_start:
     /* check for capacitors */
 
     /* tell user to be patient with large caps :) */
-    Display_Space();
-    Display_Char('C');    
+    T4_Probing("Capacitor test");
 
     /* check all possible combinations */
     MeasureCap(PROBE_3, PROBE_1, 0);
