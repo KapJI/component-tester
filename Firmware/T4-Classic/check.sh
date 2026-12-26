@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: EUPL-1.2
 # Copyright (c) 2026 Ruslan Sayfutdinov
 
-# Build the default configuration and eight others from scratch, check that they
+# Build the default configuration and nine others from scratch, check that they
 # fit the ATmega328P and run the simulator and regression tests. Then
 # check that broken builds are refused and that the source archive is complete.
 # Needs AVR GCC, Node.js and npm on PATH.
@@ -241,8 +241,8 @@ esac
 
 build default
 hashes
-# The RCL monitor is left out here. The options also fit together with it, but
-# that isn't checked.
+# the largest build: per-pair offsets, voltage loss and the RCL monitor
+build combined R_MULTIOFFSET CAP_MULTIOFFSET SW_C_VLOSS
 build pairs R_MULTIOFFSET CAP_MULTIOFFSET !SW_MONITOR_RCL
 build loss SW_C_VLOSS !SW_MONITOR_RCL
 build classic !SW_MONITOR_RCL    # EEPROM layout of the first Classic image
@@ -261,6 +261,8 @@ for mode in tap menu continuous timeout erased; do
   node sim.cjs r "$mode" || fail "simulator: $mode"
 done
 fixtures loss cap leak loss loss-only discharge battery
+fixtures combined loss loss-only \
+  monitor-r monitor-l monitor-cap monitor-none monitor-battery
 fixtures no-battery battery-none
 fixtures battery-symbol battery-voltage battery-external
 fixtures battery-last battery-none
@@ -270,6 +272,7 @@ fixtures norm norm
 regression default pairs classic
 regression pairs default classic
 regression loss
+regression combined default pairs
 
 echo "== Failing builds"
 cd "$tmp/default"
