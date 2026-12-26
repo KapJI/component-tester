@@ -43,6 +43,8 @@ const LOSS="U_loss_str" in sym; // built with SW_C_VLOSS
 const SMALL=flash.toString('latin1',sym.SmallChars,flash.indexOf(0,sym.SmallChars));
 const COMMA=SMALL.includes(","); // built with UI_COMMA
 const RUSSIAN=ee[sym.DischargeFailed_str]>=0xc0; // built with UI_RUSSIAN
+// check.sh sets the language of the build
+if(process.env.T4_LANGUAGE)assert.equal(RUSSIAN?"ru":"en",process.env.T4_LANGUAGE,"Language of the firmware");
 // The codes of russian letters in Windows-1251, as captured characters
 const win=s=>s.replace(/[А-я]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x410+0xc0));
 const BATTERY=RUSSIAN?win("Батарея?"):"Battery?";
