@@ -612,25 +612,9 @@ test('an erased or shifted EEPROM is detected', () => {
 
 /* Fonts */
 
-test('the 6x8 font has all characters of labels and readings', () => {
-  const chars = fw.flash.toString('latin1', sym.SmallChars, fw.flash.indexOf(0, sym.SmallChars));
-  const eeprom = Buffer.from(fw.eeprom);
-  const text = name => eeprom.toString('latin1', sym[name], eeprom.indexOf(0, sym[name]));
-  const labels = ['Vf', 'DiodeCap'].map(name => text(name + '_str'));
-  assert.deepEqual(labels, ['Vf', 'C']);
-  const prefixes = eeprom.toString('latin1', sym.Prefix_table, sym.Resistor_str);
-  const source = fs.readFileSync(path.join(__dirname, 'T4.inc'), 'latin1');
-  const texts = [...source.matchAll(/"(Leak |Loss |ESR |R |Vf |mV at 10)(?:"|\\x05")/g)].map(m => m[1]);
-  assert.equal(new Set(texts).size, 6);
-  // 0x04 is omega and 0x05 is micro
-  const needed = labels.join('') + texts.join('') + '0123456789. -AFHV\x04\x05' +
-    prefixes.replaceAll('\0', '');
-  for (const c of needed) assert(chars.includes(c), 'no 6x8 character ' + JSON.stringify(c));
-  assert.equal(chars.length, new Set(chars).size);
-});
-
-test('the 8x8 font has the original bitmaps of all characters', () => {
-  const source = fs.readFileSync(path.join(__dirname, 'bitmaps', 'font_8x8_vf.h'), 'latin1')
+// Bitmaps of an original font. The returned function gives those of a character.
+function font(file, size) {
+  const source = fs.readFileSync(path.join(__dirname, 'bitmaps', file), 'latin1')
     .replace(/\/\*[^]*?\*\//g, '');
   const [data, table] = ['FontData', 'FontTable'].map(name => {
     const values = source.match(new RegExp(name + '\\[\\] PROGMEM = {([^}]*)}'))[1]
@@ -638,6 +622,38 @@ test('the 8x8 font has the original bitmaps of all characters', () => {
     return [...values.matchAll(/0x\w\w/g)].map(Number);
   });
   assert.equal(table.length, 256);
+  return char => data.slice(size * table[char], size * (table[char] + 1));
+}
+
+test('the 6x8 font has the original bitmaps of labels and readings', () => {
+  const chars = fw.flash.toString('latin1', sym.SmallChars, fw.flash.indexOf(0, sym.SmallChars));
+  const eeprom = Buffer.from(fw.eeprom);
+  const text = name => eeprom.toString('latin1', sym[name], eeprom.indexOf(0, sym[name]));
+  const labels = ['h_FE', 'V_BE', 'I_CEO', 'C_be', 'Vth', 'C_gs', 'R_DS', 'Vf', 'I_DSS', 'V_GSoff',
+                  'V_GT', 'V_T', 'R_BB', 'DiodeCap'].map(name => text(name + '_str'));
+  if (sym.h_FE_r_str) labels.push(text('h_FE_r_str')); // SW_REVERSE_HFE
+  assert(labels.includes('hFE') && labels.includes('V_GS(off)'), 'found the labels');
+  const prefixes = eeprom.toString('latin1', sym.Prefix_table, sym.Resistor_str);
+  const source = fs.readFileSync(path.join(__dirname, 'T4.inc'), 'latin1');
+  const texts = [...source.matchAll(/"(Leak |Loss |ESR |R |Vf |mV at 10|D and S alike)(?:"|\\x05")/g)].map(m => m[1]);
+  assert.equal(new Set(texts).size, 7);
+  // 0x01 is a diode, 0x04 is omega and 0x05 is micro
+  const needed = labels.join('') + texts.join('') + '0123456789. -AFHV\x04\x05\x01BCDEGSx' +
+    prefixes.replaceAll('\0', '') + 'ec';
+  for (const c of needed) assert(chars.includes(c), 'no 6x8 character ' + JSON.stringify(c));
+  assert.equal(chars.length, new Set(chars).size);
+
+  // the first column of the original font is left out
+  const original = font('font_6x8_vf.h', 6);
+  for (let i = 0; i < chars.length; i++) {
+    const at = sym.SmallFont + 5 * i;
+    assert.deepEqual([...fw.flash.subarray(at, at + 5)], original(chars.charCodeAt(i)).slice(1),
+      '6x8 character ' + JSON.stringify(chars[i]));
+  }
+});
+
+test('the 8x8 font has the original bitmaps of all characters', () => {
+  const original = font('font_8x8_vf.h', 8);
   const draw = char => {
     const c = cpu(), bytes = [];
     c.data[24] = char;
@@ -659,11 +675,11 @@ test('the 8x8 font has the original bitmaps of all characters', () => {
 
   // 0 ends a text and is never drawn
   for (let c = 1; c < 256; c++) {
-    const bytes = draw(c), at = 8 * table[c];
+    const bytes = draw(c);
     if (needed.has(c))
       assert.equal(bytes.length, 8, `missing 8x8 character 0x${c.toString(16)}`);
     if (needed.has(c) || bytes.length)
-      assert.deepEqual(bytes, data.slice(at, at + 8), `8x8 character 0x${c.toString(16)}`);
+      assert.deepEqual(bytes, original(c), `8x8 character 0x${c.toString(16)}`);
   }
 });
 
@@ -689,6 +705,46 @@ test('the battery symbol shows the charge', () => {
     .map(mV => [mV, bars(mV)]));
   assert.deepEqual(shown, {0: '00000', 6000: '00000', 6400: '00000', 6699: '00000', 6700: '10000',
     7300: '11000', 7900: '11100', 8500: '11110', 9099: '11110', 9100: '11111', 9600: '11111', 12000: '11111'});
+});
+
+test('a damaged label does not hide the main value', () => {
+  const parts = [   // type, position of the main label, value, lines
+    [30, 0, '214', 'hFE 214 e', 'Vbe 663mV', 'Cbe 19pF'],
+    [31, 0, '3210mV', 'Vth 3210mV', 'Cgs 2100pF', 'Rds 0.02\x04', '\x01 Vf 512mV'],
+    [31, 1, '12.34mA', '\x01 Vf 590mV', 'Idss 12.34mA'],
+    [31, 2, '-2300mV', '\x01 Vf 590mV', 'Idss 12.34mA', 'V_GS(off) ', ' -2300mV'],
+    [34, 0, '712mV', 'V_GT 712mV'],
+    [35, 0, '634mV', 'VT 634mV', 'Vf 812mV'],
+    [36, 0, '6810\x04', 'R_BB 6810\x04']];
+  // the value of the card, or all lines of the text screen
+  const show = (found, lines) => {
+    const c = cpu(), d = c.data, text = [];
+    d[sym.Check] = found;
+    d[sym.capturing] = 1;
+    for (const [i, line] of lines.entries())
+      d.set(Buffer.from(line, 'latin1'), sym.lines + 17 * i);
+    d.set(u16(sym.lines + 16), sym.value);    // an empty text, set by T4_Begin
+    call(c, 'T4_Finish', {
+      LCD_DotPos: skip, LCD_Data: skip,
+      LCD_CharPos: () => { assert.equal(d[22], text.length + 1); text.push(''); },
+      LCD_Char: () => { text[text.length - 1] += String.fromCharCode(d[24]); }});
+    const at = d[sym.value] | d[sym.value + 1] << 8;
+    return d[sym.cardShown] ? Buffer.from(d.slice(at, d.indexOf(0, at))).toString('latin1') : text;
+  };
+  for (const [found, main, value, ...values] of parts) {
+    const lines = ['title', '\x08\x09\x0a=GDS S\x01D', ...values], n = main + 2;
+    assert.equal(show(found, lines), value);
+    const length = lines[n].indexOf(' ');
+    for (let i = 0; i < length; i++)
+      for (const c of ['', '\x01', ' ', '-', '1', '\xff']) {
+        const damaged = [...lines];
+        damaged[n] = c ? lines[n].slice(0, i) + c + lines[n].slice(i + 1) :
+          lines[n].slice(0, i) + lines[n].slice(length); // 0 ends the label
+        const shown = show(found, damaged);
+        if (Array.isArray(shown)) assert.deepEqual(shown, damaged);
+        else assert.equal(shown, value, JSON.stringify(damaged[n]));
+      }
+  }
 });
 
 test('cards have no blinking cursor', () => {

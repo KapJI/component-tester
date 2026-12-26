@@ -15,15 +15,18 @@ Press TEST briefly to measure once and hold the result for 60 seconds. Tap to me
 
 While probing, the tester shows its battery voltage, "ok" or "weak" and a battery symbol with up to five bars: one at 6.7 V and one more for each 0.6 V, up to 9.1 V. That's a rough estimate for a 9 V alkaline battery. NiMH batteries have a lower voltage and show fewer bars. The tester turns off below 6.4 V. Without battery monitoring (`BAT_NONE`), or if the battery is shown after probing (`UI_BATTERY_LASTLINE`), this screen leaves the battery out. "Capacitor test" appears when it looks for capacitors, which takes longer for large ones.
 
-For parts with two pins, the result shows the main value in large characters and the others below it. The numbers of the pins in use are in boxes. These labels are shown:
+The result shows the main value in large characters and the others below it. The numbers of the pins in use are in boxes. These labels are shown:
 
 | Part | Labels |
 | --- | --- |
 | Capacitor | ESR, and Leak for the leakage current calculated from its self-discharge. With `SW_C_VLOSS` also Loss, the voltage lost by self-discharge |
 | Inductor | R is its resistance |
 | Diode | Vf is the forward voltage, Leak the reverse current and C the capacitance. A Schottky or germanium diode also shows its forward voltage at about 10 µA, such as "140mV at 10µA". |
+| Transistor (BJT) | hFE is the gain. The letter after it is the test circuit: "e" for common emitter, "c" for common collector. E, a diode symbol and C at the top right mean that it has a diode from emitter to collector. |
+| MOSFET, IGBT | Vth is the gate threshold voltage. Another line has the voltage of the built-in diode and its direction: S, a diode symbol and D means from source to drain. |
+| JFET | "D and S alike" means that the tester can't tell drain and source apart. |
 
-Parts with more values, optional E series norm values (such as `SW_R_E24_5_T`), two or three resistors, diodes with a common pin or in series and most parts with three pins use the text screens of ComponentTester.
+Parts with more values, optional E series norm values (such as `SW_R_E24_5_T`), two or three resistors, diodes with a common pin or in series and some special transistors use the text screens of ComponentTester. With the alternative symbols of [config_328.h](config_328.h), such as `SYMBOLS_24X24_ALT1_VFP`, so do all parts with three pins.
 
 **RCL Monitor** in the menu keeps measuring one part between probes 1 and 3: a resistor or inductor, or a capacitor with its ESR. Double-press TEST to go back to the menu. If a part can't be discharged, it shows the probe and the remaining voltage. The tester doesn't turn itself off while the monitor runs.
 
@@ -39,7 +42,7 @@ avr-size -C --mcu=atmega328p ComponentTester
 shasum -a 256 ComponentTester.hex
 ```
 
-The current image uses 31,326 bytes of flash, leaving 1,442 bytes free. Its HEX file has SHA-256 `3a015f65ebba5c02340ae0abc67b85c747f2a8c5cadee436f5efbab1fde4dd68`, built with Arduino's AVR GCC 7.3.0 like in GitHub Actions. Ubuntu's AVR GCC 7.3.0 can give an image that differs by a few bytes.
+The current image uses 31,720 bytes of flash, leaving 1,048 bytes free. Its HEX file has SHA-256 `fc21c03e9a5815c142b456e11a7644dfb3dc732a9116031a51703544662b591e`, built with Arduino's AVR GCC 7.3.0 like in GitHub Actions. Ubuntu's AVR GCC 7.3.0 can give an image that differs by a few bytes.
 
 ## Check
 
@@ -114,7 +117,8 @@ avr-objcopy -Iihex -Obinary ComponentTester.hex flash.bin
 avr-objcopy -Iihex -Obinary ComponentTester.eep eeprom.bin
 avr-nm -n ComponentTester > symbols
 avr-objdump -d ComponentTester > dis
-for f in r r13 r23 cap glyph unit ecap esr leak loss diode schottky prefix label reverse npn pnp dual l none discharge battery residual
+for f in r r13 r23 cap glyph unit ecap esr leak loss diode schottky prefix label reverse dual l none \
+  npn pnp npnd clamp nmos pmos depl idss jfet symfet vth igbt scr triac put ujt discharge battery residual
 do
   node sim.cjs "$f"
 done

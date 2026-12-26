@@ -38,7 +38,7 @@ with example readings. The first two show startup and probing. In the
 capacitor example, the diagram connects pins 1 and 3. Pin 2 is unused, so
 its number has no box.
 
-<img src="Firmware/T4-Classic/preview.png" width="542" alt="Simulated LCR-T4 screens for startup, probing, a resistor, capacitor, Schottky diode, inductor, NPN transistor, long capacitor readings, two diodes, an empty socket and the RCL monitor">
+<img src="Firmware/T4-Classic/preview.png" width="542" alt="Simulated LCR-T4 screens for startup, probing, a resistor, capacitor, Schottky diode, inductor, NPN transistor, MOSFET, JFET, triac, two diodes and the RCL monitor">
 
 ## Before you flash
 
