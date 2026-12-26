@@ -161,6 +161,7 @@
    *    Default builds have no identifier, so that existing backups stay valid.
    *  - The identifier also moves Tester_str. So default builds and backups of
    *    default builds don't match other layouts and vice versa.
+   *  - Languages that define TESTER_NAME check the EEPROM data at startup.
    */
 
   #ifdef R_MULTIOFFSET
@@ -189,7 +190,7 @@
 
   #define EEPROM_LAYOUT       (LAYOUT_R + LAYOUT_CAP + LAYOUT_PROFILES + LAYOUT_TOUCH)
 
-  #if defined (DATA_EEPROM) && defined (UI_ENGLISH) && (EEPROM_LAYOUT > 0)
+  #if defined (DATA_EEPROM) && defined (TESTER_NAME) && (EEPROM_LAYOUT > 0)
     const uint8_t   NV_Layout EEMEM = EEPROM_LAYOUT;
   #endif
 

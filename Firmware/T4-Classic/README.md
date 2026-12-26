@@ -44,12 +44,9 @@ shasum -a 256 ComponentTester.hex
 
 The current image uses 31,892 bytes of flash, leaving 876 bytes free. Its HEX file has SHA-256 `c989ff2b65209613a757007b6445e19f7199374b005cee4121c3e529f54ba2e4`, built with Arduino's AVR GCC 7.3.0 like in GitHub Actions. Ubuntu's AVR GCC 7.3.0 can give an image that differs by a few bytes.
 
-**Russian is a preview.** To try it in the simulator, comment out `UI_ENGLISH` and uncomment `UI_RUSSIAN` in [config.h](config.h). The menus, the battery warning and some names are in Russian, the other result screens are still in English. It uses 32,314 bytes of flash, leaving 454 bytes free, but the build with all measurement options doesn't fit. Don't flash it yet: the EEPROM has another layout, and the Russian build doesn't check it like the English one does, so it could load wrong calibration values.
+**Russian is a preview.** To try it in the simulator, comment out `UI_ENGLISH` and uncomment `UI_RUSSIAN` in [config.h](config.h). The menus, the battery warning and some names are in Russian, the other result screens are still in English. It has only been tested in the simulator. It uses 32,440 bytes of flash, leaving 328 bytes free, but the build with all measurement options doesn't fit. The EEPROM has another layout than in English. Like the English build, the Russian one refuses the EEPROM data of other layouts, so a new language also needs its own `.eep` file. The calibration can be [moved](#move-the-calibration-to-another-layout).
 
-With `UI_RUSSIAN` in config.h, two commands below fail:
-
-- `./check.sh`, because it also builds all measurement options in the selected language. Run it with the default English configuration instead. It includes the Russian build and its tests.
-- `node sim.cjs r erased`, because the Russian build doesn't check the EEPROM data yet. The other examples work.
+With `UI_RUSSIAN` in config.h, `./check.sh` fails, because it also builds all measurement options in the selected language. Run it with the default English configuration instead. It includes the Russian build and its tests.
 
 ## Check
 
@@ -80,24 +77,25 @@ The commands below use the default programmer of the [Makefile](Makefile), an AV
    ```
 
 2. Run `make upload`.
-3. If the backup comes from a build with the same EEPROM layout, restore it with the command below. If it's from a default build without the RCL monitor, [move the calibration](#move-the-calibration-to-the-rcl-monitor-layout) first. Otherwise run Adjustment again and save it to profile 1.
+3. If the backup comes from a build with the same EEPROM layout, restore it with the command below. If it's from a default build without the RCL monitor or in another language, [move the calibration](#move-the-calibration-to-another-layout) first. Otherwise run Adjustment again and save it to profile 1.
 
    ```sh
    avrdude -c avrispmkII -P usb -B 1.0 -p m328p -U eeprom:w:backup.bin:r
    ```
 
-The EEPROM also holds texts and tables, and enabling or disabling features moves them. The RCL monitor moved them too, so full backups from before it was added don't fit: the tester shows "EEPROM mismatch". The new screens don't move anything. The calibration can be [moved](#move-the-calibration-to-the-rcl-monitor-layout). Without `SW_MONITOR_RCL` the layout is still that of the first Classic image. Builds with other adjustment profiles, such as `R_MULTIOFFSET` or `CAP_MULTIOFFSET`, store a layout identifier. Data of such builds from before the identifier was added can't be told apart, so write the `.eep` file and run Adjustment again. English builds refuse the EEPROM data of other layouts. Builds in other languages don't check it yet. If the tester shows "EEPROM mismatch" and turns off, write the `.eep` file of the same build.
+The EEPROM also holds texts and tables, and enabling or disabling features moves them. The RCL monitor moved them too, so full backups from before it was added don't fit: the tester shows "EEPROM mismatch". The new screens don't move anything. The calibration can be [moved](#move-the-calibration-to-another-layout). Without `SW_MONITOR_RCL` the layout is still that of the first Classic image. Builds with other adjustment profiles, such as `R_MULTIOFFSET` or `CAP_MULTIOFFSET`, store a layout identifier. Data of such builds from before the identifier was added can't be told apart, so write the `.eep` file and run Adjustment again. English and Russian builds refuse the EEPROM data of other layouts, also of each other. Builds in other languages don't check it. If the tester shows "EEPROM mismatch" and turns off, write the `.eep` file of the same build.
 
-### Move the calibration to the RCL monitor layout
+### Move the calibration to another layout
 
-The adjustment profiles have the same format with and without the RCL monitor, but another address:
+The adjustment profiles have the same format with and without the RCL monitor and in both languages, but another address:
 
 | Default build | Start | Bytes |
 | --- | --- | --- |
-| Without the monitor, such as the first Classic image | 731 (0x2DB) | 22 |
-| With the monitor | 743 (0x2E7) | 22 |
+| English without the monitor, such as the first Classic image | 731 (0x2DB) | 22 |
+| English with the monitor | 743 (0x2E7) | 22 |
+| Russian (`UI_RUSSIAN`) with the monitor | 813 (0x32D) | 22 |
 
-After building, copy the profiles from the backup into a copy of the new EEPROM image:
+After building, copy the profiles from the backup into a copy of the new EEPROM image. `skip` is the start in the backup and `seek` the one in the new image. This moves them from the first Classic image to the English build with the monitor:
 
 ```sh
 avr-objcopy -Iihex -Obinary ComponentTester.eep moved.bin
@@ -106,7 +104,7 @@ dd if=backup.bin of=moved.bin bs=1 skip=731 seek=743 count=22 conv=notrunc
 
 Then follow the steps above and write `moved.bin` instead of `backup.bin` in step 3. Don't change `ComponentTester.eep` itself: `make upload` and `make prog_ee` create it again and write the defaults. Afterwards use Show Values in the menu to check the calibration.
 
-These addresses are only for the default configuration. For other builds with the same profile format, the start is the lower address of `NV_Adjust_1` and `NV_Adjust_2` in the output of `avr-nm ComponentTester`, without the leading `0081`. That address is hexadecimal.
+These addresses are only for the default configuration, and the Russian one can still change. For other builds with the same profile format, the start is the lower address of `NV_Adjust_1` and `NV_Adjust_2` in the output of `avr-nm ComponentTester`, without the leading `0081`. That address is hexadecimal.
 
 ## Board and calibration
 

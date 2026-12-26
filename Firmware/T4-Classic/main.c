@@ -2470,7 +2470,7 @@ void CheckBattery(void)
  * ************************************************************************ */
 
 
-#if defined (DATA_EEPROM) && defined (UI_ENGLISH)
+#if defined (DATA_EEPROM) && defined (TESTER_NAME)
 
 /*
  *  check if EEPROM data matches firmware
@@ -2482,7 +2482,7 @@ void CheckBattery(void)
 
 uint8_t EEPROM_Mismatch(void)
 {
-  static const char   Text[] PROGMEM = "Component Tester";
+  static const char   Text[] PROGMEM = TESTER_NAME;
   uint8_t             n;                /* counter */
 
   #if EEPROM_LAYOUT > 0
@@ -2791,7 +2791,7 @@ int main(void)
   #endif
 
 
-  #if defined (DATA_EEPROM) && defined (UI_ENGLISH)
+  #if defined (DATA_EEPROM) && defined (TESTER_NAME)
   /*
    *  check EEPROM data
    *  - Texts and tables are stored in the EEPROM and their addresses depend

@@ -578,18 +578,21 @@ test('an EEPROM with another layout is detected',
 });
 
 // This keeps the adjustment when features are enabled or disabled.
-const same = others.find(o => o.size === fw.size);
-test('saved profiles can be copied from a layout with the same format',
-     {skip: !same && 'needs such a build'}, () => {
+const same = others.filter(o => o.size === fw.size);
+test('saved profiles can be copied from layouts with the same format',
+     {skip: !same.length && 'needs such a build'}, () => {
   const values = {1: profile(fw, [20, 20, 20], [43, 43, 43], [-25, 11, 11]),
                   2: profile(fw, [65, 65, 65], [38, 38, 38])};
-  const saved = eeprom(same, 1, values[1]), start = s => Math.min(s.NV_Adjust_1, s.NV_Adjust_2);
-  saved.set(values[2], same.sym.NV_Adjust_2);
-  const moved = eeprom(fw, 1);
-  moved.set(saved.slice(start(same.sym), start(same.sym) + 2 * fw.size), start(sym));
-  assert.equal(call(cpu(moved), 'EEPROM_Mismatch'), 0);
-  for (const id of IDS)
-    assert.deepEqual(loadProfile(moved, id), {warned: false, values: values[id].slice(0, -1)});
+  const start = s => Math.min(s.NV_Adjust_1, s.NV_Adjust_2);
+  for (const o of same) {
+    const saved = eeprom(o, 1, values[1]);
+    saved.set(values[2], o.sym.NV_Adjust_2);
+    const moved = eeprom(fw, 1);
+    moved.set(saved.slice(start(o.sym), start(o.sym) + 2 * fw.size), start(sym));
+    assert.equal(call(cpu(moved), 'EEPROM_Mismatch'), 0);
+    for (const id of IDS)
+      assert.deepEqual(loadProfile(moved, id), {warned: false, values: values[id].slice(0, -1)});
+  }
 });
 
 test('only other layouts than the default one have an identifier', () => {
@@ -605,8 +608,7 @@ test('only other layouts than the default one have an identifier', () => {
   }
 });
 
-test('an erased or shifted EEPROM is detected',
-     {skip: RUSSIAN && 'the check is only for English yet'}, () => {
+test('an erased or shifted EEPROM is detected', () => {
   const shifted = new Uint8Array(1024).fill(255);
   shifted.set(fw.eeprom.slice(1));
   assert.equal(call(cpu(), 'EEPROM_Mismatch'), 0);

@@ -22,7 +22,8 @@
 
 
   /* firmware */
-  const unsigned char Tester_str[] MEM_TYPE = "Ìףכüעטעוסעונ";
+  #define TESTER_NAME       "Ìףכüעטעוסעונ"      /* also for EEPROM check */
+  const unsigned char Tester_str[] MEM_TYPE = TESTER_NAME;
   
 
   /* common terms and texts */
