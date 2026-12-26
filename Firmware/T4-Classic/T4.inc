@@ -58,10 +58,12 @@ static void textAt(uint8_t x, uint8_t y, const char *s, uint8_t size)
   uint8_t rows = size == TALL ? 2 : 1, c;
   while ((c = *s++)) {
     uint8_t id = pgm_read_byte(&FontTable[c]);
+    if (id == 0xff) {     /* leave a gap if there is no bitmap */
+      x += 8;
+      continue;
+    }
     const uint8_t *src = FontData + 8 * (uint16_t)id;
-    /* Leave a gap if there is no bitmap for the character. */
     for (uint8_t n = 0; n < 8; n++, x++) {
-      if (id == 0xff) continue;
       uint8_t bits = pgm_read_byte(src++);
       for (uint8_t j = y; bits; bits >>= 1, j += rows)
         if (bits & 1) box(x, j, 1, rows);
