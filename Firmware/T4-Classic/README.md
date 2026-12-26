@@ -30,7 +30,7 @@ Parts with more values, optional E series norm values (such as `SW_R_E24_5_T`), 
 
 **RCL Monitor** in the menu keeps measuring one part between probes 1 and 3: a resistor or inductor, or a capacitor with its ESR. Double-press TEST to go back to the menu. If a part can't be discharged, it shows the probe and the remaining voltage. The tester doesn't turn itself off while the monitor runs.
 
-[Preview twelve simulated screens](preview.png). The layouts are in [T4.inc](T4.inc). The display driver in [ST7565R.c](ST7565R.c) captures formatted readings from [main.c](main.c). The small font in [font_6x8_t4.h](bitmaps/font_6x8_t4.h) is also used for the large characters. Menus and titles use [font_8x8_t4.h](bitmaps/font_8x8_t4.h). To save flash, both have only the characters needed here, so add a character there before using a new one. The tests fail if one is missing. The menu font is for English only: for another language, select a font with its encoding in [config_328.h](config_328.h), such as `FONT_8X8_WIN1251_VF` for Russian. Board and UI settings are in [config_328.h](config_328.h) and [config.h](config.h).
+[Preview twelve simulated screens](preview.png). The layouts are in [T4.inc](T4.inc). The display driver in [ST7565R.c](ST7565R.c) captures formatted readings from [main.c](main.c). The small font in [font_6x8_t4.h](bitmaps/font_6x8_t4.h) is also used for the large characters. Menus and titles use Rounded Bold in [font_8x8_t4_bold.h](bitmaps/font_8x8_t4_bold.h). To save flash, both have only the characters needed here, so add a character there before using a new one. The tests fail if one is missing. For the original letters, select `FONT_8X8_T4` instead of `FONT_8X8_T4_BOLD` in [config_328.h](config_328.h). It needs the same flash, but the simulator and the font test expect Rounded Bold. Both menu fonts are for English only: for another language, select a font with its encoding in [config_328.h](config_328.h), such as `FONT_8X8_WIN1251_VF` for Russian. Board and UI settings are in [config_328.h](config_328.h) and [config.h](config.h).
 
 ## Build
 
@@ -42,7 +42,7 @@ avr-size -C --mcu=atmega328p ComponentTester
 shasum -a 256 ComponentTester.hex
 ```
 
-The current image uses 31,892 bytes of flash, leaving 876 bytes free. Its HEX file has SHA-256 `f08255637844f60725ce45762f8f48cec018c7345f2571f2daf08dd54f876269`, built with Arduino's AVR GCC 7.3.0 like in GitHub Actions. Ubuntu's AVR GCC 7.3.0 can give an image that differs by a few bytes.
+The current image uses 31,892 bytes of flash, leaving 876 bytes free. Its HEX file has SHA-256 `c989ff2b65209613a757007b6445e19f7199374b005cee4121c3e529f54ba2e4`, built with Arduino's AVR GCC 7.3.0 like in GitHub Actions. Ubuntu's AVR GCC 7.3.0 can give an image that differs by a few bytes.
 
 ## Check
 

@@ -64,6 +64,7 @@
 #include "font_6x8_vf.h"
 /* 8x8 for menus and titles, 6x8 characters for the cards */
 #include "font_8x8_t4.h"
+#include "font_8x8_t4_bold.h"
 #include "font_6x8_t4.h"
 #include "font_8x8_vf.h"
 #include "font_8x16_vfp.h"
