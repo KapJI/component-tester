@@ -1,3 +1,8 @@
+/*
+ * SPDX-License-Identifier: EUPL-1.2
+ * Modified by Ruslan Sayfutdinov, 2026-12-25
+ */
+
 /* ************************************************************************
  *
  *   misc tools (hardware and software options)
@@ -1708,7 +1713,7 @@ void Monitor_RCL(void)
   Resistor_Type     *R1;                /* pointer to resistor #1 */
   Capacitor_Type    *Cap;               /* pointer to cap */
   #if defined (SW_ESR) || defined (SW_OLD_ESR)
-  uint16_t          ESR;                /* ESR (in 0.01 Ohms) */
+  uint16_t          ESR = UINT16_MAX;   /* ESR (in 0.01 Ohms) */
   #endif
 
   /* show info */
@@ -1738,8 +1743,10 @@ void Monitor_RCL(void)
      */
 
     Check.Found = COMP_NONE;            /* no component */
+    DischargeProbes();                  /* try to discharge probes */
 
-    if (Run != COMP_CAPACITOR)          /* none, R or L */
+    /* none, R or L (skip on error) */
+    if ((Run != COMP_CAPACITOR) && (Check.Found != COMP_ERROR))
     {
       /* increase number of samples to lower spread of measurement values */
       Cfg.Samples = 100;                /* perform 100 ADC samples */
@@ -1781,6 +1788,11 @@ void Monitor_RCL(void)
       if (Check.Found == COMP_CAPACITOR)     /* found cap */
       {
         Run = COMP_CAPACITOR;                /* is a cap */
+
+        #if defined (SW_ESR) || defined (SW_OLD_ESR)
+        /* measure ESR before the output, since it could cause an error */
+        ESR = MeasureESR(Cap);
+        #endif
       }
       else if (Run != COMP_RESISTOR)         /* no cap and no resistor */
       {
@@ -1788,14 +1800,25 @@ void Monitor_RCL(void)
       }
     }
 
+    /* some measurements leave the probes driven */
+    ADC_DDR = 0;                        /* set ADC port to HiZ mode */
+    ADC_PORT = 0;                       /* set ADC port low */
+    R_DDR = 0;                          /* set resistor port to HiZ mode */
+    R_PORT = 0;                         /* set resistor port low */
+
 
     /*
      *  display measurement
      */
 
+    LCD_ClearLine(3);                   /* clear line #3 (error) */
     LCD_ClearLine2();                   /* clear line #2 */
 
-    if (Run == 1)                       /* no component */
+    if (Check.Found == COMP_ERROR)      /* discharge failed */
+    {
+      Show_Error();                     /* display: probe and voltage */
+    }
+    else if (Run == 1)                  /* no component */
     {
       Display_Minus();                  /* display: nothing */
     }
@@ -1806,7 +1829,6 @@ void Monitor_RCL(void)
 
       #if defined (SW_ESR) || defined (SW_OLD_ESR)
       /* show ESR */
-      ESR = MeasureESR(Cap);                 /* measure ESR */
       if (ESR < UINT16_MAX)                  /* if successfull */
       {
         Display_Space();

@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: EUPL-1.2
 # Copyright (c) 2026 Ruslan Sayfutdinov
 
-# Build the default configuration and two with extra options from scratch, check
-# that they fit the ATmega328P and run the simulator and regression tests. Then
+# Build the default configuration and three others from scratch, check that they
+# fit the ATmega328P and run the simulator and regression tests. Then
 # check that broken builds are refused and that the source archive is complete.
 # Needs AVR GCC, Node.js and npm on PATH.
 # Works on temporary copies and never starts a programmer.
@@ -34,14 +34,19 @@ fail() {
   exit 1
 }
 
-# Build the sources in the current folder with some options of config.h enabled.
+# Build the sources in the current folder with some options of config.h enabled,
+# or disabled if they start with "!".
 # usage: compile [OPTION...]
 compile() {
   make clean > /dev/null
   for option in "$@"; do
-    LC_ALL=C sed "s@^//\(#define $option\)@\1@" config.h > config.new
+    case $option in
+      !*) option=${option#!} line="//#define $option" ;;
+      *) line="#define $option" ;;
+    esac
+    LC_ALL=C sed "s@^/*#define $option\([[:space:]]\)@$line\1@" config.h > config.new
     mv config.new config.h
-    LC_ALL=C grep -q "^#define $option" config.h || {
+    LC_ALL=C grep -q "^$line[[:space:]]" config.h || {
       echo "no option $option" > build.log
       return 1
     }
@@ -150,6 +155,7 @@ hashes() {
 }
 
 # Run all fixtures before failing, so that all changed screens are saved.
+# "monitor-NAME" shows a fixture in the RCL monitor.
 # usage: fixtures BUILD FIXTURE...
 fixtures() {
   name=$1
@@ -158,24 +164,34 @@ fixtures() {
   cd "$tmp/$name"
   failed=
   for f in "$@"; do
-    rm -f "$f.pgm"
-    node sim.cjs "$f" || {
+    case $f in
+      monitor-*) mode=monitor ;;
+      *) mode=card ;;
+    esac
+    rm -f ./*.pgm
+    node sim.cjs "${f#monitor-}" "$mode" || {
       failed="$failed $f"
-      if [ -s "$f.pgm" ]; then
+      # it stops at the first screen that differs, which is the newest file
+      for screen in $(ls -t ./*.pgm 2> /dev/null | head -n 1); do
         mkdir -p "$screens"
-        cp "$f.pgm" "$screens/$name-$f.pgm"
-        echo "Saved $screens/$name-$f.pgm"
-      fi
+        cp "$screen" "$screens/$name-$f-${screen#./}"
+        echo "Saved $screens/$name-$f-${screen#./}"
+      done
     }
   done
   [ -z "$failed" ] || fail "simulator: $name:$failed"
 }
 
-# usage: regression BUILD [OTHER_BUILD]
+# usage: regression BUILD [OTHER_BUILD...]
 regression() {
   echo "== Regression tests: $1"
-  node --test-reporter=spec "$tmp/$1/test.cjs" "$tmp/$1" ${2:+"$tmp/$2"} ||
-    fail "regression tests: $1"
+  name=$1
+  for build in "$@"; do
+    set -- "$@" "$tmp/$build"
+    shift
+  done
+  node --test-reporter=spec "$tmp/$name/test.cjs" "$@" ||
+    fail "regression tests: $name"
 }
 
 # A programming target has to stop before the programmer starts.
@@ -222,20 +238,23 @@ esac
 
 build default
 hashes
-build pairs R_MULTIOFFSET CAP_MULTIOFFSET
-build loss SW_C_VLOSS
+# the other options don't fit together with the RCL monitor
+build pairs R_MULTIOFFSET CAP_MULTIOFFSET !SW_MONITOR_RCL
+build loss SW_C_VLOSS !SW_MONITOR_RCL
+build classic !SW_MONITOR_RCL    # EEPROM layout of the first Classic image
 (cd "$tmp" && npm install --ignore-scripts --no-save --no-audit --no-fund \
   --prefix "$tmp" avr8js@0.21.1)
 
 fixtures default r r13 r23 cap leak loss diode schottky reverse npn pnp dual \
-  l none discharge battery residual
+  l none discharge battery residual \
+  monitor-r monitor-l monitor-cap monitor-none monitor-battery
 for mode in tap menu continuous timeout erased; do
   node sim.cjs r "$mode" || fail "simulator: $mode"
 done
 fixtures loss cap leak loss discharge battery
 
-regression default pairs
-regression pairs default
+regression default pairs classic
+regression pairs default classic
 regression loss
 
 echo "== Failing builds"

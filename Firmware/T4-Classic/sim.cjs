@@ -48,6 +48,9 @@ const EXPECTED={
  npn:["BJT NPN",P1+P2+P3+"=CBE","hFE 214 e","Vbe 663mV","Cbe 19pF"],
  pnp:["BJT PNP",P1+P2+P3+"=CBE","hFE 132 e","Vbe 663mV","Iceo 24nA","Cbe 19pF"],
 };
+// Lines of the RCL monitor, which is started from the menu in "monitor" mode.
+const MONITOR={r:["3833"+OHM],l:["34"+OHM+" 330"+MICRO+"H"],cap:["470nF 0.37"+OHM],none:["-"],
+ battery:["Battery?",P3+": 765mV"]};
 const u16=n=>[n&255,n>>8],u32=n=>[...u16(n),...u16(n>>16)];
 const write=(name,...v)=>d.set(v,sym[name]);
 const NPN=fixtures==="npn",rev=fixtures==="reverse",double=fixtures==="dual";
@@ -65,7 +68,7 @@ function sample(){
  write('Check',30,NPN?1:2,0,0,0,2,0,0,0,NPN?0:1);
  write('Semi',1,0,2,0,0,0,1,0,0,0,0,0,0,...u32(NPN?214:132),...u32(NPN?0:24),-9,...u32(19),-12);
  write('Diodes',NPN?1:2,NPN?2:1,...u16(714),...u16(561),NPN?1:0,NPN?0:1,...u16(695),...u16(566));break;
- case 'residual':break; // set by CheckProbes
+ case 'residual':case 'battery':break; // set by a failed discharge
  case "none":write('Check',0,0,0,0,0,0);break;
  default:throw Error("Unknown fixture " + fixtures);
  }
@@ -91,6 +94,11 @@ const SCREENS={
  residual:"45ebb34770a8f1f8f6bdb7ab0bc169d86efbbca7867b3771e42a627e5d3c3c2d",
  // a fourth value is only shown with SW_C_VLOSS
  loss:"eaac9d6db4ffef871177ad147a449b3e4343751d33f020fc9d9b45045ede90c5",
+ "monitor-r":"8dc8222a50f7fdf6af30bdabfa341b6d3e533190d030250e190a701fa0d07a71",
+ "monitor-l":"dd00b0efb5f68ba53df005980a49d7501f353fc48f69a69be11dd75ff9f6ec42",
+ "monitor-cap":"a433471405ed09b066423f28ff6bbde67c5424d700712790897bbcd58b6ccdfb",
+ "monitor-battery":"cc015b3ae2fc808c28cfe7f954e7bec2b7ebf3626b0613661c2c3b92fcc23dcf",
+ "monitor-none":"86c3e88dd58b6435cfd213597d4191f91417ed7385cfc6fd2e4a95bad0f19356",
  "loss-vloss":"95dbbd16718e5184bf9cffdd56897eccc2c5ca91fdf6800f0896bb8b13d97343",
  "discharge-vloss":"2cb60365f47a5c799eef1bd9d7c9db16115436826338f673ebcab16f258d81bb",
 };
@@ -153,6 +161,37 @@ entry('TestKey',()=>{
  assert(Object.hasOwn(SCREENS,screen),"No expected hash for "+screen+", its screen has "+hash);
  assert.equal(hash,SCREENS[screen],fixtures+".pgm has changed");}
 });
+if(mode==="monitor"){
+ let grid=[],x=1,y=1,keys=0,running=false,rounds=0;
+ const row=n=>Array.from(grid[n]||[],c=>c||" ").join("").replace(/^ +| +$/g,"");
+ entry('LCD_Clear',()=>{grid=[];x=y=1});
+ entry('LCD_ClearLine',()=>{const n=d[24]||y;grid[n]=(grid[n]||[]).slice(0,d[24]?0:x)});
+ const pos=hooks.get(sym.LCD_CharPos/2),char=hooks.get(sym.LCD_Char/2);
+ entry('LCD_CharPos',()=>{pos();x=d[24];y=d[22]});
+ entry('LCD_Char',()=>{char();(grid[y]??=[])[x++]=String.fromCharCode(d[24])});
+ entry('CheckResistor',()=>{if(running&&fixtures!=="cap")sample();skip()});
+ entry('MeasureCap',()=>{
+  if(running&&fixtures==="cap")sample();
+  if(running&&fixtures==="battery"&&rounds<2)failed(); // the battery is removed later
+  skip()});
+ entry('Monitor_RCL',()=>{running=true});
+ const result=hooks.get(sym.TestKey/2);
+ entry('TestKey',()=>{
+  if(!menu)return result();
+  if(rounds>2){assert.equal(row(1).slice(-1),":");done=true;return} // back in the menu
+  if(!running){ // choose the monitor
+   const item=[2,3,4,5,6,7,8].map(row).find(t=>t[0]==="*");
+   assert(item&&keys++<40,"RCL Monitor is in the menu");
+   return skip(item.slice(1).trim()==="RCL Monitor"?2:1);
+  }
+  if((d[24]|d[25]<<8)===5000)return skip(0); // it shows the probes first
+  const screen=fixtures==="battery"&&rounds===2?"none":fixtures;
+  const hash=screenshot("monitor-"+screen);
+  assert.deepEqual([1,2,3].map(row).filter(Boolean),["RCL Monitor",...MONITOR[screen]]);
+  assert.equal(hash,SCREENS["monitor-"+screen],"monitor-"+screen+".pgm has changed");
+  skip(++rounds>2?3:0); // two short presses end the monitor
+ });
+}
 let ticks=0,wakes=0,pressed=false,done=false;
 entry('MilliSleep',()=>{if(!start && d[24]+256*d[25]===1500)screenshot("boot");if(start && d[24]===5&&d[25]===0)ticks++});
 entry('__vector_7',()=>{if(start && (d[0x53]&14)===6)wakes++});
@@ -161,11 +200,11 @@ const release=mode=="continuous"?5600000:800000;
 const end=mode=="timeout"?560000000:80000000;
 while(cpu.cycles<end){
  if(!released&&cpu.cycles>release){p.setPin(7,true);released=true}
- if(start&&mode==="menu"){ // two presses of 50 ms, 100 ms apart
+ if(start&&(mode==="menu"||mode==="monitor")&&!menu){ // two presses of 50 ms, 100 ms apart
    const ms=(cpu.cycles-start)/8000-1000;
    p.setPin(7,!(ms>=0&&ms<50||ms>=150&&ms<200));
-   if(menu)break;
  }
+ if(menu&&mode==="menu"||mode==="monitor"&&done)break;
  if(start&&mode==="tap"&&!pressed&&cpu.cycles>start+8000000){p.setPin(7,false);pressed=true}
  if(pressed&&!done&&cpu.cycles>start+8800000){p.setPin(7,true);done=true}
  hooks.get(cpu.pc)?.();
@@ -182,6 +221,7 @@ console.log({runs,ticks,wakes,seconds});
 assert(off&&runs===1&&ticks===12000&&Math.abs(seconds-60)<2);
 while((d[0x2b]&64)&&cpu.cycles<off+24000000){a.avrInstruction(cpu);cpu.tick()}
 assert.equal(d[0x2b]&64,0);}
+if(mode==="monitor"){assert(done);console.log("Monitor OK:",...MONITOR[fixtures])}
 if(mode==="menu"){assert(menu&&runs===1);console.log("Menu OK")}
 if(mode=='continuous'){console.log({runs});assert(runs>1)}
 

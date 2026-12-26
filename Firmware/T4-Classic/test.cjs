@@ -6,10 +6,11 @@
 // Regression tests. They call functions of the compiled firmware and replace
 // only the hardware access below them, such as single ADC readings.
 //
-//   node test.cjs BUILD_DIR [OTHER_BUILD_DIR]
+//   node test.cjs BUILD_DIR [OTHER_BUILD_DIR...]
 //
-// The other build has a different EEPROM layout and is used for checking that
-// its EEPROM data and adjustment profiles are refused.
+// The other builds have different EEPROM layouts and are used for checking that
+// their EEPROM data and adjustment profiles are refused. The first one also has
+// another profile format.
 
 const fs = require('fs'), path = require('path'), a = require('avr8js');
 const test = require('node:test'), assert = require('node:assert/strict');
@@ -28,8 +29,8 @@ function load(dir) {
 }
 
 const args = process.argv.slice(2);
-assert(args.length, 'usage: node test.cjs BUILD_DIR [OTHER_BUILD_DIR]');
-const fw = load(args[0]), other = args[1] && load(args[1]);
+assert(args.length, 'usage: node test.cjs BUILD_DIR [OTHER_BUILD_DIR...]');
+const fw = load(args[0]), others = args.slice(1).map(load), other = others[0];
 const {sym} = fw, END = 0x3ffe;   // return address of the tested function
 const PROBES = 3, ERROR = 1, DISCHARGE = 1;
 const skip = () => {};            // hook for a void function
@@ -248,6 +249,94 @@ test('a failed discharge is kept after measuring a capacitance', () => {
     else assert.equal(found(c)[0], COMP.CAPACITOR);
   }
 });
+
+
+/* RCL monitor */
+
+// Run the monitor until it has shown a number of readings, then press TEST twice.
+// Returns the second and third line, and checks that the probes aren't driven
+// while it waits for the button.
+function monitor(rounds, hooks) {
+  const c = cpu(), d = c.data, shown = [];
+  let grid = [], x = 1, y = 1;
+  d.set(DEFAULTS, sym.NV);
+  const idle = () => assert.deepEqual([d[0x27], d[0x28], d[0x24], d[0x25]], [0, 0, 0, 0]);
+  again(c, 'Monitor_RCL', [], {
+    MilliSleep: skip, ProbePinout: skip,
+    LCD_Clear: () => { grid = []; x = y = 1; },
+    LCD_ClearLine: () => { grid[d[24]] = []; },
+    LCD_CharPos: () => { x = d[24]; y = d[22]; },
+    LCD_Char: () => { (grid[y] ??= [])[x++] = String.fromCharCode(d[24]); },
+    Display_NextLine: () => { x = 1; y++; },
+    TestKey: () => {
+      idle();
+      shown.push([2, 3].map(n => (grid[n] || []).join('')).filter(Boolean).join(' '));
+      return shown.length < rounds ? 0 : 3;
+    }, ...hooks});
+  idle();
+  return shown;
+}
+
+const MONITOR = {skip: !sym.Monitor_RCL && 'needs the RCL monitor'};
+const WARNING = 'Battery? \n: 765mV', OHM = '\x04';
+
+// Voltage in mV with a resistor between the probes 1 and 3. The driven pins
+// have 20 or 22 Ohms.
+function resistorVoltage(d, ohm, probe) {
+  const node = n => {
+    let g = 1e-9, i = 0;
+    for (const [ddr, port, bit, r] of [[0x27, 0x28, n, 0], [0x24, 0x25, 2 * n, 680],
+                                       [0x24, 0x25, 2 * n + 1, 470000]])
+      if (d[ddr] >> bit & 1) {
+        const high = d[port] >> bit & 1, s = 1 / (r + (high ? 22 : 20));
+        g += s;
+        i += high ? 5000 * s : 0;
+      }
+    return [g, i];
+  };
+  const [g, i] = node(probe);
+  if (probe === 1) return Math.floor(i / g);
+  const [h, k] = node(2 - probe), s = 1 / ohm;
+  return Math.floor((i * (h + s) + k * s) / ((g + s) * (h + s) - s * s));
+}
+
+test('RCL monitor: the probes are not driven after measuring a resistor', MONITOR, () => {
+  const read = d => resistorVoltage(d, 9920, d[24] & 15);
+  const shown = monitor(3, {ReadU: read, ReadU_5ms: read, ReadU_20ms: read});
+  assert.equal(shown.length, 3);
+  for (const s of shown) {
+    assert(s.endsWith(OHM), s);
+    const ohm = parseFloat(s) * (s.includes('k') ? 1000 : 1);
+    assert(Math.abs(ohm - 9920) < 200, s);
+  }
+});
+
+test('RCL monitor: nothing is measured before the probes are discharged', MONITOR, () => {
+  let discharged = 0, measured = 0;
+  const shown = monitor(3, {
+    DischargeProbes: d => { if (++discharged < 3) undischarged(d); },
+    CheckResistor: () => { assert.equal(discharged, 3); measured++; },
+    LargeCap: () => { assert(discharged >= 3); return 1; }});
+  assert.deepEqual([shown, measured], [[WARNING, WARNING, '-'], 1]);
+});
+
+// A capacitor of 470 nF. Discharging fails before or after measuring the ESR.
+for (const when of ['before', 'after'])
+  test(`RCL monitor: a failed discharge ${when} measuring the ESR is shown`, MONITOR, () => {
+    let round = 0;
+    const shown = monitor(3, {
+      DischargeProbes: skip, CheckResistor: skip,
+      MeasureCap: d => {
+        d.set([2, 0, -9, ...u32(470), ...u32(470)], sym.Caps);
+        d[sym.Check] = COMP.CAPACITOR;
+      },
+      MeasureESR: d => {
+        if (++round !== 2) return 37;
+        undischarged(d);
+        return when === 'before' ? 65535 : 37;
+      }});
+    assert.deepEqual(shown, ['470nF 0.37' + OHM, WARNING, '470nF 0.37' + OHM]);
+  });
 
 
 /* self-adjustment */
@@ -477,8 +566,26 @@ for (const id of IDS) {
 test('an EEPROM with another layout is detected',
      {skip: !other && 'needs a second build'}, () => {
   const p = profile(other, [65, 30, 35], [38, 42, 46]);
-  assert.notEqual(call(cpu(eeprom(other, 2, p)), 'EEPROM_Mismatch'), 0);
+  for (const o of others) {
+    assert.notEqual(call(cpu(eeprom(o, 2, profile(o))), 'EEPROM_Mismatch'), 0);
+    assert.notEqual(call(cpu(eeprom(o, 1, profile(o))), 'EEPROM_Mismatch'), 0);
+  }
   assert.equal(loadProfile(eeprom(other, 2, p), 2).warned, true);
+});
+
+// This keeps the adjustment when features are enabled or disabled.
+const same = others.find(o => o.size === fw.size);
+test('saved profiles can be copied from a layout with the same format',
+     {skip: !same && 'needs such a build'}, () => {
+  const values = {1: profile(fw, [20, 20, 20], [43, 43, 43], [-25, 11, 11]),
+                  2: profile(fw, [65, 65, 65], [38, 38, 38])};
+  const saved = eeprom(same, 1, values[1]), start = s => Math.min(s.NV_Adjust_1, s.NV_Adjust_2);
+  saved.set(values[2], same.sym.NV_Adjust_2);
+  const moved = eeprom(fw, 1);
+  moved.set(saved.slice(start(same.sym), start(same.sym) + 2 * fw.size), start(sym));
+  assert.equal(call(cpu(moved), 'EEPROM_Mismatch'), 0);
+  for (const id of IDS)
+    assert.deepEqual(loadProfile(moved, id), {warned: false, values: values[id].slice(0, -1)});
 });
 
 test('only other layouts than the default one have an identifier', () => {

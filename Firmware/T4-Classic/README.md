@@ -7,9 +7,11 @@ Copyright (c) 2026 Ruslan Sayfutdinov
 
 Custom firmware for the yellow, one-button LCR-T4 with an ATmega328P, 8 MHz crystal and 128 × 64 ST7565R LCD. Based on Markus Reschke’s [ComponentTester 1.57m release](https://github.com/madires/Transistortester-Warehouse/tree/f179bb71ac35fdba88ae77c8d99fa48bf65704ab/Firmware/m-firmware). The upstream manual is in [README](./README) and the license is in [EUPL-v1.2.txt](EUPL-v1.2.txt).
 
-**Modified on 25 December 2026.** T4 Classic adds graphical result screens and an LCD simulator to ComponentTester 1.57m and enables auto-hold with a 60-second timeout.
+**Modified on 25 December 2026.** T4 Classic adds graphical result screens and an LCD simulator to ComponentTester 1.57m and enables the RCL monitor and auto-hold with a 60-second timeout.
 
 Press TEST briefly to measure once and hold the result for 60 seconds. Tap to measure again or double-press for the menu. Hold TEST for about 0.7 seconds at startup to select continuous mode for that session. Release it within 2 seconds. A longer hold also ignores your saved calibration and uses the defaults for that session.
+
+**RCL Monitor** in the menu keeps measuring one part between probes 1 and 3: a resistor or inductor, or a capacitor with its ESR. Double-press TEST to go back to the menu. If a part can't be discharged, it shows the probe and the remaining voltage. The tester doesn't turn itself off while the monitor runs.
 
 [Preview eight simulated screens](preview.png). The result layouts are in [T4.inc](T4.inc). The display driver in [ST7565R.c](ST7565R.c) captures formatted readings from [main.c](main.c). Board and UI settings are in [config_328.h](config_328.h) and [config.h](config.h).
 
@@ -23,13 +25,13 @@ avr-size -C --mcu=atmega328p ComponentTester
 shasum -a 256 ComponentTester.hex
 ```
 
-The current image uses 32,066 bytes of flash, leaving 702 bytes free. Its HEX file has SHA-256 `ae24a1441d7db28e62fc64a5fe488272770041df78c45a3990ea6bc92b9b8670`, built with Ubuntu's AVR GCC 7.3.0. That compiler also reproduced the first Classic image, which was built with the Arduino one.
+The current image uses 32,502 bytes of flash, leaving 266 bytes free. Its HEX file has SHA-256 `6515cf438429e050a7f2a8f03ae956999587db1bd8851100dde409ff0ad5a2a8`, built with Ubuntu's AVR GCC 7.3.0. That compiler also reproduced the first Classic image, which was built with the Arduino one.
 
 ## Check
 
 `./check.sh` works in a temporary folder and needs the compiler, Node.js and npm. GitHub Actions runs the same script on every pull request and on `master`, with the Node.js version in [.node-version](.node-version). It does the following:
 
-- Build the default configuration from scratch, and also one with `R_MULTIOFFSET` and `CAP_MULTIOFFSET` and one with `SW_C_VLOSS`. Check that each fits the ATmega328P.
+- Build the default configuration from scratch, and three without the RCL monitor: one with `R_MULTIOFFSET` and `CAP_MULTIOFFSET`, one with `SW_C_VLOSS` and one with the EEPROM layout of the first Classic image. Check that each fits the ATmega328P. The first two don't fit together with the monitor.
 - Run the simulator examples below and compare the readings.
 - Run the regression tests in [test.cjs](test.cjs). They call the compiled measurement and adjustment functions with simulated ADC and timer inputs.
 - Check that `make upload`, `make prog_fw` and `make prog_ee` don't start the programmer if an image is too large or missing, also when retrying, and that they replace damaged images.
@@ -54,19 +56,39 @@ The commands below use the default programmer of the [Makefile](Makefile), an AV
    ```
 
 2. Run `make upload`.
-3. If the backup comes from a build with the same EEPROM layout, restore it with the command below. Otherwise run Adjustment again and save it to profile 1.
+3. If the backup comes from a build with the same EEPROM layout, restore it with the command below. If it's from a default build without the RCL monitor, [move the calibration](#move-the-calibration-to-the-rcl-monitor-layout) first. Otherwise run Adjustment again and save it to profile 1.
 
    ```sh
    avrdude -c avrispmkII -P usb -B 1.0 -p m328p -U eeprom:w:backup.bin:r
    ```
 
-The EEPROM also holds texts and tables, and enabling or disabling features moves them. The default configuration still has the layout of the first Classic image, so its backups stay valid. Builds with other adjustment profiles, such as `R_MULTIOFFSET` or `CAP_MULTIOFFSET`, store a layout identifier. They refuse the EEPROM data of other layouts, and the default build refuses theirs. Data of such builds from before the identifier was added can't be told apart, so write the `.eep` file and run Adjustment again. If the tester shows "EEPROM mismatch" and turns off, write the `.eep` file of the same build.
+The EEPROM also holds texts and tables, and enabling or disabling features moves them. The RCL monitor moved them too, so full backups from before it was added don't fit: the tester shows "EEPROM mismatch". The calibration can be [moved](#move-the-calibration-to-the-rcl-monitor-layout). Without `SW_MONITOR_RCL` the layout is still that of the first Classic image. Builds with other adjustment profiles, such as `R_MULTIOFFSET` or `CAP_MULTIOFFSET`, store a layout identifier. All builds refuse the EEPROM data of other layouts. Data of such builds from before the identifier was added can't be told apart, so write the `.eep` file and run Adjustment again. If the tester shows "EEPROM mismatch" and turns off, write the `.eep` file of the same build.
+
+### Move the calibration to the RCL monitor layout
+
+The adjustment profiles have the same format with and without the RCL monitor, but another address:
+
+| Default build | Start | Bytes |
+| --- | --- | --- |
+| Without the monitor, such as the first Classic image | 731 (0x2DB) | 22 |
+| With the monitor | 743 (0x2E7) | 22 |
+
+After building, copy the profiles from the backup into a copy of the new EEPROM image:
+
+```sh
+avr-objcopy -Iihex -Obinary ComponentTester.eep moved.bin
+dd if=backup.bin of=moved.bin bs=1 skip=731 seek=743 count=22 conv=notrunc
+```
+
+Then follow the steps above and write `moved.bin` instead of `backup.bin` in step 3. Don't change `ComponentTester.eep` itself: `make upload` and `make prog_ee` create it again and write the defaults. Afterwards use Show Values in the menu to check the calibration.
+
+These addresses are only for the default configuration. For other builds with the same profile format, the start is the lower address of `NV_Adjust_1` and `NV_Adjust_2` in the output of `avr-nm ComponentTester`, without the leading `0081`. That address is hexadecimal.
 
 ## Board and calibration
 
 The LCD uses PD0 for reset, PD1 for command/data, PD2 for clock, PD3 for serial data and PD5 for chip select. The board uses contrast 11, no flips and zero column offset.
 
-A chip erase also clears calibration on this board. Back up the full 1,024-byte EEPROM and verify the backup before erasing. For a compatible 1.57m build, restore the saved EEPROM and verify the readback. The generated ComponentTester.eep contains defaults. Profile 1 loads on a normal startup.
+A chip erase also clears calibration on this board. Back up the full 1,024-byte EEPROM and verify the backup before erasing. For a build with the same EEPROM layout, restore the saved EEPROM and verify the readback. The generated ComponentTester.eep contains defaults. Profile 1 loads on a normal startup.
 
 ## Simulate the LCD
 
@@ -87,6 +109,10 @@ node sim.cjs r menu
 node sim.cjs r continuous
 node sim.cjs r timeout
 node sim.cjs r erased
+for f in r l cap none battery
+do
+  node sim.cjs "$f" monitor
+done
 ```
 
-The `battery`, `residual` and `discharge` examples fail to discharge the probes before, during and after measuring, `menu` presses TEST twice, and `erased` starts with an empty EEPROM. Each example produces a 128 × 64 PGM file. The preview enlarges those pixels and approximates the green backlight. The timeout check counts 12,000 five-millisecond waits and checks that PD6 goes low. The 60.36-second estimate includes 16,384 oscillator startup cycles per wake that the simulator omits. Check timing, calibration and accuracy on the physical board after installation.
+The `battery`, `residual` and `discharge` examples fail to discharge the probes before, during and after measuring, `menu` presses TEST twice, `monitor` starts the RCL monitor from the menu, and `erased` starts with an empty EEPROM. Each example produces a 128 × 64 PGM file. The preview enlarges those pixels and approximates the green backlight. The timeout check counts 12,000 five-millisecond waits and checks that PD6 goes low. The 60.36-second estimate includes 16,384 oscillator startup cycles per wake that the simulator omits. Check timing, calibration and accuracy on the physical board after installation.

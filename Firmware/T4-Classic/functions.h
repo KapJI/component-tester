@@ -1,3 +1,8 @@
+/*
+ * SPDX-License-Identifier: EUPL-1.2
+ * Modified by Ruslan Sayfutdinov, 2026-12-25
+ */
+
 /* ************************************************************************
  *
  *   global functions
@@ -24,6 +29,10 @@
   extern void Show_SemiPinout(void);
   #endif
   extern void Show_SimplePinout(uint8_t Des1, uint8_t Des2, uint8_t Des3);
+
+  #ifdef SW_MONITOR_RCL
+  extern void Show_Error();
+  #endif
 
   extern void CheckVoltageRefs(void);
 
