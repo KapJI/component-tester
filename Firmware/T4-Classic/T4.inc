@@ -523,8 +523,8 @@ static void semiValues(void)
       show(Check.Found);
       return;
     }
+    if (*end) end[-1] = ' ';     /* can be the first character of s */
     if (*s) s[-1] = ' ';
-    if (*end) end[-1] = ' ';
   }
   plain();
   #endif

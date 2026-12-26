@@ -716,18 +716,23 @@ test('a damaged label does not hide the main value', () => {
     [34, 0, '712mV', 'V_GT 712mV'],
     [35, 0, '634mV', 'VT 634mV', 'Vf 812mV'],
     [36, 0, '6810\x04', 'R_BB 6810\x04']];
+  // the value of the card, or all lines of the text screen
   const show = (found, lines) => {
-    const c = cpu(), d = c.data;
+    const c = cpu(), d = c.data, text = [];
     d[sym.Check] = found;
     d[sym.capturing] = 1;
-    for (const [i, line] of ['title', '\x08\x09\x0a=GDS S\x01D', ...lines].entries())
+    for (const [i, line] of lines.entries())
       d.set(Buffer.from(line, 'latin1'), sym.lines + 17 * i);
     d.set(u16(sym.lines + 16), sym.value);    // an empty text, set by T4_Begin
-    call(c, 'T4_Finish', {LCD_DotPos: skip, LCD_Data: skip, LCD_CharPos: skip, LCD_Char: skip});
+    call(c, 'T4_Finish', {
+      LCD_DotPos: skip, LCD_Data: skip,
+      LCD_CharPos: () => { assert.equal(d[22], text.length + 1); text.push(''); },
+      LCD_Char: () => { text[text.length - 1] += String.fromCharCode(d[24]); }});
     const at = d[sym.value] | d[sym.value + 1] << 8;
-    return d[sym.cardShown] ? Buffer.from(d.slice(at, d.indexOf(0, at))).toString('latin1') : 'text';
+    return d[sym.cardShown] ? Buffer.from(d.slice(at, d.indexOf(0, at))).toString('latin1') : text;
   };
-  for (const [found, n, value, ...lines] of parts) {
+  for (const [found, main, value, ...values] of parts) {
+    const lines = ['title', '\x08\x09\x0a=GDS S\x01D', ...values], n = main + 2;
     assert.equal(show(found, lines), value);
     const length = lines[n].indexOf(' ');
     for (let i = 0; i < length; i++)
@@ -736,7 +741,8 @@ test('a damaged label does not hide the main value', () => {
         damaged[n] = c ? lines[n].slice(0, i) + c + lines[n].slice(i + 1) :
           lines[n].slice(0, i) + lines[n].slice(length); // 0 ends the label
         const shown = show(found, damaged);
-        assert([value, 'text'].includes(shown), JSON.stringify(damaged[n]) + ' shows ' + shown);
+        if (Array.isArray(shown)) assert.deepEqual(shown, damaged);
+        else assert.equal(shown, value, JSON.stringify(damaged[n]));
       }
   }
 });
