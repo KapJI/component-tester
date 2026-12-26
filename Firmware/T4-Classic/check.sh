@@ -272,7 +272,7 @@ fixtures norm norm
 regression default pairs classic
 regression pairs default classic
 regression loss
-regression combined
+regression combined default pairs
 
 echo "== Failing builds"
 cd "$tmp/default"
