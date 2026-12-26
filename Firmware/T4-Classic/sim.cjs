@@ -186,8 +186,8 @@ if(mode==="monitor"){
   }
   if((d[24]|d[25]<<8)===5000)return skip(0); // it shows the probes first
   const screen=fixtures==="battery"&&rounds===2?"none":fixtures;
-  assert.deepEqual([1,2,3].map(row).filter(Boolean),["RCL Monitor",...MONITOR[screen]]);
   const hash=screenshot("monitor-"+screen);
+  assert.deepEqual([1,2,3].map(row).filter(Boolean),["RCL Monitor",...MONITOR[screen]]);
   assert.equal(hash,SCREENS["monitor-"+screen],"monitor-"+screen+".pgm has changed");
   skip(++rounds>2?3:0); // two short presses end the monitor
  });

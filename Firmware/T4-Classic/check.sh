@@ -155,6 +155,7 @@ hashes() {
 }
 
 # Run all fixtures before failing, so that all changed screens are saved.
+# "monitor-NAME" shows a fixture in the RCL monitor.
 # usage: fixtures BUILD FIXTURE...
 fixtures() {
   name=$1
@@ -163,14 +164,19 @@ fixtures() {
   cd "$tmp/$name"
   failed=
   for f in "$@"; do
-    rm -f "$f.pgm"
-    node sim.cjs "$f" || {
+    case $f in
+      monitor-*) mode=monitor ;;
+      *) mode=card ;;
+    esac
+    rm -f ./*.pgm
+    node sim.cjs "${f#monitor-}" "$mode" || {
       failed="$failed $f"
-      if [ -s "$f.pgm" ]; then
+      # it stops at the first screen that differs, which is the newest file
+      for screen in $(ls -t ./*.pgm 2> /dev/null | head -n 1); do
         mkdir -p "$screens"
-        cp "$f.pgm" "$screens/$name-$f.pgm"
-        echo "Saved $screens/$name-$f.pgm"
-      fi
+        cp "$screen" "$screens/$name-$f-${screen#./}"
+        echo "Saved $screens/$name-$f-${screen#./}"
+      done
     }
   done
   [ -z "$failed" ] || fail "simulator: $name:$failed"
@@ -240,12 +246,10 @@ build classic !SW_MONITOR_RCL    # EEPROM layout of the first Classic image
   --prefix "$tmp" avr8js@0.21.1)
 
 fixtures default r r13 r23 cap leak loss diode schottky reverse npn pnp dual \
-  l none discharge battery residual
+  l none discharge battery residual \
+  monitor-r monitor-l monitor-cap monitor-none monitor-battery
 for mode in tap menu continuous timeout erased; do
   node sim.cjs r "$mode" || fail "simulator: $mode"
-done
-for f in r l cap none battery; do
-  node sim.cjs "$f" monitor || fail "simulator: monitor, $f"
 done
 fixtures loss cap leak loss discharge battery
 
