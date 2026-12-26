@@ -616,7 +616,7 @@ test('the battery symbol shows the charge', () => {
   const bars = mV => {
     const c = cpu(), d = c.data;
     d.set(u16(mV), sym.Cfg + 10); // Cfg.Vbat
-    d.set(Buffer.from('Bat 8.88V ok'), sym.lines);
+    d.set(Buffer.from('8.88V ok'), sym.lines);
     d.set(u16(sym.lines + 16), 24); // no note
     const page = [];
     let row = 0;

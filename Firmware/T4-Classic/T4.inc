@@ -126,19 +126,31 @@ static void splash(void)
   centered(48, lines[0]);
 }
 
-/* The battery status is captured as "Bat 9.36V ok". */
-static void probing(void)
+#ifndef BAT_NONE
+/* Show the battery with its voltage and status, such as "9.36V ok" */
+static void battery(const char *s)
 {
-  const char *s = lines[0] + 4;
+  uint16_t charge = Cfg.Vbat;
+  #ifdef BAT_EXT_UNMONITORED
+  if (charge < 900) charge = 9100;        /* external power supply */
+  #endif
   uint8_t x = 49 - 4 * strlen(s);
   box(x, 17, 23, 11);
   box(x + 1, 18, 21, 9);
   box(x + 23, 20, 2, 5);
   /* One bar for each 0.6 V from 6.7 V to 9.1 V. The tester turns off at 6.4 V. */
   uint16_t level = 6700;
-  for (uint8_t i = 2; i < 22 && Cfg.Vbat >= level; i += 4, level += 600)
+  for (uint8_t i = 2; i < 22 && charge >= level; i += 4, level += 600)
     box(x + i, 19, 3, 7);
   textAt(x + 29, 19, s, NORMAL);
+}
+#endif
+
+static void probing(void)
+{
+  #ifndef BAT_NONE
+  if (lines[0][0]) battery(lines[0]);     /* unless it's shown later */
+  #endif
   centered(36, value);
   terminals();
 }
@@ -292,7 +304,7 @@ void T4_Splash(void)
   show(CARD_SPLASH);
 }
 
-/* Show the captured battery status and a note. */
+/* Show the captured battery voltage and status, if any, and a note. */
 void T4_Probing(const char *note)
 {
   capturing = 0;

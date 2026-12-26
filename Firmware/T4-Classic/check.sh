@@ -155,7 +155,8 @@ hashes() {
 }
 
 # Run all fixtures before failing, so that all changed screens are saved.
-# "monitor-NAME" shows a fixture in the RCL monitor.
+# "monitor-NAME" shows a fixture in the RCL monitor. "battery-NAME" checks only
+# the probing screens.
 # usage: fixtures BUILD FIXTURE...
 fixtures() {
   name=$1
@@ -164,12 +165,14 @@ fixtures() {
   cd "$tmp/$name"
   failed=
   for f in "$@"; do
+    fixture=${f#monitor-}
     case $f in
       monitor-*) mode=monitor ;;
+      battery-*) mode=$f fixture=r ;;
       *) mode=card ;;
     esac
     rm -f ./*.pgm
-    node sim.cjs "${f#monitor-}" "$mode" || {
+    node sim.cjs "$fixture" "$mode" || {
       failed="$failed $f"
       # it stops at the first screen that differs, which is the newest file
       for screen in $(ls -t ./*.pgm 2> /dev/null | head -n 1); do
@@ -243,6 +246,9 @@ hashes
 build pairs R_MULTIOFFSET CAP_MULTIOFFSET !SW_MONITOR_RCL
 build loss SW_C_VLOSS !SW_MONITOR_RCL
 build classic !SW_MONITOR_RCL    # EEPROM layout of the first Classic image
+build no-battery BAT_NONE !BAT_DIVIDER
+build battery-symbol UI_BATTERY BAT_EXT_UNMONITORED
+build battery-last UI_BATTERY_LASTLINE
 (cd "$tmp" && npm install --ignore-scripts --no-save --no-audit --no-fund \
   --prefix "$tmp" avr8js@0.21.1)
 
@@ -253,6 +259,9 @@ for mode in tap menu continuous timeout erased; do
   node sim.cjs r "$mode" || fail "simulator: $mode"
 done
 fixtures loss cap leak loss discharge battery
+fixtures no-battery battery-none
+fixtures battery-symbol battery-voltage battery-external
+fixtures battery-last battery-none
 
 regression default pairs classic
 regression pairs default classic

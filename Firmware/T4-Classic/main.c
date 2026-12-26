@@ -2263,6 +2263,69 @@ void PowerOff(void)
 #ifndef BAT_NONE
 
 /*
+ *  display battery voltage
+ *  - followed by the status (ok, weak, low) unless a symbol shows it
+ */
+
+void ShowBatteryVoltage(void)
+{
+  #ifdef BAT_EXT_UNMONITORED
+  /* check for unmonitored external power supply */
+  if (Cfg.Vbat < 900)              /* < 0.9V */
+  {
+    /* powered by unmonitored external PSU */
+    /* low voltage caused by diode's leakage current */
+
+    #if defined (LCD_COLOR) && ! defined (UI_BATTERY)
+    UI.PenColor = COLOR_BAT_OK;         /* use OK color */
+    #endif
+    Display_EEString(External_str);     /* display: ext */
+  }
+  else                             /* battery operation */
+  {
+    /* powered by battery */
+  #endif
+
+    /* display battery voltage */
+    Display_Value(Cfg.Vbat / 10, -2, 'V');
+
+    #ifndef UI_BATTERY
+    Display_Space();
+
+    /* display status (ok, weak, low) */
+    if (Cfg.Vbat < BAT_LOW)             /* low level reached */
+    {
+      #ifdef LCD_COLOR
+      UI.PenColor = COLOR_BAT_LOW;      /* set LOW color */
+      #endif
+      Display_EEString(Low_str);        /* display: low */
+    }
+    else if (Cfg.Vbat < BAT_WEAK)       /* warning level reached */
+    {
+      #ifdef LCD_COLOR
+      UI.PenColor = COLOR_BAT_WEAK;     /* set WEAK color */
+      #endif
+      Display_EEString(Weak_str);       /* display: weak */
+    }
+    else                                /* ok */
+    {
+      #ifdef LCD_COLOR
+      UI.PenColor = COLOR_BAT_OK;       /* set OK color */
+      #endif
+      Display_EEString(OK_str);         /* display: ok */
+    }
+    #endif
+
+  #ifdef BAT_EXT_UNMONITORED
+  }
+  #endif
+
+  #if defined (LCD_COLOR) && ! defined (UI_BATTERY)
+  UI.PenColor = COLOR_PEN;         /* set color back to default */
+  #endif
+}
+
+/*
  *  display battery status
  *  - uses voltage stored in Cfg.Vbat
  */
@@ -2277,60 +2340,6 @@ void ShowBattery(void)
   #ifndef UI_BATTERY
   /* display battery info (text) */
   Display_EEString_Space(Battery_str);     /* display: Bat. */
-
-    #ifdef BAT_EXT_UNMONITORED
-    /* check for unmonitored external power supply */
-    if (Cfg.Vbat < 900)            /* < 0.9V */
-    {
-      /* powered by unmonitored external PSU */
-      /* low voltage caused by diode's leakage current */
-
-      /* display status */
-      #ifdef LCD_COLOR
-      UI.PenColor = COLOR_BAT_OK;       /* use OK color */
-      #endif
-      Display_EEString(External_str);   /* display: ext */
-    }
-    else                           /* battery operation */
-    {
-      /* powered by battery */
-    #endif
-
-      /* display battery voltage */
-      Display_Value(Cfg.Vbat / 10, -2, 'V');
-      Display_Space();
-
-      /* display status (ok, weak, low) */
-      if (Cfg.Vbat < BAT_LOW)           /* low level reached */
-      {
-        #ifdef LCD_COLOR
-        UI.PenColor = COLOR_BAT_LOW;    /* set LOW color */
-        #endif
-        Display_EEString(Low_str);      /* display: low */
-      }
-      else if (Cfg.Vbat < BAT_WEAK)     /* warning level reached */
-      {
-        #ifdef LCD_COLOR
-        UI.PenColor = COLOR_BAT_WEAK;   /* set WEAK color */
-        #endif
-        Display_EEString(Weak_str);     /* display: weak */
-      }
-      else                              /* ok */
-      {
-        #ifdef LCD_COLOR
-        UI.PenColor = COLOR_BAT_OK;     /* set OK color */
-        #endif
-        Display_EEString(OK_str);       /* display: ok */
-      }
-
-    #ifdef BAT_EXT_UNMONITORED
-    }
-    #endif
-
-    #ifdef LCD_COLOR
-    UI.PenColor = COLOR_PEN;       /* set color back to default */
-    #endif
-
   #endif
 
 
@@ -2386,26 +2395,9 @@ void ShowBattery(void)
     UI.PenColor = COLOR_PEN;       /* set color back to default */
     #endif
 
-  /* display battery voltage */
-    #ifdef BAT_EXT_UNMONITORED
-    /* check for unmonitored external power supply */
-    if (Cfg.Vbat < 900)            /* < 0.9V */
-    {
-      Display_EEString(External_str);   /* display: ext */
-    }
-    else                           /* battery operation */
-    {
-      /* powered by battery */
-    #endif
-
-      /* display battery voltage */
-      Display_Value(Cfg.Vbat / 10, -2, 'V');
-
-    #ifdef BAT_EXT_UNMONITORED
-    }
-    #endif
-
   #endif
+
+  ShowBatteryVoltage();            /* display voltage and status */
 }
 
 
@@ -2996,16 +2988,16 @@ cycle_start:
    */
 
   #if defined (BAT_NONE) || defined (UI_BATTERY_LASTLINE)
-    /* no battery monitoring */
-    Display_EEString(Tester_str);       /* display (line #1): Component Tester */
+    /* no battery monitoring, or after probing */
+    T4_Begin(0, 0);                     /* probing screen without battery */
   #else
     /* battery monitoring */
     CheckBattery();                     /* check battery voltage */
                                         /* will power off on low battery */
     T4_Begin(0, 0);                     /* for the probing screen */
-    ShowBattery();                      /* get battery status */
-    T4_Probing("");                     /* display battery status and probing */
+    ShowBatteryVoltage();               /* get battery voltage and status */
   #endif
+  T4_Probing("");                       /* display battery and probing */
 
 
   /*
