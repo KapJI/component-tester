@@ -8,7 +8,9 @@ Modified by Ruslan Sayfutdinov, 2026-12-25
 T4 Classic is firmware for the yellow, one-button **LCR-T4 component tester**.
 Press TEST once to identify a part. The screen shows the reading and a diagram
 of the numbered socket connections, then holds the result for 60 seconds.
-Tap TEST to measure again.
+Tap TEST to measure again. While probing, it shows the battery voltage and a
+rough charge level. The RCL monitor in the menu measures one resistor,
+inductor or capacitor continuously.
 
 [Build the firmware](Firmware/T4-Classic/README.md#build) ·
 [Check the LCD wiring](Firmware/T4-Classic/README.md#board-and-calibration) ·
@@ -17,8 +19,8 @@ Tap TEST to measure again.
 ## Who is this fork for?
 
 - **LCR-T4 owners** who prefer the original tester's diagrams and want to
-  read each result at their own pace. For continuous measurements, hold TEST
-  for about 0.7 seconds at startup.
+  read each result at their own pace. To measure one part after another
+  without pressing TEST, hold it for about 0.7 seconds at startup.
 - **People sorting parts or repairing boards** who need to see which way a
   diode conducts or which transistor lead is the base, collector or emitter.
   The diagrams label the socket pins directly.
@@ -32,10 +34,10 @@ They don't increase measurement accuracy.
 ## LCD screenshots
 
 These screens come from the compiled firmware running in an AVR simulator
-with example readings. In the capacitor example, the diagram connects pins
-1 and 3 and leaves pin 2 unused.
+with example readings. The first two show startup and probing. In the
+capacitor example, the diagram connects pins 1 and 3 and leaves pin 2 unused.
 
-<img src="Firmware/T4-Classic/preview.png" width="542" alt="Simulated LCR-T4 screens for a resistor, diode, capacitor, NPN transistor, two diodes, inductor, PNP transistor and empty socket">
+<img src="Firmware/T4-Classic/preview.png" width="542" alt="Simulated LCR-T4 screens for startup, probing, a resistor, diode, capacitor, NPN transistor, two diodes, inductor, PNP transistor and empty socket">
 
 ## Before you flash
 
@@ -52,7 +54,10 @@ the LCD data line on PD1 and need the other T4 pin assignment from the
 
 Back up and verify your EEPROM before erasing the chip. Erasing can clear
 saved calibration, and a read-protected factory image may be impossible to
-recover. The generated EEPROM file contains default settings.
+recover. The generated EEPROM file contains default settings. The RCL monitor
+changed the EEPROM layout, so an older backup has to be
+[converted](Firmware/T4-Classic/README.md#move-the-calibration-to-the-rcl-monitor-layout)
+before you restore it.
 
 ## License
 

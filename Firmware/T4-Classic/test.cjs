@@ -610,6 +610,41 @@ test('an erased or shifted EEPROM is detected', () => {
 });
 
 
+/* Cards */
+
+test('the battery symbol shows the charge', () => {
+  const bars = mV => {
+    const c = cpu(), d = c.data;
+    d.set(u16(mV), sym.Cfg + 10); // Cfg.Vbat
+    d.set(Buffer.from('8.88V ok'), sym.lines);
+    d.set(u16(sym.lines + 16), 24); // no note
+    const page = [];
+    let row = 0;
+    call(c, 'T4_Probing', {
+      LCD_DotPos: () => { row = d[22]; },
+      LCD_Data: () => { if (row === 2) page.push(d[24]); }});
+    assert.equal(page.length, 128);
+    // bars are 3 pixels wide and 4 apart, the symbol starts at 17
+    return [0, 1, 2, 3, 4].map(i => (page[17 + 3 + 4 * i] & 0x20) / 0x20).join('');
+  };
+  const shown = Object.fromEntries([0, 6000, 6400, 6699, 6700, 7300, 7900, 8500, 9099, 9100, 9600, 12000]
+    .map(mV => [mV, bars(mV)]));
+  assert.deepEqual(shown, {0: '00000', 6000: '00000', 6400: '00000', 6699: '00000', 6700: '10000',
+    7300: '11000', 7900: '11100', 8500: '11110', 9099: '11110', 9100: '11111', 9600: '11111', 12000: '11111'});
+});
+
+test('cards have no blinking cursor', () => {
+  for (const card of [0, 1]) {
+    const c = cpu();
+    let writes = 0;
+    c.data[sym.cardShown] = card;
+    c.data[24] = 1;
+    call(c, 'LCD_Cursor', {LCD_Data: () => { writes++; }});
+    assert.equal(writes > 0, !card);
+  }
+});
+
+
 /* ESR pulse timing */
 
 // MCU cycles from starting the ADC to switching the pulse on and off, measured

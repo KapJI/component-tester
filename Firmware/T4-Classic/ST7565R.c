@@ -575,13 +575,8 @@ void LCD_Char(unsigned char Char)
 
 void LCD_Cursor(uint8_t Mode)
 {
-  if (cardShown)
-  {
-    /* Keep the stock blinking cursor clear of the terminal numbers. */
-    LCD_DotPos(120, 0);
-    for (uint8_t n=0; n<4; n++) LCD_Data(Mode ? 0x0f : 0xff);
-    return;
-  }
+  if (cardShown) return;           /* no cursor on cards */
+
   LCD_CharPos(LCD_CHAR_X, LCD_CHAR_Y);       /* move to bottom right */
 
   if (Mode)              /* cursor on */

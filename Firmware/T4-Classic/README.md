@@ -7,13 +7,17 @@ Copyright (c) 2026 Ruslan Sayfutdinov
 
 Custom firmware for the yellow, one-button LCR-T4 with an ATmega328P, 8 MHz crystal and 128 × 64 ST7565R LCD. Based on Markus Reschke’s [ComponentTester 1.57m release](https://github.com/madires/Transistortester-Warehouse/tree/f179bb71ac35fdba88ae77c8d99fa48bf65704ab/Firmware/m-firmware). The upstream manual is in [README](./README) and the license is in [EUPL-v1.2.txt](EUPL-v1.2.txt).
 
-**Modified on 25 December 2026.** T4 Classic adds graphical result screens and an LCD simulator to ComponentTester 1.57m and enables the RCL monitor and auto-hold with a 60-second timeout.
+**Modified on 25 December 2026.** T4 Classic adds graphical startup, probing and result screens and an LCD simulator to ComponentTester 1.57m. It removes the blinking cursor from the graphical screens and enables the RCL monitor and auto-hold with a 60-second timeout.
+
+At startup the tester shows a chip with the name T4 Classic and the ComponentTester version it's based on.
 
 Press TEST briefly to measure once and hold the result for 60 seconds. Tap to measure again or double-press for the menu. Hold TEST for about 0.7 seconds at startup to select continuous mode for that session. Release it within 2 seconds. A longer hold also ignores your saved calibration and uses the defaults for that session.
 
+While probing, the tester shows its battery voltage, "ok" or "weak" and a battery symbol with up to five bars: one at 6.7 V and one more for each 0.6 V, up to 9.1 V. That's a rough estimate for a 9 V alkaline battery. NiMH batteries have a lower voltage and show fewer bars. The tester turns off below 6.4 V. Without battery monitoring (`BAT_NONE`), or if the battery is shown after probing (`UI_BATTERY_LASTLINE`), this screen leaves the battery out. "Capacitor test" appears when it looks for capacitors, which takes longer for large ones.
+
 **RCL Monitor** in the menu keeps measuring one part between probes 1 and 3: a resistor or inductor, or a capacitor with its ESR. Double-press TEST to go back to the menu. If a part can't be discharged, it shows the probe and the remaining voltage. The tester doesn't turn itself off while the monitor runs.
 
-[Preview eight simulated screens](preview.png). The layouts are in [T4.inc](T4.inc). The display driver in [ST7565R.c](ST7565R.c) captures formatted readings from [main.c](main.c). Board and UI settings are in [config_328.h](config_328.h) and [config.h](config.h).
+[Preview ten simulated screens](preview.png). The layouts are in [T4.inc](T4.inc). The display driver in [ST7565R.c](ST7565R.c) captures formatted readings from [main.c](main.c). Board and UI settings are in [config_328.h](config_328.h) and [config.h](config.h).
 
 ## Build
 
@@ -25,13 +29,13 @@ avr-size -C --mcu=atmega328p ComponentTester
 shasum -a 256 ComponentTester.hex
 ```
 
-The current image uses 30,382 bytes of flash, leaving 2,386 bytes free. Its HEX file has SHA-256 `e401d4a0f6bedb6c2ac931d89aadabec8536de8404d97cb45496733362953324`, built with Arduino's AVR GCC 7.3.0 like in GitHub Actions. Ubuntu's AVR GCC 7.3.0 can give an image that differs by a few bytes.
+The current image uses 30,636 bytes of flash, leaving 2,132 bytes free. Its HEX file has SHA-256 `7deeb78e00ef1237846bbd702f2bd43d6f9f5a266da219956322e2aa311d2909`, built with Arduino's AVR GCC 7.3.0 like in GitHub Actions. Ubuntu's AVR GCC 7.3.0 can give an image that differs by a few bytes.
 
 ## Check
 
 `./check.sh` works in a temporary folder and needs the compiler, Node.js and npm. GitHub Actions runs the same script on every pull request and on `master`, with the Node.js version in [.node-version](.node-version). It does the following:
 
-- Build the default configuration from scratch, and three without the RCL monitor: one with `R_MULTIOFFSET` and `CAP_MULTIOFFSET`, one with `SW_C_VLOSS` and one with the EEPROM layout of the first Classic image. Check that each fits the ATmega328P. These options also fit together with the monitor, but the script doesn't check that.
+- Build the default configuration from scratch, and three without the RCL monitor: one with `R_MULTIOFFSET` and `CAP_MULTIOFFSET`, one with `SW_C_VLOSS` and one with the EEPROM layout of the first Classic image. Three more have other battery settings: `BAT_NONE`, `UI_BATTERY` with `BAT_EXT_UNMONITORED`, and `UI_BATTERY_LASTLINE`. Check that each fits the ATmega328P. `R_MULTIOFFSET`, `CAP_MULTIOFFSET` and `SW_C_VLOSS` also fit together with the monitor, but the script doesn't check that.
 - Run the simulator examples below and compare the readings.
 - Run the regression tests in [test.cjs](test.cjs). They call the compiled measurement and adjustment functions with simulated ADC and timer inputs.
 - Check that `make upload`, `make prog_fw` and `make prog_ee` don't start the programmer if an image is too large or missing, also when retrying, and that they replace damaged images.
@@ -62,7 +66,7 @@ The commands below use the default programmer of the [Makefile](Makefile), an AV
    avrdude -c avrispmkII -P usb -B 1.0 -p m328p -U eeprom:w:backup.bin:r
    ```
 
-The EEPROM also holds texts and tables, and enabling or disabling features moves them. The RCL monitor moved them too, so full backups from before it was added don't fit: the tester shows "EEPROM mismatch". The calibration can be [moved](#move-the-calibration-to-the-rcl-monitor-layout). Without `SW_MONITOR_RCL` the layout is still that of the first Classic image. Builds with other adjustment profiles, such as `R_MULTIOFFSET` or `CAP_MULTIOFFSET`, store a layout identifier. All builds refuse the EEPROM data of other layouts. Data of such builds from before the identifier was added can't be told apart, so write the `.eep` file and run Adjustment again. If the tester shows "EEPROM mismatch" and turns off, write the `.eep` file of the same build.
+The EEPROM also holds texts and tables, and enabling or disabling features moves them. The RCL monitor moved them too, so full backups from before it was added don't fit: the tester shows "EEPROM mismatch". The new screens don't move anything. The calibration can be [moved](#move-the-calibration-to-the-rcl-monitor-layout). Without `SW_MONITOR_RCL` the layout is still that of the first Classic image. Builds with other adjustment profiles, such as `R_MULTIOFFSET` or `CAP_MULTIOFFSET`, store a layout identifier. All builds refuse the EEPROM data of other layouts. Data of such builds from before the identifier was added can't be told apart, so write the `.eep` file and run Adjustment again. If the tester shows "EEPROM mismatch" and turns off, write the `.eep` file of the same build.
 
 ### Move the calibration to the RCL monitor layout
 
@@ -115,4 +119,4 @@ do
 done
 ```
 
-The `glyph` example has a damaged unit in the EEPROM. The `battery`, `residual` and `discharge` examples fail to discharge the probes before, during and after measuring, `menu` presses TEST twice, `monitor` starts the RCL monitor from the menu, and `erased` starts with an empty EEPROM. Each example produces a 128 × 64 PGM file. The preview enlarges those pixels and approximates the green backlight. The timeout check counts 12,000 five-millisecond waits and checks that PD6 goes low. The 60.36-second estimate includes 16,384 oscillator startup cycles per wake that the simulator omits. Check timing, calibration and accuracy on the physical board after installation.
+The `glyph` example has a damaged unit in the EEPROM. The `battery`, `residual` and `discharge` examples fail to discharge the probes before, during and after measuring, `menu` presses TEST twice, `monitor` starts the RCL monitor from the menu, and `erased` starts with an empty EEPROM. For builds with other battery settings, `node sim.cjs r battery-none`, `battery-voltage` and `battery-external` check only the probing screens. Each example produces a 128 × 64 PGM file. The preview enlarges those pixels and approximates the green backlight. The timeout check counts 12,000 five-millisecond waits and checks that PD6 goes low. The 60.36-second estimate includes 16,384 oscillator startup cycles per wake that the simulator omits. Check timing, calibration and accuracy on the physical board after installation.

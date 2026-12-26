@@ -35,6 +35,8 @@
 void T4_Begin(uint8_t a, uint8_t b);
 void T4_Finish(void);
 void T4_Message(const char *s, uint8_t line);
+void T4_Probing(const char *note);
+void T4_Splash(void);
 
 
 /*
@@ -2261,6 +2263,69 @@ void PowerOff(void)
 #ifndef BAT_NONE
 
 /*
+ *  display battery voltage
+ *  - followed by the status (ok, weak, low) unless a symbol shows it
+ */
+
+void ShowBatteryVoltage(void)
+{
+  #ifdef BAT_EXT_UNMONITORED
+  /* check for unmonitored external power supply */
+  if (Cfg.Vbat < 900)              /* < 0.9V */
+  {
+    /* powered by unmonitored external PSU */
+    /* low voltage caused by diode's leakage current */
+
+    #if defined (LCD_COLOR) && ! defined (UI_BATTERY)
+    UI.PenColor = COLOR_BAT_OK;         /* use OK color */
+    #endif
+    Display_EEString(External_str);     /* display: ext */
+  }
+  else                             /* battery operation */
+  {
+    /* powered by battery */
+  #endif
+
+    /* display battery voltage */
+    Display_Value(Cfg.Vbat / 10, -2, 'V');
+
+    #ifndef UI_BATTERY
+    Display_Space();
+
+    /* display status (ok, weak, low) */
+    if (Cfg.Vbat < BAT_LOW)             /* low level reached */
+    {
+      #ifdef LCD_COLOR
+      UI.PenColor = COLOR_BAT_LOW;      /* set LOW color */
+      #endif
+      Display_EEString(Low_str);        /* display: low */
+    }
+    else if (Cfg.Vbat < BAT_WEAK)       /* warning level reached */
+    {
+      #ifdef LCD_COLOR
+      UI.PenColor = COLOR_BAT_WEAK;     /* set WEAK color */
+      #endif
+      Display_EEString(Weak_str);       /* display: weak */
+    }
+    else                                /* ok */
+    {
+      #ifdef LCD_COLOR
+      UI.PenColor = COLOR_BAT_OK;       /* set OK color */
+      #endif
+      Display_EEString(OK_str);         /* display: ok */
+    }
+    #endif
+
+  #ifdef BAT_EXT_UNMONITORED
+  }
+  #endif
+
+  #if defined (LCD_COLOR) && ! defined (UI_BATTERY)
+  UI.PenColor = COLOR_PEN;         /* set color back to default */
+  #endif
+}
+
+/*
  *  display battery status
  *  - uses voltage stored in Cfg.Vbat
  */
@@ -2275,60 +2340,6 @@ void ShowBattery(void)
   #ifndef UI_BATTERY
   /* display battery info (text) */
   Display_EEString_Space(Battery_str);     /* display: Bat. */
-
-    #ifdef BAT_EXT_UNMONITORED
-    /* check for unmonitored external power supply */
-    if (Cfg.Vbat < 900)            /* < 0.9V */
-    {
-      /* powered by unmonitored external PSU */
-      /* low voltage caused by diode's leakage current */
-
-      /* display status */
-      #ifdef LCD_COLOR
-      UI.PenColor = COLOR_BAT_OK;       /* use OK color */
-      #endif
-      Display_EEString(External_str);   /* display: ext */
-    }
-    else                           /* battery operation */
-    {
-      /* powered by battery */
-    #endif
-
-      /* display battery voltage */
-      Display_Value(Cfg.Vbat / 10, -2, 'V');
-      Display_Space();
-
-      /* display status (ok, weak, low) */
-      if (Cfg.Vbat < BAT_LOW)           /* low level reached */
-      {
-        #ifdef LCD_COLOR
-        UI.PenColor = COLOR_BAT_LOW;    /* set LOW color */
-        #endif
-        Display_EEString(Low_str);      /* display: low */
-      }
-      else if (Cfg.Vbat < BAT_WEAK)     /* warning level reached */
-      {
-        #ifdef LCD_COLOR
-        UI.PenColor = COLOR_BAT_WEAK;   /* set WEAK color */
-        #endif
-        Display_EEString(Weak_str);     /* display: weak */
-      }
-      else                              /* ok */
-      {
-        #ifdef LCD_COLOR
-        UI.PenColor = COLOR_BAT_OK;     /* set OK color */
-        #endif
-        Display_EEString(OK_str);       /* display: ok */
-      }
-
-    #ifdef BAT_EXT_UNMONITORED
-    }
-    #endif
-
-    #ifdef LCD_COLOR
-    UI.PenColor = COLOR_PEN;       /* set color back to default */
-    #endif
-
   #endif
 
 
@@ -2384,26 +2395,9 @@ void ShowBattery(void)
     UI.PenColor = COLOR_PEN;       /* set color back to default */
     #endif
 
-  /* display battery voltage */
-    #ifdef BAT_EXT_UNMONITORED
-    /* check for unmonitored external power supply */
-    if (Cfg.Vbat < 900)            /* < 0.9V */
-    {
-      Display_EEString(External_str);   /* display: ext */
-    }
-    else                           /* battery operation */
-    {
-      /* powered by battery */
-    #endif
-
-      /* display battery voltage */
-      Display_Value(Cfg.Vbat / 10, -2, 'V');
-
-    #ifdef BAT_EXT_UNMONITORED
-    }
-    #endif
-
   #endif
+
+  ShowBatteryVoltage();            /* display voltage and status */
 }
 
 
@@ -2849,13 +2843,7 @@ int main(void)
   #endif
 
   #ifdef UI_CENTER_ALIGN
-    Display_CenterLine(2);                   /* center block: 2 lines */
-    Display_EEString_Center(Tester_str);     /* display: Component Tester */
-    LCD_CharPos(4, UI.CharPos_Y+1);
-    Display_EEString(Version_str);
-    Display_Space();
-    Display_Char('T');
-    Display_Char('4');
+    T4_Splash();                             /* display name and version */
   #else
     Display_EEString(Tester_str);       /* display: Component Tester */
     Display_NL_EEString(Version_str);   /* display firmware version */
@@ -3000,14 +2988,16 @@ cycle_start:
    */
 
   #if defined (BAT_NONE) || defined (UI_BATTERY_LASTLINE)
-    /* no battery monitoring */
-    Display_EEString(Tester_str);       /* display (line #1): Component Tester */
+    /* no battery monitoring, or after probing */
+    T4_Begin(0, 0);                     /* probing screen without battery */
   #else
     /* battery monitoring */
     CheckBattery();                     /* check battery voltage */
                                         /* will power off on low battery */
-    ShowBattery();                      /* display (line #1) battery status */
+    T4_Begin(0, 0);                     /* for the probing screen */
+    ShowBatteryVoltage();               /* get battery voltage and status */
   #endif
+  T4_Probing("");                       /* display battery and probing */
 
 
   /*
@@ -3046,17 +3036,6 @@ cycle_start:
   }
   #endif
 
-  /* display start of probing */
-  #ifdef UI_CENTER_ALIGN
-    Display_CenterLine(1);                   /* center block: 1 line */
-    /* move text left by one char for optional ' C' */
-    UI.CharMax_X--;                          /* simulate shorter line */
-    Display_EEString_Center(Probing_str);    /* display: probing... */
-    UI.CharMax_X++;                          /* original line size */
-  #else
-    Display_NL_EEString(Probing_str);        /* display (line #2): probing... */
-  #endif
-
   /* try to discharge any connected component */
   DischargeProbes();
   if (Check.Found == COMP_ERROR)   /* discharge failed */
@@ -3091,8 +3070,7 @@ cycle_start:
     /* check for capacitors */
 
     /* tell user to be patient with large caps :) */
-    Display_Space();
-    Display_Char('C');    
+    T4_Probing("Capacitor test");
 
     /* check all possible combinations */
     MeasureCap(PROBE_3, PROBE_1, 0);
