@@ -30,6 +30,7 @@ const sym=Object.fromEntries([...fs.readFileSync('symbols','utf8').matchAll(/^(\
 const RET=parseInt(fs.readFileSync("dis","utf8").match(/^ +([a-f0-9]+):\s+08 95\s+ret/m)[1],16);
 const d=cpu.data, fixtures=process.argv[2]||"r",mode=process.argv[3]||"card";
 if(mode==="erased")mem.memory.fill(255);
+if(fixtures==="glyph")mem.memory[sym.Prefix_table+2]=0x80; // damaged "n", there is no bitmap for 0x80
 const LOSS="U_loss_str" in sym; // built with SW_C_VLOSS
 // Captured text of each fixture. Digits, units and symbols are font codes.
 const [P1,P2,P3,OHM,MICRO]=["\b","\t","\n","\x04","\x05"];
@@ -39,6 +40,7 @@ const EXPECTED={
  r:[P2+RES+P1,"3833"+OHM],r13:[P3+RES+P1,"3833"+OHM],r23:[P3+RES+P2,"3833"+OHM],
  l:[P2+RES+P1,"34"+OHM+" 330"+MICRO+"H"],
  cap:CAPS,leak:[...CAPS,"I_l 11nA"],
+ glyph:[P3+CAP+P1,"470\x80F","ESR 0.37"+OHM],
  loss:[...CAPS,"I_l 11nA",...LOSS?["V_l 1.2%"]:[]],
  discharge:[...CAPS.slice(0,2),"I_l 11nA",...LOSS?["V_l 1.2%"]:[]],
  battery:[],residual:[],none:[],
@@ -58,8 +60,8 @@ function sample(){
  switch(fixtures){
  case 'r':case 'r23':case 'r13':case 'l':
  write('Check',10,0,0,0,1,0);write('Resistors',fixtures=='r23'?1:0,fixtures=='r23'||fixtures=='r13'?2:1,0,...u32(fixtures=="l"?34:3833));break;
- case 'cap':case 'leak':case 'loss':case 'discharge':
- write('Check',11,0,0,0,0,0);write('Caps',2,0,-9,...u32(470),...u32(470),...u16(fixtures==='cap'?0:11),-9);
+ case 'cap':case 'glyph':case 'leak':case 'loss':case 'discharge':
+ write('Check',11,0,0,0,0,0);write('Caps',2,0,-9,...u32(470),...u32(470),...u16(['cap','glyph'].includes(fixtures)?0:11),-9);
  if(LOSS)d.set(u16(["loss","discharge"].includes(fixtures)?12:0),sym.Caps+14);break;
  case 'dual':case 'diode':case 'reverse':case 'schottky':
  write('Check',20,0,0,0,0,double?2:1);write('Diodes',rev?0:1,rev?2:0,...u16(double?3390:fixtures==="schottky"?302:668),...u16(fixtures==="schottky"?140:435),0,1,...u16(788),...u16(517));
@@ -75,25 +77,26 @@ function sample(){
 }
 // SHA-256 of the 128 x 64 pixels. Look at the PGM file before changing one.
 const SCREENS={
- r:"0f4a7a832c96f26226b6f31ed4cbb850bf5368c7442fab2fe32e686e0d6abdf7",
- r13:"37302bf4f25a24f133df5dd74ce12d6b351d86471bf172c63b6e84de1f70dfd0",
- r23:"16cfacc7d73c6b682a4ebdc45bc43fe65696d6757bdc86f01eabbef6ccf81249",
- cap:"773933657252b5354cee0cf4525aa51572806a45a959e1caa84ab35e85030e3d",
- leak:"eaac9d6db4ffef871177ad147a449b3e4343751d33f020fc9d9b45045ede90c5",
- diode:"2020aaee976e7d347badb24ee4c7dbb2aaf61a5333b40030ba42c12edc7475dc",
- schottky:"6d1093e25b464e527807bd4131d052fb3124df0f6ee7558d6084d10f284b8846",
- reverse:"9384b80ae218025306eb839273026a26f302a333c8528d657cb3aca635cf3bb1",
- npn:"1f58b0c810708304ac0ee6c3f01a44c7f2b5f4795c6b1ef8dd1cc34305420a65",
- pnp:"c736e1a4632bee1f7ccdefc131b55a3aac4645f596dce0102c7e7dea96f39020",
- dual:"5b5e811292e89998f91ab14b4ea6c2d67a25660c5ac7b6f763649c6290cfdad6",
- l:"270ff34b339030e616744224483497aaf4663883e637e5786ef083ba336d79d4",
- none:"c32395ae58f206317fec9a72985f8dd08ee89b6f37fada34725c6857d14a06e7",
+ r:"b7901c25bce57fd0faab3f479e5ee81022f0784f89359adf5284033d00caba92",
+ r13:"615785b23063f06a784a8036b7bd9508b90e3c001bb67b8fa335b9a96221ad69",
+ r23:"78da41a2a90534dee8e137c8306810c165562534ccf61ea8f0090f3f0a3634b5",
+ cap:"e90ea1b1cfe467fd4bf4c07a6027c90ad18e479c96f7faef85f55da6b613899b",
+ glyph:"61da7ecdedc30571e4381330dd665781f81c0f96608d5fe29ac5a5dc63189071", // like cap with a gap instead of the "n"
+ leak:"9584c35bed2d18f7e09cc4c3c9f236243051210a437446a95df02c760b41072b",
+ diode:"037c40a431e239be38b7be1e8c71db6e1806a3aab7060c610c0ee742b590c7b7",
+ schottky:"d2ca5208d18d479dbb61c1e5e97662a2389bab7832ab2d445d9082cfb3857921",
+ reverse:"693c227e50c25e0a78589e41e4229772a5c81c0fff5e8562de6afd5402230740",
+ npn:"8456e22ce2bbd7f2e78f0bb834c9b7e355f4ba5490b64969f547606f144bbdfc",
+ pnp:"b5a3a471f1cb5fc67b3f30d6e8564a6e0cb95f44e643f5a1e82441d167ab3b58",
+ dual:"c66639b3f294c5e5505dc2ed3edd87b0e526f4a2a7015536eb71f33c22d16ade",
+ l:"756789b7a28547bc46b93eb604a572aa2ed5d9fb9d070063c07ea60baae62eb0",
+ none:"2d43b0bcd8236cc35d4b323a92150c5d5438ee8168d049eb9ed0b86aa28ec502",
  // with a failed discharge
  discharge:"46e4c782501c64b0561eec5db6e15ffa4b93137a4a37c757c1ed467bd5ad96e5",
  battery:"45ebb34770a8f1f8f6bdb7ab0bc169d86efbbca7867b3771e42a627e5d3c3c2d",
  residual:"45ebb34770a8f1f8f6bdb7ab0bc169d86efbbca7867b3771e42a627e5d3c3c2d",
  // a fourth value is only shown with SW_C_VLOSS
- loss:"eaac9d6db4ffef871177ad147a449b3e4343751d33f020fc9d9b45045ede90c5",
+ loss:"9584c35bed2d18f7e09cc4c3c9f236243051210a437446a95df02c760b41072b",
  "monitor-r":"8dc8222a50f7fdf6af30bdabfa341b6d3e533190d030250e190a701fa0d07a71",
  "monitor-l":"dd00b0efb5f68ba53df005980a49d7501f353fc48f69a69be11dd75ff9f6ec42",
  "monitor-cap":"a433471405ed09b066423f28ff6bbde67c5424d700712790897bbcd58b6ccdfb",
@@ -124,7 +127,8 @@ entry('SemiPinDesignators',()=>{sample();runs++});
 entry('MeasureInductor',()=>{write("Inductor",-6,...u32(330));skip(fixtures=='l'?1:0)});
 entry('GetLeakageCurrent',()=>{d.set([...u32(fixtures=="schottky"?1030:0),-9],sym.Semi+17);skip()});
 entry('MeasureESR',()=>{if(fixtures==='discharge'){failed();skip(65535)}else skip(37)});
-entry('T4_Finish',()=>{if(runs)drawn??=""});
+let captured; // before it's prepared for the card
+entry('T4_Finish',()=>{if(runs)drawn??="";captured=Buffer.from(d.slice(sym.lines,sym.lines+8*17)).toString('latin1')});
 entry('LCD_CharPos',()=>{if(drawn!==null)drawn+="|"});
 entry('LCD_Char',()=>{if(drawn!==null)drawn+=String.fromCharCode(d[24])});
 entry('MainMenu',()=>{menu=true});
@@ -135,21 +139,23 @@ entry('TestKey',()=>{
  const text=["discharge","battery","residual"].includes(fixtures)||fixtures==="loss"&&LOSS;
  assert.equal(d[sym.cardShown],text?0:1);
  assert.equal(d[sym.Cfg]&1,mode==="continuous"?0:1);
- if(!text)assert.ok(display[0]===255&&display[127]===255);
  const ink=(x,y)=>!!(display[(y>>3)*132+x]&(1<<(y&7)));
+ if(!text)assert.ok(display[0]===255&&display[127]===255);
+ if(!text)for(let y=10;y<64;y++)assert(!ink(127,y),"Line "+y+" is cut off");
  if(["r","r13","r23","cap","diode","reverse","l"].includes(fixtures)){
    const left=fixtures==="r23"?1:0,right=["r13","r23","cap","reverse"].includes(fixtures)?2:1;
-   for(let i=0;i<3;i++)assert.equal(ink(9+i*55,47),i===left||i===right);
-   if(left===0&&right===2)for(let i=57;i<=70;i++)assert(!ink(i,47));
+   for(let i=0;i<3;i++)assert.equal(ink(9+i*55,53),i===left||i===right);
+   if(left===0&&right===2)for(let i=57;i<=70;i++)assert(!ink(i,53));
    if(fixtures==="diode"||fixtures==="reverse"){
       const c=right===2?64:36;
-      assert(ink(c+5,34)&&ink(c-5,34));
-      assert.equal(ink(c-4,36),fixtures==="reverse");
-      assert.equal(ink(c+4,36),fixtures==="diode");
+      assert(ink(c+5,39)&&ink(c-5,39));
+      assert.equal(ink(c-4,41),fixtures==="reverse");
+      assert.equal(ink(c+4,41),fixtures==="diode");
    }
  }
- let rows=Array.from({length:8},(_,i)=>Buffer.from(d.slice(sym.lines+i*17,sym.lines+i*17+16)).toString('latin1').split('\0')[0]);
- rows=rows.filter(Boolean);
+ let rows=Array.from({length:8},(_,i)=>captured.slice(i*17,i*17+16).split('\0')[0]);
+ // only the battery status of the probing screen is left if discharging fails
+ rows=["battery","residual"].includes(fixtures)?[]:rows.filter(Boolean);
  console.log(fixtures,rows,d[sym.cardShown],start/8e6);
  assert.deepEqual(rows,EXPECTED[fixtures]);
  if(text){

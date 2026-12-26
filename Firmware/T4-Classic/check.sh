@@ -238,14 +238,15 @@ esac
 
 build default
 hashes
-# the other options don't fit together with the RCL monitor
+# The RCL monitor is left out here. The options also fit together with it, but
+# that isn't checked.
 build pairs R_MULTIOFFSET CAP_MULTIOFFSET !SW_MONITOR_RCL
 build loss SW_C_VLOSS !SW_MONITOR_RCL
 build classic !SW_MONITOR_RCL    # EEPROM layout of the first Classic image
 (cd "$tmp" && npm install --ignore-scripts --no-save --no-audit --no-fund \
   --prefix "$tmp" avr8js@0.21.1)
 
-fixtures default r r13 r23 cap leak loss diode schottky reverse npn pnp dual \
+fixtures default r r13 r23 cap glyph leak loss diode schottky reverse npn pnp dual \
   l none discharge battery residual \
   monitor-r monitor-l monitor-cap monitor-none monitor-battery
 for mode in tap menu continuous timeout erased; do
@@ -266,7 +267,7 @@ chmod +x "$tmp/bin/avrdude"
 for target in upload prog_fw prog_ee; do
   starts $target
   refused $target "a flash overflow without a new build" FLASH_SIZE=30000
-  refused $target "an SRAM overflow without a new build" SRAM_SIZE=1600
+  refused $target "an SRAM overflow without a new build" SRAM_SIZE=1300
   refused $target "an EEPROM overflow without a new build" EEPROM_SIZE=700
 done
 # damaged images that are newer than the firmware have to be created again
@@ -284,7 +285,7 @@ for f in hex eep; do
 done
 echo "Damaged images are created again"
 no_upload "a flash overflow" FLASH_SIZE=30000
-no_upload "an SRAM overflow" SRAM_SIZE=1600
+no_upload "an SRAM overflow" SRAM_SIZE=1300
 no_upload "an EEPROM overflow" EEPROM_SIZE=700
 cat > "$tmp/bin/avr-objcopy" << EOF
 #!/bin/sh

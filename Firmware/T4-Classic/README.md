@@ -13,7 +13,7 @@ Press TEST briefly to measure once and hold the result for 60 seconds. Tap to me
 
 **RCL Monitor** in the menu keeps measuring one part between probes 1 and 3: a resistor or inductor, or a capacitor with its ESR. Double-press TEST to go back to the menu. If a part can't be discharged, it shows the probe and the remaining voltage. The tester doesn't turn itself off while the monitor runs.
 
-[Preview eight simulated screens](preview.png). The result layouts are in [T4.inc](T4.inc). The display driver in [ST7565R.c](ST7565R.c) captures formatted readings from [main.c](main.c). Board and UI settings are in [config_328.h](config_328.h) and [config.h](config.h).
+[Preview eight simulated screens](preview.png). The layouts are in [T4.inc](T4.inc). The display driver in [ST7565R.c](ST7565R.c) captures formatted readings from [main.c](main.c). Board and UI settings are in [config_328.h](config_328.h) and [config.h](config.h).
 
 ## Build
 
@@ -25,13 +25,13 @@ avr-size -C --mcu=atmega328p ComponentTester
 shasum -a 256 ComponentTester.hex
 ```
 
-The current image uses 32,502 bytes of flash, leaving 266 bytes free. Its HEX file has SHA-256 `6515cf438429e050a7f2a8f03ae956999587db1bd8851100dde409ff0ad5a2a8`, built with Ubuntu's AVR GCC 7.3.0. That compiler also reproduced the first Classic image, which was built with the Arduino one.
+The current image uses 30,382 bytes of flash, leaving 2,386 bytes free. Its HEX file has SHA-256 `e401d4a0f6bedb6c2ac931d89aadabec8536de8404d97cb45496733362953324`, built with Arduino's AVR GCC 7.3.0 like in GitHub Actions. Ubuntu's AVR GCC 7.3.0 can give an image that differs by a few bytes.
 
 ## Check
 
 `./check.sh` works in a temporary folder and needs the compiler, Node.js and npm. GitHub Actions runs the same script on every pull request and on `master`, with the Node.js version in [.node-version](.node-version). It does the following:
 
-- Build the default configuration from scratch, and three without the RCL monitor: one with `R_MULTIOFFSET` and `CAP_MULTIOFFSET`, one with `SW_C_VLOSS` and one with the EEPROM layout of the first Classic image. Check that each fits the ATmega328P. The first two don't fit together with the monitor.
+- Build the default configuration from scratch, and three without the RCL monitor: one with `R_MULTIOFFSET` and `CAP_MULTIOFFSET`, one with `SW_C_VLOSS` and one with the EEPROM layout of the first Classic image. Check that each fits the ATmega328P. These options also fit together with the monitor, but the script doesn't check that.
 - Run the simulator examples below and compare the readings.
 - Run the regression tests in [test.cjs](test.cjs). They call the compiled measurement and adjustment functions with simulated ADC and timer inputs.
 - Check that `make upload`, `make prog_fw` and `make prog_ee` don't start the programmer if an image is too large or missing, also when retrying, and that they replace damaged images.
@@ -100,7 +100,7 @@ avr-objcopy -Iihex -Obinary ComponentTester.hex flash.bin
 avr-objcopy -Iihex -Obinary ComponentTester.eep eeprom.bin
 avr-nm -n ComponentTester > symbols
 avr-objdump -d ComponentTester > dis
-for f in r r13 r23 cap leak loss diode schottky reverse npn pnp dual l none discharge battery residual
+for f in r r13 r23 cap glyph leak loss diode schottky reverse npn pnp dual l none discharge battery residual
 do
   node sim.cjs "$f"
 done
@@ -115,4 +115,4 @@ do
 done
 ```
 
-The `battery`, `residual` and `discharge` examples fail to discharge the probes before, during and after measuring, `menu` presses TEST twice, `monitor` starts the RCL monitor from the menu, and `erased` starts with an empty EEPROM. Each example produces a 128 × 64 PGM file. The preview enlarges those pixels and approximates the green backlight. The timeout check counts 12,000 five-millisecond waits and checks that PD6 goes low. The 60.36-second estimate includes 16,384 oscillator startup cycles per wake that the simulator omits. Check timing, calibration and accuracy on the physical board after installation.
+The `glyph` example has a damaged unit in the EEPROM. The `battery`, `residual` and `discharge` examples fail to discharge the probes before, during and after measuring, `menu` presses TEST twice, `monitor` starts the RCL monitor from the menu, and `erased` starts with an empty EEPROM. Each example produces a 128 × 64 PGM file. The preview enlarges those pixels and approximates the green backlight. The timeout check counts 12,000 five-millisecond waits and checks that PD6 goes low. The 60.36-second estimate includes 16,384 oscillator startup cycles per wake that the simulator omits. Check timing, calibration and accuracy on the physical board after installation.

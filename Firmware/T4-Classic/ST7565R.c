@@ -62,19 +62,6 @@
 /* fonts and symbols */
 /* vertically aligned, vertical bit order flipped, bank-wise grouping */
 #include "font_6x8_vf.h"
-/* Keep 8x8 for the menus and reuse the release's 8x16 face on result screens. */
-#define FONT_8X16_VFP
-#define FontData TallFont
-#define FontTable TallTable
-#include "font_8x16_vfp.h"
-#undef FontData
-#undef FontTable
-#undef FONT_8X16_VFP
-#undef FONT_BYTES_N
-#undef FONT_BYTES_X
-#undef FONT_BYTES_Y
-#undef FONT_SIZE_X
-#undef FONT_SIZE_Y
 #include "font_8x8_vf.h"
 #include "font_8x16_vfp.h"
 #include "font_6x8_iso8859-2_vf.h"
