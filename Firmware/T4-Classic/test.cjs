@@ -620,8 +620,8 @@ test('the 6x8 font has all characters of labels and readings', () => {
   assert.deepEqual(labels, ['Vf', 'C']);
   const prefixes = eeprom.toString('latin1', sym.Prefix_table, sym.Resistor_str);
   const source = fs.readFileSync(path.join(__dirname, 'T4.inc'), 'latin1');
-  const texts = [...source.matchAll(/"(Leak |ESR |R |Vf |mV at 10)(?:"|\\x05")/g)].map(m => m[1]);
-  assert.equal(new Set(texts).size, 5);
+  const texts = [...source.matchAll(/"(Leak |Loss |ESR |R |Vf |mV at 10)(?:"|\\x05")/g)].map(m => m[1]);
+  assert.equal(new Set(texts).size, 6);
   // 0x04 is omega and 0x05 is micro
   const needed = labels.join('') + texts.join('') + '0123456789. -AFHV\x04\x05' +
     prefixes.replaceAll('\0', '');

@@ -19,7 +19,7 @@ For parts with two pins, the result shows the main value in large characters and
 
 | Part | Labels |
 | --- | --- |
-| Capacitor | ESR, and Leak for the leakage current calculated from its self-discharge |
+| Capacitor | ESR, and Leak for the leakage current calculated from its self-discharge. With `SW_C_VLOSS` also Loss, the voltage lost by self-discharge |
 | Inductor | R is its resistance |
 | Diode | Vf is the forward voltage, Leak the reverse current and C the capacitance. A Schottky or germanium diode also shows its forward voltage at about 10 µA, such as "140mV at 10µA". |
 
@@ -39,7 +39,7 @@ avr-size -C --mcu=atmega328p ComponentTester
 shasum -a 256 ComponentTester.hex
 ```
 
-The current image uses 31,744 bytes of flash, leaving 1,024 bytes free. Its HEX file has SHA-256 `94bcb66a6daf1135c6d9be5d07d71b7135abe2d60c7939277ee76fb63484b4a6`, built with Arduino's AVR GCC 7.3.0 like in GitHub Actions. Ubuntu's AVR GCC 7.3.0 can give an image that differs by a few bytes.
+The current image uses 31,834 bytes of flash, leaving 934 bytes free. Its HEX file has SHA-256 `059c7cd17e00e2063cf129d67f20a654130c28d8418ba1e6b2f7ceccf3dfda26`, built with Arduino's AVR GCC 7.3.0 like in GitHub Actions. Ubuntu's AVR GCC 7.3.0 can give an image that differs by a few bytes.
 
 ## Check
 
@@ -114,7 +114,7 @@ avr-objcopy -Iihex -Obinary ComponentTester.hex flash.bin
 avr-objcopy -Iihex -Obinary ComponentTester.eep eeprom.bin
 avr-nm -n ComponentTester > symbols
 avr-objdump -d ComponentTester > dis
-for f in r r13 r23 cap glyph ecap esr leak loss diode schottky reverse npn pnp dual l none discharge battery residual
+for f in r r13 r23 cap glyph unit ecap esr leak loss diode schottky prefix label reverse npn pnp dual l none discharge battery residual
 do
   node sim.cjs "$f"
 done
@@ -129,4 +129,4 @@ do
 done
 ```
 
-The `glyph` example has a damaged unit in the EEPROM. The `battery`, `residual` and `discharge` examples fail to discharge the probes before, during and after measuring, `menu` presses TEST twice, `monitor` starts the RCL monitor from the menu, and `erased` starts with an empty EEPROM. For builds with other battery settings, `node sim.cjs r battery-none`, `battery-voltage` and `battery-external` check only the probing screens. Each example produces a 128 × 64 PGM file. The preview enlarges those pixels and approximates the green backlight. The timeout check counts 12,000 five-millisecond waits and checks that PD6 goes low. The 60.36-second estimate includes 16,384 oscillator startup cycles per wake that the simulator omits. Check timing, calibration and accuracy on the physical board after installation.
+The `glyph`, `unit`, `prefix` and `label` examples have a damaged unit or label in the EEPROM. `loss-only` is for builds with `SW_C_VLOSS`. The `battery`, `residual` and `discharge` examples fail to discharge the probes before, during and after measuring, `menu` presses TEST twice, `monitor` starts the RCL monitor from the menu, and `erased` starts with an empty EEPROM. For builds with other battery settings, `node sim.cjs r battery-none`, `battery-voltage` and `battery-external` check only the probing screens. Each example produces a 128 × 64 PGM file. The preview enlarges those pixels and approximates the green backlight. The timeout check counts 12,000 five-millisecond waits and checks that PD6 goes low. The 60.36-second estimate includes 16,384 oscillator startup cycles per wake that the simulator omits. Check timing, calibration and accuracy on the physical board after installation.

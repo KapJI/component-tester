@@ -401,6 +401,12 @@ static void addItems(void)
       memmove(s + 5, s + 4, 11);
       memcpy(s, "Leak ", 5);
     }
+    #ifdef SW_C_VLOSS
+    if (s[0] == 'V' && s[1] == '_') {         /* V_l */
+      memmove(s + 5, s + 4, 11);
+      memcpy(s, "Loss ", 5);
+    }
+    #endif
     items[itemCount++] = s;
   }
 }
@@ -426,7 +432,9 @@ static void passive(uint8_t type)
 {
   char *s = split(lines[1]);
   value = lines[1];
-  if (*s) {
+  if (*s && (*s < '0' || *s > '9'))
+    s[-1] = ' ';                /* not a second value, the prefix is damaged */
+  else if (*s) {
     items[itemCount++] = lines[7];
     if (type == COMP_CAPACITOR)
       strcpy(lines[7], "ESR ");
@@ -495,9 +503,15 @@ void T4_Finish(void)
     value = Cfg.OP_Mode & OP_AUTOHOLD ? "Press TEST" : "Probing...";
     show(COMP_NONE);
   } else if (type == COMP_DIODE) {
-    split(lines[1]);
+    /* "Vf 302mV " or "Vf 302mV (140)": the voltage at the low test current is
+     * in parentheses. Show the text if a damaged EEPROM changed the format. */
+    char *s = strchr(lines[1] + 3, ' '), *end = strchr(lines[1], 0) - 1;
+    if (lines[1][2] != ' ' || !s || (s[1] && (s[1] != '(' || *end != ')'))) {
+      plain();
+      return;
+    }
+    *s++ = 0;
     value = lines[1] + 3;       /* the label is "Vf" */
-    char *s = split(lines[1] + 3);
     if (Check.Diodes == 2) {
       title = "2 Diodes";
       show(CARD_DIODES);
@@ -506,9 +520,9 @@ void T4_Finish(void)
     title = "Diode";
     label = "Vf ";
     if (*s) {
-      /* The voltage at the low test current is captured as "(140)". */
+      *end = 0;
       strcpy(lines[7], s + 1);
-      strcpy(strchr(lines[7], ')'), "mV at 10\x05" "A");
+      strcat(lines[7], "mV at 10\x05" "A");
       items[itemCount++] = lines[7];
     }
     addItems();

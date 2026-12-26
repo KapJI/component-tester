@@ -34,6 +34,10 @@ if(mode==="erased")mem.memory.fill(255);
 const probing=mode.startsWith("battery-")?mode.slice(7):"";
 if(probing==="-external")adc.channelValues[5]=0;
 if(fixtures==="glyph")mem.memory[sym.Prefix_table+2]=0x80; // damaged "n", there is no bitmap for 0x80
+// Damaged EEPROM: a space as prefix ("470 F", "302 V"), or no end of "Vf"
+if(fixtures==="unit")mem.memory[sym.Prefix_table+2]=0x20;
+if(fixtures==="prefix")mem.memory[sym.Prefix_table+4]=0x20;
+if(fixtures==="label")mem.memory[sym.Vf_str+2]=0x2d;
 const LOSS="U_loss_str" in sym; // built with SW_C_VLOSS
 const SMALL=flash.toString('latin1',sym.SmallChars,flash.indexOf(0,sym.SmallChars));
 const COMMA=SMALL.includes(","); // built with UI_COMMA
@@ -48,6 +52,9 @@ const EXPECTED={
  cap:CAPS,leak:[...CAPS,"I_l 11nA"],
  glyph:[P3+CAP+P1,"470\x80F","ESR 0.37"+OHM],
  loss:[...CAPS,"I_l 11nA",...LOSS?["V_l 1.2%"]:[]],
+ unit:[P3+CAP+P1,"470 F","ESR 0.37"+OHM],
+ prefix:[P2+AK+P1,"Vf 302 V (140)","I_R 1030nA","C 7pF"],label:[P2+AK+P1,"Vf-Iceo 302mV (1","I_R 1030nA","C 7pF"],
+ "loss-only":[...CAPS,"V_l 1.2%"], // with SW_C_VLOSS
  ecap:[P3+CAP+P1,"12.11"+MICRO+"F","ESR 1.39"+OHM,"I_l 3.63"+MICRO+"A"],
  esr:[P3+CAP+P1,"12.11"+MICRO+"F","ESR 12.34"+OHM,"I_l 3.63"+MICRO+"A"],
  discharge:[...CAPS.slice(0,2),"I_l 11nA",...LOSS?["V_l 1.2%"]:[]],
@@ -63,17 +70,18 @@ const MONITOR={r:["3833"+OHM],l:["34"+OHM+" 330"+MICRO+"H"],cap:["470nF 0.37"+OH
  battery:["Battery?",P3+": 765mV"]};
 const u16=n=>[n&255,n>>8],u32=n=>[...u16(n),...u16(n>>16)];
 const write=(name,...v)=>d.set(v,sym[name]);
+const LOW=["schottky","prefix","label"].includes(fixtures); // low forward voltage
 const NPN=fixtures==="npn",rev=fixtures==="reverse",double=fixtures==="dual";
 function sample(){
  switch(fixtures){
  case 'r':case 'r23':case 'r13':case 'l':case 'norm':
  write('Check',10,0,0,0,1,0);write('Resistors',fixtures=='r23'?1:0,fixtures=='r23'||fixtures=='r13'?2:1,0,...u32({l:34,norm:3750}[fixtures]??3833));break;
- case 'cap':case 'glyph':case 'ecap':case 'esr':case 'leak':case 'loss':case 'discharge':
+ case 'cap':case 'loss-only':case 'unit':case 'glyph':case 'ecap':case 'esr':case 'leak':case 'loss':case 'discharge':
  write('Check',11,0,0,0,0,0);if(fixtures==='ecap'||fixtures==='esr'){write('Caps',2,0,-8,...u32(1211),...u32(1211),...u16(363),-8);break}
- write('Caps',2,0,-9,...u32(470),...u32(470),...u16(['cap','glyph'].includes(fixtures)?0:11),-9);
- if(LOSS)d.set(u16(["loss","discharge"].includes(fixtures)?12:0),sym.Caps+14);break;
- case 'dual':case 'diode':case 'reverse':case 'schottky':
- write('Check',20,0,0,0,0,double?2:1);write('Diodes',rev?0:1,rev?2:0,...u16(double?3390:fixtures==="schottky"?302:668),...u16(fixtures==="schottky"?140:435),0,1,...u16(788),...u16(517));
+ write('Caps',2,0,-9,...u32(470),...u32(470),...u16(['cap','glyph','unit','loss-only'].includes(fixtures)?0:11),-9);
+ if(LOSS)d.set(u16(["loss","loss-only","discharge"].includes(fixtures)?12:0),sym.Caps+14);break;
+ case 'dual':case 'diode':case 'reverse':case 'schottky':case 'prefix':case 'label':
+ write('Check',20,0,0,0,0,double?2:1);write('Diodes',rev?0:1,rev?2:0,...u16(double?3390:LOW?302:668),...u16(LOW?140:435),0,1,...u16(788),...u16(517));
  write('Caps',0,1,-12,...u32(7)); break;
  case 'npn':case 'pnp':
  write('Check',30,NPN?1:2,0,0,0,2,0,0,0,NPN?0:1);
@@ -125,6 +133,10 @@ const SCREENS={
  "probing-comma":"0bf49a7dc33a43d755fc5aa172ea2ef5fc0705892d28a0c3d8ae31172da7345c",
  "cap-comma":"58f60a4204ed00b3d4a85aae2238f4618d7c5b64a47cc35b73a228d639c28d32",
  "ecap-comma":"86dd16f13680e3ce3851532a2ed28e9d5aa6fb56d0965f21dbcdc2dd9e41def7",
+ prefix:"c14fe8224e7e800372cde3a090a399e5c3ecab5307ae025109533594c68af5f2",
+ label:"f231668d26ff0ae10e83326c3a85ceb4f4390d17167e34c741591efa5e9af255",
+ unit:"b38929d0cd932f978ae87656427d36c325f802a89582d919a93057607c229fe7",
+ "loss-only":"d4a49bf3b1cb92dcc5174824b760c5e5873dbc072cd5b8ee01a383e0b9e17d11",
  norm:"2eeff5617e87364dbd7a7369700de4e1817cec68aae4ef28aa2e34e724eddb55",
  "loss-vloss":"95dbbd16718e5184bf9cffdd56897eccc2c5ca91fdf6800f0896bb8b13d97343",
  "discharge-vloss":"2cb60365f47a5c799eef1bd9d7c9db16115436826338f673ebcab16f258d81bb",
@@ -159,7 +171,7 @@ if(fixtures==='residual')entry('CheckProbes',()=>{
  write('Check',0,0,0,35,1,0);write('Resistors',1,0,-2,...u32(100));failed();drawn="";skip()});
 entry('SemiPinDesignators',()=>{sample();runs++});
 entry('MeasureInductor',()=>{write("Inductor",-6,...u32(330));skip(fixtures=='l'?1:0)});
-entry('GetLeakageCurrent',()=>{d.set([...u32(fixtures=="schottky"?1030:0),-9],sym.Semi+17);skip()});
+entry('GetLeakageCurrent',()=>{d.set([...u32(LOW?1030:0),-9],sym.Semi+17);skip()});
 entry('MeasureESR',()=>{if(fixtures==='discharge'){failed();skip(65535)}else skip({ecap:139,esr:1234}[fixtures]??37)});
 entry('smallIndex',()=>assert(fixtures==="glyph"||SMALL.includes(String.fromCharCode(d[24])),"No 6x8 character "+d[24]));
 let captured; // before it's prepared for the card
@@ -171,7 +183,7 @@ entry('TestKey',()=>{
  if(!runs)return;
  if(!start){start=cpu.cycles;const hash=screenshot(fixtures);
  // more lines than fit on a card, and errors, are shown as text
- const text=["discharge","battery","residual","norm"].includes(fixtures)||fixtures==="loss"&&LOSS;
+ const text=["discharge","battery","residual","norm","prefix","label"].includes(fixtures)||fixtures==="loss"&&LOSS;
  assert.equal(d[sym.cardShown],text?0:1);
  assert.equal(d[sym.Cfg]&1,mode==="continuous"?0:1);
  const ink=(x,y)=>!!(display[(y>>3)*132+x]&(1<<(y&7)));
@@ -204,7 +216,7 @@ entry('TestKey',()=>{
  if(text){
    console.log(drawn);
    for(const row of rows)assert(drawn.includes(row),row);
-   if(!["loss","norm"].includes(fixtures))for(const row of ["Battery?",P3+": 765mV"])assert(drawn.includes(row),row);
+   if(!["loss","norm","prefix","label"].includes(fixtures))for(const row of ["Battery?",P3+": 765mV"])assert(drawn.includes(row),row);
  }
  const screen=fixtures+(LOSS&&["loss","discharge"].includes(fixtures)?"-vloss":"")+(COMMA?"-comma":"");
  assert(Object.hasOwn(SCREENS,screen),"No expected hash for "+screen+", its screen has "+hash);

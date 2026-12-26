@@ -254,13 +254,13 @@ build norm SW_R_E24_5_T !SW_MONITOR_RCL
 (cd "$tmp" && npm install --ignore-scripts --no-save --no-audit --no-fund \
   --prefix "$tmp" avr8js@0.21.1)
 
-fixtures default r r13 r23 cap glyph ecap esr leak loss diode schottky reverse npn pnp dual \
+fixtures default r r13 r23 cap glyph unit ecap esr leak loss diode schottky prefix label reverse npn pnp dual \
   l none discharge battery residual \
   monitor-r monitor-l monitor-cap monitor-none monitor-battery
 for mode in tap menu continuous timeout erased; do
   node sim.cjs r "$mode" || fail "simulator: $mode"
 done
-fixtures loss cap leak loss discharge battery
+fixtures loss cap leak loss loss-only discharge battery
 fixtures no-battery battery-none
 fixtures battery-symbol battery-voltage battery-external
 fixtures battery-last battery-none
