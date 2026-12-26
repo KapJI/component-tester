@@ -130,7 +130,7 @@ function sample(){
 }
 // SHA-256 of the 128 x 64 pixels. Look at the PGM file before changing one.
 const SCREENS={
- boot:"0525ae2eccb8b37359906dcf16e1f179d7db4f90a08cadec2952cb360088926c",
+ boot:"308ea58162a8623d0a44ceb6e921ac9b62dad513b22c2e828f6f1b9b3415532b",
  probing:"d67b90894b5d4bf8231544f010b1ca6258aec7e766f64fec391bc9352e1d0cd9",
  "probing-none":"4a9ae5bcc4ff16f1abb4a3b52718bc9958f23ac8a692f90456258a357507b808",
  "probing-cap-none":"e694dfe092684c627c58f654b71d0eb9498c308bb25a39d09cc82a366ac1298c",

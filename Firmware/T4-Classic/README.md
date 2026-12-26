@@ -3,13 +3,13 @@ SPDX-License-Identifier: EUPL-1.2
 Copyright (c) 2026 Ruslan Sayfutdinov
 -->
 
-# T4 Classic
+# ComponentTester+ for LCR-T4
 
 Custom firmware for the yellow, one-button LCR-T4 with an ATmega328P, 8 MHz crystal and 128 × 64 ST7565R LCD. Based on Markus Reschke’s [ComponentTester 1.57m release](https://github.com/madires/Transistortester-Warehouse/tree/f179bb71ac35fdba88ae77c8d99fa48bf65704ab/Firmware/m-firmware). The upstream manual is in [README](./README) and the license is in [EUPL-v1.2.txt](EUPL-v1.2.txt).
 
-**Modified on 25 December 2026.** T4 Classic adds graphical startup, probing and result screens and an LCD simulator to ComponentTester 1.57m. It removes the blinking cursor from the graphical screens and enables the RCL monitor and auto-hold with a 60-second timeout.
+**Modified on 26 December 2026.** ComponentTester+ adds graphical startup, probing and result screens and an LCD simulator to ComponentTester 1.57m. It removes the blinking cursor from the graphical screens and enables the RCL monitor and auto-hold with a 60-second timeout.
 
-At startup the tester shows a chip with the name T4 Classic and the ComponentTester version it's based on.
+At startup the tester shows a chip with the name ComponentTester+, and below it the board and the ComponentTester+ version. Both texts are in `splash()` in [T4.inc](T4.inc).
 
 Press TEST briefly to measure once and hold the result for 60 seconds. Tap to measure again or double-press for the menu. Hold TEST for about 0.7 seconds at startup to select continuous mode for that session. Release it within 2 seconds. A longer hold also ignores your saved calibration and uses the defaults for that session.
 
@@ -42,7 +42,7 @@ avr-size -C --mcu=atmega328p ComponentTester
 shasum -a 256 ComponentTester.hex
 ```
 
-The current image uses 31,720 bytes of flash, leaving 1,048 bytes free. Its HEX file has SHA-256 `fc21c03e9a5815c142b456e11a7644dfb3dc732a9116031a51703544662b591e`, built with Arduino's AVR GCC 7.3.0 like in GitHub Actions. Ubuntu's AVR GCC 7.3.0 can give an image that differs by a few bytes.
+The current image uses 31,892 bytes of flash, leaving 876 bytes free. Its HEX file has SHA-256 `f08255637844f60725ce45762f8f48cec018c7345f2571f2daf08dd54f876269`, built with Arduino's AVR GCC 7.3.0 like in GitHub Actions. Ubuntu's AVR GCC 7.3.0 can give an image that differs by a few bytes.
 
 ## Check
 
