@@ -10,7 +10,9 @@ extern const unsigned char Version_str[];
 /* Classic result screens for the 128x64 T4. Reuse Markus's numeric
  * formatting and measurement order. The other screens use the stock UI.
  *
- * Every card has a title bar. The values and the circuit are below it. */
+ * Every card has a title bar. Components with two pins have the main value at
+ * the same place in large characters. The other values and the circuit are
+ * below it. */
 #include <string.h>
 
 /* A card is drawn twice, first for the upper and then for the lower half of
@@ -23,11 +25,21 @@ static uint8_t capturing, cardShown, pinA, pinB;
 static uint8_t kind;              /* COMP_... or one of these */
 #define CARD_SPLASH      200
 #define CARD_PROBING     201
+#define CARD_EMPTY       202      /* RCL monitor without a component */
 #define CARD_DIODES      203      /* two anti-parallel diodes */
-static const char *title, *value;
+static const char *title, *label, *value;
+static const char *items[3];      /* other values */
+static uint8_t itemCount;
+
+/* Optional E series norm values below the measured value */
+#if defined (SW_R_EXX) || defined (SW_E6) || defined (SW_E12)
+  #define NORM_VALUES
+#endif
 
 /* Sizes of characters */
+#define SMALL            0        /* 6x8 */
 #define NORMAL           1        /* 8x8, the font of the menus */
+#define BIG              2        /* 6x8 with doubled dots */
 #define TALL             3        /* 8x8 with double height */
 
 /* Capture the lines of a single component. The caller selects the endpoints
@@ -39,6 +51,8 @@ void T4_Begin(uint8_t a, uint8_t b)
   pinA = a;
   pinB = b;
   memset(lines, 0, sizeof lines);
+  itemCount = 0;
+  label = value = "";
   capturing = 1;
 }
 
@@ -63,22 +77,56 @@ static void box(uint8_t x, uint8_t y, uint8_t w, uint8_t h)
       dot(x + w, y + i);
 }
 
-/* The font stores vertical eight-pixel strips, low bit at top. */
+/* Index of a character in the 6x8 font. Unknown ones are shown as a space. */
+__attribute__((noinline)) static uint8_t smallIndex(uint8_t c)
+{
+  uint8_t i = sizeof(SmallChars) - 2;
+  while (i && pgm_read_byte(&SmallChars[i]) != c)
+    i--;
+  return i;
+}
+
+/* Width of a character, a decimal point in readings is narrow */
+static uint8_t advance(uint8_t c, uint8_t size)
+{
+  if (size & NORMAL) return 8;
+  return (c == DECIMAL_POINT[0] ? 3 : 6) << (size == BIG);
+}
+
+static uint8_t width(const char *s, uint8_t size)
+{
+  uint8_t w = 0;
+  while (*s)
+    w += advance(*s++, size);
+  return w;
+}
+
+/* The fonts store vertical eight-pixel strips, low bit at top. */
 static void textAt(uint8_t x, uint8_t y, const char *s, uint8_t size)
 {
-  uint8_t rows = size == TALL ? 2 : 1, c;
+  uint8_t dots = size == BIG ? 2 : 1, rows = size >= BIG ? 2 : 1, c;
   while ((c = *s++)) {
-    uint8_t id = pgm_read_byte(&FontTable[c]);
-    if (id == 0xff) {     /* leave a gap if there is no bitmap */
-      x += 8;
-      continue;
+    const uint8_t *src;
+    uint8_t n = 5, left = x;
+    if (size & NORMAL) {
+      uint8_t id = pgm_read_byte(&FontTable[c]);
+      if (id == 0xff) {   /* leave a gap if there is no bitmap */
+        x += 8;
+        continue;
+      }
+      src = FontData + 8 * (uint16_t)id;
+      n = 8;
+    } else {
+      src = SmallFont + 5 * smallIndex(c);
+      if (c != DECIMAL_POINT[0]) left += dots;
     }
-    const uint8_t *src = FontData + 8 * (uint16_t)id;
-    for (uint8_t n = 0; n < 8; n++, x++) {
+    while (n--) {
       uint8_t bits = pgm_read_byte(src++);
       for (uint8_t j = y; bits; bits >>= 1, j += rows)
-        if (bits & 1) box(x, j, 1, rows);
+        if (bits & 1) box(left, j, dots, rows);
+      left += dots;
     }
+    x += advance(c, size);
   }
 }
 
@@ -87,18 +135,21 @@ static void centered(uint8_t y, const char *s)
   textAt(65 - 4 * strlen(s), y, s, NORMAL);
 }
 
-/* Draw the number of a pin. */
-static void terminal(uint8_t x, uint8_t y, uint8_t pin)
+/* Draw the number of a pin, with a box if the pin is used. */
+static void terminal(uint8_t x, uint8_t y, uint8_t pin, uint8_t used)
 {
   char s[2] = {'1' + pin, 0};
-  box(x - 5, y, 11, 9);
-  textAt(x - 3, y + 1, s, NORMAL);
+  if (used) {
+    box(x - 5, y, 11, 9);
+    textAt(x - 3, y + 1, s, NORMAL);
+  } else
+    textAt(x - 3, y + 1, s, SMALL);
 }
 
-static void terminals(void)
+static void terminals(uint8_t all)
 {
   for (uint8_t i = 0; i < 3; i++)
-    terminal(9 + 55 * i, 55, i);
+    terminal(9 + 55 * i, 55, i, all || i == pinA || i == pinB);
 }
 
 static void diode(uint8_t x, uint8_t y, uint8_t right)
@@ -152,48 +203,61 @@ static void probing(void)
   if (lines[0][0]) battery(lines[0]);     /* unless it's shown later */
   #endif
   centered(36, value);
-  terminals();
+  terminals(1);
 }
 
+/* Show some of the other values side by side. */
+static void row(uint8_t y, uint8_t from, uint8_t to)
+{
+  uint8_t w = 8 * (to - from) - 8;
+  for (uint8_t i = from; i < to; i++)
+    w += width(items[i], SMALL);
+  uint8_t x = 63 - w / 2;
+  for (; from < to; from++) {
+    textAt(x, y, items[from], SMALL);
+    x += width(items[from], SMALL) + 8;
+  }
+}
+
+/* Component with two pins: a small label is in front of the main value. */
 static void pair(void)
 {
   uint8_t a = 9 + 55 * pinA, b = 9 + 55 * pinB;
   uint8_t l = a < b ? a : b, r = a < b ? b : a, mid = (l + r) / 2;
-  uint8_t y = 44, d = kind == COMP_DIODE;
-  terminals();
+  uint8_t y = 47, w = width(label, SMALL);
+  terminals(0);
 
-  if (!lines[3][0] && lines[2][0] && strlen(lines[1]) + strlen(lines[2]) <= 15) {
-    /* Keep short readings on a single line above the circuit. */
-    uint8_t x = 60 - 4 * (strlen(lines[1]) + strlen(lines[2]));
-    textAt(x, 24, lines[1], NORMAL);
-    textAt(x + 8 * (1 + strlen(lines[1])), 24, lines[2], NORMAL);
-  } else if (lines[3][0]) {
-    /* Place the two secondary results side by side when they fit. */
-    if (strlen(lines[2]) + strlen(lines[3]) <= 15) {
-      centered(18, lines[1]);
-      textAt(0, 28, lines[2], NORMAL);
-      textAt(128 - 8 * strlen(lines[3]), 28, lines[3], NORMAL);
-    } else {
-      centered(17, lines[1]);
-      /* The diode is higher, but its first line has no descenders. */
-      centered(26 - d, lines[2]);
-      centered(35 - d, lines[3]);
-      y = 48;
+  uint8_t x = 63 - (width(value, BIG) + w) / 2, valueRow = 12;
+
+  /* Use a second line if the values are too long for a single one. That needs
+   * all rows of the display to keep a gap of one dot between the elements. */
+  uint8_t sum = 0;
+  for (uint8_t i = 0; i < itemCount; i++)
+    sum += width(items[i], SMALL) + 8;
+  if (sum > 134) {
+    uint8_t line = 28;
+    valueRow = 11;
+    y = 50;
+    if (kind == COMP_DIODE) {     /* higher, but the voltage has no descender */
+      line = 26;
+      y = 49;
     }
-  } else if (lines[2][0]) {
-    centered(18, lines[1]);
-    centered(28, lines[2]);
-  } else
-    textAt(64 - 4 * strlen(lines[1]), 20, lines[1], TALL);
+    row(line, 0, 1);
+    row(line + 9, 1, itemCount);
+  } else if (sum)
+    row(30, 0, itemCount);
+  textAt(x, valueRow + 7, label, SMALL);
+  textAt(x + w, valueRow, value, BIG);
+  if (kind == CARD_EMPTY) return;
 
   box(l, y + 1, 1, 54 - y);
   box(r, y + 1, 1, 54 - y);
-  uint8_t w = kind == COMP_CAPACITOR ? 3 : d ? 5 : 12;
+  w = kind == COMP_CAPACITOR ? 3 : kind == COMP_DIODE ? 5 : 12;
   box(l, y, mid - w - l, 1);
   box(mid + w + 1, y, r - mid - w, 1);
   if (kind == COMP_INDUCTOR) {
     for (uint8_t i = 0; i < 4; i++) {
-      uint8_t x = mid - 12 + 6 * i;
+      x = mid - 12 + 6 * i;
       box(x, y - 2, 1, 3);
       dot(x + 1, y - 3);
       box(x + 2, y - 4, 3, 1);
@@ -203,7 +267,7 @@ static void pair(void)
   } else if (kind == COMP_RESISTOR) {
     box(mid - 12, y - 4, 25, 9);
     box(mid - 11, y - 3, 23, 7);
-  } else if (d)
+  } else if (kind == COMP_DIODE)
     diode(mid, y, a < b);
   else {
     box(mid - 3, y - 4, 2, 9);
@@ -213,21 +277,21 @@ static void pair(void)
 
 static void diodeRow(uint8_t y, Diode_Type *d, const char *s)
 {
-  terminal(9, y, d->A);
-  terminal(58, y, d->C);
-  box(15, y + 4, 13, 1);
-  diode(33, y + 4, 1);
-  box(39, y + 4, 14, 1);
-  textAt(72, y - 2, s, TALL);
+  terminal(6, y, d->A, 1);
+  terminal(44, y, d->C, 1);
+  box(12, y + 4, 8, 1);
+  diode(25, y + 4, 1);
+  box(31, y + 4, 8, 1);
+  textAt(54, y - 2, s, BIG);
 }
 
 /* Transistor with its values */
 static void transistor(void)
 {
   uint8_t npn = Check.Type & TYPE_NPN;
-  terminal(7, 35, Semi.A);
-  terminal(37, 19, Semi.B);
-  terminal(37, 51, Semi.C);
+  terminal(7, 35, Semi.A, 1);
+  terminal(37, 19, Semi.B, 1);
+  terminal(37, 51, Semi.C, 1);
   box(13, 39, 10, 1);
   box(23, 28, 2, 23);
   for (uint8_t i = 0; i < 7; i++) {
@@ -265,12 +329,16 @@ static void draw(void)
       probing();
       break;
     case CARD_DIODES:
-      diodeRow(23, &Diodes[0], value);
-      diodeRow(47, &Diodes[1], lines[2]);
+      diodeRow(17, &Diodes[0], value);
+      diodeRow(43, &Diodes[1], lines[2]);
+      break;
+    case COMP_ERROR:
+      centered(22, lines[1]);
+      centered(34, lines[2]);
       break;
     case COMP_NONE:
       centered(28, value);
-      terminals();
+      terminals(1);
       break;
     case COMP_BJT:
       transistor();
@@ -313,12 +381,84 @@ void T4_Probing(const char *note)
   show(CARD_PROBING);
 }
 
+/* Split a line at the first space and return the second part. */
+static char *split(char *s)
+{
+  while (*s)
+    if (*s++ == ' ') {
+      s[-1] = 0;
+      break;
+    }
+  return s;
+}
+
+/* Add the captured lines from the third one to the other values. */
+static void addItems(void)
+{
+  for (uint8_t n = 2; n < 8 && lines[n][0]; n++) {
+    char *s = lines[n];
+    if (s[0] == 'I' && s[1] == '_') {         /* I_l or I_R */
+      memmove(s + 5, s + 4, 11);
+      memcpy(s, "Leak ", 5);
+    }
+    #ifdef SW_C_VLOSS
+    if (s[0] == 'V' && s[1] == '_') {         /* V_l */
+      memmove(s + 5, s + 4, 11);
+      memcpy(s, "Loss ", 5);
+    }
+    #endif
+    items[itemCount++] = s;
+  }
+}
+
 /* Show the captured text without a diagram. */
 static void plain(void)
 {
-  for (uint8_t i = 0; i < 8; i++)
+  for (uint8_t i = 0; i < 8; i++) {
+    #ifdef NORM_VALUES
+    /* A second norm value is indented, so its line starts with zeros. */
+    uint8_t n = 0;
+    while (n < 16 && !lines[i][n]) n++;
+    if (n < 16) memset(lines[i], ' ', n);
+    #endif
     if (lines[i][0])
       T4_Message(lines[i], i + 1);
+  }
+}
+
+/* Show a resistor, capacitor or inductor. Its second value can be in the
+ * same line. */
+static void passive(uint8_t type)
+{
+  char *s = split(lines[1]);
+  value = lines[1];
+  if (*s && (*s < '0' || *s > '9'))
+    s[-1] = ' ';                /* not a second value, the prefix is damaged */
+  else if (*s) {
+    items[itemCount++] = lines[7];
+    if (type == COMP_CAPACITOR)
+      strcpy(lines[7], "ESR ");
+    else {
+      strcpy(lines[7], "R ");
+      value = s;
+      s = lines[1];
+    }
+    strcat(lines[7], s);
+  }
+  addItems();
+  show(type);
+}
+
+/* RCL monitor: the type is 1 without a component. */
+void T4_Monitor(uint8_t type)
+{
+  capturing = 0;
+  title = "RCL Monitor";
+  if (Check.Found == COMP_ERROR) {
+    lines[2][0] += '1' - LCD_CHAR_1_INV;    /* plain digit for the pin */
+    show(COMP_ERROR);
+  } else
+    passive(type == 1 ? CARD_EMPTY : type);
 }
 
 /* Show a transistor. Leave exceptional pinouts, extra junctions and long
@@ -352,6 +492,10 @@ void T4_Finish(void)
 
   if (type == COMP_BJT)
     bjt();
+  #ifdef NORM_VALUES
+  else if (type == COMP_RESISTOR || type == COMP_CAPACITOR)
+    plain();            /* norm values can be too long for the diagrams */
+  #endif
   else if (lines[4][0])
     plain();            /* the diagrams have room for three lines of values */
   else if (type == COMP_NONE) {
@@ -359,23 +503,37 @@ void T4_Finish(void)
     value = Cfg.OP_Mode & OP_AUTOHOLD ? "Press TEST" : "Probing...";
     show(COMP_NONE);
   } else if (type == COMP_DIODE) {
-    char *s = strchr(lines[1], 0) - 1;
-    if (*s == ' ') *s = 0;
+    /* "Vf 302mV " or "Vf 302mV (140)": the voltage at the low test current is
+     * in parentheses. Show the text if a damaged EEPROM changed the format. */
+    char *s = strchr(lines[1] + 3, ' '), *end = strchr(lines[1], 0) - 1;
+    if (lines[1][2] != ' ' || !s || (s[1] && (s[1] != '(' || *end != ')'))) {
+      plain();
+      return;
+    }
+    *s++ = 0;
+    value = lines[1] + 3;       /* the label is "Vf" */
     if (Check.Diodes == 2) {
       title = "2 Diodes";
-      value = lines[1] + 3;     /* without the label "Vf" */
       show(CARD_DIODES);
-    } else {
-      title = "Diode";
-      show(COMP_DIODE);
+      return;
     }
+    title = "Diode";
+    label = "Vf ";
+    if (*s) {
+      *end = 0;
+      strcpy(lines[7], s + 1);
+      strcat(lines[7], "mV at 10\x05" "A");
+      items[itemCount++] = lines[7];
+    }
+    addItems();
+    show(COMP_DIODE);
   } else if (type == COMP_CAPACITOR) {
     title = "Capacitor";
-    show(type);
+    passive(type);
   } else {
     /* The stock inductor test appends an H reading to the resistance. */
     if (strchr(lines[1], 'H')) type = COMP_INDUCTOR;
     title = type == COMP_INDUCTOR ? "Inductor" : "Resistor";
-    show(type);
+    passive(type);
   }
 }
