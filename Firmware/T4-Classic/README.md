@@ -25,13 +25,13 @@ avr-size -C --mcu=atmega328p ComponentTester
 shasum -a 256 ComponentTester.hex
 ```
 
-The current image uses 30,372 bytes of flash, leaving 2,396 bytes free. Its HEX file has SHA-256 `c68a4491133f238da7784a5380d08efeaa721ca091b38a531598fe74b4c72488`, built with Ubuntu's AVR GCC 7.3.0. That compiler also reproduced the first Classic image, which was built with the Arduino one.
+The current image uses 30,384 bytes of flash, leaving 2,384 bytes free. Its HEX file has SHA-256 `6cd597bcea149ff1ab91cb196971328aefd7f99ca9c58a7000ceb0af9fb4a6f8`, built with Arduino's AVR GCC 7.3.0 like in GitHub Actions. Ubuntu's AVR GCC 7.3.0 can give an image that differs by a few bytes.
 
 ## Check
 
 `./check.sh` works in a temporary folder and needs the compiler, Node.js and npm. GitHub Actions runs the same script on every pull request and on `master`, with the Node.js version in [.node-version](.node-version). It does the following:
 
-- Build the default configuration from scratch, and three without the RCL monitor: one with `R_MULTIOFFSET` and `CAP_MULTIOFFSET`, one with `SW_C_VLOSS` and one with the EEPROM layout of the first Classic image. Check that each fits the ATmega328P. The first two don't fit together with the monitor.
+- Build the default configuration from scratch, and three without the RCL monitor: one with `R_MULTIOFFSET` and `CAP_MULTIOFFSET`, one with `SW_C_VLOSS` and one with the EEPROM layout of the first Classic image. Check that each fits the ATmega328P. These options also fit together with the monitor, but the script doesn't check that.
 - Run the simulator examples below and compare the readings.
 - Run the regression tests in [test.cjs](test.cjs). They call the compiled measurement and adjustment functions with simulated ADC and timer inputs.
 - Check that `make upload`, `make prog_fw` and `make prog_ee` don't start the programmer if an image is too large or missing, also when retrying, and that they replace damaged images.
@@ -100,7 +100,7 @@ avr-objcopy -Iihex -Obinary ComponentTester.hex flash.bin
 avr-objcopy -Iihex -Obinary ComponentTester.eep eeprom.bin
 avr-nm -n ComponentTester > symbols
 avr-objdump -d ComponentTester > dis
-for f in r r13 r23 cap leak loss diode schottky reverse npn pnp dual l none discharge battery residual
+for f in r r13 r23 cap glyph leak loss diode schottky reverse npn pnp dual l none discharge battery residual
 do
   node sim.cjs "$f"
 done
@@ -115,4 +115,4 @@ do
 done
 ```
 
-The `battery`, `residual` and `discharge` examples fail to discharge the probes before, during and after measuring, `menu` presses TEST twice, `monitor` starts the RCL monitor from the menu, and `erased` starts with an empty EEPROM. Each example produces a 128 × 64 PGM file. The preview enlarges those pixels and approximates the green backlight. The timeout check counts 12,000 five-millisecond waits and checks that PD6 goes low. The 60.36-second estimate includes 16,384 oscillator startup cycles per wake that the simulator omits. Check timing, calibration and accuracy on the physical board after installation.
+The `glyph` example has a damaged unit in the EEPROM. The `battery`, `residual` and `discharge` examples fail to discharge the probes before, during and after measuring, `menu` presses TEST twice, `monitor` starts the RCL monitor from the menu, and `erased` starts with an empty EEPROM. Each example produces a 128 × 64 PGM file. The preview enlarges those pixels and approximates the green backlight. The timeout check counts 12,000 five-millisecond waits and checks that PD6 goes low. The 60.36-second estimate includes 16,384 oscillator startup cycles per wake that the simulator omits. Check timing, calibration and accuracy on the physical board after installation.

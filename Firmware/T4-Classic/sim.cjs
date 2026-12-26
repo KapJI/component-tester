@@ -30,6 +30,7 @@ const sym=Object.fromEntries([...fs.readFileSync('symbols','utf8').matchAll(/^(\
 const RET=parseInt(fs.readFileSync("dis","utf8").match(/^ +([a-f0-9]+):\s+08 95\s+ret/m)[1],16);
 const d=cpu.data, fixtures=process.argv[2]||"r",mode=process.argv[3]||"card";
 if(mode==="erased")mem.memory.fill(255);
+if(fixtures==="glyph")mem.memory[sym.Prefix_table+2]=0x80; // damaged "n", there is no bitmap for 0x80
 const LOSS="U_loss_str" in sym; // built with SW_C_VLOSS
 // Captured text of each fixture. Digits, units and symbols are font codes.
 const [P1,P2,P3,OHM,MICRO]=["\b","\t","\n","\x04","\x05"];
@@ -39,6 +40,7 @@ const EXPECTED={
  r:[P2+RES+P1,"3833"+OHM],r13:[P3+RES+P1,"3833"+OHM],r23:[P3+RES+P2,"3833"+OHM],
  l:[P2+RES+P1,"34"+OHM+" 330"+MICRO+"H"],
  cap:CAPS,leak:[...CAPS,"I_l 11nA"],
+ glyph:[P3+CAP+P1,"470\x80F","ESR 0.37"+OHM],
  loss:[...CAPS,"I_l 11nA",...LOSS?["V_l 1.2%"]:[]],
  discharge:[...CAPS.slice(0,2),"I_l 11nA",...LOSS?["V_l 1.2%"]:[]],
  battery:[],residual:[],none:[],
@@ -58,8 +60,8 @@ function sample(){
  switch(fixtures){
  case 'r':case 'r23':case 'r13':case 'l':
  write('Check',10,0,0,0,1,0);write('Resistors',fixtures=='r23'?1:0,fixtures=='r23'||fixtures=='r13'?2:1,0,...u32(fixtures=="l"?34:3833));break;
- case 'cap':case 'leak':case 'loss':case 'discharge':
- write('Check',11,0,0,0,0,0);write('Caps',2,0,-9,...u32(470),...u32(470),...u16(fixtures==='cap'?0:11),-9);
+ case 'cap':case 'glyph':case 'leak':case 'loss':case 'discharge':
+ write('Check',11,0,0,0,0,0);write('Caps',2,0,-9,...u32(470),...u32(470),...u16(['cap','glyph'].includes(fixtures)?0:11),-9);
  if(LOSS)d.set(u16(["loss","discharge"].includes(fixtures)?12:0),sym.Caps+14);break;
  case 'dual':case 'diode':case 'reverse':case 'schottky':
  write('Check',20,0,0,0,0,double?2:1);write('Diodes',rev?0:1,rev?2:0,...u16(double?3390:fixtures==="schottky"?302:668),...u16(fixtures==="schottky"?140:435),0,1,...u16(788),...u16(517));
@@ -79,6 +81,7 @@ const SCREENS={
  r13:"615785b23063f06a784a8036b7bd9508b90e3c001bb67b8fa335b9a96221ad69",
  r23:"78da41a2a90534dee8e137c8306810c165562534ccf61ea8f0090f3f0a3634b5",
  cap:"e90ea1b1cfe467fd4bf4c07a6027c90ad18e479c96f7faef85f55da6b613899b",
+ glyph:"61da7ecdedc30571e4381330dd665781f81c0f96608d5fe29ac5a5dc63189071", // like cap with a gap instead of the "n"
  leak:"9584c35bed2d18f7e09cc4c3c9f236243051210a437446a95df02c760b41072b",
  diode:"037c40a431e239be38b7be1e8c71db6e1806a3aab7060c610c0ee742b590c7b7",
  schottky:"d2ca5208d18d479dbb61c1e5e97662a2389bab7832ab2d445d9082cfb3857921",
