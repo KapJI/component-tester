@@ -42,6 +42,10 @@ if(fixtures==="label")mem.memory[sym.Vf_str+2]=0x2d;
 const LOSS="U_loss_str" in sym; // built with SW_C_VLOSS
 const SMALL=flash.toString('latin1',sym.SmallChars,flash.indexOf(0,sym.SmallChars));
 const COMMA=SMALL.includes(","); // built with UI_COMMA
+const RUSSIAN=ee[sym.DischargeFailed_str]>=0xc0; // built with UI_RUSSIAN
+// The codes of russian letters in Windows-1251, as captured characters
+const win=s=>s.replace(/[А-я]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x410+0xc0));
+const BATTERY=RUSSIAN?win("Батарея?"):"Battery?";
 // Captured text of each fixture. Digits, units and symbols are font codes.
 const [P1,P2,P3,OHM,MICRO]=["\b","\t","\n","\x04","\x05"];
 const RES="-\x06\x07-",CAP="-\x03-",AK="-\x01-",KA="-\x02-";
@@ -76,7 +80,8 @@ const EXPECTED={
  symfet:["JFET N-ch",PINS+"Gxx x\x01x","\x01 Vf 640mV","Idss 5120"+MICRO+"A","V_GS(off) "," -1840mV"],
  vth:["MOSFET N-ch enh.",PINS+"GDS S\x01D","V h 3210mV","Cgs 2100pF","Rds 0.02"+OHM,"\x01 Vf 512mV"],
  igbt:["IGBT N-ch enh.",PINS+"GCE E\x01C","Vth 5210mV","Cgs 2300pF","\x01 Vf 731mV"],
- scr:["SCR",PINS+"GAC","V_GT 712mV"],triac:["Triac",PINS+"G21","V_GT 865mV"],
+ scr:[RUSSIAN?win("Тиристор"):"SCR",PINS+"GAC","V_GT 712mV"],
+ triac:[RUSSIAN?win("Симистор"):"Triac",PINS+"G21","V_GT 865mV"],
  put:["PUT",PINS+"GAC","VT 634mV","Vf 812mV"],ujt:["UJT",PINS+"E21","R_BB 6810"+OHM],
 };
 // Components with three pins: type, subtype and symbol, three voltages, h_FE,
@@ -93,8 +98,9 @@ const SEMIS={
  put:[35,0,12,[812,634,0],0,[0,0],0],ujt:[36,0,13,[0,0,0],0,[0,0],0],
 };
 // Lines of the RCL monitor, which is started from the menu in "monitor" mode.
+const TITLE=RUSSIAN?win("RCL монитор"):"RCL Monitor";
 const MONITOR={r:["3833"+OHM],l:["34"+OHM+" 330"+MICRO+"H"],cap:["470nF 0.37"+OHM],none:["-"],
- battery:["Battery?",P3+": 765mV"]};
+ battery:[BATTERY,P3+": 765mV"]};
 const u16=n=>[n&255,n>>8&255],u32=n=>[...u16(n),...u16(n>>16)];
 const write=(name,...v)=>d.set(v,sym[name]);
 const LOW=["schottky","prefix","label"].includes(fixtures); // low forward voltage
@@ -183,6 +189,18 @@ const SCREENS={
  "probing-comma":"48a4abd3489444d99c19fa0d23ac95708907f927f79ef20f58183a05546d236c",
  "cap-comma":"5593edbe787eeede05e2e1060c3c898d97a2c5a678a91b7550c8707b7a708db8",
  "ecap-comma":"05fdf99e02f9f101d9370a560bbed6ac620ecda0431317cd3b6936977d48e81f",
+ // the first menu
+ menu:"9f2702e5e90b90a2691d8e04dbdc16336b6f94b101787854a898040df627024c",
+ "menu-ru":"f7758839279d5f7c73ff6dd9970c0a61621cfa6aada6b7ed23e0ace8c0bf4260",
+ // screens with russian text
+ "probing-ru":"a21036729c11fe9b632fbd4f1d5055523a35ba5e19d472ebaaccf9ccc719de5c",
+ "probing-cap-ru":"0b660bd6cab9456c0af8504c853e23636cf6d6c0be811b1587fe99c92d7e321b",
+ "scr-ru":"2a62cb6a17b4a4e0b93bf5d55352d8f5dda2750363c748b5493b4ce7e28bdb16",
+ "triac-ru":"9ffd9b169f211a08122e1700b652295207ff4acfed1955a4739095f257ffdd44",
+ "discharge-ru":"c06318be5744601c971a54f5b0201cc5d70262e2922963a746e701fa49e790d0",
+ "battery-ru":"2e620f44bd6e2f430729a432f859e254daab630e3b597be0562e1474b68a1b1d",
+ "residual-ru":"2e620f44bd6e2f430729a432f859e254daab630e3b597be0562e1474b68a1b1d",
+ "monitor-battery-ru":"24b0e103094051ad558af23cb6abcd52f23acdae55c5628808341a67b5fc276d",
  prefix:"3b839556f7a9170b59d0d7511e6e3da177bb879734c438b71b88357bf139dcbb",
  label:"212fc56e6c17eb0829446a7b4d041a8c107bec313747885bc972cdde73349408",
  unit:"717332ce87f8e61a16f8ee8f02e247cb7cde8caba27a779eb653f4045d39d8a7",
@@ -199,9 +217,11 @@ function screenshot(name){
  fs.writeFileSync(name+'.pgm',Buffer.concat([Buffer.from('P5\n128 64\n255\n'),pic]));
  return hash;
 }
+// Screens without russian text are the same as in English.
+const language=name=>name+(RUSSIAN&&Object.hasOwn(SCREENS,name+"-ru")?"-ru":"");
 function checkScreen(name){
  const hash=screenshot(name);
- assert.equal(hash,SCREENS[name],name+".pgm has changed");
+ assert.equal(hash,SCREENS[language(name)],name+".pgm has changed");
 }
 let hooks=new Map();
 function entry(name,fn){assert(sym[name],name);hooks.set(sym[name]/2,fn)}
@@ -266,9 +286,9 @@ entry('TestKey',()=>{
  if(text){
    console.log(drawn);
    for(const row of rows)assert(drawn.includes(row),row);
-   if(!["loss","norm","prefix","label","vth"].includes(fixtures))for(const row of ["Battery?",P3+": 765mV"])assert(drawn.includes(row),row);
+   if(!["loss","norm","prefix","label","vth"].includes(fixtures))for(const row of [BATTERY,P3+": 765mV"])assert(drawn.includes(row),row);
  }
- const screen=fixtures+(LOSS&&["loss","discharge"].includes(fixtures)?"-vloss":"")+(COMMA?"-comma":"");
+ const screen=language(fixtures+(LOSS&&["loss","discharge"].includes(fixtures)?"-vloss":"")+(COMMA?"-comma":""));
  assert(Object.hasOwn(SCREENS,screen),"No expected hash for "+screen+", its screen has "+hash);
  assert.equal(hash,SCREENS[screen],fixtures+".pgm has changed");}
 });
@@ -293,14 +313,15 @@ if(mode==="monitor"){
   if(rounds>2){assert.equal(row(1).slice(-1),":");done=true;return} // back in the menu
   if(!running){ // choose the monitor
    const item=[2,3,4,5,6,7,8].map(row).find(t=>t[0]==="*");
+   if(!keys)checkScreen("menu");
    assert(item&&keys++<40,"RCL Monitor is in the menu");
-   return skip(item.slice(1).trim()==="RCL Monitor"?2:1);
+   return skip(item.slice(1).trim()===TITLE?2:1);
   }
   if((d[24]|d[25]<<8)===5000)return skip(0); // it shows the probes first
   const screen=fixtures==="battery"&&rounds===2?"none":fixtures;
   const hash=screenshot("monitor-"+screen);
-  assert.deepEqual([1,2,3].map(row).filter(Boolean),["RCL Monitor",...MONITOR[screen]]);
-  assert.equal(hash,SCREENS["monitor-"+screen],"monitor-"+screen+".pgm has changed");
+  assert.deepEqual([1,2,3].map(row).filter(Boolean),[TITLE,...MONITOR[screen]]);
+  assert.equal(hash,SCREENS[language("monitor-"+screen)],"monitor-"+screen+".pgm has changed");
   skip(++rounds>2?3:0); // two short presses end the monitor
  });
 }

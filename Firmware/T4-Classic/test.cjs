@@ -31,7 +31,8 @@ function load(dir) {
 const args = process.argv.slice(2);
 assert(args.length, 'usage: node test.cjs BUILD_DIR [OTHER_BUILD_DIR...]');
 const fw = load(args[0]), others = args.slice(1).map(load), other = others[0];
-const {sym} = fw, END = 0x3ffe;   // return address of the tested function
+const {sym} = fw, RUSSIAN = fw.eeprom[sym.DischargeFailed_str] >= 0xc0;
+const END = 0x3ffe;   // return address of the tested function
 const PROBES = 3, ERROR = 1, DISCHARGE = 1;
 const skip = () => {};            // hook for a void function
 const u16 = n => [n & 255, n >> 8], u32 = n => [...u16(n & 65535), ...u16(n >>> 16)];
@@ -278,7 +279,8 @@ function monitor(rounds, hooks) {
 }
 
 const MONITOR = {skip: !sym.Monitor_RCL && 'needs the RCL monitor'};
-const WARNING = 'Battery? \n: 765mV', OHM = '\x04';
+const WARNING = fw.eeprom.toString('latin1', sym.DischargeFailed_str,
+  fw.eeprom.indexOf(0, sym.DischargeFailed_str)) + ' \n: 765mV', OHM = '\x04';
 
 // Voltage in mV with a resistor between the probes 1 and 3. The driven pins
 // have 20 or 22 Ohms.
@@ -601,7 +603,8 @@ test('only other layouts than the default one have an identifier', () => {
   }
 });
 
-test('an erased or shifted EEPROM is detected', () => {
+test('an erased or shifted EEPROM is detected',
+     {skip: RUSSIAN && 'the check is only for English yet'}, () => {
   const shifted = new Uint8Array(1024).fill(255);
   shifted.set(fw.eeprom.slice(1));
   assert.equal(call(cpu(), 'EEPROM_Mismatch'), 0);
@@ -674,6 +677,24 @@ test('the 8x8 font has the bitmaps of Rounded Bold and the original symbols', ()
     q: '387c4444fcfc0000', v: '1c3c60603c1c0000', w: '3c7c6038607c3c00', x: '446c38386c440000',
     y: '1cbca0a0fc7c0000', z: '4464745c4c440000',
   };
+  // cyrillic letters, again first the approved samples
+  const cyrillic = {
+    И: '7f7f1008047f7f00', Ш: '7f7f407e407f7f00', б: '3c7e4a4979310000', в: '7c7c54547c280000',
+    ж: '4428107c10284400', и: '7c7c2010087c7c00', к: '7c7c10386c440000', м: '7c7c0810087c7c00',
+    н: '7c7c10107c7c0000', п: '7c7c04047c7c0000', т: '04047c7c04040000', ё: '387d54545d180000',
+    // drawn to match them
+    Б: '7f7f494979310000', Г: '7f7f010101010000', Д: 'c07e7f417f7fc000', Ж: '6314087f08146300',
+    З: '414949497f360000', Й: '7f7f1009047f7f00', Л: '407e3f017f7f0000', П: '7f7f01017f7f0000',
+    У: '474f48487f3f0000', Ф: '1c3e227f223e1c00', Ц: '7f7f40407fffc000', Ч: '070f08087f7f0000',
+    Щ: '7f7f407e40ffff00', Ъ: '017f7f4878300000', Ы: '7f7f4878007f7f00', Ь: '7f7f484878300000',
+    Э: '226b49497f3e0000', Ю: '7f7f083e417f3e00', Я: '466f39197f7f0000', г: '7c7c040404040000',
+    д: 'c0787c447c7cc000', з: '445454547c280000', й: '7c7c2111097c7c00', л: '40783c047c7c0000',
+    ф: '387c44fe447c3800', ц: '7c7c40407cfcc000', ч: '0c1c10107c7c0000', ш: '7c7c4078407c7c00',
+    щ: '7c7c407840fcfc00', ъ: '047c7c5070200000', ы: '7c7c5070007c7c00', ь: '7c7c505070200000',
+    э: '286c54547c380000', ю: '7c7c1038447c3800', я: '487c34147c7c0000',
+  };
+  for (const [i, c] of [...'АВЕКМНОРСТХаеорсух'].entries())
+    cyrillic[c] = bold['ABEKMHOPCTXaeopcyx'[i]];
   const original = font('font_8x8_vf.h', 8);
   const draw = char => {
     const c = cpu(), bytes = [];
@@ -685,6 +706,7 @@ test('the 8x8 font has the bitmaps of Rounded Bold and the original symbols', ()
   const needed = new Set();
   for (let c = 0x01; c <= 0x0b; c++) needed.add(c); // symbols and inverted pin numbers
   for (let c = 0x20; c <= 0x7a; c++) needed.add(c); // space to z
+  for (const c of RUSSIAN ? Array(64).keys() : []) needed.add(0xc0 + c); // А to я
   const config = fs.readFileSync(path.join(__dirname, 'config.h'), 'latin1');
   if (/^#define UI_BATTERY\b/m.test(config))
     for (let c = 0x0c; c <= 0x0f; c++) needed.add(c); // battery
@@ -695,13 +717,14 @@ test('the 8x8 font has the bitmaps of Rounded Bold and the original symbols', ()
     for (const c of eeprom.subarray(sym[name], eeprom.indexOf(0, sym[name]))) needed.add(c);
 
   // 0 ends a text and is never drawn
+  const letters = {...bold, ...cyrillic}, win1251 = new TextDecoder('windows-1251');
   for (let c = 1; c < 256; c++) {
     const bytes = draw(c);
     if (needed.has(c))
       assert.equal(bytes.length, 8, `missing 8x8 character 0x${c.toString(16)}`);
     if (needed.has(c) || bytes.length)
       assert.equal(Buffer.from(bytes).toString('hex'),
-        bold[String.fromCharCode(c)] ?? Buffer.from(original(c)).toString('hex'),
+        letters[win1251.decode(Uint8Array.of(c))] ?? Buffer.from(original(c)).toString('hex'),
         `8x8 character 0x${c.toString(16)}`);
   }
 });

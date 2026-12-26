@@ -251,6 +251,7 @@ build battery-symbol UI_BATTERY BAT_EXT_UNMONITORED
 build battery-last UI_BATTERY_LASTLINE
 build comma UI_COMMA
 build norm SW_R_E24_5_T !SW_MONITOR_RCL
+build russian !UI_ENGLISH UI_RUSSIAN
 (cd "$tmp" && npm install --ignore-scripts --no-save --no-audit --no-fund \
   --prefix "$tmp" avr8js@0.21.1)
 
@@ -268,11 +269,14 @@ fixtures battery-symbol battery-voltage battery-external
 fixtures battery-last battery-none
 fixtures comma cap ecap
 fixtures norm norm
+fixtures russian r cap ecap schottky dual l none npn nmos jfet symfet scr triac \
+  discharge battery residual monitor-r monitor-l monitor-cap monitor-none monitor-battery
 
 regression default pairs classic
 regression pairs default classic
 regression loss
 regression combined default pairs
+regression russian
 
 echo "== Failing builds"
 cd "$tmp/default"
