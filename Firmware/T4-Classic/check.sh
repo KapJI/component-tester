@@ -166,7 +166,7 @@ language() {
 
 # Run all fixtures before failing, so that all changed screens are saved.
 # "monitor-NAME" shows a fixture in the RCL monitor. "battery-NAME" checks only
-# the probing screens.
+# the probing screens, and "erased" only the message about the EEPROM data.
 # usage: fixtures BUILD FIXTURE...
 fixtures() {
   name=$1
@@ -179,6 +179,7 @@ fixtures() {
     case $f in
       monitor-*) mode=monitor ;;
       battery-*) mode=$f fixture=r ;;
+      erased) mode=$f fixture=r ;;
       *) mode=card ;;
     esac
     rm -f ./*.pgm
@@ -267,8 +268,8 @@ build russian !UI_ENGLISH UI_RUSSIAN
 
 fixtures default r r13 r23 cap glyph unit ecap esr leak loss diode schottky prefix label reverse dual l none \
   npn pnp npnd clamp nmos pmos depl idss jfet symfet vth igbt scr triac put ujt discharge battery residual \
-  monitor-r monitor-l monitor-cap monitor-none monitor-battery
-for mode in tap menu continuous timeout erased; do
+  monitor-r monitor-l monitor-cap monitor-none monitor-battery erased
+for mode in tap menu continuous timeout; do
   node sim.cjs r "$mode" || fail "simulator: $mode"
 done
 fixtures loss cap leak scr loss loss-only discharge battery
@@ -280,13 +281,13 @@ fixtures battery-last battery-none
 fixtures comma cap ecap
 fixtures norm norm
 fixtures russian r cap ecap schottky dual l none npn nmos jfet symfet scr triac \
-  discharge battery residual monitor-r monitor-l monitor-cap monitor-none monitor-battery
+  discharge battery residual monitor-r monitor-l monitor-cap monitor-none monitor-battery erased
 
-regression default pairs classic
+regression default pairs classic russian
 regression pairs default classic
 regression loss
 regression combined default pairs
-regression russian
+regression russian pairs default classic
 
 echo "== Failing builds"
 cd "$tmp/default"

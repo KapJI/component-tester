@@ -21,7 +21,8 @@
 
 
   /* firmware */
-  const unsigned char Tester_str[] MEM_TYPE = "Component Tester";
+  #define TESTER_NAME       "Component Tester"      /* also for EEPROM check */
+  const unsigned char Tester_str[] MEM_TYPE = TESTER_NAME;
 
 
   /* common terms and texts */

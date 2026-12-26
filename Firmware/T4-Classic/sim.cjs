@@ -192,6 +192,7 @@ const SCREENS={
  "cap-comma":"5593edbe787eeede05e2e1060c3c898d97a2c5a678a91b7550c8707b7a708db8",
  "ecap-comma":"05fdf99e02f9f101d9370a560bbed6ac620ecda0431317cd3b6936977d48e81f",
  // the first menu
+ erased:"0cb05a6c12bb596414c327132f5539f7faa8e9ba4245bfb608bb7075fbdd6c86",
  menu:"9f2702e5e90b90a2691d8e04dbdc16336b6f94b101787854a898040df627024c",
  "menu-ru":"f7758839279d5f7c73ff6dd9970c0a61621cfa6aada6b7ed23e0ace8c0bf4260",
  // screens with russian text
@@ -348,7 +349,7 @@ while(cpu.cycles<end){
  a.avrInstruction(cpu);cpu.tick();
 }
 if(mode==="erased"){
- assert(off>32e6&&!runs);console.log("Turned off after",off/8e6,"s without probing");process.exit();
+ assert(off>32e6&&!runs);checkScreen("erased");console.log("Turned off after",off/8e6,"s without probing");process.exit();
 }
 assert(start>0);assert.deepEqual(cmd.slice(0,13),[64,160,192,162,47,248,0,39,129,11,172,0,175]);
 if(mode=='timeout'){const seconds=(off-start+16384*wakes)/8e6;
