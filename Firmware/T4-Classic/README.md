@@ -46,6 +46,11 @@ The current image uses 31,892 bytes of flash, leaving 876 bytes free. Its HEX fi
 
 **Russian is a preview.** To try it in the simulator, comment out `UI_ENGLISH` and uncomment `UI_RUSSIAN` in [config.h](config.h). The menus, the battery warning and some names are in Russian, the other result screens are still in English. It uses 32,314 bytes of flash, leaving 454 bytes free, but the build with all measurement options doesn't fit. Don't flash it yet: the EEPROM has another layout, and the Russian build doesn't check it like the English one does, so it could load wrong calibration values.
 
+With `UI_RUSSIAN` in config.h, two commands below fail:
+
+- `./check.sh`, because it also builds all measurement options in the selected language. Run it with the default English configuration instead. It includes the Russian build and its tests.
+- `node sim.cjs r erased`, because the Russian build doesn't check the EEPROM data yet. The other examples work.
+
 ## Check
 
 `./check.sh` works in a temporary folder and needs the compiler, Node.js and npm. GitHub Actions runs the same script on every pull request and on `master`, with the Node.js version in [.node-version](.node-version). It does the following:
