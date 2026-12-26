@@ -142,12 +142,15 @@ CFLAGS += -DF_CPU=${FREQ}000000UL
 CFLAGS += -DOSC_STARTUP=${OSC_STARTUP}
 CFLAGS += -gdwarf-2 -std=gnu99 -Os -mcall-prologues
 CFLAGS += -funsigned-char -funsigned-bitfields -fpack-struct -fshort-enums
+# separate sections, so that the linker can remove unused functions and variables
+CFLAGS += -ffunction-sections -fdata-sections
 #CFLAGS += -flto
 CFLAGS += -MD -MP -MT $(*F).o -MF dep/$(@F).d
 
 # linker flags
 # relax: use shorter calls and jumps to save flash
-LDFLAGS = -mmcu=${MCU} -Wl,-relax -Wl,-Map=${NAME}.map
+# gc-sections: remove unused functions and variables
+LDFLAGS = -mmcu=${MCU} -Wl,-relax -Wl,--gc-sections -Wl,-Map=${NAME}.map
 ifeq (${OPTIMIZE_VECTORS},yes)
   LDFLAGS += -nostartfiles
 endif
