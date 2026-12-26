@@ -1,11 +1,11 @@
 <!--
 SPDX-License-Identifier: EUPL-1.2
-Modified by Ruslan Sayfutdinov, 2026-12-25
+Modified by Ruslan Sayfutdinov, 2026-12-26
 -->
 
-# T4 Classic
+# ComponentTester+ — LCR-T4 Firmware
 
-T4 Classic is firmware for the yellow, one-button **LCR-T4 component tester**.
+ComponentTester+ is firmware for the yellow, one-button **LCR-T4 component tester**.
 Press TEST once to identify a part. The screen shows the reading and a diagram
 of the numbered socket connections, then holds the result for 60 seconds.
 Tap TEST to measure again. While probing, it shows the battery voltage and a
@@ -62,18 +62,19 @@ before you restore it.
 
 ## License
 
-The [T4 Classic firmware](Firmware/T4-Classic/) is licensed under the
+The [ComponentTester+ firmware](Firmware/T4-Classic/) is licensed under the
 [European Union Public Licence v1.2 (EUPL-1.2)](LICENSE). Other projects
 and archives in this warehouse retain their own licensing terms.
 
-**Modified on 25 December 2026.** This fork of Markus Reschke's ComponentTester
-1.57m adds graphical result screens and an LCD simulator, enables auto-hold
-by default and sets the shutdown timeout to 60 seconds.
+**Modified on 26 December 2026.** This fork of Markus Reschke's ComponentTester
+1.57m adds graphical startup, probing and result screens and an LCD simulator,
+enables the RCL monitor and auto-hold by default and sets the shutdown timeout
+to 60 seconds.
 
 ## Upstream resources
 
 This repository is a fork of [Transistortester Warehouse](https://github.com/madires/Transistortester-Warehouse).
-The [T4 Classic source](Firmware/T4-Classic/) is based on the
+The [ComponentTester+ source](Firmware/T4-Classic/) is based on the
 [original 1.57m archive](Firmware/m-firmware/ComponentTester-1.57m.tgz).
 See the [1.57m manual](Documentation/English/ctester-1.57m.pdf) for measurement
 methods, adjustment and menu options.

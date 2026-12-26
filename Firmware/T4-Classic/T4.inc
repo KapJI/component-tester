@@ -6,7 +6,7 @@
 void LCD_CharPos(uint8_t x, uint8_t y);
 void LCD_Char(unsigned char c);
 void Show_Error(void);
-extern const unsigned char Version_str[];
+
 /* Classic result screens for the 128x64 T4. Reuse Markus's numeric
  * formatting and measurement order. The other screens use the stock UI.
  *
@@ -45,7 +45,6 @@ static uint8_t itemCount;
 #define SMALL            0        /* 6x8 */
 #define NORMAL           1        /* 8x8, the font of the menus */
 #define BIG              2        /* 6x8 with doubled dots */
-#define TALL             3        /* 8x8 with double height */
 
 /* Capture the lines of a single component. The caller selects the endpoints
  * before the standard Show_* code writes the existing, unit-scaled results.
@@ -94,7 +93,7 @@ __attribute__((noinline)) static uint8_t smallIndex(uint8_t c)
 /* Width of a character, a decimal point in readings is narrow */
 static uint8_t advance(uint8_t c, uint8_t size)
 {
-  if (size & NORMAL) return 8;
+  if (size == NORMAL) return 8;
   return (c == DECIMAL_POINT[0] ? 3 : 6) << (size == BIG);
 }
 
@@ -109,11 +108,11 @@ static uint8_t width(const char *s, uint8_t size)
 /* The fonts store vertical eight-pixel strips, low bit at top. */
 static void textAt(uint8_t x, uint8_t y, const char *s, uint8_t size)
 {
-  uint8_t dots = size == BIG ? 2 : 1, rows = size >= BIG ? 2 : 1, c;
+  uint8_t dots = size == BIG ? 2 : 1, c;
   while ((c = *s++)) {
     const uint8_t *src;
     uint8_t n = 5, left = x;
-    if (size & NORMAL) {
+    if (size == NORMAL) {
       uint8_t id = FONT_INDEX(c);
       if (id == 0xff) {   /* leave a gap if there is no bitmap */
         x += 8;
@@ -127,8 +126,8 @@ static void textAt(uint8_t x, uint8_t y, const char *s, uint8_t size)
     }
     while (n--) {
       uint8_t bits = pgm_read_byte(src++);
-      for (uint8_t j = y; bits; bits >>= 1, j += rows)
-        if (bits & 1) box(left, j, dots, rows);
+      for (uint8_t j = y; bits; bits >>= 1, j += dots)
+        if (bits & 1) box(left, j, dots, dots);
       left += dots;
     }
     x += advance(c, size);
@@ -167,19 +166,53 @@ static void diode(uint8_t x, uint8_t y, uint8_t right)
   box(x + 5 * dir, y - 5, 1, 11);
 }
 
-/* Startup screen: a chip with the firmware name */
+/* Startup screen: a chip with the ComponentTester+ wordmark */
 static void splash(void)
 {
-  for (uint8_t x = 18; x < 110; x += 12) {
-    box(x, 8, 6, 4);
-    box(x, 40, 6, 4);
+  for (uint8_t x = 12; x < 118; x += 11) {
+    box(x, 5, 5, 5);
+    box(x, 38, 5, 5);
   }
-  box(10, 12, 108, 28);
-  box(10, 22, 4, 8);      /* notch */
-  box(14, 23, 1, 6);
-  box(15, 34, 3, 3);      /* mark of pin 1 */
-  textAt(26, 19, "T4 Classic", TALL);
-  centered(48, lines[0]);
+  box(2, 10, 124, 28);
+  box(2, 21, 1, 6);       /* notch */
+  box(3, 22, 1, 4);
+  box(6, 32, 3, 3);       /* mark of pin 1 */
+
+  /* The wordmark has 112 columns in LCD pages 2 and 3. To save flash, each
+   * is an index of one of these bit patterns, with the top pixel in the low
+   * bit. */
+  static const uint16_t patterns[] PROGMEM = {
+    0x0ff8, 0x1ffc, 0x180c, 0x1c1c, 0x0c18, 0x0000, 0x0fc0, 0x1fe0,
+    0x1860, 0x0060, 0x1fc0, 0x7fe0, 0x0040, 0x1960, 0x19e0, 0x09c0,
+    0x1ff8, 0x000c, 0x19c0, 0x1be0, 0x1b60, 0x1f60, 0x0e60, 0x00c0,
+    0x0180, 0x0ff0,
+  };
+  static const uint8_t logo[] PROGMEM = {
+    /* C */ 0, 1, 2, 2, 3, 4, 5,
+    /* o */ 6, 7, 8, 8, 7, 6, 5,
+    /* m */ 7, 7, 9, 9, 10, 7, 9, 7, 10, 5,
+    /* p */ 11, 11, 8, 8, 7, 6, 5,
+    /* o */ 6, 7, 8, 8, 7, 6, 5,
+    /* n */ 7, 7, 12, 9, 7, 10, 5,
+    /* e */ 6, 7, 13, 13, 14, 15, 5,
+    /* n */ 7, 7, 12, 9, 7, 10, 5,
+    /* t */ 9, 0, 16, 8, 5,
+    /* T */ 17, 17, 1, 1, 17, 17, 5,
+    /* e */ 6, 7, 13, 13, 14, 15, 5,
+    /* s */ 18, 19, 20, 20, 21, 22, 5,
+    /* t */ 9, 0, 16, 8, 5,
+    /* e */ 6, 7, 13, 13, 14, 15, 5,
+    /* r */ 7, 7, 23, 9, 9, 5, 5,
+    /* + */ 24, 24, 24, 25, 25, 24, 24, 24,
+  };
+  if (top == 0) {
+    for (uint8_t i = 0; i < sizeof logo; i++) {
+      uint16_t col = pgm_read_word(patterns + pgm_read_byte(logo + i));
+      pixels[2][8 + i] ^= col;
+      pixels[3][8 + i] ^= col >> 8;
+    }
+  }
+  centered(50, "LCR-T4  v0.1.0");
 }
 
 #ifndef BAT_NONE
@@ -394,10 +427,6 @@ static void show(uint8_t k)
 
 void T4_Splash(void)
 {
-  T4_Begin(0, 0);
-  T4_Message("based on ", 1);
-  Display_EEString(Version_str);
-  capturing = 0;
   show(CARD_SPLASH);
 }
 
