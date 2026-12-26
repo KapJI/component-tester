@@ -652,7 +652,28 @@ test('the 6x8 font has the original bitmaps of labels and readings', () => {
   }
 });
 
-test('the 8x8 font has the original bitmaps of all characters', () => {
+test('the 8x8 font has the bitmaps of Rounded Bold and the original symbols', () => {
+  const bold = {
+    // approved samples
+    0: '3e7f41417f3e0000', 1: '00427f7f40000000', '*': '0014083e08140000', ':': '00006c6c00000000',
+    A: '7e7f09097f7e0000', C: '3e7f414163220000', I: '00417f7f41000000', L: '7f7f404040400000',
+    M: '7f7f020c027f7f00', O: '3e7f41417f3e0000', P: '7f7f09090f060000', R: '7f7f19396f460000',
+    S: '464f494979310000', T: '01017f7f01010000', W: '3f7f6038607f3f00', a: '207454547c780000',
+    c: '387c44446c280000', d: '387c44447f7f0000', e: '387c54545c180000', i: '00447d7d40000000',
+    j: '40c08084fd7d0000', l: '00013f7f40000000', m: '7c7c0438047c7800', n: '7c7c04047c780000',
+    o: '387c44447c380000', p: 'fcfc44447c380000', r: '7c7c08040c0c0000', s: '485c545474240000',
+    t: '04043e7e44440000', u: '3c7c40407c7c0000',
+    // drawn to match them
+    2: '426371594f460000', 3: '226349497f360000', 4: '181c167f7f100000', 5: '276745457d390000',
+    6: '3e7f49497b320000', 7: '0101797d07030000', 8: '367f49497f360000', 9: '266f49497f3e0000',
+    B: '7f7f49497f360000', D: '7f7f41633e1c0000', E: '7f7f494949410000', F: '7f7f090909010000',
+    G: '3e7f41497b7a0000', H: '7f7f08087f7f0000', J: '206040407f3f0000', K: '7f7f1c3663410000',
+    N: '7f7f0408107f7f00', Q: '3e7f41217f5e0000', U: '3f7f40407f3f0000', V: '1f3f60603f1f0000',
+    X: '63771c1c77630000', Y: '070f78780f070000', Z: '6171594d47430000', b: '7f7f44447c380000',
+    f: '04047e7f05050000', g: '18bca4a4fc7c0000', h: '7f7f04047c780000', k: '7f7f10386c440000',
+    q: '387c4444fcfc0000', v: '1c3c60603c1c0000', w: '3c7c6038607c3c00', x: '446c38386c440000',
+    y: '1cbca0a0fc7c0000', z: '4464745c4c440000',
+  };
   const original = font('font_8x8_vf.h', 8);
   const draw = char => {
     const c = cpu(), bytes = [];
@@ -679,7 +700,9 @@ test('the 8x8 font has the original bitmaps of all characters', () => {
     if (needed.has(c))
       assert.equal(bytes.length, 8, `missing 8x8 character 0x${c.toString(16)}`);
     if (needed.has(c) || bytes.length)
-      assert.deepEqual(bytes, original(c), `8x8 character 0x${c.toString(16)}`);
+      assert.equal(Buffer.from(bytes).toString('hex'),
+        bold[String.fromCharCode(c)] ?? Buffer.from(original(c)).toString('hex'),
+        `8x8 character 0x${c.toString(16)}`);
   }
 });
 

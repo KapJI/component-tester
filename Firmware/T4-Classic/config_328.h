@@ -654,7 +654,8 @@
 //#define LCD_LONG_RESET                   /* long reset for NT7538 */
 /* font and symbols: vertically aligned & flipped, bank-wise grouping */
 //#define FONT_6X8_VF                      /* 6x8 font */
-#define FONT_8X8_T4                     /* 8x8 font, English only */
+#define FONT_8X8_T4_BOLD                /* 8x8 font Rounded Bold, English only */
+//#define FONT_8X8_T4                     /* 8x8 font, English only */
 //#define FONT_8X8_VF                     /* 8x8 font */
 //#define FONT_8X16_VFP                   /* 8x16 font */
 //#define FONT_6X8_ISO8859_2_VF           /* 6x8 Central European font */
