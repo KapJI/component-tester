@@ -30,7 +30,7 @@ Parts with more values, optional E series norm values (such as `SW_R_E24_5_T`), 
 
 **RCL Monitor** in the menu keeps measuring one part between probes 1 and 3: a resistor or inductor, or a capacitor with its ESR. Double-press TEST to go back to the menu. If a part can't be discharged, it shows the probe and the remaining voltage. The tester doesn't turn itself off while the monitor runs.
 
-[Preview twelve simulated screens](preview.png). The layouts are in [T4.inc](T4.inc). The display driver in [ST7565R.c](ST7565R.c) captures formatted readings from [main.c](main.c). The small font in [font_6x8_t4.h](bitmaps/font_6x8_t4.h) is also used for the large characters. Menus and titles use Rounded Bold in [font_8x8_t4_bold.h](bitmaps/font_8x8_t4_bold.h). To save flash, both have only the characters needed here, so add a character there before using a new one. The tests fail if one is missing. For the original letters, select `FONT_8X8_T4` instead of `FONT_8X8_T4_BOLD` in [config_328.h](config_328.h). It needs the same flash, but the simulator and the font test expect Rounded Bold. Both menu fonts are for English only: for another language, select a font with its encoding in [config_328.h](config_328.h), such as `FONT_8X8_WIN1251_VF` for Russian. Board and UI settings are in [config_328.h](config_328.h) and [config.h](config.h).
+[Preview twelve simulated screens](preview.png). The layouts are in [T4.inc](T4.inc). The display driver in [ST7565R.c](ST7565R.c) captures formatted readings from [main.c](main.c). The small font in [font_6x8_t4.h](bitmaps/font_6x8_t4.h) is also used for the large characters. Menus and titles use Rounded Bold in [font_8x8_t4_bold.h](bitmaps/font_8x8_t4_bold.h). To save flash, both have only the characters needed here, so add a character there before using a new one. The tests fail if one is missing. For the original letters, select `FONT_8X8_T4` instead of `FONT_8X8_T4_BOLD` in [config_328.h](config_328.h). It needs the same flash, but the simulator and the font test expect Rounded Bold. Rounded Bold also has the Russian letters, but `FONT_8X8_T4` is for English only. For another language, select a font with its encoding in [config_328.h](config_328.h). Board and UI settings are in [config_328.h](config_328.h) and [config.h](config.h).
 
 ## Build
 
@@ -44,11 +44,18 @@ shasum -a 256 ComponentTester.hex
 
 The current image uses 31,892 bytes of flash, leaving 876 bytes free. Its HEX file has SHA-256 `c989ff2b65209613a757007b6445e19f7199374b005cee4121c3e529f54ba2e4`, built with Arduino's AVR GCC 7.3.0 like in GitHub Actions. Ubuntu's AVR GCC 7.3.0 can give an image that differs by a few bytes.
 
+**Russian is a preview.** To try it in the simulator, comment out `UI_ENGLISH` and uncomment `UI_RUSSIAN` in [config.h](config.h). The menus, the battery warning and some names are in Russian, the other result screens are still in English. It uses 32,314 bytes of flash, leaving 454 bytes free, but the build with all measurement options doesn't fit. Don't flash it yet: the EEPROM has another layout, and the Russian build doesn't check it like the English one does, so it could load wrong calibration values.
+
+With `UI_RUSSIAN` in config.h, two commands below fail:
+
+- `./check.sh`, because it also builds all measurement options in the selected language. Run it with the default English configuration instead. It includes the Russian build and its tests.
+- `node sim.cjs r erased`, because the Russian build doesn't check the EEPROM data yet. The other examples work.
+
 ## Check
 
 `./check.sh` works in a temporary folder and needs the compiler, Node.js and npm. GitHub Actions runs the same script on every pull request and on `master`, with the Node.js version in [.node-version](.node-version). It does the following:
 
-- Build the default configuration from scratch, and one that adds `R_MULTIOFFSET`, `CAP_MULTIOFFSET` and `SW_C_VLOSS` to it, which needs the most flash. Four are built without the RCL monitor: one with `R_MULTIOFFSET` and `CAP_MULTIOFFSET`, one with `SW_C_VLOSS`, one with `SW_R_E24_5_T` and one with the EEPROM layout of the first Classic image. Another one has `UI_COMMA`, and three have other battery settings: `BAT_NONE`, `UI_BATTERY` with `BAT_EXT_UNMONITORED`, and `UI_BATTERY_LASTLINE`. Check that each fits the ATmega328P.
+- Build the default configuration from scratch, and one that adds `R_MULTIOFFSET`, `CAP_MULTIOFFSET` and `SW_C_VLOSS` to it, which needs the most flash. Four are built without the RCL monitor: one with `R_MULTIOFFSET` and `CAP_MULTIOFFSET`, one with `SW_C_VLOSS`, one with `SW_R_E24_5_T` and one with the EEPROM layout of the first Classic image. Another one has `UI_COMMA`, and three have other battery settings: `BAT_NONE`, `UI_BATTERY` with `BAT_EXT_UNMONITORED`, and `UI_BATTERY_LASTLINE`. The last one is in Russian. Check that each fits the ATmega328P.
 - Run the simulator examples below and compare the readings.
 - Run the regression tests in [test.cjs](test.cjs). They call the compiled measurement and adjustment functions with simulated ADC and timer inputs.
 - Check that `make upload`, `make prog_fw` and `make prog_ee` don't start the programmer if an image is too large or missing, also when retrying, and that they replace damaged images.
@@ -79,7 +86,7 @@ The commands below use the default programmer of the [Makefile](Makefile), an AV
    avrdude -c avrispmkII -P usb -B 1.0 -p m328p -U eeprom:w:backup.bin:r
    ```
 
-The EEPROM also holds texts and tables, and enabling or disabling features moves them. The RCL monitor moved them too, so full backups from before it was added don't fit: the tester shows "EEPROM mismatch". The new screens don't move anything. The calibration can be [moved](#move-the-calibration-to-the-rcl-monitor-layout). Without `SW_MONITOR_RCL` the layout is still that of the first Classic image. Builds with other adjustment profiles, such as `R_MULTIOFFSET` or `CAP_MULTIOFFSET`, store a layout identifier. All builds refuse the EEPROM data of other layouts. Data of such builds from before the identifier was added can't be told apart, so write the `.eep` file and run Adjustment again. If the tester shows "EEPROM mismatch" and turns off, write the `.eep` file of the same build.
+The EEPROM also holds texts and tables, and enabling or disabling features moves them. The RCL monitor moved them too, so full backups from before it was added don't fit: the tester shows "EEPROM mismatch". The new screens don't move anything. The calibration can be [moved](#move-the-calibration-to-the-rcl-monitor-layout). Without `SW_MONITOR_RCL` the layout is still that of the first Classic image. Builds with other adjustment profiles, such as `R_MULTIOFFSET` or `CAP_MULTIOFFSET`, store a layout identifier. Data of such builds from before the identifier was added can't be told apart, so write the `.eep` file and run Adjustment again. English builds refuse the EEPROM data of other layouts. Builds in other languages don't check it yet. If the tester shows "EEPROM mismatch" and turns off, write the `.eep` file of the same build.
 
 ### Move the calibration to the RCL monitor layout
 

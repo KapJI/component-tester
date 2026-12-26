@@ -154,6 +154,16 @@ hashes() {
   fi
 }
 
+# Language that sim.cjs and test.cjs expect. Without it, they use the one of the
+# firmware, and the russian checks would pass with an English build.
+# usage: language BUILD
+language() {
+  case $1 in
+    russian*) echo ru ;;
+    *) echo en ;;
+  esac
+}
+
 # Run all fixtures before failing, so that all changed screens are saved.
 # "monitor-NAME" shows a fixture in the RCL monitor. "battery-NAME" checks only
 # the probing screens.
@@ -172,7 +182,7 @@ fixtures() {
       *) mode=card ;;
     esac
     rm -f ./*.pgm
-    node sim.cjs "$fixture" "$mode" || {
+    T4_LANGUAGE=$(language "$name") node sim.cjs "$fixture" "$mode" || {
       failed="$failed $f"
       # it stops at the first screen that differs, which is the newest file
       for screen in $(ls -t ./*.pgm 2> /dev/null | head -n 1); do
@@ -193,7 +203,7 @@ regression() {
     set -- "$@" "$tmp/$build"
     shift
   done
-  node --test-reporter=spec "$tmp/$name/test.cjs" "$@" ||
+  T4_LANGUAGE=$(language "$name") node --test-reporter=spec "$tmp/$name/test.cjs" "$@" ||
     fail "regression tests: $name"
 }
 
@@ -251,6 +261,7 @@ build battery-symbol UI_BATTERY BAT_EXT_UNMONITORED
 build battery-last UI_BATTERY_LASTLINE
 build comma UI_COMMA
 build norm SW_R_E24_5_T !SW_MONITOR_RCL
+build russian !UI_ENGLISH UI_RUSSIAN
 (cd "$tmp" && npm install --ignore-scripts --no-save --no-audit --no-fund \
   --prefix "$tmp" avr8js@0.21.1)
 
@@ -268,11 +279,14 @@ fixtures battery-symbol battery-voltage battery-external
 fixtures battery-last battery-none
 fixtures comma cap ecap
 fixtures norm norm
+fixtures russian r cap ecap schottky dual l none npn nmos jfet symfet scr triac \
+  discharge battery residual monitor-r monitor-l monitor-cap monitor-none monitor-battery
 
 regression default pairs classic
 regression pairs default classic
 regression loss
 regression combined default pairs
+regression russian
 
 echo "== Failing builds"
 cd "$tmp/default"
