@@ -660,6 +660,8 @@ test('the 8x8 font has the original bitmaps of all characters', () => {
   // 0 ends a text and is never drawn
   for (let c = 1; c < 256; c++) {
     const bytes = draw(c), at = 8 * table[c];
+    if (needed.has(c))
+      assert.equal(bytes.length, 8, `missing 8x8 character 0x${c.toString(16)}`);
     if (needed.has(c) || bytes.length)
       assert.deepEqual(bytes, data.slice(at, at + 8), `8x8 character 0x${c.toString(16)}`);
   }
