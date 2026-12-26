@@ -27,7 +27,7 @@ Parts with more values, optional E series norm values (such as `SW_R_E24_5_T`), 
 
 **RCL Monitor** in the menu keeps measuring one part between probes 1 and 3: a resistor or inductor, or a capacitor with its ESR. Double-press TEST to go back to the menu. If a part can't be discharged, it shows the probe and the remaining voltage. The tester doesn't turn itself off while the monitor runs.
 
-[Preview twelve simulated screens](preview.png). The layouts are in [T4.inc](T4.inc). The display driver in [ST7565R.c](ST7565R.c) captures formatted readings from [main.c](main.c). The small font in [font_6x8_t4.h](bitmaps/font_6x8_t4.h) is also used for the large characters. It has only the characters of the labels and readings, so add a character there before using a new one. The tests fail if one is missing. Board and UI settings are in [config_328.h](config_328.h) and [config.h](config.h).
+[Preview twelve simulated screens](preview.png). The layouts are in [T4.inc](T4.inc). The display driver in [ST7565R.c](ST7565R.c) captures formatted readings from [main.c](main.c). The small font in [font_6x8_t4.h](bitmaps/font_6x8_t4.h) is also used for the large characters. Menus and titles use [font_8x8_t4.h](bitmaps/font_8x8_t4.h). To save flash, both have only the characters needed here, so add a character there before using a new one. The tests fail if one is missing. Board and UI settings are in [config_328.h](config_328.h) and [config.h](config.h).
 
 ## Build
 
@@ -39,7 +39,7 @@ avr-size -C --mcu=atmega328p ComponentTester
 shasum -a 256 ComponentTester.hex
 ```
 
-The current image uses 31,704 bytes of flash, leaving 1,064 bytes free. Its HEX file has SHA-256 `37f862137c07bde846513c6da4babe3afeb394f43139231610469a0a4afe9a55`, built with Arduino's AVR GCC 7.3.0 like in GitHub Actions. Ubuntu's AVR GCC 7.3.0 can give an image that differs by a few bytes.
+The current image uses 31,326 bytes of flash, leaving 1,442 bytes free. Its HEX file has SHA-256 `3a015f65ebba5c02340ae0abc67b85c747f2a8c5cadee436f5efbab1fde4dd68`, built with Arduino's AVR GCC 7.3.0 like in GitHub Actions. Ubuntu's AVR GCC 7.3.0 can give an image that differs by a few bytes.
 
 ## Check
 

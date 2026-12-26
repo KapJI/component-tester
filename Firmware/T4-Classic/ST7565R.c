@@ -62,7 +62,8 @@
 /* fonts and symbols */
 /* vertically aligned, vertical bit order flipped, bank-wise grouping */
 #include "font_6x8_vf.h"
-/* Keep 8x8 for the menus and also use 6x8 characters on the cards. */
+/* 8x8 for menus and titles, 6x8 characters for the cards */
+#include "font_8x8_t4.h"
 #include "font_6x8_t4.h"
 #include "font_8x8_vf.h"
 #include "font_8x16_vfp.h"
@@ -527,10 +528,14 @@ void LCD_Char(unsigned char Char)
   /* prevent x overflow */
   if (UI.CharPos_X > LCD_CHAR_X) return;
 
-  /* get font index number from lookup table */
-  Table = (uint8_t *)&FontTable;        /* start address */
+  /* get font index number */
+  #ifdef FONT_INDEX
+  Index = FONT_INDEX(Char);             /* characters are in order */
+  #else
+  Table = (uint8_t *)&FontTable;        /* start address of lookup table */
   Table += Char;                        /* add offset for character */
   Index = pgm_read_byte(Table);         /* get index number */
+  #endif
   if (Index == 0xff) return;            /* no character bitmap available */
 
   /* calculate start address of character bitmap */

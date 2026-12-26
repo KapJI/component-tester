@@ -36,6 +36,11 @@ static uint8_t itemCount;
   #define NORM_VALUES
 #endif
 
+/* Other 8x8 fonts have a lookup table. */
+#ifndef FONT_INDEX
+  #define FONT_INDEX(c) pgm_read_byte(&FontTable[c])
+#endif
+
 /* Sizes of characters */
 #define SMALL            0        /* 6x8 */
 #define NORMAL           1        /* 8x8, the font of the menus */
@@ -109,7 +114,7 @@ static void textAt(uint8_t x, uint8_t y, const char *s, uint8_t size)
     const uint8_t *src;
     uint8_t n = 5, left = x;
     if (size & NORMAL) {
-      uint8_t id = pgm_read_byte(&FontTable[c]);
+      uint8_t id = FONT_INDEX(c);
       if (id == 0xff) {   /* leave a gap if there is no bitmap */
         x += 8;
         continue;

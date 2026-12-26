@@ -610,7 +610,7 @@ test('an erased or shifted EEPROM is detected', () => {
 });
 
 
-/* 6x8 font */
+/* Fonts */
 
 test('the 6x8 font has all characters of labels and readings', () => {
   const chars = fw.flash.toString('latin1', sym.SmallChars, fw.flash.indexOf(0, sym.SmallChars));
@@ -627,6 +627,15 @@ test('the 6x8 font has all characters of labels and readings', () => {
     prefixes.replaceAll('\0', '');
   for (const c of needed) assert(chars.includes(c), 'no 6x8 character ' + JSON.stringify(c));
   assert.equal(chars.length, new Set(chars).size);
+});
+
+test('the 8x8 font has all characters of the texts', () => {
+  const eeprom = Buffer.from(fw.eeprom);
+  const names = Object.keys(sym).filter(name => name.endsWith('_str') && sym[name] < 1024);
+  assert(names.length > 50, 'found the texts');
+  for (const name of names)
+    for (const c of eeprom.subarray(sym[name], eeprom.indexOf(0, sym[name])))
+      assert(c < 0x0c || (c >= 0x20 && c <= 0x7a), `no 8x8 character ${c} in ${name}`);
 });
 
 
