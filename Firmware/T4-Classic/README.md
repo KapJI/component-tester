@@ -26,7 +26,7 @@ The result shows the main value in large characters and the others below it. The
 | MOSFET, IGBT | Vth is the gate threshold voltage. Another line has the voltage of the built-in diode and its direction: S, a diode symbol and D means from source to drain. |
 | JFET | "D and S alike" means that the tester can't tell drain and source apart. |
 
-Parts with more values, optional E series norm values (such as `SW_R_E24_5_T`), two or three resistors, diodes with a common pin or in series and some special transistors use the text screens of ComponentTester.
+Parts with more values, optional E series norm values (such as `SW_R_E24_5_T`), two or three resistors, diodes with a common pin or in series and some special transistors use the text screens of ComponentTester. With the alternative symbols of [config_328.h](config_328.h), such as `SYMBOLS_24X24_ALT1_VFP`, so do all parts with three pins.
 
 **RCL Monitor** in the menu keeps measuring one part between probes 1 and 3: a resistor or inductor, or a capacitor with its ESR. Double-press TEST to go back to the menu. If a part can't be discharged, it shows the probe and the remaining voltage. The tester doesn't turn itself off while the monitor runs.
 
@@ -42,7 +42,7 @@ avr-size -C --mcu=atmega328p ComponentTester
 shasum -a 256 ComponentTester.hex
 ```
 
-The current image uses 31,712 bytes of flash, leaving 1,056 bytes free. Its HEX file has SHA-256 `036f1e166f2135fb09a9865886022cff355e8585186d769f54ab65d9d98ea1bc`, built with Arduino's AVR GCC 7.3.0 like in GitHub Actions. Ubuntu's AVR GCC 7.3.0 can give an image that differs by a few bytes.
+The current image uses 31,722 bytes of flash, leaving 1,046 bytes free. Its HEX file has SHA-256 `44e9f28c7674470c0444b00e333beea0827e6a89cebb39b066c63f95b8950140`, built with Arduino's AVR GCC 7.3.0 like in GitHub Actions. Ubuntu's AVR GCC 7.3.0 can give an image that differs by a few bytes.
 
 ## Check
 
@@ -118,7 +118,7 @@ avr-objcopy -Iihex -Obinary ComponentTester.eep eeprom.bin
 avr-nm -n ComponentTester > symbols
 avr-objdump -d ComponentTester > dis
 for f in r r13 r23 cap glyph unit ecap esr leak loss diode schottky prefix label reverse dual l none \
-  npn pnp npnd clamp nmos pmos depl idss jfet igbt scr triac put ujt discharge battery residual
+  npn pnp npnd clamp nmos pmos depl idss jfet symfet vth igbt scr triac put ujt discharge battery residual
 do
   node sim.cjs "$f"
 done

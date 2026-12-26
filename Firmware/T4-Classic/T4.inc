@@ -28,7 +28,6 @@ static uint8_t kind;              /* COMP_... or one of these */
 #define CARD_DIODES      203      /* two anti-parallel diodes */
 static const char *title, *label, *value;
 static const char *mode;          /* circuit used for h_FE */
-static const char *flyback;       /* pins of a flyback diode */
 static const char *items[7];      /* other values */
 static uint8_t itemCount;
 
@@ -58,7 +57,7 @@ void T4_Begin(uint8_t a, uint8_t b)
   pinB = b;
   memset(lines, 0, sizeof lines);
   itemCount = 0;
-  label = value = mode = flyback = "";
+  label = value = "";
   capturing = 1;
 }
 
@@ -295,6 +294,12 @@ static void diodeRow(uint8_t y, Diode_Type *d, const char *s)
 static const uint8_t LeftPin[] PROGMEM =
   {11, 11, 16, 6, 16, 6, 15, 7, 11, 11, 19, 20, 4, 6};
 
+/* The line with the voltage of a flyback diode starts with a diode symbol. */
+static uint8_t isDiode(const char *s)
+{
+  return s[0] == LCD_CHAR_DIODE_AC && s[1] == ' ';
+}
+
 /* Component with three pins: stock symbol and a column of values */
 static void semi(void)
 {
@@ -306,10 +311,10 @@ static void semi(void)
       if (bits & 1) dot(11 + i % 24, j);
   }
   /* The pins on the right side of the symbols are in different columns. */
-  uint8_t x = id == 10 || id == 12 ? 23 : id == 11 ? 24 : 28;
+  uint8_t y, x = id == 10 || id == 12 ? 23 : id == 11 ? 24 : 28;
   for (uint8_t i = 0; i < 3; i++) {
     uint8_t pin = (&Semi.A)[i], pos = pgm_read_byte(&PinTable[3 * id + i]);
-    uint8_t y = pgm_read_byte(&LeftPin[id]) + 20;
+    y = pgm_read_byte(&LeftPin[id]) + 20;
     if (pos & PIN_LEFT) {
       terminal(5, y, pin, 1);
       if (id != 11) dot(11, y + 4);
@@ -322,14 +327,22 @@ static void semi(void)
 
   textAt(40, 11, label, SMALL);
   textAt(46 + width(label, SMALL), 11, mode, SMALL);
-  textAt(108, 11, flyback, SMALL);
+  const char *flyback = lines[1] + 8;         /* after "123=CBE " */
+  if (kind == COMP_BJT) textAt(108, 11, flyback, SMALL);
   textAt(40, 21, value, BIG);
-  uint8_t y = 38;
-  for (uint8_t i = 0; i < itemCount; i++)
-    if (items[i] != label) {
-      textAt(40, y, items[i], SMALL);
-      y += 9;
+  y = 38;
+  for (uint8_t i = 0; i < itemCount; i++) {
+    const char *s = items[i];
+    if (s == label) continue;
+    x = 40;
+    if (isDiode(s) && *flyback) {   /* show its pins instead of the symbol */
+      textAt(x, y, flyback, SMALL);
+      x += 18;
+      s++;
     }
+    textAt(x, y, s, SMALL);
+    y += 9;
+  }
 }
 
 static void draw(void)
@@ -481,50 +494,39 @@ void T4_Monitor(uint8_t type)
     passive(type == 1 ? CARD_EMPTY : type);
 }
 
-/* Show a component with three pins. */
+/* Show a component with three pins. The pins fit only the default symbols. */
 static void semiValues(void)
 {
-  #ifdef UI_NO_TEXTPINOUT
+  #if defined (UI_NO_TEXTPINOUT) || ! defined (SYMBOLS_24X24_VFP)
   plain();
   #else
   addItems();
-  if (lines[1][7]) flyback = lines[1] + 8;    /* after "123=CBE " */
-
-  /* The voltage of a flyback diode follows a diode symbol. Replace that with
-   * the pins of the diode. */
-  uint8_t i = 0;
-  while (i < itemCount && items[i][0] != LCD_CHAR_DIODE_AC)
-    i++;
-  if (i < itemCount && *flyback) {
-    char *line = lines[i + 2];
-    memmove(line + 3, line + 1, 13);
-    memcpy(line, flyback, 3);
-    flyback = "";
-  }
-
-  /* The first other value is the main one, or V_GS(off), which has its value
-   * in the last line after a space. */
-  uint8_t first = !i, n = itemCount;
-  if (n > 1 && items[n - 1][0] == ' ') {
-    itemCount = --n;
-    value = items[n] + 1;
-    first = n - 1;
+  /* The first other value is the main one, but not the voltage of a flyback
+   * diode after a diode symbol. V_GS(off) has its value in the last line after
+   * a space. */
+  char *s = lines[isDiode(lines[2]) ? 3 : 2];
+  label = s;
+  if (itemCount > 1 && items[itemCount - 1][0] == ' ') {
+    s = lines[--itemCount + 2];
+    label = items[itemCount - 1];
   }
   if (strchr(lines[1], 'x')) items[itemCount++] = "D and S alike";
-  if (itemCount > 4) {
-    plain();
-    return;
-  }
-  if (first < n) {
-    label = items[first];
-    if (!*value) {
-      value = split((char *)label);
-      mode = split((char *)value);
+  if (itemCount <= 4) {
+    char *end;
+    value = s = split(s);
+    mode = end = split(s);
+    /* Only h_FE has something after the value. Otherwise, or without a number,
+     * a label or the prefix in the EEPROM is damaged. */
+    if ((uint8_t)(*s - '-') <= '9' - '-' && (!*end || Check.Found == COMP_BJT)) {
+      title = lines[0];
+      UI.SymbolLine = 0;
+      show(Check.Found);
+      return;
     }
+    if (*s) s[-1] = ' ';
+    if (*end) end[-1] = ' ';
   }
-  title = lines[0];
-  UI.SymbolLine = 0;
-  show(Check.Found);
+  plain();
   #endif
 }
 

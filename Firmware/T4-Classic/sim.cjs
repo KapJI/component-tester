@@ -34,9 +34,10 @@ if(mode==="erased")mem.memory.fill(255);
 const probing=mode.startsWith("battery-")?mode.slice(7):"";
 if(probing==="-external")adc.channelValues[5]=0;
 if(fixtures==="glyph")mem.memory[sym.Prefix_table+2]=0x80; // damaged "n", there is no bitmap for 0x80
-// Damaged EEPROM: a space as prefix ("470 F", "302 V"), or no end of "Vf"
+// Damaged EEPROM: a space as prefix ("470 F", "302 V"), a space in "Vth", or no end of "Vf"
 if(fixtures==="unit")mem.memory[sym.Prefix_table+2]=0x20;
 if(fixtures==="prefix")mem.memory[sym.Prefix_table+4]=0x20;
+if(fixtures==="vth")mem.memory[sym.Vth_str+1]=0x20;
 if(fixtures==="label")mem.memory[sym.Vf_str+2]=0x2d;
 const LOSS="U_loss_str" in sym; // built with SW_C_VLOSS
 const SMALL=flash.toString('latin1',sym.SmallChars,flash.indexOf(0,sym.SmallChars));
@@ -72,6 +73,8 @@ const EXPECTED={
  depl:["MOSFET N-ch dep.",PINS+"GDS S\x01D","\x01 Vf 590mV","Idss 12.34mA","V_GS(off) "," -2300mV"],
  idss:["MOSFET N-ch dep.",PINS+"GDS S\x01D","\x01 Vf 590mV","Idss 12.34mA"],
  jfet:["JFET N-ch",PINS+"Gxx","Idss 5120"+MICRO+"A","V_GS(off) "," -1840mV"],
+ symfet:["JFET N-ch",PINS+"Gxx x\x01x","\x01 Vf 640mV","Idss 5120"+MICRO+"A","V_GS(off) "," -1840mV"],
+ vth:["MOSFET N-ch enh.",PINS+"GDS S\x01D","V h 3210mV","Cgs 2100pF","Rds 0.02"+OHM,"\x01 Vf 512mV"],
  igbt:["IGBT N-ch enh.",PINS+"GCE E\x01C","Vth 5210mV","Cgs 2300pF","\x01 Vf 731mV"],
  scr:["SCR",PINS+"GAC","V_GT 712mV"],triac:["Triac",PINS+"G21","V_GT 865mV"],
  put:["PUT",PINS+"GAC","VT 634mV","Vf 812mV"],ujt:["UJT",PINS+"E21","R_BB 6810"+OHM],
@@ -84,6 +87,7 @@ const SEMIS={
  nmos:[31,21,2,[2,3210,0],0,[0,0],2100,[2,1,512]],pmos:[31,22,3,[17,-3050,0],0,[0,0],890,[1,2,604]],
  depl:[31,25,4,[0,0,-2300],0,[12340,-6],0,[2,1,590]],
  idss:[31,25,4,[0,0,0],0,[12340,-6],0,[2,1,590]],jfet:[31,105,6,[0,0,-1840],0,[5120,-6],0],
+ symfet:[31,105,6,[0,0,-1840],0,[5120,-6],0,[2,1,640]],vth:[31,21,2,[2,3210,0],0,[0,0],2100,[2,1,512]],
  igbt:[32,5,8,[0,5210,0],0,[0,0],2300,[2,1,731]],
  scr:[34,0,10,[712,0,0],0,[0,0],0],triac:[33,0,11,[865,0,0],0,[0,0],0],
  put:[35,0,12,[812,634,0],0,[0,0],0],ujt:[36,0,13,[0,0,0],0,[0,0],0],
@@ -158,6 +162,8 @@ const SCREENS={
  depl:"5cb9402dac0284e2162dd61f95aad87e14be5a94673a315ebe37b7ab18637775",
  idss:"a8753c7450fa6804c38e8155ba4d290f84942ebe524a4b0be5f77b5070c2f199",
  jfet:"36f29427012ec01e442884a853eb537132204dd0a4c51948bdccfee476179dbc",
+ symfet:"07000e047b360ca339465d05b484a4c2e9c519d6d5e1862ed618e9cdbcbec305",
+ vth:"d9bf480ff7b4e5ba9300700afeec499a79981593782ab9b01161d78704a499a4",
  igbt:"5f44b1546e962d1572ab8e855d5aec6882c4059c888bbb5eb451da2679e5d412",
  scr:"f06c88d820d98e84b50a0ccbcf3e16dc54199d1cf81463f2afcf1d2d1918c346",
  triac:"5f8e095aeebf2ddd3659017bf529ee64f773bee593bfca8df63ef6c6166c92f6",
@@ -227,7 +233,7 @@ entry('TestKey',()=>{
  if(!runs)return;
  if(!start){start=cpu.cycles;const hash=screenshot(fixtures);
  // more lines than fit on a card, and errors, are shown as text
- const text=["discharge","battery","residual","norm","prefix","label"].includes(fixtures)||fixtures==="loss"&&LOSS;
+ const text=["discharge","battery","residual","norm","prefix","label","vth"].includes(fixtures)||fixtures==="loss"&&LOSS;
  assert.equal(d[sym.cardShown],text?0:1);
  assert.equal(d[sym.Cfg]&1,mode==="continuous"?0:1);
  const ink=(x,y)=>!!(display[(y>>3)*132+x]&(1<<(y&7)));
@@ -260,7 +266,7 @@ entry('TestKey',()=>{
  if(text){
    console.log(drawn);
    for(const row of rows)assert(drawn.includes(row),row);
-   if(!["loss","norm","prefix","label"].includes(fixtures))for(const row of ["Battery?",P3+": 765mV"])assert(drawn.includes(row),row);
+   if(!["loss","norm","prefix","label","vth"].includes(fixtures))for(const row of ["Battery?",P3+": 765mV"])assert(drawn.includes(row),row);
  }
  const screen=fixtures+(LOSS&&["loss","discharge"].includes(fixtures)?"-vloss":"")+(COMMA?"-comma":"");
  assert(Object.hasOwn(SCREENS,screen),"No expected hash for "+screen+", its screen has "+hash);

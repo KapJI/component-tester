@@ -638,7 +638,7 @@ test('the 6x8 font has the original bitmaps of labels and readings', () => {
   const texts = [...source.matchAll(/"(Leak |Loss |ESR |R |Vf |mV at 10|D and S alike)(?:"|\\x05")/g)].map(m => m[1]);
   assert.equal(new Set(texts).size, 7);
   // 0x01 is a diode, 0x04 is omega and 0x05 is micro
-  const needed = labels.join('') + texts.join('') + '0123456789. -AFHV\x04\x05\x01BCDEGS' +
+  const needed = labels.join('') + texts.join('') + '0123456789. -AFHV\x04\x05\x01BCDEGSx' +
     prefixes.replaceAll('\0', '') + 'ec';
   for (const c of needed) assert(chars.includes(c), 'no 6x8 character ' + JSON.stringify(c));
   assert.equal(chars.length, new Set(chars).size);
@@ -705,6 +705,40 @@ test('the battery symbol shows the charge', () => {
     .map(mV => [mV, bars(mV)]));
   assert.deepEqual(shown, {0: '00000', 6000: '00000', 6400: '00000', 6699: '00000', 6700: '10000',
     7300: '11000', 7900: '11100', 8500: '11110', 9099: '11110', 9100: '11111', 9600: '11111', 12000: '11111'});
+});
+
+test('a damaged label does not hide the main value', () => {
+  const parts = [   // type, position of the main label, value, lines
+    [30, 0, '214', 'hFE 214 e', 'Vbe 663mV', 'Cbe 19pF'],
+    [31, 0, '3210mV', 'Vth 3210mV', 'Cgs 2100pF', 'Rds 0.02\x04', '\x01 Vf 512mV'],
+    [31, 1, '12.34mA', '\x01 Vf 590mV', 'Idss 12.34mA'],
+    [31, 2, '-2300mV', '\x01 Vf 590mV', 'Idss 12.34mA', 'V_GS(off) ', ' -2300mV'],
+    [34, 0, '712mV', 'V_GT 712mV'],
+    [35, 0, '634mV', 'VT 634mV', 'Vf 812mV'],
+    [36, 0, '6810\x04', 'R_BB 6810\x04']];
+  const show = (found, lines) => {
+    const c = cpu(), d = c.data;
+    d[sym.Check] = found;
+    d[sym.capturing] = 1;
+    for (const [i, line] of ['title', '\x08\x09\x0a=GDS S\x01D', ...lines].entries())
+      d.set(Buffer.from(line, 'latin1'), sym.lines + 17 * i);
+    d.set(u16(sym.lines + 16), sym.value);    // an empty text, set by T4_Begin
+    call(c, 'T4_Finish', {LCD_DotPos: skip, LCD_Data: skip, LCD_CharPos: skip, LCD_Char: skip});
+    const at = d[sym.value] | d[sym.value + 1] << 8;
+    return d[sym.cardShown] ? Buffer.from(d.slice(at, d.indexOf(0, at))).toString('latin1') : 'text';
+  };
+  for (const [found, n, value, ...lines] of parts) {
+    assert.equal(show(found, lines), value);
+    const length = lines[n].indexOf(' ');
+    for (let i = 0; i < length; i++)
+      for (const c of ['', '\x01', ' ', '-', '1', '\xff']) {
+        const damaged = [...lines];
+        damaged[n] = c ? lines[n].slice(0, i) + c + lines[n].slice(i + 1) :
+          lines[n].slice(0, i) + lines[n].slice(length); // 0 ends the label
+        const shown = show(found, damaged);
+        assert([value, 'text'].includes(shown), JSON.stringify(damaged[n]) + ' shows ' + shown);
+      }
+  }
 });
 
 test('cards have no blinking cursor', () => {
