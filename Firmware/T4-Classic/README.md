@@ -15,9 +15,19 @@ Press TEST briefly to measure once and hold the result for 60 seconds. Tap to me
 
 While probing, the tester shows its battery voltage, "ok" or "weak" and a battery symbol with up to five bars: one at 6.7 V and one more for each 0.6 V, up to 9.1 V. That's a rough estimate for a 9 V alkaline battery. NiMH batteries have a lower voltage and show fewer bars. The tester turns off below 6.4 V. Without battery monitoring (`BAT_NONE`), or if the battery is shown after probing (`UI_BATTERY_LASTLINE`), this screen leaves the battery out. "Capacitor test" appears when it looks for capacitors, which takes longer for large ones.
 
+For parts with two pins, the result shows the main value in large characters and the others below it. The numbers of the pins in use are in boxes. These labels are shown:
+
+| Part | Labels |
+| --- | --- |
+| Capacitor | ESR, and Leak for the leakage current calculated from its self-discharge |
+| Inductor | R is its resistance |
+| Diode | Vf is the forward voltage, Leak the reverse current and C the capacitance. A Schottky or germanium diode also shows its forward voltage at about 10 µA, such as "140mV at 10µA". |
+
+Parts with more values, optional E series norm values (such as `SW_R_E24_5_T`), two or three resistors, diodes with a common pin or in series and most parts with three pins use the text screens of ComponentTester.
+
 **RCL Monitor** in the menu keeps measuring one part between probes 1 and 3: a resistor or inductor, or a capacitor with its ESR. Double-press TEST to go back to the menu. If a part can't be discharged, it shows the probe and the remaining voltage. The tester doesn't turn itself off while the monitor runs.
 
-[Preview ten simulated screens](preview.png). The layouts are in [T4.inc](T4.inc). The display driver in [ST7565R.c](ST7565R.c) captures formatted readings from [main.c](main.c). Board and UI settings are in [config_328.h](config_328.h) and [config.h](config.h).
+[Preview twelve simulated screens](preview.png). The layouts are in [T4.inc](T4.inc). The display driver in [ST7565R.c](ST7565R.c) captures formatted readings from [main.c](main.c). The small font in [font_6x8_t4.h](bitmaps/font_6x8_t4.h) is also used for the large characters. It has only the characters of the labels and readings, so add a character there before using a new one. The tests fail if one is missing. Board and UI settings are in [config_328.h](config_328.h) and [config.h](config.h).
 
 ## Build
 
@@ -29,13 +39,13 @@ avr-size -C --mcu=atmega328p ComponentTester
 shasum -a 256 ComponentTester.hex
 ```
 
-The current image uses 30,636 bytes of flash, leaving 2,132 bytes free. Its HEX file has SHA-256 `7deeb78e00ef1237846bbd702f2bd43d6f9f5a266da219956322e2aa311d2909`, built with Arduino's AVR GCC 7.3.0 like in GitHub Actions. Ubuntu's AVR GCC 7.3.0 can give an image that differs by a few bytes.
+The current image uses 31,744 bytes of flash, leaving 1,024 bytes free. Its HEX file has SHA-256 `94bcb66a6daf1135c6d9be5d07d71b7135abe2d60c7939277ee76fb63484b4a6`, built with Arduino's AVR GCC 7.3.0 like in GitHub Actions. Ubuntu's AVR GCC 7.3.0 can give an image that differs by a few bytes.
 
 ## Check
 
 `./check.sh` works in a temporary folder and needs the compiler, Node.js and npm. GitHub Actions runs the same script on every pull request and on `master`, with the Node.js version in [.node-version](.node-version). It does the following:
 
-- Build the default configuration from scratch, and three without the RCL monitor: one with `R_MULTIOFFSET` and `CAP_MULTIOFFSET`, one with `SW_C_VLOSS` and one with the EEPROM layout of the first Classic image. Three more have other battery settings: `BAT_NONE`, `UI_BATTERY` with `BAT_EXT_UNMONITORED`, and `UI_BATTERY_LASTLINE`. Check that each fits the ATmega328P. `R_MULTIOFFSET`, `CAP_MULTIOFFSET` and `SW_C_VLOSS` also fit together with the monitor, but the script doesn't check that.
+- Build the default configuration from scratch, and four without the RCL monitor: one with `R_MULTIOFFSET` and `CAP_MULTIOFFSET`, one with `SW_C_VLOSS`, one with `SW_R_E24_5_T` and one with the EEPROM layout of the first Classic image. Another one has `UI_COMMA`, and three have other battery settings: `BAT_NONE`, `UI_BATTERY` with `BAT_EXT_UNMONITORED`, and `UI_BATTERY_LASTLINE`. Check that each fits the ATmega328P. `R_MULTIOFFSET`, `CAP_MULTIOFFSET` and `SW_C_VLOSS` also fit together with the monitor, but the script doesn't check that.
 - Run the simulator examples below and compare the readings.
 - Run the regression tests in [test.cjs](test.cjs). They call the compiled measurement and adjustment functions with simulated ADC and timer inputs.
 - Check that `make upload`, `make prog_fw` and `make prog_ee` don't start the programmer if an image is too large or missing, also when retrying, and that they replace damaged images.
@@ -104,7 +114,7 @@ avr-objcopy -Iihex -Obinary ComponentTester.hex flash.bin
 avr-objcopy -Iihex -Obinary ComponentTester.eep eeprom.bin
 avr-nm -n ComponentTester > symbols
 avr-objdump -d ComponentTester > dis
-for f in r r13 r23 cap glyph leak loss diode schottky reverse npn pnp dual l none discharge battery residual
+for f in r r13 r23 cap glyph ecap esr leak loss diode schottky reverse npn pnp dual l none discharge battery residual
 do
   node sim.cjs "$f"
 done

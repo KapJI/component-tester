@@ -32,6 +32,9 @@
 #include "functions.h"        /* external functions */
 #include "colors.h"           /* color definitions */
 
+void T4_Begin(uint8_t a, uint8_t b);
+void T4_Monitor(uint8_t type);
+
 
 
 /* ************************************************************************
@@ -1811,8 +1814,8 @@ void Monitor_RCL(void)
      *  display measurement
      */
 
-    LCD_ClearLine(3);                   /* clear line #3 (error) */
-    LCD_ClearLine2();                   /* clear line #2 */
+    T4_Begin(PROBE_1, PROBE_3);         /* capture it for the card */
+    LCD_CharPos(1, 2);                  /* move to line #2 */
 
     if (Check.Found == COMP_ERROR)      /* discharge failed */
     {
@@ -1849,6 +1852,8 @@ void Monitor_RCL(void)
       }
     }
 
+
+    T4_Monitor(Run);                    /* display the card */
 
     /* user feedback (1s delay) */
     Test = TestKey(1000, CHECK_KEY_TWICE | CHECK_BAT | CURSOR_STEADY);

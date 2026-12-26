@@ -264,7 +264,7 @@ function monitor(rounds, hooks) {
   again(c, 'Monitor_RCL', [], {
     MilliSleep: skip, ProbePinout: skip,
     LCD_Clear: () => { grid = []; x = y = 1; },
-    LCD_ClearLine: () => { grid[d[24]] = []; },
+    T4_Begin: () => { grid = []; },
     LCD_CharPos: () => { x = d[24]; y = d[22]; },
     LCD_Char: () => { (grid[y] ??= [])[x++] = String.fromCharCode(d[24]); },
     Display_NextLine: () => { x = 1; y++; },
@@ -607,6 +607,26 @@ test('an erased or shifted EEPROM is detected', () => {
   assert.equal(call(cpu(), 'EEPROM_Mismatch'), 0);
   assert.notEqual(call(cpu(new Uint8Array(1024).fill(255)), 'EEPROM_Mismatch'), 0);
   assert.notEqual(call(cpu(shifted), 'EEPROM_Mismatch'), 0);
+});
+
+
+/* 6x8 font */
+
+test('the 6x8 font has all characters of labels and readings', () => {
+  const chars = fw.flash.toString('latin1', sym.SmallChars, fw.flash.indexOf(0, sym.SmallChars));
+  const eeprom = Buffer.from(fw.eeprom);
+  const text = name => eeprom.toString('latin1', sym[name], eeprom.indexOf(0, sym[name]));
+  const labels = ['Vf', 'DiodeCap'].map(name => text(name + '_str'));
+  assert.deepEqual(labels, ['Vf', 'C']);
+  const prefixes = eeprom.toString('latin1', sym.Prefix_table, sym.Resistor_str);
+  const source = fs.readFileSync(path.join(__dirname, 'T4.inc'), 'latin1');
+  const texts = [...source.matchAll(/"(Leak |ESR |R |Vf |mV at 10)(?:"|\\x05")/g)].map(m => m[1]);
+  assert.equal(new Set(texts).size, 5);
+  // 0x04 is omega and 0x05 is micro
+  const needed = labels.join('') + texts.join('') + '0123456789. -AFHV\x04\x05' +
+    prefixes.replaceAll('\0', '');
+  for (const c of needed) assert(chars.includes(c), 'no 6x8 character ' + JSON.stringify(c));
+  assert.equal(chars.length, new Set(chars).size);
 });
 
 

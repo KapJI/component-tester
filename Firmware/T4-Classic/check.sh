@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: EUPL-1.2
 # Copyright (c) 2026 Ruslan Sayfutdinov
 
-# Build the default configuration and three others from scratch, check that they
+# Build the default configuration and eight others from scratch, check that they
 # fit the ATmega328P and run the simulator and regression tests. Then
 # check that broken builds are refused and that the source archive is complete.
 # Needs AVR GCC, Node.js and npm on PATH.
@@ -249,10 +249,12 @@ build classic !SW_MONITOR_RCL    # EEPROM layout of the first Classic image
 build no-battery BAT_NONE !BAT_DIVIDER
 build battery-symbol UI_BATTERY BAT_EXT_UNMONITORED
 build battery-last UI_BATTERY_LASTLINE
+build comma UI_COMMA
+build norm SW_R_E24_5_T !SW_MONITOR_RCL
 (cd "$tmp" && npm install --ignore-scripts --no-save --no-audit --no-fund \
   --prefix "$tmp" avr8js@0.21.1)
 
-fixtures default r r13 r23 cap glyph leak loss diode schottky reverse npn pnp dual \
+fixtures default r r13 r23 cap glyph ecap esr leak loss diode schottky reverse npn pnp dual \
   l none discharge battery residual \
   monitor-r monitor-l monitor-cap monitor-none monitor-battery
 for mode in tap menu continuous timeout erased; do
@@ -262,6 +264,8 @@ fixtures loss cap leak loss discharge battery
 fixtures no-battery battery-none
 fixtures battery-symbol battery-voltage battery-external
 fixtures battery-last battery-none
+fixtures comma cap ecap
+fixtures norm norm
 
 regression default pairs classic
 regression pairs default classic

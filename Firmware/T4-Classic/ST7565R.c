@@ -62,6 +62,8 @@
 /* fonts and symbols */
 /* vertically aligned, vertical bit order flipped, bank-wise grouping */
 #include "font_6x8_vf.h"
+/* Keep 8x8 for the menus and also use 6x8 characters on the cards. */
+#include "font_6x8_t4.h"
 #include "font_8x8_vf.h"
 #include "font_8x16_vfp.h"
 #include "font_6x8_iso8859-2_vf.h"
