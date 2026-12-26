@@ -15,7 +15,7 @@
 
 
 #ifndef UI_ENGLISH
-  #error <<< FONT_8X8_T4 has no characters for other languages, use FONT_8X8_VF! >>>
+  #error <<< FONT_8X8_T4 is for English only, select a font with the encoding of your language! >>>
 #endif
 
 /* source management */

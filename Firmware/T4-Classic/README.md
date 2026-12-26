@@ -27,7 +27,7 @@ Parts with more values, optional E series norm values (such as `SW_R_E24_5_T`), 
 
 **RCL Monitor** in the menu keeps measuring one part between probes 1 and 3: a resistor or inductor, or a capacitor with its ESR. Double-press TEST to go back to the menu. If a part can't be discharged, it shows the probe and the remaining voltage. The tester doesn't turn itself off while the monitor runs.
 
-[Preview twelve simulated screens](preview.png). The layouts are in [T4.inc](T4.inc). The display driver in [ST7565R.c](ST7565R.c) captures formatted readings from [main.c](main.c). The small font in [font_6x8_t4.h](bitmaps/font_6x8_t4.h) is also used for the large characters. Menus and titles use [font_8x8_t4.h](bitmaps/font_8x8_t4.h). To save flash, both have only the characters needed here, so add a character there before using a new one. The tests fail if one is missing. Board and UI settings are in [config_328.h](config_328.h) and [config.h](config.h).
+[Preview twelve simulated screens](preview.png). The layouts are in [T4.inc](T4.inc). The display driver in [ST7565R.c](ST7565R.c) captures formatted readings from [main.c](main.c). The small font in [font_6x8_t4.h](bitmaps/font_6x8_t4.h) is also used for the large characters. Menus and titles use [font_8x8_t4.h](bitmaps/font_8x8_t4.h). To save flash, both have only the characters needed here, so add a character there before using a new one. The tests fail if one is missing. The menu font is for English only: for another language, select a font with its encoding in [config_328.h](config_328.h), such as `FONT_8X8_WIN1251_VF` for Russian. Board and UI settings are in [config_328.h](config_328.h) and [config.h](config.h).
 
 ## Build
 

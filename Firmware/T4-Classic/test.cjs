@@ -629,13 +629,40 @@ test('the 6x8 font has all characters of labels and readings', () => {
   assert.equal(chars.length, new Set(chars).size);
 });
 
-test('the 8x8 font has all characters of the texts', () => {
+test('the 8x8 font has the original bitmaps of all characters', () => {
+  const source = fs.readFileSync(path.join(__dirname, 'bitmaps', 'font_8x8_vf.h'), 'latin1')
+    .replace(/\/\*[^]*?\*\//g, '');
+  const [data, table] = ['FontData', 'FontTable'].map(name => {
+    const values = source.match(new RegExp(name + '\\[\\] PROGMEM = {([^}]*)}'))[1]
+      .replace(/#else[^]*?#endif/g, ''); // with FONT_EXTRA
+    return [...values.matchAll(/0x\w\w/g)].map(Number);
+  });
+  assert.equal(table.length, 256);
+  const draw = char => {
+    const c = cpu(), bytes = [];
+    c.data[24] = char;
+    call(c, 'LCD_Char', {LCD_Data: () => { bytes.push(c.data[24]); }});
+    return bytes;
+  };
+
+  const needed = new Set();
+  for (let c = 0x01; c <= 0x0b; c++) needed.add(c); // symbols and inverted pin numbers
+  for (let c = 0x20; c <= 0x7a; c++) needed.add(c); // space to z
+  const config = fs.readFileSync(path.join(__dirname, 'config.h'), 'latin1');
+  if (/^#define UI_BATTERY\b/m.test(config))
+    for (let c = 0x0c; c <= 0x0f; c++) needed.add(c); // battery
   const eeprom = Buffer.from(fw.eeprom);
   const names = Object.keys(sym).filter(name => name.endsWith('_str') && sym[name] < 1024);
   assert(names.length > 50, 'found the texts');
   for (const name of names)
-    for (const c of eeprom.subarray(sym[name], eeprom.indexOf(0, sym[name])))
-      assert(c < 0x0c || (c >= 0x20 && c <= 0x7a), `no 8x8 character ${c} in ${name}`);
+    for (const c of eeprom.subarray(sym[name], eeprom.indexOf(0, sym[name]))) needed.add(c);
+
+  // 0 ends a text and is never drawn
+  for (let c = 1; c < 256; c++) {
+    const bytes = draw(c), at = 8 * table[c];
+    if (needed.has(c) || bytes.length)
+      assert.deepEqual(bytes, data.slice(at, at + 8), `8x8 character 0x${c.toString(16)}`);
+  }
 });
 
 
