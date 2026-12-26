@@ -3185,6 +3185,15 @@ show_component:
   }
   #endif
 
+  /* use a card for 3-pin semiconductors, but not for unusual BJTs */
+  if (Check.Found > COMP_BJT
+      #if ! defined (SW_HFE_CURRENT) || ! defined (SW_REVERSE_HFE)
+      /* with both options, a BJT can have too many lines */
+      || (Check.Found == COMP_BJT && !(Check.Type & TYPE_PARASITIC) && Check.Resistors == 0)
+      #endif
+     )
+    T4_Begin(0, 0);
+
   /* call output function based on component type */
   switch (Check.Found)
   {
@@ -3197,8 +3206,6 @@ show_component:
       break;
 
     case COMP_BJT:            /* BJT */
-      if (!(Check.Type & TYPE_PARASITIC) && Check.Resistors == 0 && Check.Diodes <= 2)
-        T4_Begin(Semi.A, Semi.B);
       Show_BJT();
       break;
 

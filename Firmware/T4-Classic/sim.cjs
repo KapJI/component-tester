@@ -45,6 +45,7 @@ const COMMA=SMALL.includes(","); // built with UI_COMMA
 const [P1,P2,P3,OHM,MICRO]=["\b","\t","\n","\x04","\x05"];
 const RES="-\x06\x07-",CAP="-\x03-",AK="-\x01-",KA="-\x02-";
 const CAPS=[P3+CAP+P1,"470nF","ESR 0.37"+OHM];
+const PINS=P1+P2+P3+"=";
 const EXPECTED={
  r:[P2+RES+P1,"3833"+OHM],r13:[P3+RES+P1,"3833"+OHM],r23:[P3+RES+P2,"3833"+OHM],
  l:[P2+RES+P1,"34"+OHM+" 330"+MICRO+"H"],
@@ -64,15 +65,46 @@ const EXPECTED={
  dual:[P1+KA+P2+KA+P1,"Vf 3390mV ","788mV"],
  npn:["BJT NPN",P1+P2+P3+"=CBE","hFE 214 e","Vbe 663mV","Cbe 19pF"],
  pnp:["BJT PNP",P1+P2+P3+"=CBE","hFE 132 e","Vbe 663mV","Iceo 24nA","Cbe 19pF"],
+ npnd:["BJT NPN",PINS+"BCE E\x01C","hFE 1234 e","Vbe 554mV","Iceo 350nA","Cbe 180pF"],
+ clamp:["BJT NPN",PINS+"BCE","hFE 214 e","Vbe 609mV","Cbe 19pF","B\x01C 412mV"],
+ nmos:["MOSFET N-ch enh.",PINS+"GDS S\x01D","Vth 3210mV","Cgs 2100pF","Rds 0.02"+OHM,"\x01 Vf 512mV"],
+ pmos:["MOSFET P-ch enh.",PINS+"GDS D\x01S","Vth -3050mV","Cgs 890pF","Rds 0.17"+OHM,"\x01 Vf 604mV"],
+ depl:["MOSFET N-ch dep.",PINS+"GDS S\x01D","\x01 Vf 590mV","Idss 12.34mA","V_GS(off) "," -2300mV"],
+ idss:["MOSFET N-ch dep.",PINS+"GDS S\x01D","\x01 Vf 590mV","Idss 12.34mA"],
+ jfet:["JFET N-ch",PINS+"Gxx","Idss 5120"+MICRO+"A","V_GS(off) "," -1840mV"],
+ igbt:["IGBT N-ch enh.",PINS+"GCE E\x01C","Vth 5210mV","Cgs 2300pF","\x01 Vf 731mV"],
+ scr:["SCR",PINS+"GAC","V_GT 712mV"],triac:["Triac",PINS+"G21","V_GT 865mV"],
+ put:["PUT",PINS+"GAC","VT 634mV","Vf 812mV"],ujt:["UJT",PINS+"E21","R_BB 6810"+OHM],
+};
+// Components with three pins: type, subtype and symbol, three voltages, h_FE,
+// current, capacitance in pF, and the anode, cathode and voltage of a diode
+const SEMIS={
+ npnd:[30,1,0,[0,0,0],1234,[350,-9],180,[2,1,663]],
+ clamp:[30,1,0,[0,0,0],214,[0,0],19,[0,1,412]],
+ nmos:[31,21,2,[2,3210,0],0,[0,0],2100,[2,1,512]],pmos:[31,22,3,[17,-3050,0],0,[0,0],890,[1,2,604]],
+ depl:[31,25,4,[0,0,-2300],0,[12340,-6],0,[2,1,590]],
+ idss:[31,25,4,[0,0,0],0,[12340,-6],0,[2,1,590]],jfet:[31,105,6,[0,0,-1840],0,[5120,-6],0],
+ igbt:[32,5,8,[0,5210,0],0,[0,0],2300,[2,1,731]],
+ scr:[34,0,10,[712,0,0],0,[0,0],0],triac:[33,0,11,[865,0,0],0,[0,0],0],
+ put:[35,0,12,[812,634,0],0,[0,0],0],ujt:[36,0,13,[0,0,0],0,[0,0],0],
 };
 // Lines of the RCL monitor, which is started from the menu in "monitor" mode.
 const MONITOR={r:["3833"+OHM],l:["34"+OHM+" 330"+MICRO+"H"],cap:["470nF 0.37"+OHM],none:["-"],
  battery:["Battery?",P3+": 765mV"]};
-const u16=n=>[n&255,n>>8],u32=n=>[...u16(n),...u16(n>>16)];
+const u16=n=>[n&255,n>>8&255],u32=n=>[...u16(n),...u16(n>>16)];
 const write=(name,...v)=>d.set(v,sym[name]);
 const LOW=["schottky","prefix","label"].includes(fixtures); // low forward voltage
 const NPN=fixtures==="npn",rev=fixtures==="reverse",double=fixtures==="dual";
 function sample(){
+ if(fixtures in SEMIS){
+  const [found,type,symbol,volts,hfe,current,pF,diode]=SEMIS[fixtures];
+  write('Check',found,type,0,0,0,diode?3:0,0,0,0,symbol);
+  write('Semi',0,1,2,0,0,0,1,...volts.flatMap(u16),...u32(hfe),...u32(current[0]),current[1],...u32(pF),-12);
+  write('AltSemi',0,1,2,...u16(volts[0]),...u16(volts[1]));
+  write('Resistors',1,2,0,...u32(6810));
+  write('Diodes',0,2,...u16(663),...u16(500),...diode?[...diode.slice(0,2),...u16(diode[2]),...u16(400)]:[]);
+  return;
+ }
  switch(fixtures){
  case 'r':case 'r23':case 'r13':case 'l':case 'norm':
  write('Check',10,0,0,0,1,0);write('Resistors',fixtures=='r23'?1:0,fixtures=='r23'||fixtures=='r13'?2:1,0,...u32({l:34,norm:3750}[fixtures]??3833));break;
@@ -112,13 +144,25 @@ const SCREENS={
  diode:"603f816adb85516f3e640debb71af4881fcd181be1bd22a59ebe877ff8f9eec1",
  schottky:"b2fde331cb607981154467a67d21907c517d9cf7f4d596e1a837d3d10993caa7",
  reverse:"5b82bfda8b4fd0fc363cb7ae65acc1bfc528b9771956c909415fcfb106028623",
- npn:"8456e22ce2bbd7f2e78f0bb834c9b7e355f4ba5490b64969f547606f144bbdfc",
- pnp:"b5a3a471f1cb5fc67b3f30d6e8564a6e0cb95f44e643f5a1e82441d167ab3b58",
+ npn:"6d92ceeeb657fc810e4d225e49abd0f6ccfaec7ad11ee35ca8432d5a3adde832",
+ pnp:"905a026a107bbda5afdd8e4bb6c1a153a48f1f4198aa593f4d87582086be1081",
  dual:"f183338944effb23118803b2ec767e4937fa637c2d55d70283fe0c4cc96a6f46",
  l:"c1e830489a5b90899ef8fdbfe0109088d6f8898dc21694f3407006257a95855a",
  none:"2d43b0bcd8236cc35d4b323a92150c5d5438ee8168d049eb9ed0b86aa28ec502",
  esr:"8324c85ee4043c97dfef6978916f845d5a51ec421e576e47355eb0cf57512826",
  ecap:"de7aa8bf277c141640714d771f19025de4c2509e3ded34ba4eed464be212c60d",
+ npnd:"e5ee335c021a51bb68b970129db722ad6144a1727b38f305468c70eabe3c0fec",
+ clamp:"437fb6c49316f714311ee3de86cc6f224cb934f6b1a2c4db342c6f088e24187f",
+ nmos:"0b1f3304a3a64f7e517e20d33a41417f56094173ac19faedd2efc7418ecff917",
+ pmos:"512375a2c934abd8cbb93a5a9b7056c45d35a13bac1e4984987ad0eeb17a5a6d",
+ depl:"5cb9402dac0284e2162dd61f95aad87e14be5a94673a315ebe37b7ab18637775",
+ idss:"a8753c7450fa6804c38e8155ba4d290f84942ebe524a4b0be5f77b5070c2f199",
+ jfet:"36f29427012ec01e442884a853eb537132204dd0a4c51948bdccfee476179dbc",
+ igbt:"5f44b1546e962d1572ab8e855d5aec6882c4059c888bbb5eb451da2679e5d412",
+ scr:"f06c88d820d98e84b50a0ccbcf3e16dc54199d1cf81463f2afcf1d2d1918c346",
+ triac:"5f8e095aeebf2ddd3659017bf529ee64f773bee593bfca8df63ef6c6166c92f6",
+ put:"01fd74f2e9ecb88b33e1d8992dbff9ba281e734e74c57c814bd78203fe1a0787",
+ ujt:"cd4f870458b3ed3987e1839933904ade3f098cfc60e7f0dc8fb3eea472d40407",
  // with a failed discharge
  discharge:"46e4c782501c64b0561eec5db6e15ffa4b93137a4a37c757c1ed467bd5ad96e5",
  battery:"45ebb34770a8f1f8f6bdb7ab0bc169d86efbbca7867b3771e42a627e5d3c3c2d",

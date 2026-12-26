@@ -10,9 +10,8 @@ extern const unsigned char Version_str[];
 /* Classic result screens for the 128x64 T4. Reuse Markus's numeric
  * formatting and measurement order. The other screens use the stock UI.
  *
- * Every card has a title bar. Components with two pins have the main value at
- * the same place in large characters. The other values and the circuit are
- * below it. */
+ * Every card has a title bar and the main value at the same place in large
+ * characters. The other values and the circuit are below them. */
 #include <string.h>
 
 /* A card is drawn twice, first for the upper and then for the lower half of
@@ -28,7 +27,9 @@ static uint8_t kind;              /* COMP_... or one of these */
 #define CARD_EMPTY       202      /* RCL monitor without a component */
 #define CARD_DIODES      203      /* two anti-parallel diodes */
 static const char *title, *label, *value;
-static const char *items[3];      /* other values */
+static const char *mode;          /* circuit used for h_FE */
+static const char *flyback;       /* pins of a flyback diode */
+static const char *items[7];      /* other values */
 static uint8_t itemCount;
 
 /* Optional E series norm values below the measured value */
@@ -57,7 +58,7 @@ void T4_Begin(uint8_t a, uint8_t b)
   pinB = b;
   memset(lines, 0, sizeof lines);
   itemCount = 0;
-  label = value = "";
+  label = value = mode = flyback = "";
   capturing = 1;
 }
 
@@ -290,35 +291,45 @@ static void diodeRow(uint8_t y, Diode_Type *d, const char *s)
   textAt(54, y - 2, s, BIG);
 }
 
-/* Transistor with its values */
-static void transistor(void)
+/* Row of the left pin of each symbol in symbols_24x24_vfp.h */
+static const uint8_t LeftPin[] PROGMEM =
+  {11, 11, 16, 6, 16, 6, 15, 7, 11, 11, 19, 20, 4, 6};
+
+/* Component with three pins: stock symbol and a column of values */
+static void semi(void)
 {
-  uint8_t npn = Check.Type & TYPE_NPN;
-  terminal(7, 35, Semi.A, 1);
-  terminal(37, 19, Semi.B, 1);
-  terminal(37, 51, Semi.C, 1);
-  box(13, 39, 10, 1);
-  box(23, 28, 2, 23);
-  for (uint8_t i = 0; i < 7; i++) {
-    dot(25 + i, 35 - i);
-    dot(25 + i, 43 + i);
+  uint8_t id = Check.Symbol;
+  const uint8_t *src = SymbolData + SYMBOL_BYTES_N * id;
+  for (uint8_t i = 0; i < SYMBOL_BYTES_N; i++) {
+    uint8_t bits = pgm_read_byte(src + i);
+    for (uint8_t j = 24 + i / 24 * 8; bits; bits >>= 1, j++)
+      if (bits & 1) dot(11 + i % 24, j);
   }
-  box(31, 23, 1, 6);      /* collector */
-  box(31, 50, 1, 6);      /* emitter */
-  for (uint8_t i = 1; i <= 4; i++) {
-    dot(npn ? 30 - i : 26, npn ? 48 : 44 + i);
-    dot(npn ? 30 : 26 + i, npn ? 48 - i : 44);
+  /* The pins on the right side of the symbols are in different columns. */
+  uint8_t x = id == 10 || id == 12 ? 23 : id == 11 ? 24 : 28;
+  for (uint8_t i = 0; i < 3; i++) {
+    uint8_t pin = (&Semi.A)[i], pos = pgm_read_byte(&PinTable[3 * id + i]);
+    uint8_t y = pgm_read_byte(&LeftPin[id]) + 20;
+    if (pos & PIN_LEFT) {
+      terminal(5, y, pin, 1);
+      if (id != 11) dot(11, y + 4);
+    } else {
+      y = pos & PIN_TOP ? 13 : 49;
+      terminal(x, y, pin, 1);
+      box(x, pos & PIN_TOP ? 22 : 47, 1, 2);
+    }
   }
-  textAt(15, 30, "B", NORMAL);
-  textAt(21, 18, "C", NORMAL);
-  textAt(21, 54, "E", NORMAL);
-  uint8_t n = 2;
-  while (n < 8 && lines[n][0])
-    n++;
-  uint8_t step = n <= 5 ? 14 : n == 6 ? 11 : n == 7 ? 9 : 8;
-  uint8_t y = (74 - (n - 3) * step) / 2;
-  for (uint8_t i = 2; i < n; i++, y += step)
-    textAt(52 - 4 * (strlen(lines[i]) == 10), y, lines[i], NORMAL);
+
+  textAt(40, 11, label, SMALL);
+  textAt(46 + width(label, SMALL), 11, mode, SMALL);
+  textAt(108, 11, flyback, SMALL);
+  textAt(40, 21, value, BIG);
+  uint8_t y = 38;
+  for (uint8_t i = 0; i < itemCount; i++)
+    if (items[i] != label) {
+      textAt(40, y, items[i], SMALL);
+      y += 9;
+    }
 }
 
 static void draw(void)
@@ -345,11 +356,11 @@ static void draw(void)
       centered(28, value);
       terminals(1);
       break;
-    case COMP_BJT:
-      transistor();
-      break;
     default:
-      pair();
+      if (kind >= COMP_BJT && kind <= COMP_UJT)
+        semi();
+      else
+        pair();
   }
 }
 
@@ -402,12 +413,16 @@ static void addItems(void)
 {
   for (uint8_t n = 2; n < 8 && lines[n][0]; n++) {
     char *s = lines[n];
+    #ifdef SW_HFE_CURRENT
+    if (Check.Found == COMP_BJT) ;            /* I_C or I_E */
+    else
+    #endif
     if (s[0] == 'I' && s[1] == '_') {         /* I_l or I_R */
       memmove(s + 5, s + 4, 11);
       memcpy(s, "Leak ", 5);
     }
     #ifdef SW_C_VLOSS
-    if (s[0] == 'V' && s[1] == '_') {         /* V_l */
+    if (s[0] == 'V' && s[2] == 'l') {         /* V_l */
       memmove(s + 5, s + 4, 11);
       memcpy(s, "Loss ", 5);
     }
@@ -466,20 +481,51 @@ void T4_Monitor(uint8_t type)
     passive(type == 1 ? CARD_EMPTY : type);
 }
 
-/* Show a transistor. Leave exceptional pinouts, extra junctions and long
- * values intact. */
-static void bjt(void)
+/* Show a component with three pins. */
+static void semiValues(void)
 {
-  uint8_t basic = strlen(lines[1]) == 7 && UI.SymbolLine == 3 && lines[2][0];
-  for (uint8_t i = 2; i < 8; i++)
-    if (strlen(lines[i]) > 10) basic = 0;
-  if (!basic) {
+  #ifdef UI_NO_TEXTPINOUT
+  plain();
+  #else
+  addItems();
+  if (lines[1][7]) flyback = lines[1] + 8;    /* after "123=CBE " */
+
+  /* The voltage of a flyback diode follows a diode symbol. Replace that with
+   * the pins of the diode. */
+  uint8_t i = 0;
+  while (i < itemCount && items[i][0] != LCD_CHAR_DIODE_AC)
+    i++;
+  if (i < itemCount && *flyback) {
+    char *line = lines[i + 2];
+    memmove(line + 3, line + 1, 13);
+    memcpy(line, flyback, 3);
+    flyback = "";
+  }
+
+  /* The first other value is the main one, or V_GS(off), which has its value
+   * in the last line after a space. */
+  uint8_t first = !i, n = itemCount;
+  if (n > 1 && items[n - 1][0] == ' ') {
+    itemCount = --n;
+    value = items[n] + 1;
+    first = n - 1;
+  }
+  if (strchr(lines[1], 'x')) items[itemCount++] = "D and S alike";
+  if (itemCount > 4) {
     plain();
     return;
   }
-  title = (Check.Type & TYPE_NPN) ? "NPN" : "PNP";
+  if (first < n) {
+    label = items[first];
+    if (!*value) {
+      value = split((char *)label);
+      mode = split((char *)value);
+    }
+  }
+  title = lines[0];
   UI.SymbolLine = 0;
-  show(COMP_BJT);
+  show(Check.Found);
+  #endif
 }
 
 void T4_Finish(void)
@@ -495,8 +541,8 @@ void T4_Finish(void)
     return;
   }
 
-  if (type == COMP_BJT)
-    bjt();
+  if (type >= COMP_BJT)
+    semiValues();
   #ifdef NORM_VALUES
   else if (type == COMP_RESISTOR || type == COMP_CAPACITOR)
     plain();            /* norm values can be too long for the diagrams */

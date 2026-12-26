@@ -612,25 +612,9 @@ test('an erased or shifted EEPROM is detected', () => {
 
 /* Fonts */
 
-test('the 6x8 font has all characters of labels and readings', () => {
-  const chars = fw.flash.toString('latin1', sym.SmallChars, fw.flash.indexOf(0, sym.SmallChars));
-  const eeprom = Buffer.from(fw.eeprom);
-  const text = name => eeprom.toString('latin1', sym[name], eeprom.indexOf(0, sym[name]));
-  const labels = ['Vf', 'DiodeCap'].map(name => text(name + '_str'));
-  assert.deepEqual(labels, ['Vf', 'C']);
-  const prefixes = eeprom.toString('latin1', sym.Prefix_table, sym.Resistor_str);
-  const source = fs.readFileSync(path.join(__dirname, 'T4.inc'), 'latin1');
-  const texts = [...source.matchAll(/"(Leak |Loss |ESR |R |Vf |mV at 10)(?:"|\\x05")/g)].map(m => m[1]);
-  assert.equal(new Set(texts).size, 6);
-  // 0x04 is omega and 0x05 is micro
-  const needed = labels.join('') + texts.join('') + '0123456789. -AFHV\x04\x05' +
-    prefixes.replaceAll('\0', '');
-  for (const c of needed) assert(chars.includes(c), 'no 6x8 character ' + JSON.stringify(c));
-  assert.equal(chars.length, new Set(chars).size);
-});
-
-test('the 8x8 font has the original bitmaps of all characters', () => {
-  const source = fs.readFileSync(path.join(__dirname, 'bitmaps', 'font_8x8_vf.h'), 'latin1')
+// Bitmaps of an original font. The returned function gives those of a character.
+function font(file, size) {
+  const source = fs.readFileSync(path.join(__dirname, 'bitmaps', file), 'latin1')
     .replace(/\/\*[^]*?\*\//g, '');
   const [data, table] = ['FontData', 'FontTable'].map(name => {
     const values = source.match(new RegExp(name + '\\[\\] PROGMEM = {([^}]*)}'))[1]
@@ -638,6 +622,38 @@ test('the 8x8 font has the original bitmaps of all characters', () => {
     return [...values.matchAll(/0x\w\w/g)].map(Number);
   });
   assert.equal(table.length, 256);
+  return char => data.slice(size * table[char], size * (table[char] + 1));
+}
+
+test('the 6x8 font has the original bitmaps of labels and readings', () => {
+  const chars = fw.flash.toString('latin1', sym.SmallChars, fw.flash.indexOf(0, sym.SmallChars));
+  const eeprom = Buffer.from(fw.eeprom);
+  const text = name => eeprom.toString('latin1', sym[name], eeprom.indexOf(0, sym[name]));
+  const labels = ['h_FE', 'V_BE', 'I_CEO', 'C_be', 'Vth', 'C_gs', 'R_DS', 'Vf', 'I_DSS', 'V_GSoff',
+                  'V_GT', 'V_T', 'R_BB', 'DiodeCap'].map(name => text(name + '_str'));
+  if (sym.h_FE_r_str) labels.push(text('h_FE_r_str')); // SW_REVERSE_HFE
+  assert(labels.includes('hFE') && labels.includes('V_GS(off)'), 'found the labels');
+  const prefixes = eeprom.toString('latin1', sym.Prefix_table, sym.Resistor_str);
+  const source = fs.readFileSync(path.join(__dirname, 'T4.inc'), 'latin1');
+  const texts = [...source.matchAll(/"(Leak |Loss |ESR |R |Vf |mV at 10|D and S alike)(?:"|\\x05")/g)].map(m => m[1]);
+  assert.equal(new Set(texts).size, 7);
+  // 0x01 is a diode, 0x04 is omega and 0x05 is micro
+  const needed = labels.join('') + texts.join('') + '0123456789. -AFHV\x04\x05\x01BCDEGS' +
+    prefixes.replaceAll('\0', '') + 'ec';
+  for (const c of needed) assert(chars.includes(c), 'no 6x8 character ' + JSON.stringify(c));
+  assert.equal(chars.length, new Set(chars).size);
+
+  // the first column of the original font is left out
+  const original = font('font_6x8_vf.h', 6);
+  for (let i = 0; i < chars.length; i++) {
+    const at = sym.SmallFont + 5 * i;
+    assert.deepEqual([...fw.flash.subarray(at, at + 5)], original(chars.charCodeAt(i)).slice(1),
+      '6x8 character ' + JSON.stringify(chars[i]));
+  }
+});
+
+test('the 8x8 font has the original bitmaps of all characters', () => {
+  const original = font('font_8x8_vf.h', 8);
   const draw = char => {
     const c = cpu(), bytes = [];
     c.data[24] = char;
@@ -659,11 +675,11 @@ test('the 8x8 font has the original bitmaps of all characters', () => {
 
   // 0 ends a text and is never drawn
   for (let c = 1; c < 256; c++) {
-    const bytes = draw(c), at = 8 * table[c];
+    const bytes = draw(c);
     if (needed.has(c))
       assert.equal(bytes.length, 8, `missing 8x8 character 0x${c.toString(16)}`);
     if (needed.has(c) || bytes.length)
-      assert.deepEqual(bytes, data.slice(at, at + 8), `8x8 character 0x${c.toString(16)}`);
+      assert.deepEqual(bytes, original(c), `8x8 character 0x${c.toString(16)}`);
   }
 });
 
