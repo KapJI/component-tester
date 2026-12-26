@@ -13,7 +13,7 @@ Press TEST briefly to measure once and hold the result for 60 seconds. Tap to me
 
 **RCL Monitor** in the menu keeps measuring one part between probes 1 and 3: a resistor or inductor, or a capacitor with its ESR. Double-press TEST to go back to the menu. If a part can't be discharged, it shows the probe and the remaining voltage. The tester doesn't turn itself off while the monitor runs.
 
-[Preview eight simulated screens](preview.png). The result layouts are in [T4.inc](T4.inc). The display driver in [ST7565R.c](ST7565R.c) captures formatted readings from [main.c](main.c). Board and UI settings are in [config_328.h](config_328.h) and [config.h](config.h).
+[Preview eight simulated screens](preview.png). The layouts are in [T4.inc](T4.inc). The display driver in [ST7565R.c](ST7565R.c) captures formatted readings from [main.c](main.c). Board and UI settings are in [config_328.h](config_328.h) and [config.h](config.h).
 
 ## Build
 
@@ -25,7 +25,7 @@ avr-size -C --mcu=atmega328p ComponentTester
 shasum -a 256 ComponentTester.hex
 ```
 
-The current image uses 32,502 bytes of flash, leaving 266 bytes free. Its HEX file has SHA-256 `6515cf438429e050a7f2a8f03ae956999587db1bd8851100dde409ff0ad5a2a8`, built with Ubuntu's AVR GCC 7.3.0. That compiler also reproduced the first Classic image, which was built with the Arduino one.
+The current image uses 30,372 bytes of flash, leaving 2,396 bytes free. Its HEX file has SHA-256 `c68a4491133f238da7784a5380d08efeaa721ca091b38a531598fe74b4c72488`, built with Ubuntu's AVR GCC 7.3.0. That compiler also reproduced the first Classic image, which was built with the Arduino one.
 
 ## Check
 

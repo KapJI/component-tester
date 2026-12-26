@@ -266,7 +266,7 @@ chmod +x "$tmp/bin/avrdude"
 for target in upload prog_fw prog_ee; do
   starts $target
   refused $target "a flash overflow without a new build" FLASH_SIZE=30000
-  refused $target "an SRAM overflow without a new build" SRAM_SIZE=1600
+  refused $target "an SRAM overflow without a new build" SRAM_SIZE=1300
   refused $target "an EEPROM overflow without a new build" EEPROM_SIZE=700
 done
 # damaged images that are newer than the firmware have to be created again
@@ -284,7 +284,7 @@ for f in hex eep; do
 done
 echo "Damaged images are created again"
 no_upload "a flash overflow" FLASH_SIZE=30000
-no_upload "an SRAM overflow" SRAM_SIZE=1600
+no_upload "an SRAM overflow" SRAM_SIZE=1300
 no_upload "an EEPROM overflow" EEPROM_SIZE=700
 cat > "$tmp/bin/avr-objcopy" << EOF
 #!/bin/sh
