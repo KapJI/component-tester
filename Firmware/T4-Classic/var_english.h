@@ -21,8 +21,7 @@
 
 
   /* firmware */
-  #define TESTER_NAME       "Component Tester"      /* also for EEPROM check */
-  const unsigned char Tester_str[] MEM_TYPE = TESTER_NAME;
+  const unsigned char Tester_str[] MEM_TYPE = "Component Tester";
 
 
   /* common terms and texts */
@@ -47,7 +46,8 @@
   const unsigned char Thyristor_str[] MEM_TYPE = "SCR";
   const unsigned char Triac_str[] MEM_TYPE = "Triac";
   const unsigned char PUT_str[] MEM_TYPE = "PUT";
-  const unsigned char Bye_str[] MEM_TYPE = "Bye!";
+  #define BYE_TEXT          "Bye!"      /* also for EEPROM check */
+  const unsigned char Bye_str[] MEM_TYPE = BYE_TEXT;
 
 
   /* units */

@@ -577,6 +577,23 @@ test('an EEPROM with another layout is detected',
   assert.equal(loadProfile(eeprom(other, 2, p), 2).warned, true);
 });
 
+// Writing an image doesn't erase the bytes behind it, so a shorter one keeps the end
+// of the old data.
+test('the end of old EEPROM data is not enough',
+     {skip: !other && 'needs a second build'}, () => {
+  const over = (old, image) => {
+    const e = eeprom(old, 1);
+    e.set(image);
+    return e;
+  };
+  for (const o of others) {
+    assert.notEqual(call(cpu(over(fw, o.eeprom)), 'EEPROM_Mismatch'), 0);
+    const e = over(o, fw.eeprom);
+    assert.equal(call(cpu(e), 'EEPROM_Mismatch'), 0);
+    assert.deepEqual(loadProfile(e, 1), {warned: false, values: DEFAULTS});
+  }
+});
+
 // This keeps the adjustment when features are enabled or disabled.
 const same = others.filter(o => o.size === fw.size);
 test('saved profiles can be copied from layouts with the same format',

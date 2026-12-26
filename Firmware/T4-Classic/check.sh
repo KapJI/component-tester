@@ -287,6 +287,7 @@ regression default pairs classic russian
 regression pairs default classic
 regression loss
 regression combined default pairs
+regression norm pairs default classic
 regression russian pairs default classic
 
 echo "== Failing builds"

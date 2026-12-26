@@ -22,8 +22,7 @@
 
 
   /* firmware */
-  #define TESTER_NAME       "Мультитестер"      /* also for EEPROM check */
-  const unsigned char Tester_str[] MEM_TYPE = TESTER_NAME;
+  const unsigned char Tester_str[] MEM_TYPE = "Мультитестер";
   
 
   /* common terms and texts */
@@ -48,7 +47,8 @@
   const unsigned char Thyristor_str[] MEM_TYPE = "Тиристор";
   const unsigned char Triac_str[] MEM_TYPE = "Симистор";
   const unsigned char PUT_str[] MEM_TYPE = "PUT";
-  const unsigned char Bye_str[] MEM_TYPE = "До свидания!";
+  #define BYE_TEXT          "До свидания!"      /* also for EEPROM check */
+  const unsigned char Bye_str[] MEM_TYPE = BYE_TEXT;
   
 
 
