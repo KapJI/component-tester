@@ -10,26 +10,9 @@ Testers sold as LCR-T4 look alike but don't all have the same parts. The wrong f
 | Display data line | Pin PD3 of the chip |
 | Buttons | One, TEST |
 
-This is what a matching board looks like. It's sold as LCR-T4 or LCR-T4-Plus. Here the display is folded up, so that you can see the board under it.
-
-![Front of the yellow board with the display folded up. A is the green socket with a lever at the bottom left, B three metal pads next to it, C the blue button at the bottom right](images/board-front.jpg)
-
-- **A:** socket for parts with leads, with a lever
-- **B:** pads for small parts without leads
-- **C:** the TEST button. Its blue cap can be missing.
-
-![Back of the board. D is the square chip in the middle, E the oval metal crystal to the right of it](images/board-back.jpg)
-
-- **D:** the main chip
-- **E:** the crystal, which should have the marking `8.000`
-
-*Photos: [Sebastian van de Meer](https://github.com/Kernel-Error/t4plus-v2-firmware-update), [MIT License](https://github.com/KapJI/component-tester/blob/master/docs/LICENSES/MIT.txt), cropped and labelled.*
-
-A board can look the same and still have another chip, so don't rely on the photos alone.
-
 ## 1. Read the marking on the main chip
 
-The chip (D) should say **ATmega328P**, often with more letters such as `MEGA328P-U`. These chips are not supported:
+It should say **ATmega328P**, often with more letters such as `MEGA328P-U`. These chips are not supported:
 
 - **LGT8F328**, a chip from another maker that is only partly compatible.
 - **APT32F172K8T6**, a completely different chip. Some have a fake Atmel marking, so the marking alone isn't enough.

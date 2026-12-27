@@ -8,11 +8,7 @@
 
 ## Your first reading
 
-Use a resistor with a known value, for example 10 kΩ. The numbers of the holes are printed on the board above the socket. From left to right they are 1, 2, 3 and then four times 1:
-
-![Socket with its lever at the bottom left. The holes of the upper row are labelled 1, 2, 3, 1, 1, 1, 1](images/socket.jpg)
-
-*Photo: [Sebastian van de Meer](https://github.com/Kernel-Error/t4plus-v2-firmware-update), [MIT License](https://github.com/KapJI/component-tester/blob/master/docs/LICENSES/MIT.txt), cropped and labelled.*
+Use a resistor with a known value, for example 10 kΩ. The numbers of the holes are printed on the board above the socket. From left to right they are 1, 2, 3 and then four times 1.
 
 1. Open the socket with its lever.
 2. Put one lead into a hole marked **1** and the other one into a hole marked **2**. Holes with the same number are connected with each other, so both leads in holes marked 1 won't work.
