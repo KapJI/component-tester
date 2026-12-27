@@ -1,20 +1,30 @@
 <!--
 SPDX-License-Identifier: EUPL-1.2
-Modified by Ruslan Sayfutdinov, 2026-12-26
+Modified by Ruslan Sayfutdinov, 2026-12-27
 -->
 
-# ComponentTester+ — LCR-T4 Firmware
+# ComponentTester+ for LCR-T4
 
-ComponentTester+ is firmware for the yellow, one-button **LCR-T4 component tester**.
-Press TEST once to identify a part. The screen shows the reading and a diagram
-of the numbered socket connections, then holds the result for 60 seconds.
-Tap TEST to measure again. While probing, it shows the battery voltage and a
-rough charge level. The RCL monitor in the menu measures one resistor,
-inductor or capacitor continuously.
+ComponentTester+ is open-source firmware for the yellow, one-button
+**LCR-T4 component and transistor tester**. Based on Markus Reschke's
+[ComponentTester 1.57m](#upstream-resources), it adds graphical pin diagrams,
+fixes measurement and calibration errors and comes with automated regression
+tests.
 
-[Build the firmware](Firmware/T4-Classic/README.md#build) ·
-[Check the LCD wiring](Firmware/T4-Classic/README.md#board-and-calibration) ·
+Tap TEST to identify a part. The screen shows the reading and which numbered
+socket each lead is in, and stays on for 60 seconds. Tap again to measure the
+next part. While probing, it shows the battery voltage and a rough charge level.
+The RCL monitor in the menu measures one resistor, inductor or capacitor
+continuously.
+
+[Check my board](#before-you-flash) ·
+[Build from source](Firmware/T4-Classic/README.md#build) ·
+[Flash and calibrate](Firmware/T4-Classic/README.md#flash) ·
 [Run the simulator](Firmware/T4-Classic/README.md#simulate-the-lcd)
+
+There is no release to download yet, so you have to build the firmware
+yourself. The screens are in English. A Russian build is a
+[preview](Firmware/T4-Classic/README.md#build).
 
 ## Who is this fork for?
 
@@ -27,9 +37,23 @@ inductor or capacitor continuously.
 - **Firmware developers** who want to change the [screen layouts](Firmware/T4-Classic/T4.inc)
   and check them on a simulated 128 × 64 display before programming the chip.
 
-This fork keeps Markus Reschke's ComponentTester 1.57m measurement routines.
-The changes focus on how you start a measurement and read the result.
-They don't increase measurement accuracy.
+## What's different from ComponentTester 1.57m?
+
+- The startup, probing and result screens are graphical, and the result stays
+  on the screen until you measure again or the tester turns off.
+- [Bugs are fixed](https://github.com/KapJI/component-tester/pull/3), such as a
+  wrong capacitance offset after adjustment, or readings that were lost when a
+  part couldn't be discharged.
+- The default builds report an erased EEPROM, or data of another build, at
+  startup.
+- A simulator and regression tests check every change.
+
+The measurement methods are still those of ComponentTester 1.57m, so don't
+expect more accurate readings of parts that it already measured correctly.
+After the first release, a comparison with Karl-Heinz Kübbeler's
+[TransistorTester firmware](https://github.com/kubi48/TransistorTester-source)
+and the original factory firmware on the same parts is planned. Methods that
+measure better there may then be adopted.
 
 ## LCD screenshots
 
@@ -66,7 +90,7 @@ The [ComponentTester+ firmware](Firmware/T4-Classic/) is licensed under the
 [European Union Public Licence v1.2 (EUPL-1.2)](LICENSE). Other projects
 and archives in this warehouse retain their own licensing terms.
 
-**Modified on 26 December 2026.** This fork of Markus Reschke's ComponentTester
+**Modified on 27 December 2026.** This fork of Markus Reschke's ComponentTester
 1.57m adds graphical startup, probing and result screens and an LCD simulator,
 enables the RCL monitor and auto-hold by default and sets the shutdown timeout
 to 60 seconds.
