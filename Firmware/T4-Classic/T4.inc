@@ -106,30 +106,42 @@ static uint8_t width(const char *s, uint8_t size)
   return w;
 }
 
+/* Position of a character in FontData, 0xff if there is no bitmap */
+__attribute__((noinline)) static uint8_t fontIndex(uint8_t c)
+{
+  return FONT_INDEX(c);
+}
+
+#ifdef FONT_PACKED
+/* Column of a character of the 8x8 font */
+__attribute__((noinline)) static uint8_t fontColumn(uint8_t index, uint8_t x)
+{
+  uint16_t at = 8 * index + x;
+  if (index >= FONT_SYMBOLS) {
+    if (x == 7) return 0;
+    at -= index - FONT_SYMBOLS;
+  }
+  return pgm_read_byte(&FontData[at]);
+}
+#else
+#define fontColumn(index, x) pgm_read_byte(&FontData[8 * (index) + (x)])
+#endif
+
 /* The fonts store vertical eight-pixel strips, low bit at top. */
 static void textAt(uint8_t x, uint8_t y, const char *s, uint8_t size)
 {
   uint8_t dots = size == BIG ? 2 : 1, c;
   while ((c = *s++)) {
-    const uint8_t *src;
-    uint8_t n = 5, left = x;
-    if (size == NORMAL) {
-      uint8_t id = FONT_INDEX(c);
-      if (id == 0xff) {   /* leave a gap if there is no bitmap */
-        x += 8;
-        continue;
+    uint8_t left = x, normal = size == NORMAL;
+    uint8_t id = normal ? fontIndex(c) : smallIndex(c);
+    if (id != 0xff) {         /* leave a gap if there is no bitmap */
+      if (!normal && c != DECIMAL_POINT[0]) left += dots;
+      for (uint8_t i = 0; i < (normal ? 8 : 5); i++) {
+        uint8_t bits = normal ? fontColumn(id, i) : pgm_read_byte(&SmallFont[5 * id + i]);
+        for (uint8_t j = y; bits; bits >>= 1, j += dots)
+          if (bits & 1) box(left, j, dots, dots);
+        left += dots;
       }
-      src = FontData + 8 * (uint16_t)id;
-      n = 8;
-    } else {
-      src = SmallFont + 5 * smallIndex(c);
-      if (c != DECIMAL_POINT[0]) left += dots;
-    }
-    while (n--) {
-      uint8_t bits = pgm_read_byte(src++);
-      for (uint8_t j = y; bits; bits >>= 1, j += dots)
-        if (bits & 1) box(left, j, dots, dots);
-      left += dots;
     }
     x += advance(c, size);
   }
