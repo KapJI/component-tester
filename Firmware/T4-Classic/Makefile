@@ -294,6 +294,11 @@ size: ${NAME}
 #  compile source files
 #
 
+# These steps make code for AVR larger. Only files of the user interface, so that
+# the timing of the measurements doesn't change.
+main.o user.o ST7565R.o: CFLAGS += -fno-gcse -fno-move-loop-invariants \
+  -fno-tree-dominator-opts -fno-tree-loop-optimize -fno-tree-sink
+
 # rule for all c-files
 ${OBJECTS_C}: %.o: %.c ${HEADERS} ${MAKEFILE_LIST}
 	${CC} ${CFLAGS} -c ${@:.o=.c}
