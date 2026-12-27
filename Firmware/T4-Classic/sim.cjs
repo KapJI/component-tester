@@ -192,6 +192,7 @@ const SCREENS={
  "monitor-battery":"eb0a70354fc9691a2d9fad690414c9bb012fadd4ef06ee89407262e5adb721d6",
  "monitor-none":"d5934dc8269f66f299ddd5c694549ddeff90afc9dc74392feaa7dff68abd703a",
  "probing-comma":"48a4abd3489444d99c19fa0d23ac95708907f927f79ef20f58183a05546d236c",
+ "probing-cap-comma":"aab450caf53da68db16e64987697e939420627c20d39168fe4b9df912a68c57e",
  "cap-comma":"5593edbe787eeede05e2e1060c3c898d97a2c5a678a91b7550c8707b7a708db8",
  "ecap-comma":"05fdf99e02f9f101d9370a560bbed6ac620ecda0431317cd3b6936977d48e81f",
  // the first menu
@@ -200,6 +201,7 @@ const SCREENS={
  "adjust-disconnect-ru":"eee29381a2504aedea17525c83ed1c8fd9a3aac0788e37a026430adadb36e2b4",
  "adjust-connect-ru":"f3004b3fa9008cd4c3a4624f2e5ddeb287b864ab503ea4b3e17216a719eb8670",
  "adjust-values":"4c0cad99d103800ab1838cc6f986cb58dcf8847239522bc2b54413a40bdcf225",
+ "adjust-values-comma":"02a63a5978a4f75d111f0b20d2c23b1eec1707552f8a918153342cd876046b94",
  "adjust-values-pairs":"72a706547b4f2c68ce5991c049e9014207c8991209e1be644a063a34cd395e1e", // with offsets for each pair
  "adjust-disconnect":"8c83585e338af00eb3bb57709f44216bf1e0afb1fd5dde97e69279e7337192c6",
  "adjust-connect":"2541b36e29e6a18abfb1bf7442e6b93cb4ce6b08d39c8e6a8efbac15ab667342",
@@ -258,6 +260,8 @@ function screenshot(name){
 // Adjustment, started from the menu in "adjust" mode, and what it asks for
 const ADJUST=RUSSIAN?win("Корректировка"):"Adjustment";
 const SHORT=(RUSSIAN?["Замкните","Разомкните","контакты 1-2-3!"].map(win):["Create","Remove","Short Circuit!"]);
+// Screens without a decimal point are the same with UI_COMMA.
+const comma=name=>name+(COMMA&&Object.hasOwn(SCREENS,name+"-comma")?"-comma":"");
 // Screens without russian text are the same as in English.
 const language=name=>name+(RUSSIAN&&Object.hasOwn(SCREENS,name+"-ru")?"-ru":"");
 function checkScreen(name){
@@ -269,8 +273,8 @@ function entry(name,fn){assert(sym[name],name);hooks.set(sym[name]/2,fn)}
 function skip(value){cpu.pc=RET/2;if(value!==undefined){d[24]=value&255;d[25]=value>>8}}
 for (let f of ['CheckProbes','MeasureCap'])entry(f,()=>{
  // the first run shows the battery, then a note while looking for capacitors
- if(!runs)checkScreen("probing"+probing+(COMMA?"-comma":""));else if(runs===1&&!start&&f==='MeasureCap'&&[0,10].includes(d[sym.Check])){
-  checkScreen("probing-cap"+probing);
+ if(!runs)checkScreen(comma("probing"+probing));else if(runs===1&&!start&&f==='MeasureCap'&&[0,10].includes(d[sym.Check])){
+  checkScreen(comma("probing-cap"+probing));
   if(probing){console.log("Probing screens OK:",mode);process.exit()}
  }
  skip()});
@@ -329,7 +333,7 @@ entry('TestKey',()=>{
    for(const row of rows)assert(drawn.includes(row),row);
    if(!["loss","norm","prefix","label","vth"].includes(fixtures))for(const row of [BATTERY,P3+": 765mV"])assert(drawn.includes(row),row);
  }
- const screen=language(fixtures+(LOSS&&["loss","discharge"].includes(fixtures)?"-vloss":"")+(COMMA?"-comma":""));
+ const screen=language(comma(fixtures+(LOSS&&["loss","discharge"].includes(fixtures)?"-vloss":"")));
  assert(Object.hasOwn(SCREENS,screen),"No expected hash for "+screen+", its screen has "+hash);
  assert.equal(hash,SCREENS[screen],fixtures+".pgm has changed");}
 });
@@ -393,7 +397,7 @@ if(mode==="monitor"||mode==="adjust"){
    else{ // the new values
     assert.deepEqual([...steps],["A2","A4","A5","A6"]);assert.equal(asked,2);
     const pairs=Math.abs(sym.NV_Adjust_1-sym.NV_Adjust_2)===17; // an offset for each pair
-    checkScreen("adjust-values"+(pairs?"-pairs":""));
+    checkScreen(comma("adjust-values"+(pairs?"-pairs":"")));
     done=true;
    }
    skip(0);

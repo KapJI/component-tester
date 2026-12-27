@@ -281,7 +281,7 @@ fixtures combined scr loss loss-only \
 fixtures no-battery battery-none
 fixtures battery-symbol battery-voltage battery-external
 fixtures battery-last battery-none
-fixtures comma cap ecap
+fixtures comma r cap ecap adjust
 fixtures norm norm
 fixtures russian $examples
 fixtures russian-loss cap leak scr loss loss-only discharge battery adjust
