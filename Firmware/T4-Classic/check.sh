@@ -263,6 +263,7 @@ build battery-last UI_BATTERY_LASTLINE
 build comma UI_COMMA
 build norm SW_R_E24_5_T !SW_MONITOR_RCL
 build russian !UI_ENGLISH UI_RUSSIAN
+build russian-loss !UI_ENGLISH UI_RUSSIAN SW_C_VLOSS !SW_MONITOR_RCL
 (cd "$tmp" && npm install --ignore-scripts --no-save --no-audit --no-fund \
   --prefix "$tmp" avr8js@0.21.1)
 
@@ -282,6 +283,7 @@ fixtures battery-last battery-none
 fixtures comma cap ecap
 fixtures norm norm
 fixtures russian $examples
+fixtures russian-loss cap leak scr loss loss-only discharge battery
 
 regression default pairs classic russian
 regression pairs default classic
@@ -289,6 +291,7 @@ regression loss
 regression combined default pairs
 regression norm pairs default classic
 regression russian pairs default classic
+regression russian-loss pairs default russian
 
 echo "== Failing builds"
 cd "$tmp/default"
