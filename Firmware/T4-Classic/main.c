@@ -2470,10 +2470,14 @@ void CheckBattery(void)
  * ************************************************************************ */
 
 
-#if defined (DATA_EEPROM) && defined (UI_ENGLISH)
+#if defined (DATA_EEPROM) && defined (BYE_TEXT)
 
 /*
  *  check if EEPROM data matches firmware
+ *  - Bye_str is the last text of the language that doesn't depend on the
+ *    enabled features. Features and other languages change its address or text.
+ *  - The texts and values at higher addresses can be leftovers of older data,
+ *    because writing a shorter EEPROM image doesn't change them.
  *
  *  returns:
  *  - 0 if it matches
@@ -2482,7 +2486,7 @@ void CheckBattery(void)
 
 uint8_t EEPROM_Mismatch(void)
 {
-  static const char   Text[] PROGMEM = "Component Tester";
+  static const char   Text[] PROGMEM = BYE_TEXT;
   uint8_t             n;                /* counter */
 
   #if EEPROM_LAYOUT > 0
@@ -2492,7 +2496,7 @@ uint8_t EEPROM_Mismatch(void)
 
   for (n = 0; n < sizeof(Text); n++)
   {
-    if (eeprom_read_byte(&Tester_str[n]) != pgm_read_byte(&Text[n])) return 1;
+    if (eeprom_read_byte(&Bye_str[n]) != pgm_read_byte(&Text[n])) return 1;
   }
 
   return 0;
@@ -2791,12 +2795,12 @@ int main(void)
   #endif
 
 
-  #if defined (DATA_EEPROM) && defined (UI_ENGLISH)
+  #if defined (DATA_EEPROM) && defined (BYE_TEXT)
   /*
    *  check EEPROM data
    *  - Texts and tables are stored in the EEPROM and their addresses depend
    *    on the enabled features.
-   *  - Tester_str is located behind them. So it's only at the expected
+   *  - Bye_str is located behind them. So it's only at the expected
    *    address if the EEPROM image belongs to this firmware.
    *  - Builds with other adjustment profiles also have a layout identifier.
    *  - The message has to be in RAM/Flash.

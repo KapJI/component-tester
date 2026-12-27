@@ -46,7 +46,8 @@
   const unsigned char Thyristor_str[] MEM_TYPE = "SCR";
   const unsigned char Triac_str[] MEM_TYPE = "Triac";
   const unsigned char PUT_str[] MEM_TYPE = "PUT";
-  const unsigned char Bye_str[] MEM_TYPE = "Bye!";
+  #define BYE_TEXT          "Bye!"      /* also for EEPROM check */
+  const unsigned char Bye_str[] MEM_TYPE = BYE_TEXT;
 
 
   /* units */
