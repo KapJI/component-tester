@@ -3,7 +3,7 @@
 
 name: Guide
 
-# Builds the guide and checks its links. It doesn't publish anything.
+# Builds the guide and checks the links within it. It doesn't publish anything.
 on:
   pull_request:
     branches: [master]

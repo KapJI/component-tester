@@ -42,7 +42,7 @@ Write the `.eep` file that was built together with the firmware. This replaces y
 ## The values are suddenly different
 
 - If you held TEST for more than 2 seconds when turning it on, the tester uses default values instead of your calibration. Turn it off and on again with a brief press.
-- After flashing, the calibration may be back at the default values. **Show Values** in the menu shows them. Restore your backup or [adjust the tester](https://github.com/KapJI/component-tester/blob/master/Firmware/T4-Classic/README.md#adjust-the-tester).
+- After flashing, the calibration may be back at the default values. **Show Values** in the menu shows them. Restore the full backup only if it comes from a build with the same EEPROM layout, because other data can cause an EEPROM mismatch or wrong readings. From another layout, [move only the calibration](https://github.com/KapJI/component-tester/blob/master/Firmware/T4-Classic/README.md#move-the-calibration-to-another-layout). If you have no backup or don't know which build it's from, [adjust the tester](https://github.com/KapJI/component-tester/blob/master/Firmware/T4-Classic/README.md#adjust-the-tester) again.
 
 ## Small resistances or capacitances are too high
 

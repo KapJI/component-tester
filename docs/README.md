@@ -14,7 +14,7 @@ docs/build.sh
 python3 -m http.server --directory docs/site
 ```
 
-Then open <http://localhost:8000/en/>. The build fails on broken links, anchors and image paths. The versions are pinned in [uv.lock](uv.lock).
+Then open <http://localhost:8000/en/>. The build fails on broken links between the pages, missing anchors in them and missing pictures. It doesn't check links to other sites. That includes those to GitHub, such as the sections of the firmware README, so check them yourself when a heading there changes. The versions are pinned in [uv.lock](uv.lock).
 
 Each language has its own folder and `zensical.LANGUAGE.toml`. So far there's only English.
 
