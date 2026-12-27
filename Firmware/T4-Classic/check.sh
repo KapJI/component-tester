@@ -6,7 +6,7 @@
 # fit the ATmega328P and run the simulator and regression tests. Then
 # check that broken builds are refused and that the source archive is complete.
 # Needs AVR GCC, Node.js and npm on PATH.
-# Works on temporary copies and never starts a programmer.
+# Works on temporary copies, uses all CPU cores and never starts a programmer.
 #
 #   ./check.sh [BASE]
 #
@@ -26,12 +26,52 @@ base=${1:-}
 src=$(cd "$(dirname "$0")" && pwd)
 screens=$src/failed-screens
 tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
+pids=    # started in the background
+trap '[ -z "$pids" ] || kill $pids 2> /dev/null || true; wait; rm -rf "$tmp"' EXIT
 trap 'exit 1' HUP INT TERM
 
 fail() {
   echo "Error: $*" >&2
   exit 1
+}
+
+# Every line in this pipe is a free CPU core.
+mkfifo "$tmp/cores"
+exec 3<> "$tmp/cores"
+for _ in $(seq "$(getconf _NPROCESSORS_ONLN)"); do echo; done >&3
+started=0 shown=0
+
+# Run a function in the background when a core is free. finish shows its output.
+# usage: start FUNCTION [ARGUMENT...]
+start() {
+  started=$((started + 1))
+  read -r _ <&3
+  (
+    trap 'echo >&3' EXIT
+    "$@"
+    : > "$tmp/$started.ok"
+  ) > "$tmp/$started.log" 2>&1 &
+  pids="$pids $!"
+}
+
+# Wait for everything that was started, show its output in the same order and
+# fail if something failed.
+finish() {
+  wait
+  pids=
+  failed=0
+  while [ $shown -lt $started ]; do
+    shown=$((shown + 1))
+    cat "$tmp/$shown.log"
+    if [ -n "${GITHUB_STEP_SUMMARY:-}" ] && [ -e "$tmp/$shown.summary" ]; then
+      cat "$tmp/$shown.summary" >> "$GITHUB_STEP_SUMMARY"
+    fi
+    [ -e "$tmp/$shown.ok" ] || failed=$((failed + 1))
+  done
+  [ $failed = 0 ] || {
+    LC_ALL=C grep -h '^Error: ' "$tmp"/*.log >&2 || true
+    fail "$failed failed"
+  }
 }
 
 # Build the sources in the current folder with some options of config.h enabled,
@@ -72,8 +112,8 @@ compile() {
 # Build a copy, check the size and compare it with the base. The images are
 # left in the folder in the formats used by the simulator.
 # The base has to build too, except for configurations its check.sh doesn't have.
-# usage: build NAME [OPTION...]
-build() {
+# usage: check_build NAME [OPTION...]
+check_build() {
   name=$1
   shift
   echo "== Build: $name"
@@ -83,14 +123,13 @@ build() {
   cd "$tmp/$name"
   compile "$@" || {
     cat build.log
-    fail "build failed"
+    fail "build failed: $name"
   }
   LC_ALL=C grep -i 'warning:' build.log || true
 
   old=/dev/null
   if [ -n "$base" ]; then
     mkdir "$tmp/$name-base"
-    git -C "$src" archive "$base" . > "$tmp/base.tar" || fail "no revision $base"
     tar -xf "$tmp/base.tar" -C "$tmp/$name-base"
     if (cd "$tmp/$name-base" && compile "$@"); then
       old=$tmp/$name-base/sizes
@@ -102,21 +141,18 @@ build() {
       echo "New configuration, not compared: the base doesn't build it."
     fi
   fi
-  report "$name" "$old" | tee "$tmp/report"
-  if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
-    cat "$tmp/report" >> "$GITHUB_STEP_SUMMARY"
-  fi
+  report "$name" "$old" | tee "$tmp/$started.summary"
 
   read -r flash sram eeprom < sizes
-  [ "$flash" -gt 0 ] && [ "$eeprom" -gt 0 ] || fail "no size information"
+  [ "$flash" -gt 0 ] && [ "$eeprom" -gt 0 ] || fail "no size information: $name"
   [ "$flash" -le $FLASH_SIZE ] && [ "$eeprom" -le $EEPROM_SIZE ] &&
-    [ $((sram + STACK_SIZE)) -le $SRAM_SIZE ] || fail "the image does not fit"
+    [ $((sram + STACK_SIZE)) -le $SRAM_SIZE ] || fail "the image does not fit: $name"
 
   if [ "$old" != /dev/null ]; then
     LC_ALL=C comm -13 "$tmp/$name-base/warnings" warnings > new-warnings
     [ ! -s new-warnings ] || {
       cat new-warnings
-      fail "new compiler warnings"
+      fail "new compiler warnings: $name"
     }
   fi
 
@@ -124,6 +160,11 @@ build() {
   avr-objcopy -Iihex -Obinary ComponentTester.eep eeprom.bin
   avr-nm -n ComponentTester > symbols
   avr-objdump -d ComponentTester > dis
+}
+
+# usage: build NAME [OPTION...]
+build() {
+  start check_build "$@"
 }
 
 # Print a Markdown table with the used memory.
@@ -164,37 +205,47 @@ language() {
   esac
 }
 
-# Run all fixtures before failing, so that all changed screens are saved.
+# Show a fixture in the simulator.
+# usage: fixture BUILD FIXTURE [MODE]
+fixture() {
+  name=$1 mode=${3:-card}
+  echo "== Simulator: $name, $2, $mode"
+  # it writes the screens to the current folder
+  mkdir "$tmp/$name/$2-$mode"
+  cd "$tmp/$name/$2-$mode"
+  for f in config.h dis eeprom.bin flash.bin symbols; do ln -s "../$f" .; done
+  T4_LANGUAGE=$(language "$name") node ../sim.cjs "$2" "$mode" || {
+    # it stops at the first screen that differs, which is the newest file
+    for screen in $(ls -t ./*.pgm 2> /dev/null | head -n 1); do
+      mkdir -p "$screens"
+      cp "$screen" "$screens/$name-$2-$mode-${screen#./}"
+      echo "Saved $screens/$name-$2-$mode-${screen#./}"
+    done
+    fail "simulator: $name, $2, $mode"
+  }
+}
+
 # "monitor-NAME" shows a fixture in the RCL monitor. "battery-NAME" checks only
 # the probing screens, "adjust" the adjustment and "erased" only the message
-# about the EEPROM data.
+# about the EEPROM data. "tap", "menu", "continuous" and "timeout" are ways to
+# go on after a result.
 # usage: fixtures BUILD FIXTURE...
 fixtures() {
   name=$1
   shift
-  echo "== Simulator: $name"
-  cd "$tmp/$name"
-  failed=
   for f in "$@"; do
-    fixture=${f#monitor-}
     case $f in
-      monitor-*) mode=monitor ;;
-      battery-*) mode=$f fixture=r ;;
-      adjust | erased) mode=$f fixture=r ;;
-      *) mode=card ;;
+      monitor-*) start fixture "$name" "${f#monitor-}" monitor ;;
+      battery-* | adjust | erased | tap | menu | continuous | timeout)
+        start fixture "$name" r "$f" ;;
+      *) start fixture "$name" "$f" ;;
     esac
-    rm -f ./*.pgm
-    T4_LANGUAGE=$(language "$name") node sim.cjs "$fixture" "$mode" || {
-      failed="$failed $f"
-      # it stops at the first screen that differs, which is the newest file
-      for screen in $(ls -t ./*.pgm 2> /dev/null | head -n 1); do
-        mkdir -p "$screens"
-        cp "$screen" "$screens/$name-$f-${screen#./}"
-        echo "Saved $screens/$name-$f-${screen#./}"
-      done
-    }
   done
-  [ -z "$failed" ] || fail "simulator: $name:$failed"
+}
+
+install() {
+  cd "$tmp"
+  npm install --ignore-scripts --no-save --no-audit --no-fund --prefix "$tmp" avr8js@0.21.1
 }
 
 # usage: regression BUILD [OTHER_BUILD...]
@@ -253,8 +304,11 @@ esac
 
 node "$src/symbols.cjs" --check
 
+if [ -n "$base" ]; then
+  git -C "$src" archive "$base" . > "$tmp/base.tar" || fail "no revision $base"
+fi
+start install
 build default
-hashes
 # all measurement options: per-pair offsets, voltage loss and the RCL monitor
 build combined R_MULTIOFFSET CAP_MULTIOFFSET SW_C_VLOSS
 build pairs R_MULTIOFFSET CAP_MULTIOFFSET !SW_MONITOR_RCL
@@ -269,16 +323,13 @@ build russian !UI_ENGLISH UI_RUSSIAN
 build russian-loss !UI_ENGLISH UI_RUSSIAN SW_C_VLOSS !SW_MONITOR_RCL
 # the largest build
 build russian-combined !UI_ENGLISH UI_RUSSIAN R_MULTIOFFSET CAP_MULTIOFFSET SW_C_VLOSS
-(cd "$tmp" && npm install --ignore-scripts --no-save --no-audit --no-fund \
-  --prefix "$tmp" avr8js@0.21.1)
+finish
+(cd "$tmp/default" && hashes)
 
 examples='r r13 r23 cap glyph unit ecap esr leak loss diode schottky wide prefix label reverse dual l none
   npn pnp npnd clamp nmos pmos depl idss jfet symfet vth igbt scr triac put ujt discharge battery residual
   monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust erased'
-fixtures default $examples
-for mode in tap menu continuous timeout; do
-  node sim.cjs r "$mode" || fail "simulator: $mode"
-done
+fixtures default $examples tap menu continuous timeout
 fixtures loss cap leak scr loss loss-only discharge battery adjust
 fixtures combined scr loss loss-only \
   monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust
@@ -292,15 +343,16 @@ fixtures russian-loss cap leak scr loss loss-only discharge battery adjust
 fixtures russian-combined scr loss loss-only \
   monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust
 
-regression default pairs classic russian russian-combined
-regression pairs default classic
-regression loss
-regression combined default pairs
-regression norm pairs default classic
-regression comma pairs classic
-regression russian pairs default classic russian-combined
-regression russian-loss pairs default russian
-regression russian-combined russian combined
+start regression default pairs classic russian russian-combined
+start regression pairs default classic
+start regression loss
+start regression combined default pairs
+start regression norm pairs default classic
+start regression comma pairs classic
+start regression russian pairs default classic russian-combined
+start regression russian-loss pairs default russian
+start regression russian-combined russian combined
+finish
 
 echo "== Failing builds"
 cd "$tmp/default"
