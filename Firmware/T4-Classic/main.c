@@ -34,6 +34,7 @@
 
 void T4_Begin(uint8_t a, uint8_t b);
 void T4_Finish(void);
+#include "T4_texts.h"
 void T4_Message(const char *s, uint8_t line);
 void T4_Probing(const char *note);
 void T4_Splash(void);
@@ -2808,8 +2809,8 @@ int main(void)
 
   if (EEPROM_Mismatch())
   {
-    T4_Message("EEPROM mismatch", 1);
-    T4_Message("Flash .eep file", 2);
+    T4_Message(TEXT_MISMATCH, 1);
+    T4_Message(TEXT_WRITE_EEP, 2);
     MilliSleep(5000);                   /* give user some time to read */
     POWER_PORT &= ~(1 << POWER_CTRL);   /* power off myself: set pin low */
 
@@ -3074,7 +3075,7 @@ cycle_start:
     /* check for capacitors */
 
     /* tell user to be patient with large caps :) */
-    T4_Probing("Capacitor test");
+    T4_Probing(TEXT_CAP_TEST);
 
     /* check all possible combinations */
     MeasureCap(PROBE_3, PROBE_1, 0);

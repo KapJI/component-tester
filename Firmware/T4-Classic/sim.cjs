@@ -69,6 +69,7 @@ const EXPECTED={
  battery:[],residual:[],none:[],
  diode:[P2+AK+P1,"Vf 668mV ","C 7pF"],reverse:[P1+AK+P3,"Vf 668mV ","C 7pF"],
  schottky:[P2+AK+P1,"Vf 302mV (140)","I_R 1030nA","C 7pF"],
+ wide:[P2+AK+P1,"Vf 302mV (140)","I_R 12.34"+MICRO+"A","C 12.34nF"], // as wide as the display
  dual:[P1+KA+P2+KA+P1,"Vf 3390mV ","788mV"],
  npn:["BJT NPN",P1+P2+P3+"=CBE","hFE 214 e","Vbe 663mV","Cbe 19pF"],
  pnp:["BJT PNP",P1+P2+P3+"=CBE","hFE 132 e","Vbe 663mV","Iceo 24nA","Cbe 19pF"],
@@ -105,7 +106,7 @@ const MONITOR={r:["3833"+OHM],l:["34"+OHM+" 330"+MICRO+"H"],cap:["470nF 0.37"+OH
  battery:[BATTERY,P3+": 765mV"]};
 const u16=n=>[n&255,n>>8&255],u32=n=>[...u16(n),...u16(n>>16)];
 const write=(name,...v)=>d.set(v,sym[name]);
-const LOW=["schottky","prefix","label"].includes(fixtures); // low forward voltage
+const LOW=["schottky","wide","prefix","label"].includes(fixtures); // low forward voltage
 const NPN=fixtures==="npn",rev=fixtures==="reverse",double=fixtures==="dual";
 function sample(){
  if(fixtures in SEMIS){
@@ -124,9 +125,9 @@ function sample(){
  write('Check',11,0,0,0,0,0);if(fixtures==='ecap'||fixtures==='esr'){write('Caps',2,0,-8,...u32(1211),...u32(1211),...u16(363),-8);break}
  write('Caps',2,0,-9,...u32(470),...u32(470),...u16(['cap','glyph','unit','loss-only'].includes(fixtures)?0:11),-9);
  if(LOSS)d.set(u16(["loss","loss-only","discharge"].includes(fixtures)?12:0),sym.Caps+14);break;
- case 'dual':case 'diode':case 'reverse':case 'schottky':case 'prefix':case 'label':
+ case 'dual':case 'diode':case 'reverse':case 'schottky':case 'wide':case 'prefix':case 'label':
  write('Check',20,0,0,0,0,double?2:1);write('Diodes',rev?0:1,rev?2:0,...u16(double?3390:LOW?302:668),...u16(LOW?140:435),0,1,...u16(788),...u16(517));
- write('Caps',0,1,-12,...u32(7)); break;
+ write('Caps',0,1,...fixtures==='wide'?[-11,...u32(1234)]:[-12,...u32(7)]); break;
  case 'npn':case 'pnp':
  write('Check',30,NPN?1:2,0,0,0,2,0,0,0,NPN?0:1);
  write('Semi',1,0,2,0,0,0,1,0,0,0,0,0,0,...u32(NPN?214:132),...u32(NPN?0:24),-9,...u32(19),-12);
@@ -155,6 +156,7 @@ const SCREENS={
  leak:"8186df3b9ccd3e9dd18df417f507f49eb2587cd5bcdfcc13cfe2d0290ccecf24",
  diode:"c90248fe63298e7532d36ddda47d9b20fc2b8e5f9acd6eb175d7c3f51d739a6a",
  schottky:"fb02eac3215e12ab102192d47372c1b18e57c74d20cf0ddb027d114aa35ea372",
+ wide:"0d59de0211fde030e9fc80a93132781f44d3441325eeb08c01e9e877018ab46f",
  reverse:"203c79a3c654e0d0c6fc179a33c0208b2b1f3bf5d4ba3939104ddaac4d131bb0",
  npn:"0c9be340cc82a1474cccc1f070e054e0191c6c483cff1c83c183ec5809104fbc",
  pnp:"3f74608e1b0b71f66813f0d0db708fba039c5af732b851fa1cd17e6b46e07bd8",
@@ -194,16 +196,40 @@ const SCREENS={
  // the first menu
  erased:"0cb05a6c12bb596414c327132f5539f7faa8e9ba4245bfb608bb7075fbdd6c86",
  menu:"9f2702e5e90b90a2691d8e04dbdc16336b6f94b101787854a898040df627024c",
- "menu-ru":"f7758839279d5f7c73ff6dd9970c0a61621cfa6aada6b7ed23e0ace8c0bf4260",
  // screens with russian text
- "probing-ru":"a21036729c11fe9b632fbd4f1d5055523a35ba5e19d472ebaaccf9ccc719de5c",
- "probing-cap-ru":"0b660bd6cab9456c0af8504c853e23636cf6d6c0be811b1587fe99c92d7e321b",
+ "probing-ru":"5553593a2ec0619b90022c401e84a1f746ec7946100bc494309f252d4c5fb226",
+ "probing-cap-ru":"b2e311b5fd028efa25822d99f35aa48fbaeb43baf0965c1d5f4aca80e8679042",
+ "r-ru":"971df3ea0d1b03b36f9d76c33e9bda287f625abba4d989db743ef1a2e0194982",
+ "r13-ru":"530ba473f63bfe42e14081f3fb821344357f7510cc2d6475d333d773be9c03c2",
+ "r23-ru":"fb8fb55fef2550d8b70f722922a57bb939e3f193b0fc792a6339a0d27ed4b301",
+ "cap-ru":"46197330501bae2e5ea85f57679483c8e157321d91b59a0849a3a4f1aadb2eb3",
+ "glyph-ru":"802cd8dd0432c348bb017a841dcc7361dfaa2174725f626e034719d7f2b83c22",
+ "leak-ru":"6d50b14933c151f04762dd604bce9e9e0f5a3adbf2ca9d524ee11a487df2512f",
+ "diode-ru":"ecea37006867207e42a3f0053c62d9f33c73b420e4dea5f45abaacd9e2aa9add",
+ "schottky-ru":"044fb9e6b11c1d0bd653e893588760097e75f9e73ab5d015969227de6999593e",
+ "wide-ru":"387ed85133b60f6cd4bb2760daf36abfc87dd487ad1479d65c9aa8117527080b",
+ "reverse-ru":"fc5b99d2300a32042822ae6bef12d7511f1b277d4c7f9df0b24a335c59c8a366",
+ "dual-ru":"f3c789aa583218726369a53c7c3ea2c7bd34ebf0ec6a625a05450433854d542c",
+ "l-ru":"c6d4849a6c555b07d82401d04f0f5a5c8fcf6e0f42585f30a9c39c3e3ef6fb4d",
+ "none-ru":"59ba0fb842dd39d43fb978d885f3a35b938f492cd14fb00d39a4b6242ddde644",
+ "esr-ru":"93c05ad57b2eb58a307747762774c0bd1479e0c32461e949c211a68e7272e7f3",
+ "ecap-ru":"5570bda2551c562f9faa065d625736d0f2d83a14832d8a562ab5b821ed183e5e",
+ "jfet-ru":"56a0fa3747458c90b09bb4b451a5f705e0498deae67631d4bfaf84d2dc078856",
+ "symfet-ru":"0a58654840649bd8fa91fa4adf9d134e4d57e6153472ffc3692672e216412c00",
  "scr-ru":"2a62cb6a17b4a4e0b93bf5d55352d8f5dda2750363c748b5493b4ce7e28bdb16",
  "triac-ru":"9ffd9b169f211a08122e1700b652295207ff4acfed1955a4739095f257ffdd44",
  "discharge-ru":"c06318be5744601c971a54f5b0201cc5d70262e2922963a746e701fa49e790d0",
  "battery-ru":"2e620f44bd6e2f430729a432f859e254daab630e3b597be0562e1474b68a1b1d",
  "residual-ru":"2e620f44bd6e2f430729a432f859e254daab630e3b597be0562e1474b68a1b1d",
- "monitor-battery-ru":"24b0e103094051ad558af23cb6abcd52f23acdae55c5628808341a67b5fc276d",
+ "loss-ru":"6d50b14933c151f04762dd604bce9e9e0f5a3adbf2ca9d524ee11a487df2512f",
+ "monitor-r-ru":"2e2f8ceb0b582fb0160eb29c61d58357dc00c427417cd63d04021aed0e7245cd",
+ "monitor-l-ru":"e8ee5e7d48d20472e09045b7c607d4a0221ec0ec175d00f47a6d75be0b1eee48",
+ "monitor-cap-ru":"77869c578d1a92c479be1a11c662ef90a71a4c3e85205d6ec815c6b50a631e21",
+ "monitor-battery-ru":"ae95acd885de38219ac2de3caa0dd749e8d4520e9037ceb59986d5634d54c6cc",
+ "monitor-none-ru":"e1582c095eba9040f8829582a38fd0f7ccaa21a7c6cad05472b81d59664e2b67",
+ "erased-ru":"e7c29a3284d9f84928ef5d38c4bace0b4a51fb28823324f5b4d83d1c406372ad",
+ "menu-ru":"f7758839279d5f7c73ff6dd9970c0a61621cfa6aada6b7ed23e0ace8c0bf4260",
+ "unit-ru":"802cd8dd0432c348bb017a841dcc7361dfaa2174725f626e034719d7f2b83c22",
  prefix:"3b839556f7a9170b59d0d7511e6e3da177bb879734c438b71b88357bf139dcbb",
  label:"212fc56e6c17eb0829446a7b4d041a8c107bec313747885bc972cdde73349408",
  unit:"717332ce87f8e61a16f8ee8f02e247cb7cde8caba27a779eb653f4045d39d8a7",
@@ -211,6 +237,8 @@ const SCREENS={
  norm:"fd528ceddf4fbc609381d48e752f8b867dd21c11a95a8677c939ba87a9c0985f",
  "loss-vloss":"2f2fbe3d5265a9644b4f8d8447e62e567714d9b773388a9f7d43554712b1386f",
  "discharge-vloss":"a61f3d972a3945722e1ba1571c1af9515d26b6a6997d5e4409bb163bee89cded",
+ "loss-only-ru":"8e250b40c0a7d92995bce12611e782233c476872303d058ca23dd973a66b3ed2",
+ "discharge-vloss-ru":"5b8466f55c8af2035bc6b7f8afeee95d6663a4917d7b217ec78aa0a16ca1520c",
 };
 let released=false,start=0,off=0,runs=0;
 function screenshot(name){
@@ -244,7 +272,7 @@ if(fixtures==='residual')entry('CheckProbes',()=>{
  write('Check',0,0,0,35,1,0);write('Resistors',1,0,-2,...u32(100));failed();drawn="";skip()});
 entry('SemiPinDesignators',()=>{sample();runs++});
 entry('MeasureInductor',()=>{write("Inductor",-6,...u32(330));skip(fixtures=='l'?1:0)});
-entry('GetLeakageCurrent',()=>{d.set([...u32(LOW?1030:0),-9],sym.Semi+17);skip()});
+entry('GetLeakageCurrent',()=>{d.set(fixtures==='wide'?[...u32(1234),-8]:[...u32(LOW?1030:0),-9],sym.Semi+17);skip()});
 entry('MeasureESR',()=>{if(fixtures==='discharge'){failed();skip(65535)}else skip({ecap:139,esr:1234}[fixtures]??37)});
 entry('smallIndex',()=>assert(fixtures==="glyph"||SMALL.includes(String.fromCharCode(d[24])),"No 6x8 character "+d[24]));
 let captured; // before it's prepared for the card
@@ -263,7 +291,7 @@ entry('TestKey',()=>{
  if(!text)assert.ok(display[0]===255&&display[127]===255);
  if(!text)for(let y=10;y<64;y++)assert(!ink(127,y),"Line "+y+" is cut off");
  // rows between the main value, two lines of other values and the symbol
- for(const y of {schottky:[25,34,43],esr:[27,36,45]}[fixtures]??[])
+ for(const y of {schottky:[25,34,43],wide:[25,34,43],esr:[27,36,45]}[fixtures]??[])
    for(let x=0;x<128;x++)assert(!ink(x,y),"No gap in line "+y);
  // boxes around the used pins only, connected to the component
  if(["r","r13","r23","cap","ecap","esr","leak","diode","reverse","l"].includes(fixtures)){

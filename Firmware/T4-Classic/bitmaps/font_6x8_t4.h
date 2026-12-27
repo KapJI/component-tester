@@ -4,6 +4,7 @@
  *   vertically aligned, vertical bit order flipped
  *   - bitmaps are taken from font_6x8_vf.h, without the first column, which
  *     is empty (except for the underscore)
+ *   - the cyrillic letters (Windows-1251) for T4_texts.h are drawn to match
  *
  *   (c) 2016-2023 by Markus Reschke
  *
@@ -21,6 +22,12 @@ const char SmallChars[] PROGMEM =
   " %()-" DECIMAL_POINT "0123456789ABCDEFGHILMRSTV_abcdefghiklmnopstx\x01\x04\x05"
   #ifdef SW_REVERSE_HFE
   "r"
+  #endif
+  #if defined (UI_RUSSIAN) || defined (UI_RUSSIAN_2)
+  "Утчкпивныб"
+    #ifdef SW_C_VLOSS
+  "П"
+    #endif
   #endif
   ;
 
@@ -85,5 +92,20 @@ const uint8_t SmallFont[] PROGMEM = {
   0xFC,0x20,0x20,0x1C,0x00,   /* micro */
 #ifdef SW_REVERSE_HFE
   0x04,0x78,0x04,0x04,0x08,   /* r */
+#endif
+#if defined (UI_RUSSIAN) || defined (UI_RUSSIAN_2)
+  0x27,0x48,0x48,0x48,0x3F,   /* У */
+  0x04,0x04,0x7C,0x04,0x04,   /* т */
+  0x0C,0x10,0x10,0x10,0x7C,   /* ч */
+  0x7C,0x10,0x10,0x28,0x44,   /* к */
+  0x7C,0x04,0x04,0x04,0x7C,   /* п */
+  0x7C,0x20,0x10,0x08,0x7C,   /* и */
+  0x7C,0x54,0x54,0x54,0x28,   /* в */
+  0x7C,0x10,0x10,0x10,0x7C,   /* н */
+  0x7C,0x50,0x20,0x00,0x7C,   /* ы */
+  0x3C,0x4A,0x4A,0x4A,0x31,   /* б */
+  #ifdef SW_C_VLOSS
+  0x7F,0x01,0x01,0x01,0x7F,   /* П */
+  #endif
 #endif
 };

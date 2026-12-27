@@ -13,6 +13,7 @@ void Show_Error(void);
  * Every card has a title bar and the main value at the same place in large
  * characters. The other values and the circuit are below them. */
 #include <string.h>
+#include "T4_texts.h"
 
 /* A card is drawn twice, first for the upper and then for the lower half of
  * the display, since a buffer for all of it needs too much memory. */
@@ -434,7 +435,7 @@ void T4_Splash(void)
 void T4_Probing(const char *note)
 {
   capturing = 0;
-  title = "Probing...";
+  title = TEXT_PROBING;
   value = note;
   show(CARD_PROBING);
 }
@@ -450,6 +451,13 @@ static char *split(char *s)
   return s;
 }
 
+/* Replace a label with three characters and a space. */
+static inline void relabel(char *s, const char *text, uint8_t n)
+{
+  memmove(s + n, s + 4, 16 - n);
+  memcpy(s, text, n);
+}
+
 /* Add the captured lines from the third one to the other values. */
 static void addItems(void)
 {
@@ -460,13 +468,13 @@ static void addItems(void)
     else
     #endif
     if (s[0] == 'I' && s[1] == '_') {         /* I_l or I_R */
-      memmove(s + 5, s + 4, 11);
-      memcpy(s, "Leak ", 5);
+      uint8_t reverse = s[2] == 'R';
+      relabel(s, reverse ? SMALL_REVERSE : SMALL_LEAK,
+              reverse ? sizeof SMALL_REVERSE - 1 : sizeof SMALL_LEAK - 1);
     }
     #ifdef SW_C_VLOSS
     if (s[0] == 'V' && s[2] == 'l') {         /* V_l */
-      memmove(s + 5, s + 4, 11);
-      memcpy(s, "Loss ", 5);
+      relabel(s, SMALL_LOSS, sizeof SMALL_LOSS - 1);
     }
     #endif
     items[itemCount++] = s;
@@ -515,7 +523,7 @@ static void passive(uint8_t type)
 void T4_Monitor(uint8_t type)
 {
   capturing = 0;
-  title = "RCL Monitor";
+  title = TEXT_MONITOR;
   if (Check.Found == COMP_ERROR) {
     lines[2][0] += '1' - LCD_CHAR_1_INV;    /* plain digit for the pin */
     show(COMP_ERROR);
@@ -539,7 +547,7 @@ static void semiValues(void)
     s = lines[--itemCount + 2];
     label = items[itemCount - 1];
   }
-  if (strchr(lines[1], 'x')) items[itemCount++] = "D and S alike";
+  if (strchr(lines[1], 'x')) items[itemCount++] = SMALL_SYMMETRICAL;
   if (itemCount <= 4) {
     char *end;
     value = s = split(s);
@@ -581,8 +589,8 @@ void T4_Finish(void)
   else if (lines[4][0])
     plain();            /* the diagrams have room for three lines of values */
   else if (type == COMP_NONE) {
-    title = "No component";
-    value = Cfg.OP_Mode & OP_AUTOHOLD ? "Press TEST" : "Probing...";
+    title = TEXT_NONE;
+    value = Cfg.OP_Mode & OP_AUTOHOLD ? TEXT_PRESS_TEST : TEXT_PROBING;
     show(COMP_NONE);
   } else if (type == COMP_DIODE) {
     /* "Vf 302mV " or "Vf 302mV (140)": the voltage at the low test current is
@@ -595,27 +603,27 @@ void T4_Finish(void)
     *s++ = 0;
     value = lines[1] + 3;       /* the label is "Vf" */
     if (Check.Diodes == 2) {
-      title = "2 Diodes";
+      title = TEXT_2_DIODES;
       show(CARD_DIODES);
       return;
     }
-    title = "Diode";
+    title = TEXT_DIODE;
     label = "Vf ";
     if (*s) {
       *end = 0;
       strcpy(lines[7], s + 1);
-      strcat(lines[7], "mV at 10\x05" "A");
+      strcat(lines[7], SMALL_LOW_CURRENT);
       items[itemCount++] = lines[7];
     }
     addItems();
     show(COMP_DIODE);
   } else if (type == COMP_CAPACITOR) {
-    title = "Capacitor";
+    title = TEXT_CAPACITOR;
     passive(type);
   } else {
     /* The stock inductor test appends an H reading to the resistance. */
     if (strchr(lines[1], 'H')) type = COMP_INDUCTOR;
-    title = type == COMP_INDUCTOR ? "Inductor" : "Resistor";
+    title = type == COMP_INDUCTOR ? TEXT_INDUCTOR : TEXT_RESISTOR;
     passive(type);
   }
 }
