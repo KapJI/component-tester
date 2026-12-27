@@ -4,3 +4,9 @@ version = 1
 path = ["en/**/*.png", "uv.lock", ".gitignore"]
 SPDX-FileCopyrightText = "2026 Ruslan Sayfutdinov"
 SPDX-License-Identifier = "EUPL-1.2"
+
+# From https://github.com/Kernel-Error/t4plus-v2-firmware-update, cropped and labelled
+[[annotations]]
+path = ["en/images/board-front.jpg", "en/images/board-back.jpg", "en/images/socket.jpg"]
+SPDX-FileCopyrightText = "2026 Sebastian van de Meer aka Kernel-Error"
+SPDX-License-Identifier = "MIT"

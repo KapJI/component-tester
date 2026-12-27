@@ -30,4 +30,6 @@ node sim.cjs cap monitor
 python3 ../../docs/screens.py . ../../docs/en/images
 ```
 
+The photos of the board are from the [T4-Plus guide](https://github.com/Kernel-Error/t4plus-v2-firmware-update) by Sebastian van de Meer (commit `006ecff`), under the [MIT License](LICENSES/MIT.txt). They're cropped, a little brighter and labelled.
+
 Also check the text and the descriptions of the pictures in the pages.
