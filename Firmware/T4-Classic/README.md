@@ -11,24 +11,11 @@ This is a modified version, changed since 25 December 2026. The [commit history]
 
 At startup the tester shows a chip with the name ComponentTester+, and below it the board and the ComponentTester+ version. Both texts are in `splash()` in [T4.inc](T4.inc).
 
-Press TEST briefly to measure once and hold the result for 60 seconds. Tap to measure again or double-press for the menu. Hold TEST for about 0.7 seconds at startup to select continuous mode for that session. Release it within 2 seconds. A longer hold also ignores your saved calibration and uses the defaults for that session.
+The [guide](https://github.com/KapJI/component-tester/blob/master/docs/en/index.md) explains how to use it: [the TEST button](https://github.com/KapJI/component-tester/blob/master/docs/en/measure.md#the-test-button), [the labels on the screens](https://github.com/KapJI/component-tester/blob/master/docs/en/results.md) and the [RCL Monitor](https://github.com/KapJI/component-tester/blob/master/docs/en/rcl-monitor.md).
 
-While probing, the tester shows its battery voltage, "ok" or "weak" and a battery symbol with up to five bars: one at 6.7 V and one more for each 0.6 V, up to 9.1 V. That's a rough estimate for a 9 V alkaline battery. NiMH batteries have a lower voltage and show fewer bars. The tester turns off below 6.4 V. Without battery monitoring (`BAT_NONE`), or if the battery is shown after probing (`UI_BATTERY_LASTLINE`), this screen leaves the battery out. "Capacitor test" appears when it looks for capacitors, which takes longer for large ones.
-
-The result shows the main value in large characters and the others below it. The numbers of the pins in use are in boxes. These labels are shown:
-
-| Part | Labels |
-| --- | --- |
-| Capacitor | ESR, and Leak for the leakage current calculated from its self-discharge. With `SW_C_VLOSS` also Loss, the voltage lost by self-discharge |
-| Inductor | R is its resistance |
-| Diode | Vf is the forward voltage, Leak the reverse current and C the capacitance. A Schottky or germanium diode also shows its forward voltage at about 10 µA, such as "140mV at 10µA". |
-| Transistor (BJT) | hFE is the gain. The letter after it is the test circuit: "e" for common emitter, "c" for common collector. E, a diode symbol and C at the top right mean that it has a diode from emitter to collector. |
-| MOSFET, IGBT | Vth is the gate threshold voltage. Another line has the voltage of the built-in diode and its direction: S, a diode symbol and D means from source to drain. |
-| JFET | "D and S alike" means that the tester can't tell drain and source apart. |
+Without battery monitoring (`BAT_NONE`), or if the battery is shown after probing (`UI_BATTERY_LASTLINE`), the probing screen leaves the battery out. With `SW_C_VLOSS`, capacitors also show Loss, the voltage lost by self-discharge.
 
 Parts with more values, optional E series norm values (such as `SW_R_E24_5_T`), two or three resistors, diodes with a common pin or in series and some special transistors use the text screens of ComponentTester. With the alternative symbols of [config_328.h](config_328.h), such as `SYMBOLS_24X24_ALT1_VFP`, so do all parts with three pins.
-
-**RCL Monitor** in the menu keeps measuring one part between probes 1 and 3: a resistor or inductor, or a capacitor with its ESR. Double-press TEST to go back to the menu. If a part can't be discharged, it shows the probe and the remaining voltage. The tester doesn't turn itself off while the monitor runs.
 
 [Preview twelve simulated screens](preview.png). The layouts are in [T4.inc](T4.inc). The display driver in [ST7565R.c](ST7565R.c) captures formatted readings from [main.c](main.c). The small font in [font_6x8_t4.h](bitmaps/font_6x8_t4.h) is also used for the large characters. Menus and titles use Rounded Bold in [font_8x8_t4_bold.h](bitmaps/font_8x8_t4_bold.h). To save flash, both have only the characters needed here, so add a character there before using a new one. The tests fail if one is missing. For the original letters, select `FONT_8X8_T4` instead of `FONT_8X8_T4_BOLD` in [config_328.h](config_328.h). It needs the same flash, but the simulator and the font test expect Rounded Bold. Rounded Bold also has the Russian letters, but `FONT_8X8_T4` is for English only. For another language, select a font with its encoding in [config_328.h](config_328.h). Board and UI settings are in [config_328.h](config_328.h) and [config.h](config.h).
 

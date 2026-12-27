@@ -1,0 +1,6 @@
+version = 1
+
+[[annotations]]
+path = ["en/**/*.png", "uv.lock", ".gitignore"]
+SPDX-FileCopyrightText = "2026 Ruslan Sayfutdinov"
+SPDX-License-Identifier = "EUPL-1.2"
