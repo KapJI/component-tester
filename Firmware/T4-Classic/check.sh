@@ -255,7 +255,7 @@ node "$src/symbols.cjs" --check
 
 build default
 hashes
-# the largest build: per-pair offsets, voltage loss and the RCL monitor
+# all measurement options: per-pair offsets, voltage loss and the RCL monitor
 build combined R_MULTIOFFSET CAP_MULTIOFFSET SW_C_VLOSS
 build pairs R_MULTIOFFSET CAP_MULTIOFFSET !SW_MONITOR_RCL
 build loss SW_C_VLOSS !SW_MONITOR_RCL
@@ -267,6 +267,8 @@ build comma UI_COMMA UI_QUESTION_MARK    # also symbols that aren't packed
 build norm SW_R_E24_5_T !SW_MONITOR_RCL
 build russian !UI_ENGLISH UI_RUSSIAN
 build russian-loss !UI_ENGLISH UI_RUSSIAN SW_C_VLOSS !SW_MONITOR_RCL
+# the largest build
+build russian-combined !UI_ENGLISH UI_RUSSIAN R_MULTIOFFSET CAP_MULTIOFFSET SW_C_VLOSS
 (cd "$tmp" && npm install --ignore-scripts --no-save --no-audit --no-fund \
   --prefix "$tmp" avr8js@0.21.1)
 
@@ -287,15 +289,18 @@ fixtures comma r cap ecap adjust
 fixtures norm norm
 fixtures russian $examples
 fixtures russian-loss cap leak scr loss loss-only discharge battery adjust
+fixtures russian-combined scr loss loss-only \
+  monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust
 
-regression default pairs classic russian
+regression default pairs classic russian russian-combined
 regression pairs default classic
 regression loss
 regression combined default pairs
 regression norm pairs default classic
 regression comma pairs classic
-regression russian pairs default classic
+regression russian pairs default classic russian-combined
 regression russian-loss pairs default russian
+regression russian-combined russian combined
 
 echo "== Failing builds"
 cd "$tmp/default"
