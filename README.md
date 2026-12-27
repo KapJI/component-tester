@@ -1,6 +1,6 @@
 <!--
 SPDX-License-Identifier: EUPL-1.2
-Modified by Ruslan Sayfutdinov, 2026-12-27
+Modified by Ruslan Sayfutdinov since 2026-12-25
 -->
 
 # ComponentTester+ for LCR-T4
@@ -90,10 +90,9 @@ The [ComponentTester+ firmware](Firmware/T4-Classic/) is licensed under the
 [European Union Public Licence v1.2 (EUPL-1.2)](LICENSE). Other projects
 and archives in this warehouse retain their own licensing terms.
 
-**Modified on 27 December 2026.** This fork of Markus Reschke's ComponentTester
-1.57m adds graphical startup, probing and result screens and an LCD simulator,
-enables the RCL monitor and auto-hold by default and sets the shutdown timeout
-to 60 seconds.
+This is a modified version of Markus Reschke's ComponentTester 1.57m, changed
+since 25 December 2026. The [commit history](https://github.com/KapJI/component-tester/commits/master)
+has the date of each change.
 
 ## Upstream resources
 
