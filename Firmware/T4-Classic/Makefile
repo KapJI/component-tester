@@ -294,6 +294,12 @@ size: ${NAME}
 #  compile source files
 #
 
+# These steps make code for AVR larger. Measurements also call functions of
+# user.c such as CmpValue(), so only the one that doesn't change them is off there.
+main.o ST7565R.o: CFLAGS += -fno-gcse -fno-move-loop-invariants \
+  -fno-tree-dominator-opts -fno-tree-loop-optimize -fno-tree-sink
+user.o: CFLAGS += -fno-tree-dominator-opts
+
 # rule for all c-files
 ${OBJECTS_C}: %.o: %.c ${HEADERS} ${MAKEFILE_LIST}
 	${CC} ${CFLAGS} -c ${@:.o=.c}
