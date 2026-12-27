@@ -200,6 +200,7 @@ const SCREENS={
  "adjust-disconnect-ru":"eee29381a2504aedea17525c83ed1c8fd9a3aac0788e37a026430adadb36e2b4",
  "adjust-connect-ru":"f3004b3fa9008cd4c3a4624f2e5ddeb287b864ab503ea4b3e17216a719eb8670",
  "adjust-values":"4c0cad99d103800ab1838cc6f986cb58dcf8847239522bc2b54413a40bdcf225",
+ "adjust-values-pairs":"72a706547b4f2c68ce5991c049e9014207c8991209e1be644a063a34cd395e1e", // with offsets for each pair
  "adjust-disconnect":"8c83585e338af00eb3bb57709f44216bf1e0afb1fd5dde97e69279e7337192c6",
  "adjust-connect":"2541b36e29e6a18abfb1bf7442e6b93cb4ce6b08d39c8e6a8efbac15ab667342",
  // screens with russian text
@@ -234,7 +235,7 @@ const SCREENS={
  "monitor-battery-ru":"10f90e6386e1964410a1d7b8b070279311d05f5ed8bb5de252eb5a00b40ab218",
  "monitor-none-ru":"7cf06e6bef64ab550a21e2bcba6f1138743ba9c446d16a9d1ac54c342b296d47",
  "erased-ru":"e7c29a3284d9f84928ef5d38c4bace0b4a51fb28823324f5b4d83d1c406372ad",
- "menu-ru":"4398ff783a484f83b4372ad64a931cded5ec933737dd7b9f24d9a016c2aed807",
+ "menu-ru":"77919918c3b5c678828c303c64ed700762e149d29e148928f56078a93ddc14b4",
  "unit-ru":"802cd8dd0432c348bb017a841dcc7361dfaa2174725f626e034719d7f2b83c22",
  prefix:"3b839556f7a9170b59d0d7511e6e3da177bb879734c438b71b88357bf139dcbb",
  label:"212fc56e6c17eb0829446a7b4d041a8c107bec313747885bc972cdde73349408",
@@ -347,7 +348,7 @@ if(mode==="monitor"||mode==="adjust"){
  const choose=()=>{
   if(running)return false;
   const marked=[2,3,4,5,6,7,8].map(row).find(t=>t[0]==="*");
-  if(!keys)checkScreen("menu");
+  if(!keys&&sym.Monitor_RCL)checkScreen("menu"); // other builds have fewer items
   assert(marked&&keys++<40,item+" is in the menu");
   skip(marked.slice(1).trim()===item?2:1);
   return true;
@@ -357,7 +358,7 @@ if(mode==="monitor"||mode==="adjust"){
   if(running&&fixtures==="cap")sample();
   if(running&&fixtures==="battery"&&rounds<2)failed(); // the battery is removed later
   skip()});
- entry('Monitor_RCL',()=>{running=true});
+ if(mode==="monitor")entry('Monitor_RCL',()=>{running=true});
  const result=hooks.get(sym.TestKey/2);
  entry('TestKey',()=>{
   if(!menu)return result();
@@ -391,7 +392,8 @@ if(mode==="monitor"||mode==="adjust"){
    }else if(time===1000)steps.add(row(1).slice(0,2)); // each measurement
    else{ // the new values
     assert.deepEqual([...steps],["A2","A4","A5","A6"]);assert.equal(asked,2);
-    checkScreen("adjust-values");
+    const pairs=Math.abs(sym.NV_Adjust_1-sym.NV_Adjust_2)===17; // an offset for each pair
+    checkScreen("adjust-values"+(pairs?"-pairs":""));
     done=true;
    }
    skip(0);

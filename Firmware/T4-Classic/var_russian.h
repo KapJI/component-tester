@@ -58,7 +58,7 @@
 
   /* options */
   #ifdef SW_SELFTEST
-    const unsigned char Selftest_str[] MEM_TYPE = "Самотест";
+    const unsigned char Selftest_str[] MEM_TYPE = "Самопроверка";
   #endif
 
   #if ! defined (BAT_NONE) && ! defined (UI_BATTERY)

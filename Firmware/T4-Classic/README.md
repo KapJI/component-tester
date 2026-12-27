@@ -77,7 +77,7 @@ The commands below use the default programmer of the [Makefile](Makefile), an AV
    ```
 
 2. Run `make upload`.
-3. If the backup comes from a build with the same EEPROM layout, restore it with the command below. If it's from a default build without the RCL monitor or in another language, [move the calibration](#move-the-calibration-to-another-layout) first. Otherwise [run Adjustment](#adjust-the-tester) and save it to profile 1.
+3. If the backup comes from a build with the same EEPROM layout, restore it with the command below. If it's from a default build without the RCL monitor, in another language or with older Russian texts, [move the calibration](#move-the-calibration-to-another-layout) first. Otherwise [run Adjustment](#adjust-the-tester) and save it to profile 1.
 
    ```sh
    avrdude -c avrispmkII -P usb -B 1.0 -p m328p -U eeprom:w:backup.bin:r
@@ -107,7 +107,8 @@ The adjustment profiles have the same format with and without the RCL monitor an
 | --- | --- | --- |
 | English without the monitor, such as the first Classic image | 731 (0x2DB) | 22 |
 | English with the monitor | 743 (0x2E7) | 22 |
-| Russian (`UI_RUSSIAN`) with the monitor | 803 (0x323) | 22 |
+| Russian (`UI_RUSSIAN`) with the monitor and "ШИМ" in the menu | 807 (0x327) | 22 |
+| Older Russian one with the monitor and "10-бит ШИМ" in the menu | 813 (0x32D) | 22 |
 
 After building, copy the profiles from the backup into a copy of the new EEPROM image. `skip` is the start in the backup and `seek` the one in the new image. This moves them from the first Classic image to the English build with the monitor:
 

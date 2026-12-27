@@ -275,16 +275,16 @@ fixtures default $examples
 for mode in tap menu continuous timeout; do
   node sim.cjs r "$mode" || fail "simulator: $mode"
 done
-fixtures loss cap leak scr loss loss-only discharge battery
+fixtures loss cap leak scr loss loss-only discharge battery adjust
 fixtures combined scr loss loss-only \
-  monitor-r monitor-l monitor-cap monitor-none monitor-battery
+  monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust
 fixtures no-battery battery-none
 fixtures battery-symbol battery-voltage battery-external
 fixtures battery-last battery-none
 fixtures comma cap ecap
 fixtures norm norm
 fixtures russian $examples
-fixtures russian-loss cap leak scr loss loss-only discharge battery
+fixtures russian-loss cap leak scr loss loss-only discharge battery adjust
 
 regression default pairs classic russian
 regression pairs default classic
