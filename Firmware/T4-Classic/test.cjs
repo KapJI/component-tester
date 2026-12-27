@@ -670,6 +670,19 @@ test('the texts of the cards fit and are in the firmware', () => {
   }
 });
 
+test('the texts in the EEPROM fit in a line', () => {
+  const text = name => fw.eeprom.toString('latin1', sym[name], fw.eeprom.indexOf(0, sym[name]));
+  const names = Object.keys(sym).filter(name => name.endsWith('_str') && sym[name] < fw.eeprom.length);
+  assert(names.length > 60, 'found the texts');
+  for (const name of names) assert(text(name).length <= 16, name);
+  // the menu marks an item in the first column
+  for (const name of ['PWM', 'Monitor_RCL', 'IR_Detector', 'OptoCoupler', 'Selftest', 'Adjustment',
+                      'Contrast', 'Save', 'Load', 'Show', 'Exit'])
+    if (sym[name + '_str']) assert(text(name + '_str').length <= 15, name);
+  // title of the PWM tool with the highest frequency
+  if (sym.PWM_str) assert((text('PWM_str') + ' 25000' + text('Hertz_str')).length <= 16, 'PWM');
+});
+
 test('the 6x8 font has the original bitmaps of labels and readings', () => {
   const chars = fw.flash.toString('latin1', sym.SmallChars, fw.flash.indexOf(0, sym.SmallChars));
   const eeprom = Buffer.from(fw.eeprom);

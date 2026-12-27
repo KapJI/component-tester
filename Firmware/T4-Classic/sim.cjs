@@ -102,7 +102,7 @@ const SEMIS={
  put:[35,0,12,[812,634,0],0,[0,0],0],ujt:[36,0,13,[0,0,0],0,[0,0],0],
 };
 // Lines of the RCL monitor, which is started from the menu in "monitor" mode.
-const TITLE=RUSSIAN?win("RCL монитор"):"RCL Monitor";
+const TITLE=RUSSIAN?win("RCL-монитор"):"RCL Monitor";
 const MONITOR={r:["3833"+OHM],l:["34"+OHM+" 330"+MICRO+"H"],cap:["470nF 0.37"+OHM],none:["-"],
  battery:[BATTERY,P3+": 765mV"]};
 const u16=n=>[n&255,n>>8&255],u32=n=>[...u16(n),...u16(n>>16)];
@@ -197,6 +197,11 @@ const SCREENS={
  // the first menu
  erased:"0cb05a6c12bb596414c327132f5539f7faa8e9ba4245bfb608bb7075fbdd6c86",
  menu:"9f2702e5e90b90a2691d8e04dbdc16336b6f94b101787854a898040df627024c",
+ "adjust-disconnect-ru":"eee29381a2504aedea17525c83ed1c8fd9a3aac0788e37a026430adadb36e2b4",
+ "adjust-connect-ru":"f3004b3fa9008cd4c3a4624f2e5ddeb287b864ab503ea4b3e17216a719eb8670",
+ "adjust-values":"4c0cad99d103800ab1838cc6f986cb58dcf8847239522bc2b54413a40bdcf225",
+ "adjust-disconnect":"8c83585e338af00eb3bb57709f44216bf1e0afb1fd5dde97e69279e7337192c6",
+ "adjust-connect":"2541b36e29e6a18abfb1bf7442e6b93cb4ce6b08d39c8e6a8efbac15ab667342",
  // screens with russian text
  "probing-ru":"5553593a2ec0619b90022c401e84a1f746ec7946100bc494309f252d4c5fb226",
  "probing-cap-ru":"b2e311b5fd028efa25822d99f35aa48fbaeb43baf0965c1d5f4aca80e8679042",
@@ -223,13 +228,13 @@ const SCREENS={
  "battery-ru":"2e620f44bd6e2f430729a432f859e254daab630e3b597be0562e1474b68a1b1d",
  "residual-ru":"2e620f44bd6e2f430729a432f859e254daab630e3b597be0562e1474b68a1b1d",
  "loss-ru":"6d50b14933c151f04762dd604bce9e9e0f5a3adbf2ca9d524ee11a487df2512f",
- "monitor-r-ru":"2e2f8ceb0b582fb0160eb29c61d58357dc00c427417cd63d04021aed0e7245cd",
- "monitor-l-ru":"e8ee5e7d48d20472e09045b7c607d4a0221ec0ec175d00f47a6d75be0b1eee48",
- "monitor-cap-ru":"77869c578d1a92c479be1a11c662ef90a71a4c3e85205d6ec815c6b50a631e21",
- "monitor-battery-ru":"ae95acd885de38219ac2de3caa0dd749e8d4520e9037ceb59986d5634d54c6cc",
- "monitor-none-ru":"e1582c095eba9040f8829582a38fd0f7ccaa21a7c6cad05472b81d59664e2b67",
+ "monitor-r-ru":"2fc9c10dcba5bf7b12c6a64f58a20cbaee416281eac450540aef7d72865715a0",
+ "monitor-l-ru":"374515eb089124f4be969dd7e48a3f60af38f282fe59019e2c3f404e964f4fc4",
+ "monitor-cap-ru":"f36232c27551c65541092884168a1e8c4d6e066a3a057d01ae98f24c78dacc90",
+ "monitor-battery-ru":"10f90e6386e1964410a1d7b8b070279311d05f5ed8bb5de252eb5a00b40ab218",
+ "monitor-none-ru":"7cf06e6bef64ab550a21e2bcba6f1138743ba9c446d16a9d1ac54c342b296d47",
  "erased-ru":"e7c29a3284d9f84928ef5d38c4bace0b4a51fb28823324f5b4d83d1c406372ad",
- "menu-ru":"f7758839279d5f7c73ff6dd9970c0a61621cfa6aada6b7ed23e0ace8c0bf4260",
+ "menu-ru":"4398ff783a484f83b4372ad64a931cded5ec933737dd7b9f24d9a016c2aed807",
  "unit-ru":"802cd8dd0432c348bb017a841dcc7361dfaa2174725f626e034719d7f2b83c22",
  prefix:"3b839556f7a9170b59d0d7511e6e3da177bb879734c438b71b88357bf139dcbb",
  label:"212fc56e6c17eb0829446a7b4d041a8c107bec313747885bc972cdde73349408",
@@ -249,6 +254,9 @@ function screenshot(name){
  fs.writeFileSync(name+'.pgm',Buffer.concat([Buffer.from('P5\n128 64\n255\n'),pic]));
  return hash;
 }
+// Adjustment, started from the menu in "adjust" mode, and what it asks for
+const ADJUST=RUSSIAN?win("Корректировка"):"Adjustment";
+const SHORT=(RUSSIAN?["Замкните","Разомкните","контакты 1-2-3!"].map(win):["Create","Remove","Short Circuit!"]);
 // Screens without russian text are the same as in English.
 const language=name=>name+(RUSSIAN&&Object.hasOwn(SCREENS,name+"-ru")?"-ru":"");
 function checkScreen(name){
@@ -324,7 +332,7 @@ entry('TestKey',()=>{
  assert(Object.hasOwn(SCREENS,screen),"No expected hash for "+screen+", its screen has "+hash);
  assert.equal(hash,SCREENS[screen],fixtures+".pgm has changed");}
 });
-if(mode==="monitor"){
+if(mode==="monitor"||mode==="adjust"){
  let grid=[],x=1,y=1,keys=0,running=false,rounds=0;
  const row=n=>Array.from(grid[n]||[],c=>c||" ").join("").replace(/^ +| +$/g,"");
  entry('LCD_Clear',()=>{grid=[];x=y=1});
@@ -333,6 +341,17 @@ if(mode==="monitor"){
  const pos=hooks.get(sym.LCD_CharPos/2),char=hooks.get(sym.LCD_Char/2);
  entry('LCD_CharPos',()=>{pos();x=d[24];y=d[22]});
  entry('LCD_Char',()=>{char();(grid[y]??=[])[x++]=String.fromCharCode(d[24])});
+ const rows=()=>[1,2,3,4,5,6,7,8].map(row).filter(Boolean);
+ const item=mode==="adjust"?ADJUST:TITLE;
+ // Choose an item of the main menu. Returns false once it's running.
+ const choose=()=>{
+  if(running)return false;
+  const marked=[2,3,4,5,6,7,8].map(row).find(t=>t[0]==="*");
+  if(!keys)checkScreen("menu");
+  assert(marked&&keys++<40,item+" is in the menu");
+  skip(marked.slice(1).trim()===item?2:1);
+  return true;
+ };
  entry('CheckResistor',()=>{if(running&&fixtures!=="cap")sample();skip()});
  entry('MeasureCap',()=>{
   if(running&&fixtures==="cap")sample();
@@ -343,12 +362,7 @@ if(mode==="monitor"){
  entry('TestKey',()=>{
   if(!menu)return result();
   if(rounds>2){assert.equal(row(1).slice(-1),":");done=true;return} // back in the menu
-  if(!running){ // choose the monitor
-   const item=[2,3,4,5,6,7,8].map(row).find(t=>t[0]==="*");
-   if(!keys)checkScreen("menu");
-   assert(item&&keys++<40,"RCL Monitor is in the menu");
-   return skip(item.slice(1).trim()===TITLE?2:1);
-  }
+  if(choose())return;
   if((d[24]|d[25]<<8)===5000)return skip(0); // it shows the probes first
   const screen=fixtures==="battery"&&rounds===2?"none":fixtures;
   const hash=screenshot("monitor-"+screen);
@@ -356,6 +370,33 @@ if(mode==="monitor"){
   assert.equal(hash,SCREENS[language("monitor-"+screen)],"monitor-"+screen+".pgm has changed");
   skip(++rounds>2?3:0); // two short presses end the monitor
  });
+ if(mode==="adjust"){
+  let shorted=0,asked=0; // result of ShortedProbes, number of prompts
+  const steps=new Set();
+  entry('SelfAdjustment',()=>{running=true});
+  entry('ShortedProbes',()=>skip(shorted));
+  entry('SmallResistor',()=>{if(running)skip(20)}); // 0.2 Ohm
+  entry('ReadU_5ms',()=>{if(running)skip(row(1).startsWith("A4")?140:5000-157)});
+  entry('MeasureCap',()=>{
+   if(running)d.set([d[24],d[22],-12,...u32(40),...u32(40)],sym.Caps+d[20]*(LOSS?16:14));
+   skip()});
+  entry('TestKey',()=>{
+   if(!menu)return result();
+   if(choose())return;
+   const time=d[24]|d[25]<<8;
+   if(time===100){ // it waits until the probes are connected or disconnected
+    assert(asked<2);assert.deepEqual(rows(),[SHORT[asked],SHORT[2]]);
+    checkScreen(["adjust-connect","adjust-disconnect"][asked++]);
+    shorted=shorted?0:3;
+   }else if(time===1000)steps.add(row(1).slice(0,2)); // each measurement
+   else{ // the new values
+    assert.deepEqual([...steps],["A2","A4","A5","A6"]);assert.equal(asked,2);
+    checkScreen("adjust-values");
+    done=true;
+   }
+   skip(0);
+  });
+ }
 }
 let ticks=0,wakes=0,pressed=false,done=false;
 entry('MilliSleep',()=>{if(!start && d[24]+256*d[25]===1500)checkScreen("boot");if(start && d[24]===5&&d[25]===0)ticks++});
@@ -365,11 +406,11 @@ const release=mode=="continuous"?5600000:800000;
 const end=mode=="timeout"?560000000:80000000;
 while(cpu.cycles<end){
  if(!released&&cpu.cycles>release){p.setPin(7,true);released=true}
- if(start&&(mode==="menu"||mode==="monitor")&&!menu){ // two presses of 50 ms, 100 ms apart
+ if(start&&["menu","monitor","adjust"].includes(mode)&&!menu){ // two presses of 50 ms, 100 ms apart
    const ms=(cpu.cycles-start)/8000-1000;
    p.setPin(7,!(ms>=0&&ms<50||ms>=150&&ms<200));
  }
- if(menu&&mode==="menu"||mode==="monitor"&&done)break;
+ if(menu&&mode==="menu"||["monitor","adjust"].includes(mode)&&done)break;
  if(start&&mode==="tap"&&!pressed&&cpu.cycles>start+8000000){p.setPin(7,false);pressed=true}
  if(pressed&&!done&&cpu.cycles>start+8800000){p.setPin(7,true);done=true}
  hooks.get(cpu.pc)?.();
@@ -387,6 +428,7 @@ assert(off&&runs===1&&ticks===12000&&Math.abs(seconds-60)<2);
 while((d[0x2b]&64)&&cpu.cycles<off+24000000){a.avrInstruction(cpu);cpu.tick()}
 assert.equal(d[0x2b]&64,0);}
 if(mode==="monitor"){assert(done);console.log("Monitor OK:",...MONITOR[fixtures])}
+if(mode==="adjust"){assert(done);console.log("Adjustment OK")}
 if(mode==="menu"){assert(menu&&runs===1);console.log("Menu OK")}
 if(mode=='continuous'){console.log({runs});assert(runs>1)}
 

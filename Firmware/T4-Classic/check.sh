@@ -166,7 +166,8 @@ language() {
 
 # Run all fixtures before failing, so that all changed screens are saved.
 # "monitor-NAME" shows a fixture in the RCL monitor. "battery-NAME" checks only
-# the probing screens, and "erased" only the message about the EEPROM data.
+# the probing screens, "adjust" the adjustment and "erased" only the message
+# about the EEPROM data.
 # usage: fixtures BUILD FIXTURE...
 fixtures() {
   name=$1
@@ -179,7 +180,7 @@ fixtures() {
     case $f in
       monitor-*) mode=monitor ;;
       battery-*) mode=$f fixture=r ;;
-      erased) mode=$f fixture=r ;;
+      adjust | erased) mode=$f fixture=r ;;
       *) mode=card ;;
     esac
     rm -f ./*.pgm
@@ -269,7 +270,7 @@ build russian-loss !UI_ENGLISH UI_RUSSIAN SW_C_VLOSS !SW_MONITOR_RCL
 
 examples='r r13 r23 cap glyph unit ecap esr leak loss diode schottky wide prefix label reverse dual l none
   npn pnp npnd clamp nmos pmos depl idss jfet symfet vth igbt scr triac put ujt discharge battery residual
-  monitor-r monitor-l monitor-cap monitor-none monitor-battery erased'
+  monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust erased'
 fixtures default $examples
 for mode in tap menu continuous timeout; do
   node sim.cjs r "$mode" || fail "simulator: $mode"
