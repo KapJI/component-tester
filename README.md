@@ -19,7 +19,8 @@ continuously.
 
 [Check my board](#before-you-flash) ·
 [Build from source](Firmware/T4-Classic/README.md#build) ·
-[Flash and calibrate](Firmware/T4-Classic/README.md#flash) ·
+[Flash](Firmware/T4-Classic/README.md#flash) and
+[adjust](Firmware/T4-Classic/README.md#adjust-the-tester) ·
 [Run the simulator](Firmware/T4-Classic/README.md#simulate-the-lcd)
 
 There is no release to download yet, so you have to build the firmware
@@ -44,8 +45,8 @@ yourself. The screens are in English. A Russian build is a
 - [Bugs are fixed](https://github.com/KapJI/component-tester/pull/3), such as a
   wrong capacitance offset after adjustment, or readings that were lost when a
   part couldn't be discharged.
-- The default builds report an erased EEPROM, or data of another build, at
-  startup.
+- The default builds detect an erased EEPROM and many incompatible layouts,
+  including mismatched English and Russian images.
 - A simulator and regression tests check every change.
 
 The measurement methods are still those of ComponentTester 1.57m, so don't

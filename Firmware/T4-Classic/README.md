@@ -77,13 +77,27 @@ The commands below use the default programmer of the [Makefile](Makefile), an AV
    ```
 
 2. Run `make upload`.
-3. If the backup comes from a build with the same EEPROM layout, restore it with the command below. If it's from a default build without the RCL monitor or in another language, [move the calibration](#move-the-calibration-to-another-layout) first. Otherwise run Adjustment again and save it to profile 1.
+3. If the backup comes from a build with the same EEPROM layout, restore it with the command below. If it's from a default build without the RCL monitor or in another language, [move the calibration](#move-the-calibration-to-another-layout) first. Otherwise [run Adjustment](#adjust-the-tester) and save it to profile 1.
 
    ```sh
    avrdude -c avrispmkII -P usb -B 1.0 -p m328p -U eeprom:w:backup.bin:r
    ```
 
 The EEPROM also holds texts and tables, and enabling or disabling features moves them. The RCL monitor moved them too, so full backups from before it was added don't fit: the tester shows "EEPROM mismatch". The new screens don't move anything. The calibration can be [moved](#move-the-calibration-to-another-layout). Without `SW_MONITOR_RCL` the layout is still that of the first Classic image. Builds with other adjustment profiles, such as `R_MULTIOFFSET` or `CAP_MULTIOFFSET`, store a layout identifier. Data of such builds from before the identifier was added can't be told apart, so write the `.eep` file and run Adjustment again. English and Russian builds refuse the EEPROM data of other layouts, also of each other and if a shorter `.eep` file has replaced only the start of it. Builds in other languages don't check it. If the tester shows "EEPROM mismatch" ("Ошибка EEPROM" in Russian) and turns off, write the `.eep` file of the same build.
+
+### Adjust the tester
+
+Adjustment measures the resistance and capacitance of the sockets and leads and the internal resistance of the chip's pins. Run it on a new tester, or if you have no calibration to restore. You need a film capacitor between 100 nF and 3.3 µF, and short pieces of solid wire that connect all three probes.
+
+1. Disconnect the programmer and use a good battery.
+2. Measure the film capacitor three times. This sets the voltage offsets, so the first readings may be slightly off. Without such a capacitor you can skip this step and repeat the procedure later.
+3. Double-press TEST to open the menu. Tap to move to **Adjustment** and hold TEST to select it.
+4. When the tester shows "Create Short Circuit!", connect probes 1, 2 and 3 with each other. Don't press TEST during the steps A2 to A6, because skipped readings make the adjustment fail.
+5. When it shows "Remove Short Circuit!", take the wire out and don't touch the probes until the results appear.
+6. Select **Save** in the menu, then **#1**. The tester loads this profile at startup. Without saving, the new values are lost when it turns off.
+7. Check the values with **Show Values**.
+
+If it shows "Error!", the previous values are kept. The resistance between two probes has to be below 1.5 Ω and the capacitance at most 100 pF, so use a shorter wire with good contact and try again.
 
 ### Move the calibration to another layout
 
