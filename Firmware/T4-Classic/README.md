@@ -90,7 +90,7 @@ The EEPROM also holds texts and tables, and enabling or disabling features moves
 Adjustment measures the resistance and capacitance of the sockets and leads and the internal resistance of the chip's pins. Run it on a new tester, or if you have no calibration to restore. You need a film capacitor between 100 nF and 3.3 µF, and short pieces of solid wire that connect all three probes.
 
 1. Disconnect the programmer and use a good battery.
-2. Measure the film capacitor three times. This sets the voltage offsets, so the first readings may be slightly off. Without such a capacitor you can skip this step and repeat the procedure later.
+2. Measure the film capacitor three times and then remove it, because the adjustment can fail with a part connected. The measurements set the voltage offsets, so the first readings may be slightly off. Without such a capacitor you can skip this step and repeat the procedure later.
 3. Double-press TEST to open the menu. Tap to move to **Adjustment** and hold TEST to select it.
 4. When the tester shows "Create Short Circuit!", connect probes 1, 2 and 3 with each other. Don't press TEST during the steps A2 to A6, because skipped readings make the adjustment fail.
 5. When it shows "Remove Short Circuit!", take the wire out and don't touch the probes until the results appear.
