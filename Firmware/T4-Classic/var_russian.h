@@ -36,8 +36,8 @@
   const unsigned char Save_str[] MEM_TYPE = "Сохранить";
   const unsigned char Load_str[] MEM_TYPE = "Загрузить";
   const unsigned char Show_str[] MEM_TYPE = "Данные";
-  const unsigned char Remove_str[] MEM_TYPE = "Раскоротите";
-  const unsigned char Create_str[] MEM_TYPE = "Закоротите";
+  const unsigned char Remove_str[] MEM_TYPE = "Разомкните";
+  const unsigned char Create_str[] MEM_TYPE = "Замкните";
   const unsigned char ShortCircuit_str[] MEM_TYPE = "контакты 1-2-3!";
   const unsigned char DischargeFailed_str[] MEM_TYPE = "Батарея?";
   const unsigned char Error_str[] MEM_TYPE = "Ошибка!";
@@ -58,7 +58,7 @@
 
   /* options */
   #ifdef SW_SELFTEST
-    const unsigned char Selftest_str[] MEM_TYPE = "Самотест";
+    const unsigned char Selftest_str[] MEM_TYPE = "Самопроверка";
   #endif
 
   #if ! defined (BAT_NONE) && ! defined (UI_BATTERY)
@@ -77,7 +77,7 @@
   #endif
 
   #if defined (SW_PWM_SIMPLE) || defined (SW_PWM_PLUS)
-    const unsigned char PWM_str[] MEM_TYPE = "10-бит ШИМ";
+    const unsigned char PWM_str[] MEM_TYPE = "ШИМ";
   #endif
 
   #ifdef SW_SQUAREWAVE
@@ -134,7 +134,7 @@
   #endif
 
   #if defined (SW_IR_RECEIVER) || defined (HW_IR_RECEIVER)
-    const unsigned char IR_Detector_str[] MEM_TYPE = "ИК приёмник";
+    const unsigned char IR_Detector_str[] MEM_TYPE = "ИК-приёмник";
   #endif
 
   #ifdef SW_IR_TRANSMITTER
@@ -143,7 +143,7 @@
   #endif
 
   #ifdef SW_OPTO_COUPLER
-    const unsigned char OptoCoupler_str[] MEM_TYPE = "Oптрон";
+    const unsigned char OptoCoupler_str[] MEM_TYPE = "Оптрон";
     const unsigned char None_str[] MEM_TYPE = "не найден!";
     const unsigned char CTR_str[] MEM_TYPE = "CTR";
   #endif
@@ -170,23 +170,23 @@
   #endif
 
   #ifdef SW_MONITOR_R
-    const unsigned char Monitor_R_str[] MEM_TYPE = "R монитор";
+    const unsigned char Monitor_R_str[] MEM_TYPE = "R-монитор";
   #endif
 
   #ifdef SW_MONITOR_C
-    const unsigned char Monitor_C_str[] MEM_TYPE = "C монитор";
+    const unsigned char Monitor_C_str[] MEM_TYPE = "C-монитор";
   #endif
 
   #ifdef SW_MONITOR_L
-    const unsigned char Monitor_L_str[] MEM_TYPE = "L монитор";
+    const unsigned char Monitor_L_str[] MEM_TYPE = "L-монитор";
   #endif
 
   #ifdef SW_MONITOR_RCL
-    const unsigned char Monitor_RCL_str[] MEM_TYPE = "RCL монитор";
+    const unsigned char Monitor_RCL_str[] MEM_TYPE = "RCL-монитор";
   #endif
 
   #ifdef SW_MONITOR_RL
-    const unsigned char Monitor_RL_str[] MEM_TYPE = "RL монитор";
+    const unsigned char Monitor_RL_str[] MEM_TYPE = "RL-монитор";
   #endif
 
   #ifdef HW_TOUCH

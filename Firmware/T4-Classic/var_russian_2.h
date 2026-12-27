@@ -142,7 +142,7 @@
   #endif
 
   #ifdef SW_OPTO_COUPLER
-    const unsigned char OptoCoupler_str[] MEM_TYPE = "Oптрон";
+    const unsigned char OptoCoupler_str[] MEM_TYPE = "Оптрон";
     const unsigned char None_str[] MEM_TYPE = "не найден";
     const unsigned char CTR_str[] MEM_TYPE = "CTR";
   #endif
@@ -169,23 +169,23 @@
   #endif
 
   #ifdef SW_MONITOR_R
-    const unsigned char Monitor_R_str[] MEM_TYPE = "R монитор";
+    const unsigned char Monitor_R_str[] MEM_TYPE = "R-монитор";
   #endif
 
   #ifdef SW_MONITOR_C
-    const unsigned char Monitor_C_str[] MEM_TYPE = "C монитор";
+    const unsigned char Monitor_C_str[] MEM_TYPE = "C-монитор";
   #endif
 
   #ifdef SW_MONITOR_L
-    const unsigned char Monitor_L_str[] MEM_TYPE = "L монитор";
+    const unsigned char Monitor_L_str[] MEM_TYPE = "L-монитор";
   #endif
 
   #ifdef SW_MONITOR_RCL
-    const unsigned char Monitor_RCL_str[] MEM_TYPE = "RCL монитор";
+    const unsigned char Monitor_RCL_str[] MEM_TYPE = "RCL-монитор";
   #endif
 
   #ifdef SW_MONITOR_RL
-    const unsigned char Monitor_RL_str[] MEM_TYPE = "RL монитор";
+    const unsigned char Monitor_RL_str[] MEM_TYPE = "RL-монитор";
   #endif
 
   #ifdef HW_TOUCH

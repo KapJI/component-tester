@@ -19,7 +19,7 @@
   #define TEXT_INDUCTOR     "Катушка"
   #define TEXT_DIODE        "Диод"
   #define TEXT_2_DIODES     "2 диода"
-  #define TEXT_MONITOR      "RCL монитор"
+  #define TEXT_MONITOR      "RCL-монитор"
   #define TEXT_MISMATCH     "Ошибка EEPROM"
   #define TEXT_WRITE_EEP    "Запишите .eep"
 
