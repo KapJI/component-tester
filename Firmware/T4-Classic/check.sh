@@ -26,51 +26,94 @@ base=${1:-}
 src=$(cd "$(dirname "$0")" && pwd)
 screens=$src/failed-screens
 tmp=$(mktemp -d)
-pids=    # started in the background
-trap '[ -z "$pids" ] || kill $pids 2> /dev/null || true; wait; rm -rf "$tmp"' EXIT
+trap 'stop; rm -rf "$tmp"' EXIT
 trap 'exit 1' HUP INT TERM
+export TMPDIR="$tmp"    # the compiler leaves files there when it's stopped
+
+# Stop everything this script has started, also what make and npm have started.
+# Paused processes can't start others, so pause them until no new ones appear.
+# The tasks are listed too, in case their worker was killed.
+stop() {
+  known=
+  tasks=$(cat "$tmp"/task*/pid 2> /dev/null || true)
+  while
+    ps -A -o pid= -o ppid= -o comm= > "$tmp/processes"
+    found=$(awk -v script=$$ -v tasks="$(echo $tasks)" '
+      BEGIN { n = split(tasks, id); while (n) root[id[n--]]; root[script] }
+      $3 !~ /(^|\/)ps$/ { parent[$1] = $2 }
+      END {
+        for (pid in parent) {
+          for (p = pid; p in parent && p > 1 && !(p in root); p = parent[p]);
+          if (p in parent && p in root && pid != script) print pid
+        }
+      }' "$tmp/processes" | sort)
+    [ "$found" != "$known" ]
+  do
+    known=$found
+    kill -STOP $known 2> /dev/null || true
+  done
+  [ -z "$known" ] || kill -KILL $known 2> /dev/null || true
+  wait 2> /dev/null || true
+}
 
 fail() {
   echo "Error: $*" >&2
   exit 1
 }
 
-# Every line in this pipe is a free CPU core.
-mkfifo "$tmp/cores"
-exec 3<> "$tmp/cores"
-for _ in $(seq "$(getconf _NPROCESSORS_ONLN)"); do echo; done >&3
-started=0 shown=0
+cores=$(getconf _NPROCESSORS_ONLN 2> /dev/null || true)
+case $cores in
+  '' | 0* | *[!0-9]*) cores=1 ;;
+esac
 
-# Run a function in the background when a core is free. finish shows its output.
-# usage: start FUNCTION [ARGUMENT...]
-start() {
-  started=$((started + 1))
-  read -r _ <&3
-  (
-    trap 'echo >&3' EXIT
-    "$@"
-    : > "$tmp/$started.ok"
-  ) > "$tmp/$started.log" 2>&1 &
-  pids="$pids $!"
+# Add a function to the tasks of the next run. The arguments can't have spaces.
+# usage: queue FUNCTION [ARGUMENT...]
+: > "$tmp/tasks"
+queue() {
+  echo "$*" >> "$tmp/tasks"
 }
 
-# Wait for everything that was started, show its output in the same order and
-# fail if something failed.
-finish() {
-  wait
-  pids=
-  failed=0
-  while [ $shown -lt $started ]; do
-    shown=$((shown + 1))
-    cat "$tmp/$shown.log"
-    if [ -n "${GITHUB_STEP_SUMMARY:-}" ] && [ -e "$tmp/$shown.summary" ]; then
-      cat "$tmp/$shown.summary" >> "$GITHUB_STEP_SUMMARY"
-    fi
-    [ -e "$tmp/$shown.ok" ] || failed=$((failed + 1))
+# Do the tasks that no other worker has taken.
+work() {
+  n=0
+  while read -r task; do
+    n=$((n + 1))
+    out=$tmp/task$n
+    mkdir "$out" 2> /dev/null || continue
+    # in the background, so that "set -e" applies to it
+    ($task; : > "$out/ok") < /dev/null > "$out/log" 2>&1 &
+    echo $! > "$out/pid"
+    wait $! || true
+    rm "$out/pid"
+  done < "$tmp/tasks"
+}
+
+# Run the tasks on all CPU cores, show their output in the usual order and fail
+# if one of them has failed or was killed.
+shown=0
+run() {
+  workers=0
+  while [ $workers -lt "$cores" ]; do
+    workers=$((workers + 1))
+    work &
   done
-  [ $failed = 0 ] || {
-    LC_ALL=C grep -h '^Error: ' "$tmp"/*.log >&2 || true
-    fail "$failed failed"
+  wait
+  n=0
+  : > "$tmp/failed"
+  while read -r task; do
+    n=$((n + 1))
+    [ $n -gt $shown ] || continue
+    shown=$n
+    out=$tmp/task$n
+    [ ! -e "$out/log" ] || cat "$out/log"
+    if [ -n "${GITHUB_STEP_SUMMARY:-}" ] && [ -e "$out/summary" ]; then
+      cat "$out/summary" >> "$GITHUB_STEP_SUMMARY"
+    fi
+    [ -e "$out/ok" ] || echo "Failed: $task" >> "$tmp/failed"
+  done < "$tmp/tasks"
+  [ ! -s "$tmp/failed" ] || {
+    cat "$tmp/failed" >&2
+    exit 1
   }
 }
 
@@ -141,7 +184,7 @@ check_build() {
       echo "New configuration, not compared: the base doesn't build it."
     fi
   fi
-  report "$name" "$old" | tee "$tmp/$started.summary"
+  report "$name" "$old" | tee "$out/summary"
 
   read -r flash sram eeprom < sizes
   [ "$flash" -gt 0 ] && [ "$eeprom" -gt 0 ] || fail "no size information: $name"
@@ -164,7 +207,7 @@ check_build() {
 
 # usage: build NAME [OPTION...]
 build() {
-  start check_build "$@"
+  queue check_build "$@"
 }
 
 # Print a Markdown table with the used memory.
@@ -235,10 +278,10 @@ fixtures() {
   shift
   for f in "$@"; do
     case $f in
-      monitor-*) start fixture "$name" "${f#monitor-}" monitor ;;
+      monitor-*) queue fixture "$name" "${f#monitor-}" monitor ;;
       battery-* | adjust | erased | tap | menu | continuous | timeout)
-        start fixture "$name" r "$f" ;;
-      *) start fixture "$name" "$f" ;;
+        queue fixture "$name" r "$f" ;;
+      *) queue fixture "$name" "$f" ;;
     esac
   done
 }
@@ -307,7 +350,7 @@ node "$src/symbols.cjs" --check
 if [ -n "$base" ]; then
   git -C "$src" archive "$base" . > "$tmp/base.tar" || fail "no revision $base"
 fi
-start install
+queue install
 build default
 # all measurement options: per-pair offsets, voltage loss and the RCL monitor
 build combined R_MULTIOFFSET CAP_MULTIOFFSET SW_C_VLOSS
@@ -323,7 +366,7 @@ build russian !UI_ENGLISH UI_RUSSIAN
 build russian-loss !UI_ENGLISH UI_RUSSIAN SW_C_VLOSS !SW_MONITOR_RCL
 # the largest build
 build russian-combined !UI_ENGLISH UI_RUSSIAN R_MULTIOFFSET CAP_MULTIOFFSET SW_C_VLOSS
-finish
+run
 (cd "$tmp/default" && hashes)
 
 examples='r r13 r23 cap glyph unit ecap esr leak loss diode schottky wide prefix label reverse dual l none
@@ -343,16 +386,16 @@ fixtures russian-loss cap leak scr loss loss-only discharge battery adjust
 fixtures russian-combined scr loss loss-only \
   monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust
 
-start regression default pairs classic russian russian-combined
-start regression pairs default classic
-start regression loss
-start regression combined default pairs
-start regression norm pairs default classic
-start regression comma pairs classic
-start regression russian pairs default classic russian-combined
-start regression russian-loss pairs default russian
-start regression russian-combined russian combined
-finish
+queue regression default pairs classic russian russian-combined
+queue regression pairs default classic
+queue regression loss
+queue regression combined default pairs
+queue regression norm pairs default classic
+queue regression comma pairs classic
+queue regression russian pairs default classic russian-combined
+queue regression russian-loss pairs default russian
+queue regression russian-combined russian combined
+run
 
 echo "== Failing builds"
 cd "$tmp/default"
