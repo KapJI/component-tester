@@ -34,7 +34,7 @@ const fw = load(args[0]), others = args.slice(1).map(load), other = others[0];
 const {sym} = fw, RUSSIAN = fw.eeprom[sym.DischargeFailed_str] >= 0xc0;
 if (process.env.T4_LANGUAGE)      // check.sh sets the language of the build
   assert.equal(RUSSIAN ? 'ru' : 'en', process.env.T4_LANGUAGE, 'language of the firmware');
-const CONFIG = fs.readFileSync(path.join(__dirname, 'config.h'), 'latin1');
+const CONFIG = fs.readFileSync(path.join(args[0], 'config.h'), 'latin1');
 const POINT = /^#define UI_COMMA\b/m.test(CONFIG) ? ',' : '.';   // in readings
 const END = 0x3ffe;   // return address of the tested function
 const PROBES = 3, ERROR = 1, DISCHARGE = 1;
