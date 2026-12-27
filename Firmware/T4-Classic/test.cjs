@@ -649,6 +649,24 @@ function font(file, size) {
   return char => data.slice(size * table[char], size * (table[char] + 1));
 }
 
+// Character with a code of the russian texts and fonts
+const win1251 = c => new TextDecoder('windows-1251').decode(Uint8Array.of(c));
+// Texts of the cards in the language of the firmware
+const TEXTS = Object.fromEntries([...fs.readFileSync(path.join(__dirname, 'T4_texts.h'), 'latin1')
+  .split('#else')[RUSSIAN ? 0 : 1].matchAll(/^ *#define ((?:TEXT|SMALL)_\w+) +"(.*?)"(?: "(A)")?/gm)]
+  .map(([, name, text, unit = '']) => [name, text.replace('\\x05', '\x05') + unit]));
+
+test('the texts of the cards fit and are in the firmware', () => {
+  const big = Object.entries(TEXTS).filter(([name]) =>
+    name.startsWith('TEXT_') && (name !== 'TEXT_MONITOR' || sym.Monitor_RCL));
+  assert(big.length > 10, 'found the texts');
+  for (const [name, text] of big) {
+    assert(text.length <= 16, name);
+    assert(fw.flash.includes(Buffer.from(text + '\0', 'latin1')), name);
+    assert.equal(/[\xc0-\xff]/.test(text), RUSSIAN, name);
+  }
+});
+
 test('the 6x8 font has the original bitmaps of labels and readings', () => {
   const chars = fw.flash.toString('latin1', sym.SmallChars, fw.flash.indexOf(0, sym.SmallChars));
   const eeprom = Buffer.from(fw.eeprom);
@@ -659,8 +677,11 @@ test('the 6x8 font has the original bitmaps of labels and readings', () => {
   assert(labels.includes('hFE') && labels.includes('V_GS(off)'), 'found the labels');
   const prefixes = eeprom.toString('latin1', sym.Prefix_table, sym.Resistor_str);
   const source = fs.readFileSync(path.join(__dirname, 'T4.inc'), 'latin1');
-  const texts = [...source.matchAll(/"(Leak |Loss |ESR |R |Vf |mV at 10|D and S alike)(?:"|\\x05")/g)].map(m => m[1]);
-  assert.equal(new Set(texts).size, 7);
+  const texts = [...source.matchAll(/"(ESR |R |Vf )"/g)].map(m => m[1]);
+  assert.equal(new Set(texts).size, 3);
+  for (const [name, text] of Object.entries(TEXTS))
+    if (name.startsWith('SMALL_') && (name !== 'SMALL_LOSS' || sym.U_loss_str)) texts.push(text);
+  assert(texts.length > 6, 'found the texts of the cards');
   // 0x01 is a diode, 0x04 is omega and 0x05 is micro
   const needed = labels.join('') + texts.join('') + '0123456789. -AFHV\x04\x05\x01BCDEGSx' +
     prefixes.replaceAll('\0', '') + 'ec';
@@ -669,10 +690,17 @@ test('the 6x8 font has the original bitmaps of labels and readings', () => {
 
   // the first column of the original font is left out
   const original = font('font_6x8_vf.h', 6);
+  const cyrillic = {
+    У: '274848483f', т: '04047c0404', ч: '0c1010107c', к: '7c10102844', п: '7c0404047c',
+    и: '7c2010087c', в: '7c54545428', н: '7c1010107c', ы: '7c5020007c', б: '3c4a4a4a31',
+    П: '7f0101017f',
+  };
   for (let i = 0; i < chars.length; i++) {
     const at = sym.SmallFont + 5 * i;
-    assert.deepEqual([...fw.flash.subarray(at, at + 5)], original(chars.charCodeAt(i)).slice(1),
-      '6x8 character ' + JSON.stringify(chars[i]));
+    const letter = win1251(chars.charCodeAt(i));
+    assert.deepEqual([...fw.flash.subarray(at, at + 5)],
+      cyrillic[letter] ? [...Buffer.from(cyrillic[letter], 'hex')]
+                       : original(chars.charCodeAt(i)).slice(1), '6x8 character ' + letter);
   }
 });
 
@@ -738,14 +766,14 @@ test('the 8x8 font has the bitmaps of Rounded Bold and the original symbols', ()
     for (const c of eeprom.subarray(sym[name], eeprom.indexOf(0, sym[name]))) needed.add(c);
 
   // 0 ends a text and is never drawn
-  const letters = {...bold, ...cyrillic}, win1251 = new TextDecoder('windows-1251');
+  const letters = {...bold, ...cyrillic};
   for (let c = 1; c < 256; c++) {
     const bytes = draw(c);
     if (needed.has(c))
       assert.equal(bytes.length, 8, `missing 8x8 character 0x${c.toString(16)}`);
     if (needed.has(c) || bytes.length)
       assert.equal(Buffer.from(bytes).toString('hex'),
-        letters[win1251.decode(Uint8Array.of(c))] ?? Buffer.from(original(c)).toString('hex'),
+        letters[win1251(c)] ?? Buffer.from(original(c)).toString('hex'),
         `8x8 character 0x${c.toString(16)}`);
   }
 });

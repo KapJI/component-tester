@@ -266,9 +266,10 @@ build russian !UI_ENGLISH UI_RUSSIAN
 (cd "$tmp" && npm install --ignore-scripts --no-save --no-audit --no-fund \
   --prefix "$tmp" avr8js@0.21.1)
 
-fixtures default r r13 r23 cap glyph unit ecap esr leak loss diode schottky prefix label reverse dual l none \
-  npn pnp npnd clamp nmos pmos depl idss jfet symfet vth igbt scr triac put ujt discharge battery residual \
-  monitor-r monitor-l monitor-cap monitor-none monitor-battery erased
+examples='r r13 r23 cap glyph unit ecap esr leak loss diode schottky wide prefix label reverse dual l none
+  npn pnp npnd clamp nmos pmos depl idss jfet symfet vth igbt scr triac put ujt discharge battery residual
+  monitor-r monitor-l monitor-cap monitor-none monitor-battery erased'
+fixtures default $examples
 for mode in tap menu continuous timeout; do
   node sim.cjs r "$mode" || fail "simulator: $mode"
 done
@@ -280,8 +281,7 @@ fixtures battery-symbol battery-voltage battery-external
 fixtures battery-last battery-none
 fixtures comma cap ecap
 fixtures norm norm
-fixtures russian r cap ecap schottky dual l none npn nmos jfet symfet scr triac \
-  discharge battery residual monitor-r monitor-l monitor-cap monitor-none monitor-battery erased
+fixtures russian $examples
 
 regression default pairs classic russian
 regression pairs default classic
