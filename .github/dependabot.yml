@@ -10,3 +10,9 @@ updates:
     # wait for problems with a new release to show up
     cooldown:
       default-days: 7
+  - package-ecosystem: uv
+    directory: /docs
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7

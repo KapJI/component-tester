@@ -1,0 +1,21 @@
+# ComponentTester+ for LCR-T4
+
+ComponentTester+ is open-source firmware for the yellow, one-button **LCR-T4** component tester. Put a resistor, capacitor, coil, diode or transistor into the socket and press TEST. The tester shows what it is, its values and which lead is in which numbered hole.
+
+![Startup screen: a chip with the name ComponentTester+, below it LCR-T4 and v0.1.0](images/startup.png)
+
+The screens in this guide come from the compiled firmware running in a simulator with example readings. They show the exact texts and symbols that you see on the tester.
+
+## Which tester is it for?
+
+Only for LCR-T4 boards with an **ATmega328P** chip. Boards that look the same can have another chip, so [check your board](board.md) before you change anything.
+
+## Where to start
+
+- **The firmware is already installed:** [measure a first part](measure.md) and then see how to [read the result](results.md).
+- **You want to install it:** [check your board](board.md) first. There's no release to download yet, so you have to [build the firmware](https://github.com/KapJI/component-tester/blob/master/Firmware/T4-Classic/README.md#build) yourself and then [flash](https://github.com/KapJI/component-tester/blob/master/Firmware/T4-Classic/README.md#flash) it.
+- **Something doesn't work:** see [Troubleshooting](troubleshooting.md).
+
+## Language on the tester
+
+The tester's own texts are in **English**. The firmware can also be built in **Russian**, which is a preview. The language is fixed when the firmware is built and can't be changed in the menu. This guide uses the English texts.

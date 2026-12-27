@@ -1,0 +1,57 @@
+# Read the result
+
+The title is the type of the part and the large number its main value. The diagram shows how the part is connected to the holes of the socket. Holes in use have their number in a dark box.
+
+## Two leads
+
+![Result screen: Capacitor, 12.11 microfarads, ESR 1.39 ohms, Leak 3.63 microamperes, between pins 1 and 3](images/capacitor.png)
+
+This capacitor is between 1 and 3. Pin 2 is unused, so its number has no box.
+
+The diagram doesn't show the polarity of an electrolytic capacitor. Read that from its case.
+
+![Result screen: Diode, Vf 668 millivolts, C 7 picofarads, the triangle of the diode points from pin 2 to pin 1](images/diode.png)
+
+The triangle of the diode points in the direction in which it conducts. Here the anode is at 2 and the cathode, the side with the line, at 1.
+
+| Part | Label | Meaning |
+| --- | --- | --- |
+| Capacitor | ESR | Resistance in series with the capacitor. It rises when electrolytic capacitors age |
+| | Leak | Leakage current, calculated from how fast it discharges itself |
+| Inductor | R | Resistance of the wire |
+| Diode | Vf | Forward voltage, the voltage across the diode when it conducts |
+| | Leak | Current in the reverse direction |
+| | C | Capacitance |
+
+A Schottky or germanium diode also shows its forward voltage at a very small current, such as "140mV at 10µA".
+
+## Three leads
+
+![Result screen: BJT NPN, hFE e 214, Vbe 663 millivolts, Cbe 19 picofarads, collector at pin 1, base at pin 2, emitter at pin 3](images/npn.png)
+
+The letters next to the symbol are the leads, and the boxes the holes that they are in. This transistor has its collector (C) at 1, its base (B) at 2 and its emitter (E) at 3.
+
+![Result screen: MOSFET N-ch enh., Vth 3210 millivolts, Cgs 2100 picofarads, Rds 0.02 ohms, body diode from S to D with Vf 512 millivolts, drain at pin 2, gate at pin 1, source at pin 3](images/mosfet.png)
+
+This MOSFET has its gate (G) at 1, its drain (D) at 2 and its source (S) at 3. The last line is the diode inside it, which conducts from source to drain.
+
+| Part | Label | Meaning |
+| --- | --- | --- |
+| Transistor (BJT) | hFE | Current gain. The letter after it is the circuit used for the test, "e" for common emitter and "c" for common collector |
+| | Vbe | Voltage between base and emitter |
+| | Iceo | Leakage current from collector to emitter with the base open |
+| | Cbe | Capacitance between base and emitter |
+| | E, diode, C | It has a diode from emitter to collector |
+| MOSFET, IGBT | Vth | Gate threshold voltage, at which it starts to conduct |
+| | Cgs | Capacitance between gate and source, or gate and emitter of an IGBT |
+| | Rds | Resistance between drain and source when it's switched on |
+| JFET | V_GS(off) | Gate voltage at which it stops conducting |
+| | Idss | Current with the gate connected to the source |
+| | D and S alike | The tester can't tell drain and source apart |
+| Triac, SCR | V_GT | Gate voltage that triggers it |
+
+These measurements use a small current and 5 V at most. A power MOSFET that needs 10 V at the gate therefore can't show the resistance from its data sheet.
+
+## Results with only text
+
+Two or three resistors, diodes that share a pin or are in series, and some special transistors are shown as lines of text without a large diagram. The numbers in the boxes are still the holes of the socket.

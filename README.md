@@ -17,7 +17,8 @@ next part. While probing, it shows the battery voltage and a rough charge level.
 The RCL monitor in the menu measures one resistor, inductor or capacitor
 continuously.
 
-[Check my board](#before-you-flash) ·
+[Read the guide](docs/en/index.md) ·
+[Check my board](docs/en/board.md) ·
 [Build from source](Firmware/T4-Classic/README.md#build) ·
 [Flash](Firmware/T4-Classic/README.md#flash) and
 [adjust](Firmware/T4-Classic/README.md#adjust-the-tester) ·
