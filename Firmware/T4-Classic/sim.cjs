@@ -41,7 +41,8 @@ if(fixtures==="vth")mem.memory[sym.Vth_str+1]=0x20;
 if(fixtures==="label")mem.memory[sym.Vf_str+2]=0x2d;
 const LOSS="U_loss_str" in sym; // built with SW_C_VLOSS
 const SMALL=flash.toString('latin1',sym.SmallChars,flash.indexOf(0,sym.SmallChars));
-const COMMA=SMALL.includes(","); // built with UI_COMMA
+const COMMA=/^#define UI_COMMA\b/m.test(fs.readFileSync("config.h","latin1"));
+assert(SMALL.includes(COMMA?",":"."),"The font has the decimal character of config.h");
 const RUSSIAN=ee[sym.DischargeFailed_str]>=0xc0; // built with UI_RUSSIAN
 // check.sh sets the language of the build
 if(process.env.T4_LANGUAGE)assert.equal(RUSSIAN?"ru":"en",process.env.T4_LANGUAGE,"Language of the firmware");

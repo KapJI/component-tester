@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: EUPL-1.2
 # Copyright (c) 2026 Ruslan Sayfutdinov
 
-# Build the default configuration and nine others from scratch, check that they
+# Build the default configuration and variants of it from scratch, check that they
 # fit the ATmega328P and run the simulator and regression tests. Then
 # check that broken builds are refused and that the source archive is complete.
 # Needs AVR GCC, Node.js and npm on PATH.
@@ -290,6 +290,7 @@ regression pairs default classic
 regression loss
 regression combined default pairs
 regression norm pairs default classic
+regression comma pairs classic
 regression russian pairs default classic
 regression russian-loss pairs default russian
 
