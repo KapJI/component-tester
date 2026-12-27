@@ -796,6 +796,32 @@ test('the 8x8 font has the bitmaps of Rounded Bold and the original symbols', ()
 
 /* Cards */
 
+test('the component symbols have the original bitmaps', () => {
+  const {original, SYMBOLS, SIZE} = require('./symbols.cjs');
+  const bitmaps = original();
+  for (let id = 0; id < SYMBOLS; id++) {
+    const expected = [...bitmaps.subarray(id * SIZE, (id + 1) * SIZE)];
+    // on cards
+    assert.deepEqual(expected.map((_, n) => {
+      const c = cpu();
+      c.data[24] = id;
+      c.data[22] = n;
+      return call(c, 'symbolByte');
+    }), expected, 'symbol ' + id);
+    // on text screens, three rows of 24 bytes
+    const c = cpu(), sent = [], rows = [];
+    c.data[24] = id;
+    c.data[sym.X_Start] = 100;
+    c.data[sym.Y_Start] = 4;
+    call(c, 'LCD_Symbol', {
+      LCD_DotPos: d => { rows.push([sent.length, d[24], d[22]]); },
+      LCD_Data: d => { sent.push(d[24]); },
+    });
+    assert.deepEqual(sent, expected, 'symbol ' + id + ' on text screens');
+    assert.deepEqual(rows, [[24, 100, 5], [48, 100, 6]]);
+  }
+});
+
 test('the battery symbol shows the charge', () => {
   const bars = mV => {
     const c = cpu(), d = c.data;

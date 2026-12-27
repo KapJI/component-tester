@@ -334,13 +334,23 @@ static uint8_t isDiode(const char *s)
   return s[0] == LCD_CHAR_DIODE_AC && s[1] == ' ';
 }
 
+/* Byte of a component symbol. The bytes of its rows follow each other. */
+__attribute__((noinline)) static uint8_t symbolByte(uint8_t id, uint8_t n)
+{
+  #ifdef SYMBOLS_PACKED
+  uint8_t start = pgm_read_byte(&SymbolOffsets[SYMBOL_BYTES_N / 3 * id + n / 3]);
+  return pgm_read_byte(&SymbolPool[start + n % 3]);
+  #else
+  return pgm_read_byte(&SymbolData[SYMBOL_BYTES_N * id + n]);
+  #endif
+}
+
 /* Component with three pins: stock symbol and a column of values */
 static void semi(void)
 {
   uint8_t id = Check.Symbol;
-  const uint8_t *src = SymbolData + SYMBOL_BYTES_N * id;
   for (uint8_t i = 0; i < SYMBOL_BYTES_N; i++) {
-    uint8_t bits = pgm_read_byte(src + i);
+    uint8_t bits = symbolByte(id, i);
     for (uint8_t j = 24 + i / 24 * 8; bits; bits >>= 1, j++)
       if (bits & 1) dot(11 + i % 24, j);
   }

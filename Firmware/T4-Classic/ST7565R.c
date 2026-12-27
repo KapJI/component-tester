@@ -78,6 +78,11 @@
 #include "font_8x12t_win1251_vfp.h"
 #include "font_8x16_win1251_vfp.h"
 #include "symbols_24x24_vfp.h"
+/* The default symbols are packed, their original bitmaps aren't linked. */
+#if defined (SYMBOLS_24X24_VFP) && ! defined (SYMBOLS_EXTRA)
+  #define SYMBOLS_PACKED
+  #include "symbols_24x24_t4.h"
+#endif
 #include "symbols_24x24_alt1_vfp.h"
 #include "symbols_24x24_alt2_vfp.h"
 #include "symbols_24x24_old_vfp.h"
@@ -615,17 +620,10 @@ void LCD_Cursor(uint8_t Mode)
 
 void LCD_Symbol(uint8_t ID)
 {
-  uint8_t           *Table;        /* pointer to symbol table */
-  uint8_t           Data;          /* symbol data */
-  uint16_t          Offset;        /* address offset */
+  uint8_t           n = 0;         /* number of byte in symbol */
   uint8_t           Page;          /* page number */
   uint8_t           x;             /* bitmap x byte counter */
   uint8_t           y = 1;         /* bitmap y byte counter */
-
-  /* calculate start address of character bitmap */
-  Table = (uint8_t *)&SymbolData;       /* start address of symbol data */
-  Offset = SYMBOL_BYTES_N * ID;         /* offset for symbol */
-  Table += Offset;                      /* address of symbol data */
 
   Page = Y_Start;                  /* get start page */
 
@@ -641,9 +639,8 @@ void LCD_Symbol(uint8_t ID)
     x = 1;
     while (x <= SYMBOL_BYTES_X)
     {
-      Data = pgm_read_byte(Table);      /* read byte */
-      LCD_Data(Data);                   /* send byte */
-      Table++;                          /* address for next byte */
+      LCD_Data(symbolByte(ID, n));      /* read and send byte */
+      n++;                              /* next byte of symbol */
       x++;                              /* next byte */
     }
 

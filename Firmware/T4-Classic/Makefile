@@ -372,6 +372,7 @@ dist: clean
 	  ${DIST}/README.de ${DIST}/CHANGES.de ${DIST}/Clones \
 	  ${DIST}/EUPL-v1.2.txt ${DIST}/dep ${DIST}/gcrt1.inc-builder \
 	  ${DIST}/T4.inc ${DIST}/README.md ${DIST}/sim.cjs ${DIST}/test.cjs \
+	  ${DIST}/symbols.cjs \
 	  ${DIST}/check.sh ${DIST}/.node-version \
 	  ${DIST}/preview.png ${DIST}/preview.png.license
 
