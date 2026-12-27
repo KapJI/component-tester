@@ -34,6 +34,8 @@ const fw = load(args[0]), others = args.slice(1).map(load), other = others[0];
 const {sym} = fw, RUSSIAN = fw.eeprom[sym.DischargeFailed_str] >= 0xc0;
 if (process.env.T4_LANGUAGE)      // check.sh sets the language of the build
   assert.equal(RUSSIAN ? 'ru' : 'en', process.env.T4_LANGUAGE, 'language of the firmware');
+const CONFIG = fs.readFileSync(path.join(args[0], 'config.h'), 'latin1');
+const POINT = /^#define UI_COMMA\b/m.test(CONFIG) ? ',' : '.';   // in readings
 const END = 0x3ffe;   // return address of the tested function
 const PROBES = 3, ERROR = 1, DISCHARGE = 1;
 const skip = () => {};            // hook for a void function
@@ -310,7 +312,7 @@ test('RCL monitor: the probes are not driven after measuring a resistor', MONITO
   assert.equal(shown.length, 3);
   for (const s of shown) {
     assert(s.endsWith(OHM), s);
-    const ohm = parseFloat(s) * (s.includes('k') ? 1000 : 1);
+    const ohm = parseFloat(s.replace(POINT, '.')) * (s.includes('k') ? 1000 : 1);
     assert(Math.abs(ohm - 9920) < 200, s);
   }
 });
@@ -339,7 +341,8 @@ for (const when of ['before', 'after'])
         undischarged(d);
         return when === 'before' ? 65535 : 37;
       }});
-    assert.deepEqual(shown, ['470nF 0.37' + OHM, WARNING, '470nF 0.37' + OHM]);
+    const reading = `470nF 0${POINT}37${OHM}`;
+    assert.deepEqual(shown, [reading, WARNING, reading]);
   });
 
 
@@ -683,7 +686,7 @@ test('the 6x8 font has the original bitmaps of labels and readings', () => {
     if (name.startsWith('SMALL_') && (name !== 'SMALL_LOSS' || sym.U_loss_str)) texts.push(text);
   assert(texts.length > 6, 'found the texts of the cards');
   // 0x01 is a diode, 0x04 is omega and 0x05 is micro
-  const needed = labels.join('') + texts.join('') + '0123456789. -AFHV\x04\x05\x01BCDEGSx' +
+  const needed = labels.join('') + texts.join('') + POINT + '0123456789 -AFHV\x04\x05\x01BCDEGSx' +
     prefixes.replaceAll('\0', '') + 'ec';
   for (const c of needed) assert(chars.includes(c), 'no 6x8 character ' + JSON.stringify(c));
   assert.equal(chars.length, new Set(chars).size);
@@ -756,8 +759,7 @@ test('the 8x8 font has the bitmaps of Rounded Bold and the original symbols', ()
   for (let c = 0x01; c <= 0x0b; c++) needed.add(c); // symbols and inverted pin numbers
   for (let c = 0x20; c <= 0x7a; c++) needed.add(c); // space to z
   for (const c of RUSSIAN ? Array(64).keys() : []) needed.add(0xc0 + c); // А to я
-  const config = fs.readFileSync(path.join(__dirname, 'config.h'), 'latin1');
-  if (/^#define UI_BATTERY\b/m.test(config))
+  if (/^#define UI_BATTERY\b/m.test(CONFIG))
     for (let c = 0x0c; c <= 0x0f; c++) needed.add(c); // battery
   const eeprom = Buffer.from(fw.eeprom);
   const names = Object.keys(sym).filter(name => name.endsWith('_str') && sym[name] < 1024);
@@ -826,7 +828,8 @@ test('a damaged label does not hide the main value', () => {
     const at = d[sym.value] | d[sym.value + 1] << 8;
     return d[sym.cardShown] ? Buffer.from(d.slice(at, d.indexOf(0, at))).toString('latin1') : text;
   };
-  for (const [found, main, value, ...values] of parts) {
+  for (const [found, main, ...texts] of parts) {
+    const [value, ...values] = texts.map(text => text.replace('.', POINT));
     const lines = ['title', '\x08\x09\x0a=GDS S\x01D', ...values], n = main + 2;
     assert.equal(show(found, lines), value);
     const length = lines[n].indexOf(' ');
