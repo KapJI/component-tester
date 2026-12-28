@@ -6,7 +6,7 @@
 # fit the ATmega328P and run the simulator and regression tests. Then
 # check that broken builds are refused and that the source archive is complete.
 # Needs AVR GCC, Node.js and npm on PATH.
-# Works on temporary copies and never starts a programmer.
+# Works on temporary copies, uses all CPU cores and never starts a programmer.
 #
 #   ./check.sh [BASE]
 #
@@ -22,16 +22,102 @@ SRAM_SIZE=2048
 EEPROM_SIZE=1024
 STACK_SIZE=384    # SRAM reserved for the stack
 
-base=${1:-}
+# Node.js runs the rest of this script in a process group of its own. A process
+# stays in its group when its parent is killed, so the whole group can be stopped
+# when the script ends or is cancelled. Then the temporary folder is removed.
+# Internal usage: check.sh --in-group TEMPORARY_FOLDER [BASE]
+[ "${1:-}" = --in-group ] || exec node -e '
+  const { mkdtempSync, rmSync } = require("node:fs");
+  const { spawn } = require("node:child_process");
+  const { setTimeout: sleep } = require("node:timers/promises");
+  const [, file, ...args] = process.argv;
+  let script;
+  const kill = (signal) => {
+    try {
+      return process.kill(-script.pid, signal);
+    } catch {
+      return false; // nothing is left
+    }
+  };
+  for (const signal of ["SIGHUP", "SIGINT", "SIGTERM"]) process.on(signal, () => kill("SIGKILL"));
+  const tmp = mkdtempSync(require("node:path").join(require("node:os").tmpdir(), "check-"));
+  script = spawn("/bin/sh", [file, "--in-group", tmp, ...args], {
+    detached: true,
+    stdio: ["ignore", "inherit", "inherit"],
+    // the compiler leaves files in TMPDIR when it is stopped
+    env: { ...process.env, TMPDIR: tmp },
+  });
+  script.on("exit", async (code) => {
+    kill("SIGKILL");
+    // up to 5 s, because some containers never remove killed processes
+    for (let i = 0; i < 100 && kill(0); i++) await sleep(50);
+    rmSync(tmp, { recursive: true, force: true, maxRetries: 3 });
+    process.exitCode = code ?? 1;
+  });
+' -- "$0" "$@"
+
+tmp=$2
+base=${3:-}
 src=$(cd "$(dirname "$0")" && pwd)
 screens=$src/failed-screens
-tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
-trap 'exit 1' HUP INT TERM
 
 fail() {
   echo "Error: $*" >&2
   exit 1
+}
+
+cores=$(getconf _NPROCESSORS_ONLN 2> /dev/null || true)
+case $cores in
+  '' | 0* | *[!0-9]*) cores=1 ;;
+esac
+
+# Add a function to the tasks of the next run. The arguments can't have spaces.
+# usage: queue FUNCTION [ARGUMENT...]
+: > "$tmp/tasks"
+queue() {
+  echo "$*" >> "$tmp/tasks"
+}
+
+# Do the tasks that no other worker has taken.
+work() {
+  n=0
+  while read -r task; do
+    n=$((n + 1))
+    out=$tmp/task$n
+    mkdir "$out" 2> /dev/null || continue
+    # in the background, so that "set -e" applies to it
+    ($task; : > "$out/ok") < /dev/null > "$out/log" 2>&1 &
+    wait $! || true
+  done < "$tmp/tasks"
+}
+
+# Run the tasks on all CPU cores, show their output in the usual order and fail
+# if one of them has failed or was killed.
+shown=0
+run() {
+  workers=0
+  while [ $workers -lt "$cores" ]; do
+    workers=$((workers + 1))
+    work &
+  done
+  wait
+  n=0
+  : > "$tmp/failed"
+  while read -r task; do
+    n=$((n + 1))
+    [ $n -gt $shown ] || continue
+    shown=$n
+    out=$tmp/task$n
+    [ ! -e "$out/log" ] || cat "$out/log"
+    if [ -n "${GITHUB_STEP_SUMMARY:-}" ] && [ -e "$out/summary" ]; then
+      cat "$out/summary" >> "$GITHUB_STEP_SUMMARY"
+    fi
+    [ -e "$out/ok" ] || echo "Failed: $task" >> "$tmp/failed"
+  done < "$tmp/tasks"
+  [ ! -s "$tmp/failed" ] || {
+    cat "$tmp/failed" >&2
+    exit 1
+  }
 }
 
 # Build the sources in the current folder with some options of config.h enabled,
@@ -72,8 +158,8 @@ compile() {
 # Build a copy, check the size and compare it with the base. The images are
 # left in the folder in the formats used by the simulator.
 # The base has to build too, except for configurations its check.sh doesn't have.
-# usage: build NAME [OPTION...]
-build() {
+# usage: check_build NAME [OPTION...]
+check_build() {
   name=$1
   shift
   echo "== Build: $name"
@@ -83,14 +169,13 @@ build() {
   cd "$tmp/$name"
   compile "$@" || {
     cat build.log
-    fail "build failed"
+    fail "build failed: $name"
   }
   LC_ALL=C grep -i 'warning:' build.log || true
 
   old=/dev/null
   if [ -n "$base" ]; then
     mkdir "$tmp/$name-base"
-    git -C "$src" archive "$base" . > "$tmp/base.tar" || fail "no revision $base"
     tar -xf "$tmp/base.tar" -C "$tmp/$name-base"
     if (cd "$tmp/$name-base" && compile "$@"); then
       old=$tmp/$name-base/sizes
@@ -102,21 +187,18 @@ build() {
       echo "New configuration, not compared: the base doesn't build it."
     fi
   fi
-  report "$name" "$old" | tee "$tmp/report"
-  if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
-    cat "$tmp/report" >> "$GITHUB_STEP_SUMMARY"
-  fi
+  report "$name" "$old" | tee "$out/summary"
 
   read -r flash sram eeprom < sizes
-  [ "$flash" -gt 0 ] && [ "$eeprom" -gt 0 ] || fail "no size information"
+  [ "$flash" -gt 0 ] && [ "$eeprom" -gt 0 ] || fail "no size information: $name"
   [ "$flash" -le $FLASH_SIZE ] && [ "$eeprom" -le $EEPROM_SIZE ] &&
-    [ $((sram + STACK_SIZE)) -le $SRAM_SIZE ] || fail "the image does not fit"
+    [ $((sram + STACK_SIZE)) -le $SRAM_SIZE ] || fail "the image does not fit: $name"
 
   if [ "$old" != /dev/null ]; then
     LC_ALL=C comm -13 "$tmp/$name-base/warnings" warnings > new-warnings
     [ ! -s new-warnings ] || {
       cat new-warnings
-      fail "new compiler warnings"
+      fail "new compiler warnings: $name"
     }
   fi
 
@@ -124,6 +206,11 @@ build() {
   avr-objcopy -Iihex -Obinary ComponentTester.eep eeprom.bin
   avr-nm -n ComponentTester > symbols
   avr-objdump -d ComponentTester > dis
+}
+
+# usage: build NAME [OPTION...]
+build() {
+  queue check_build "$@"
 }
 
 # Print a Markdown table with the used memory.
@@ -164,37 +251,47 @@ language() {
   esac
 }
 
-# Run all fixtures before failing, so that all changed screens are saved.
+# Show a fixture in the simulator.
+# usage: fixture BUILD FIXTURE [MODE]
+fixture() {
+  name=$1 mode=${3:-card}
+  echo "== Simulator: $name, $2, $mode"
+  # it writes the screens to the current folder
+  mkdir "$tmp/$name/$2-$mode"
+  cd "$tmp/$name/$2-$mode"
+  for f in config.h dis eeprom.bin flash.bin symbols; do ln -s "../$f" .; done
+  T4_LANGUAGE=$(language "$name") node ../sim.cjs "$2" "$mode" || {
+    # it stops at the first screen that differs, which is the newest file
+    for screen in $(ls -t ./*.pgm 2> /dev/null | head -n 1); do
+      mkdir -p "$screens"
+      cp "$screen" "$screens/$name-$2-$mode-${screen#./}"
+      echo "Saved $screens/$name-$2-$mode-${screen#./}"
+    done
+    fail "simulator: $name, $2, $mode"
+  }
+}
+
 # "monitor-NAME" shows a fixture in the RCL monitor. "battery-NAME" checks only
 # the probing screens, "adjust" the adjustment and "erased" only the message
-# about the EEPROM data.
+# about the EEPROM data. "tap", "menu", "continuous" and "timeout" are ways to
+# go on after a result.
 # usage: fixtures BUILD FIXTURE...
 fixtures() {
   name=$1
   shift
-  echo "== Simulator: $name"
-  cd "$tmp/$name"
-  failed=
   for f in "$@"; do
-    fixture=${f#monitor-}
     case $f in
-      monitor-*) mode=monitor ;;
-      battery-*) mode=$f fixture=r ;;
-      adjust | erased) mode=$f fixture=r ;;
-      *) mode=card ;;
+      monitor-*) queue fixture "$name" "${f#monitor-}" monitor ;;
+      battery-* | adjust | erased | tap | menu | continuous | timeout)
+        queue fixture "$name" r "$f" ;;
+      *) queue fixture "$name" "$f" ;;
     esac
-    rm -f ./*.pgm
-    T4_LANGUAGE=$(language "$name") node sim.cjs "$fixture" "$mode" || {
-      failed="$failed $f"
-      # it stops at the first screen that differs, which is the newest file
-      for screen in $(ls -t ./*.pgm 2> /dev/null | head -n 1); do
-        mkdir -p "$screens"
-        cp "$screen" "$screens/$name-$f-${screen#./}"
-        echo "Saved $screens/$name-$f-${screen#./}"
-      done
-    }
   done
-  [ -z "$failed" ] || fail "simulator: $name:$failed"
+}
+
+install() {
+  cd "$tmp"
+  npm install --ignore-scripts --no-save --no-audit --no-fund --prefix "$tmp" avr8js@0.21.1
 }
 
 # usage: regression BUILD [OTHER_BUILD...]
@@ -253,8 +350,11 @@ esac
 
 node "$src/symbols.cjs" --check
 
+if [ -n "$base" ]; then
+  git -C "$src" archive "$base" . > "$tmp/base.tar" || fail "no revision $base"
+fi
+queue install
 build default
-hashes
 # all measurement options: per-pair offsets, voltage loss and the RCL monitor
 build combined R_MULTIOFFSET CAP_MULTIOFFSET SW_C_VLOSS
 build pairs R_MULTIOFFSET CAP_MULTIOFFSET !SW_MONITOR_RCL
@@ -269,16 +369,13 @@ build russian !UI_ENGLISH UI_RUSSIAN
 build russian-loss !UI_ENGLISH UI_RUSSIAN SW_C_VLOSS !SW_MONITOR_RCL
 # the largest build
 build russian-combined !UI_ENGLISH UI_RUSSIAN R_MULTIOFFSET CAP_MULTIOFFSET SW_C_VLOSS
-(cd "$tmp" && npm install --ignore-scripts --no-save --no-audit --no-fund \
-  --prefix "$tmp" avr8js@0.21.1)
+run
+(cd "$tmp/default" && hashes)
 
 examples='r r13 r23 cap glyph unit ecap esr leak loss diode schottky wide prefix label reverse dual l none
   npn pnp npnd clamp nmos pmos depl idss jfet symfet vth igbt scr triac put ujt discharge battery residual
   monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust erased'
-fixtures default $examples
-for mode in tap menu continuous timeout; do
-  node sim.cjs r "$mode" || fail "simulator: $mode"
-done
+fixtures default $examples tap menu continuous timeout
 fixtures loss cap leak scr loss loss-only discharge battery adjust
 fixtures combined scr loss loss-only \
   monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust
@@ -292,15 +389,16 @@ fixtures russian-loss cap leak scr loss loss-only discharge battery adjust
 fixtures russian-combined scr loss loss-only \
   monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust
 
-regression default pairs classic russian russian-combined
-regression pairs default classic
-regression loss
-regression combined default pairs
-regression norm pairs default classic
-regression comma pairs classic
-regression russian pairs default classic russian-combined
-regression russian-loss pairs default russian
-regression russian-combined russian combined
+queue regression default pairs classic russian russian-combined
+queue regression pairs default classic
+queue regression loss
+queue regression combined default pairs
+queue regression norm pairs default classic
+queue regression comma pairs classic
+queue regression russian pairs default classic russian-combined
+queue regression russian-loss pairs default russian
+queue regression russian-combined russian combined
+run
 
 echo "== Failing builds"
 cd "$tmp/default"
