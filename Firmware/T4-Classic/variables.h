@@ -223,6 +223,9 @@
     #ifdef SW_OPTO_COUPLER
     const unsigned char CTR_str[] MEM_TYPE = "CTR";
     #endif
+  /* menu for the language */
+  const unsigned char English_str[] MEM_TYPE = "English";
+  const unsigned char Russian_str[] MEM_TYPE = "Русский";
   #endif
   const unsigned char FET_str[] MEM_TYPE = "FET";
   const unsigned char Channel_str[] MEM_TYPE = "-ch";
@@ -242,7 +245,9 @@
   const unsigned char I_R_str[] MEM_TYPE = "I_R";
   const unsigned char V_T_str[] MEM_TYPE = "VT";
   const unsigned char URef_str[] MEM_TYPE = "Vref";
+  #ifndef UI_ENGLISH_RUSSIAN
   const unsigned char RhLow_str[] MEM_TYPE = "Rh-";
+  #endif
   const unsigned char RhHigh_str[] MEM_TYPE = "Rh+";
   const unsigned char RiLow_str[] MEM_TYPE = "Ri-";
   const unsigned char RiHigh_str[] MEM_TYPE = "Ri+";
@@ -690,6 +695,8 @@
     extern uint8_t            Language;      /* 0: English, 1: Russian */
     extern const uint8_t      NV_Language;   /* selected language */
     extern const unsigned char Language_str[];
+    extern const unsigned char English_str[];
+    extern const unsigned char Russian_str[];
   #endif
 
   /* basic adjustment values: profile #1 */
@@ -752,7 +759,11 @@
   extern const unsigned char Vf_str[];
   extern const unsigned char Vth_str[];
   extern const unsigned char URef_str[];
-  extern const unsigned char RhLow_str[];
+  #ifdef UI_ENGLISH_RUSSIAN
+    #define RhLow_str         (Rh_str + 1)   /* the end of "+Rh-", to save EEPROM */
+  #else
+    extern const unsigned char RhLow_str[];
+  #endif
   extern const unsigned char RhHigh_str[];
   extern const unsigned char RiLow_str[];
   extern const unsigned char RiHigh_str[];

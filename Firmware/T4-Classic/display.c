@@ -193,7 +193,7 @@ void Display_Char(unsigned char Char)
 /*
  *  select the language of a fixed string
  *  - The texts of var_english_russian.h are followed by their translation. They
- *    are stored behind all other strings. MOS_str is the last one of those.
+ *    are stored behind all other strings. Language_str is the first one there.
  *
  *  requires:
  *  - pointer to fixed string
@@ -202,9 +202,9 @@ void Display_Char(unsigned char Char)
  *  - pointer to text in the selected language
  */
 
-static const unsigned char *EEText(const unsigned char *String)
+static __attribute__((noinline)) const unsigned char *EEText(const unsigned char *String)
 {
-  if (Language && String > MOS_str)
+  if (Language && String >= Language_str)
   {
     while (DATA_read_byte(String++));   /* skip English text */
   }

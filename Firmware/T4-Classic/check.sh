@@ -276,7 +276,7 @@ fixture() {
 # "monitor-NAME" shows a fixture in the RCL monitor. "battery-NAME" checks only
 # the probing screens, "adjust" the adjustment and "erased" only the message
 # about the EEPROM data. "tap", "menu", "continuous" and "timeout" are ways to
-# go on after a result. "language" switches to the other language.
+# go on after a result. "language" changes the language in the menu.
 # usage: fixtures BUILD FIXTURE...
 fixtures() {
   name=$1

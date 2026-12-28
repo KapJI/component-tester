@@ -2445,7 +2445,7 @@ uint8_t PresentMainMenu(void)
   n++;
 
   #ifdef UI_ENGLISH_RUSSIAN
-  /* switch to the other language */
+  /* language */
   Item_Str[n] = (void *)Language_str;
   Item_ID[n] = MENUITEM_LANGUAGE;
   n++;
@@ -2547,6 +2547,13 @@ uint8_t PresentMainMenu(void)
 
 
 
+#ifdef UI_ENGLISH_RUSSIAN
+/* menu items for the language, ordered by its number */
+static const unsigned char *const Languages[] = {English_str, Russian_str};
+#endif
+
+
+
 /*
  *  main menu
  *
@@ -2619,9 +2626,10 @@ uint8_t MainMenu(void)
       break;
 
     #ifdef UI_ENGLISH_RUSSIAN
-    /* switch language and keep it */
+    /* select language and keep it */
     case MENUITEM_LANGUAGE:
-      Language ^= 1;
+      Display_EEString(Language_str);        /* display: Language */
+      Language = MenuTool(2, 1, (void *)Languages, NULL);
       eeprom_update_byte((uint8_t *)&NV_Language, Language);
       break;
     #endif

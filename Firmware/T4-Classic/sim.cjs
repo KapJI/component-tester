@@ -239,6 +239,8 @@ const SCREENS={
  "monitor-battery-ru":"10f90e6386e1964410a1d7b8b070279311d05f5ed8bb5de252eb5a00b40ab218",
  "monitor-none-ru":"7cf06e6bef64ab550a21e2bcba6f1138743ba9c446d16a9d1ac54c342b296d47",
  "erased-ru":"e7c29a3284d9f84928ef5d38c4bace0b4a51fb28823324f5b4d83d1c406372ad",
+ language:"d3bfa047c75c7656991f6c457602f154141fa8262d1bfdd2998fc17f60db96f7",
+ "language-ru":"26e2972b12a797d973e5e4559ee6ce4e0be4f7a4f8ace11e6a3e7b9fb2d6ecdf",
  "menu-ru":"77919918c3b5c678828c303c64ed700762e149d29e148928f56078a93ddc14b4",
  "unit-ru":"802cd8dd0432c348bb017a841dcc7361dfaa2174725f626e034719d7f2b83c22",
  prefix:"3b839556f7a9170b59d0d7511e6e3da177bb879734c438b71b88357bf139dcbb",
@@ -349,11 +351,12 @@ if(["monitor","adjust","language"].includes(mode)){
  entry('LCD_CharPos',()=>{pos();x=d[24];y=d[22]});
  entry('LCD_Char',()=>{char();(grid[y]??=[])[x++]=String.fromCharCode(d[24])});
  const rows=()=>[1,2,3,4,5,6,7,8].map(row).filter(Boolean);
- const item={adjust:ADJUST,monitor:TITLE,language:RUSSIAN?"English":win("Русский")}[mode];
+ const item={adjust:ADJUST,monitor:TITLE,language:RUSSIAN?win("Язык"):"Language"}[mode];
+ const markedItem=()=>[2,3,4,5,6,7,8].map(row).find(t=>t[0]==="*");
  // Choose an item of the main menu. Returns false once it's running.
  const choose=()=>{
   if(running)return false;
-  const marked=[2,3,4,5,6,7,8].map(row).find(t=>t[0]==="*");
+  const marked=markedItem();
   if(!keys++&&sym.Monitor_RCL)checkScreen("menu"); // other builds have fewer items
   assert(marked&&keys<=40,item+" is in the menu");
   skip(marked.slice(1).trim()===item?2:1);
@@ -379,19 +382,26 @@ if(["monitor","adjust","language"].includes(mode)){
  });
  if(mode==="language"){
   const before=Uint8Array.from(mem.memory);
+  const list=["English",win("Русский")];
+  let russian=RUSSIAN,chosen=0; // choose the same language first, then the other one
   entry('TestKey',()=>{
    if(!menu)return result();
-   if(!running){
-    choose();
-    // it's chosen with a long key press, then the menu is shown again
-    running=d[24]===2;
-    return;
+   if(row(1)===(russian?win("Язык:"):"Language:")){
+    const marked=markedItem();
+    assert.deepEqual(rows().slice(1).map(t=>t.replace("*","")),list);
+    if(marked==="*English")checkScreen("language",russian);
+    const next=chosen?!RUSSIAN:RUSSIAN,found=marked==="*"+list[+next];
+    if(found){russian=next;chosen++;keys=0}
+    return skip(found?2:1);
    }
-   assert.equal(row(1),RUSSIAN?"Select:":win("Режим:"));
-   checkScreen("menu",!RUSSIAN);
-   before[sym.NV_Language]=RUSSIAN?0:1;
-   assert.deepEqual(mem.memory,before); // the calibration is the same
-   done=true;
+   if(chosen&&!keys){ // the main menu is shown again
+    assert.equal(row(1),russian?win("Режим:"):"Select:");
+    checkScreen("menu",russian);
+    before[sym.NV_Language]=+russian;
+    assert.deepEqual(mem.memory,before); // the calibration is the same
+    if(chosen===2)return done=true;
+   }
+   choose();
   });
  }
  if(mode==="adjust"){

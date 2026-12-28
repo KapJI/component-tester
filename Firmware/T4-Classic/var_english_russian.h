@@ -130,7 +130,7 @@
     const unsigned char SymbolTest_str[] MEM_TYPE = "Symbols\0" "—имволы";
   #endif
 
-  /* the other language, to switch to it */
-  const unsigned char Language_str[] MEM_TYPE = "–усский\0" "English";
+  /* keep this one at the end, it gets the lowest address, see EEText() */
+  const unsigned char Language_str[] MEM_TYPE = "Language\0" "язык";
 
 #endif

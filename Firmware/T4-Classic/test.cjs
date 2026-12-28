@@ -695,9 +695,12 @@ test('the firmware with both languages has the texts of the others', {skip: !BOT
   const names = Object.keys(sym).filter(name => name.endsWith('_str') && originals[0][name] !== undefined);
   assert(names.length > 25);
   for (const name of names) assert.equal(stored(name), originals[+RUSSIAN][name], name);
-  assert.equal(stored('Language_str'), RUSSIAN ? 'English' : '\xd0\xf3\xf1\xf1\xea\xe8\xe9');
+  assert.equal(stored('Language_str').replace(/[^]/g, c => win1251(c.charCodeAt())), RUSSIAN ? 'Язык' : 'Language');
+  assert(Object.keys(both).every(name => !(sym[name] <= sym.Language_str)), 'EEText() needs the lowest address');
   // these have no translation
   for (const name of ['MOS', 'NPN', 'BJT']) assert.equal(stored(name + '_str'), name);
+  assert.equal(stored('English_str'), 'English');
+  assert.equal(stored('Russian_str').replace(/[^]/g, c => win1251(c.charCodeAt())), 'Русский');
   assert.equal(fw.eeprom[sym.NV_Language], 0, 'English after flashing');
 });
 
