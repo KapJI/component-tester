@@ -5,9 +5,9 @@ Copyright (c) 2026 Ruslan Sayfutdinov
 
 # Guide sources
 
-The guide for owners of an LCR-T4. [Read it here](en/index.md), the pages also work on GitHub.
+The guide for owners of an LCR-T4. Read it [on its site](https://component-tester.pages.dev/en/) or [here on GitHub](en/index.md).
 
-[Zensical](https://zensical.org/) turns them into a site. With [uv](https://docs.astral.sh/uv/) installed, build it from the repository root:
+[Zensical](https://zensical.org/) builds the site from these pages. With [uv](https://docs.astral.sh/uv/) installed, build it from the repository root:
 
 ```sh
 docs/build.sh
@@ -16,7 +16,14 @@ python3 -m http.server --directory docs/site
 
 Then open <http://localhost:8000/en/>. The build fails on broken links between the pages, missing anchors in them and missing pictures. It doesn't check links to other sites. That includes those to GitHub, such as the sections of the firmware README, so check them yourself when a heading there changes. The versions are pinned in [uv.lock](uv.lock).
 
-Each language has its own folder and `zensical.LANGUAGE.toml`. So far there's only English.
+Each language has its own folder and `zensical.LANGUAGE.toml`. So far there's only English, so [_redirects](_redirects) sends `/` there.
+
+## Publishing
+
+Every change of the guide on `master` goes to <https://component-tester.pages.dev/> with the [Guide workflow](../.github/workflows/docs.yml). To publish again without a change, start it by hand on `master`. It needs a GitHub environment `docs`, limited to the branch `master`, with two secrets:
+
+- `CLOUDFLARE_API_TOKEN`: a token with only the permission **Account > Cloudflare Pages > Edit**
+- `CLOUDFLARE_ACCOUNT_ID`: the ID of the account with the Pages project `component-tester`
 
 ## Pictures
 
