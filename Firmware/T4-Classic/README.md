@@ -115,10 +115,10 @@ The adjustment profiles have the same format with and without the RCL monitor an
 | Both languages (`UI_ENGLISH_RUSSIAN`) with the monitor | 955 (0x3BB) | 22 |
 | Older one with both languages and the monitor | 984 (0x3D8) | 22 |
 
-[Move your calibration](https://github.com/KapJI/component-tester/blob/master/docs/en/move-calibration.md) explains it without a compiler, also for Windows. With the compiler, copy the profiles from the backup after building into a copy of the new EEPROM image. `skip` is the start in the backup and `seek` the one in the new image. This moves them from the first Classic image to the English build with the monitor:
+[Move your calibration](https://github.com/KapJI/component-tester/blob/master/docs/en/move-calibration.md) explains it without a compiler, also for Windows. With the compiler, copy the profiles from the backup after building into a copy of the new EEPROM image. `skip` is the start in the backup and `seek` the one in the new image. Stop if a command shows an error. This moves them from the first Classic image to the English build with the monitor:
 
 ```sh
-avr-objcopy -Iihex -Obinary ComponentTester.eep moved.bin
+avr-objcopy -Iihex -Obinary ComponentTester.eep moved.bin &&
 dd if=backup.bin of=moved.bin bs=1 skip=731 seek=743 count=22 conv=notrunc
 ```
 

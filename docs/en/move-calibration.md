@@ -2,6 +2,8 @@
 
 A new version can keep the calibration in another place of the EEPROM, so you can't write back the whole old backup. These steps copy only the calibration. They need the backup from [Install the firmware](install.md#4-back-up-the-tester), and only work if **ComponentTester+ or another build of this project** was on the tester when you made it. After the original firmware, [adjust the tester](adjust.md) instead.
 
+This page is only for the ZIPs and for the builds in [the table below](#1-find-both-addresses), with no other settings changed. Their calibration has **22 bytes**. With other settings it can be longer, for example 34 bytes with `R_MULTIOFFSET` and `CAP_MULTIOFFSET`, and then these steps lose it. If one of the two versions has other settings, or you don't know them, [adjust the tester](adjust.md) instead.
+
 Nobody has tried this page on a real tester yet. Your backup doesn't change, so you can repeat the steps or adjust the tester again if something goes wrong.
 
 ## 1. Find both addresses
@@ -12,7 +14,7 @@ You need the address of the calibration in the **old** and in the **new** versio
 EEPROM:   calibration at byte 743 (0x2E7)
 ```
 
-If you built the firmware yourself, these are the addresses with the default settings:
+If you built the firmware yourself, use this table:
 
 | Build | Address |
 | --- | --- |
@@ -23,11 +25,11 @@ If you built the firmware yourself, these are the addresses with the default set
 | Both languages | 955 |
 | Both languages, before version `00df39a` | 984 |
 
-For other settings, see the [notes for developers](https://github.com/KapJI/component-tester/blob/master/Firmware/T4-Classic/README.md#move-the-calibration-to-another-layout).
-
 ## 2. Copy the calibration
 
-The calibration has 22 bytes. The commands are for a move from **731** to **743**. Replace these numbers with your addresses.
+The commands are for a move from **731** to **743**. Replace these numbers with your addresses, but not the 22.
+
+Use `eeprom1.bin` only if it passed all checks of [the backup](install.md#4-back-up-the-tester). **If a command shows an error, stop** and don't run the next one. Check the [connection](install.md#connection-problems) and start this step again.
 
 ### With AVRDUDE 7.3 or newer
 
@@ -46,19 +48,22 @@ avrdude -c usbasp -P usb -B 20 -p m328p -T "write eeprom 743 calibration.bin:r"
 avrdude -c usbasp -P usb -B 20 -p m328p -T "save eeprom 743 22 check.bin:r"
 ```
 
-`calibration.bin` and `check.bin` have to have the same [checksum](install.md#2-check-the-download).
+`calibration.bin` and `check.bin` have to have 22 bytes and the same checksum. The commands for that are the same as [for the backup](install.md#4-back-up-the-tester).
 
 ### With an older AVRDUDE on Linux
 
-Ubuntu 24.04 and Debian 12 have version 7.1, which doesn't know these commands. Read the new EEPROM data from the tester, copy the calibration into them and write them back:
+Ubuntu 24.04 and Debian 12 have version 7.1, which doesn't know these commands. There you read the new EEPROM data from the tester, copy the calibration into them and write them back. Copy all lines together. They belong to one command, which stops if something fails or a file doesn't have 1,024 bytes:
 
 ```sh
-avrdude -c usbasp -P usb -B 20 -p m328p -A -U eeprom:r:new.bin:r
-dd if=eeprom1.bin of=new.bin bs=1 skip=731 seek=743 count=22 conv=notrunc
-avrdude -c usbasp -P usb -B 20 -p m328p -U eeprom:w:new.bin:r
+avrdude -c usbasp -P usb -B 20 -p m328p -A -U eeprom:r:new.bin:r &&
+test "$(wc -c < eeprom1.bin)" -eq 1024 &&
+test "$(wc -c < new.bin)" -eq 1024 &&
+dd if=eeprom1.bin of=new.bin bs=1 skip=731 seek=743 count=22 conv=notrunc &&
+avrdude -c usbasp -P usb -B 20 -p m328p -U eeprom:w:new.bin:r &&
+echo "Calibration moved"
 ```
 
-At the end it has to say **verified**.
+It only worked if the last line is **Calibration moved**. Never write `new.bin` on its own after an error, because the tester can't work with incomplete EEPROM data.
 
 ## 3. Check the values
 
