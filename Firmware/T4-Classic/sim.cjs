@@ -350,8 +350,11 @@ function checkScreen(name,russian){
  const hash=screenshot(name);
  assert.equal(hash,SCREENS[language(name,russian)],name+".pgm has changed");
 }
-let hooks=new Map();
-function entry(name,fn){assert(sym[name],name);hooks.set(sym[name]/2,fn)}
+// Functions to call at an address of the program, which is counted in words.
+// It's looked up for every instruction, and an array is faster than a Map.
+const hooks=new Array(0x4000).fill(null);
+const address=name=>{const i=sym[name]/2;assert(i>0&&i in hooks,name);return i};
+function entry(name,fn){hooks[address(name)]=fn}
 function skip(value){cpu.pc=RET/2;if(value!==undefined){d[24]=value&255;d[25]=value>>8}}
 for (let f of ['CheckProbes','MeasureCap'])entry(f,()=>{
  // the first run shows the battery, then a note while looking for capacitors
@@ -420,13 +423,14 @@ entry('TestKey',()=>{
  assert(Object.hasOwn(SCREENS,screen),"No expected hash for "+screen+", its screen has "+hash);
  assert.equal(hash,SCREENS[screen],fixtures+".pgm has changed");}
 });
-if(["monitor","adjust","language","esr-tool"].includes(mode)){
+const TOOL=["monitor","adjust","language","esr-tool"].includes(mode); // from the menu
+if(TOOL){
  let grid=[],x=1,y=1,keys=0,running=false,rounds=0;
  const row=n=>Array.from(grid[n]||[],c=>c||" ").join("").replace(/^ +| +$/g,"");
  entry('LCD_Clear',()=>{grid=[];x=y=1});
  entry('LCD_ClearLine',()=>{const n=d[24]||y;grid[n]=(grid[n]||[]).slice(0,d[24]?0:x)});
  entry('T4_Begin',()=>{grid.length=2}); // the card replaces all but the title
- const pos=hooks.get(sym.LCD_CharPos/2),char=hooks.get(sym.LCD_Char/2);
+ const pos=hooks[address('LCD_CharPos')],char=hooks[address('LCD_Char')];
  entry('LCD_CharPos',()=>{pos();x=d[24];y=d[22]});
  entry('LCD_Char',()=>{char();(grid[y]??=[])[x++]=String.fromCharCode(d[24])});
  const rows=()=>[1,2,3,4,5,6,7,8].map(row).filter(Boolean);
@@ -449,7 +453,7 @@ if(["monitor","adjust","language","esr-tool"].includes(mode)){
   if(running&&fixtures==="battery"&&rounds<2)failed(); // the battery is removed later
   skip()});
  if(mode==="monitor")entry('Monitor_RCL',()=>{running=true});
- const result=hooks.get(sym.TestKey/2);
+ const result=hooks[address('TestKey')];
  entry('TestKey',()=>{
   if(!menu)return result();
   if(rounds>2){assert.equal(row(1).slice(-1),":");done=true;return} // back in the menu
@@ -532,21 +536,24 @@ entry("PowerOff",()=>off=cpu.cycles);
 // "damaged" and "defaults" hold TEST for more than 2 s
 const release={continuous:5600000,damaged:20000000,defaults:20000000}[mode]??800000;
 const end=mode=="timeout"?560000000:80000000;
+// This loop runs for every instruction, so the mode is only checked once.
+const MENU=mode==="menu",TAP=mode==="tap",REFUSED=["erased","damaged"].includes(mode),ONCE=["card","defaults"].includes(mode);
 while(cpu.cycles<end){
  if(!released&&cpu.cycles>release){p.setPin(7,true);released=true}
- if(start&&["menu","monitor","adjust","language","esr-tool"].includes(mode)&&!menu){ // two presses of 50 ms, 100 ms apart
+ if(start&&(MENU||TOOL)&&!menu){ // two presses of 50 ms, 100 ms apart
    const ms=(cpu.cycles-start)/8000-1000;
    p.setPin(7,!(ms>=0&&ms<50||ms>=150&&ms<200));
  }
- if(menu&&mode==="menu"||["monitor","adjust","language","esr-tool"].includes(mode)&&done)break;
- if(start&&mode==="tap"&&!pressed&&cpu.cycles>start+8000000){p.setPin(7,false);pressed=true}
+ if(menu&&MENU||TOOL&&done)break;
+ if(start&&TAP&&!pressed&&cpu.cycles>start+8000000){p.setPin(7,false);pressed=true}
  if(pressed&&!done&&cpu.cycles>start+8800000){p.setPin(7,true);done=true}
- hooks.get(cpu.pc)?.();
- if(['erased','damaged'].includes(mode)&&!off&&cpu.cycles>8e6&&!(d[0x2b]&64))off=cpu.cycles; // PD6 is low
- if(start&&['card','defaults'].includes(mode)||runs>1||off)break;
+ const hook=hooks[cpu.pc];
+ if(hook)hook();
+ if(REFUSED&&!off&&cpu.cycles>8e6&&!(d[0x2b]&64))off=cpu.cycles; // PD6 is low
+ if(start&&ONCE||runs>1||off)break;
  a.avrInstruction(cpu);cpu.tick();
 }
-if(["erased","damaged"].includes(mode)){
+if(REFUSED){
  assert(off>32e6&&!runs&&!defaults&&!loaded);checkScreen("erased",!BOTH&&RUSSIAN);console.log("Turned off after",off/8e6,"s without probing");process.exit();
 }
 assert(start>0);assert.deepEqual(cmd.slice(0,13),[64,160,192,162,47,248,0,39,129,11,172,0,175]);
