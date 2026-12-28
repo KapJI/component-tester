@@ -2277,6 +2277,13 @@ void PowerOff(void)
 
 void ShowBatteryVoltage(void)
 {
+  #ifndef UI_BATTERY_LASTLINE
+  /* The screens need it at the start of the first line, wherever the cursor
+     is. In the last line it's displayed directly. */
+  LCD_CharPos(1, 1);
+  T4_Begin(0, 0);
+  #endif
+
   #ifdef BAT_EXT_UNMONITORED
   /* check for unmonitored external power supply */
   if (Cfg.Vbat < 900)              /* < 0.9V */
@@ -2457,7 +2464,10 @@ void CheckBattery(void)
       UI.PenColor = COLOR_PEN;     /* set default pen color */
       #endif
 
-      T4_Begin(0, 0);              /* for the screen */
+      #ifdef UI_BATTERY_LASTLINE
+      LCD_CharPos(1, 1);
+      T4_Begin(0, 0);              /* only for this screen */
+      #endif
       ShowBatteryVoltage();        /* get battery voltage */
       T4_LowBattery();             /* display it */
       MilliSleep(3000);            /* let user read info */
@@ -3010,7 +3020,6 @@ cycle_start:
     /* battery monitoring */
     CheckBattery();                     /* check battery voltage */
                                         /* will power off on low battery */
-    T4_Begin(0, 0);                     /* for the probing screen */
     ShowBatteryVoltage();               /* get battery voltage and status */
   #endif
   T4_Probing("");                       /* display battery and probing */

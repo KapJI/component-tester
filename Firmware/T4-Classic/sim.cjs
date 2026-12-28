@@ -35,7 +35,8 @@ if(mode==="damaged")mem.memory[sym.Channel_table]^=1;
 // check only the probing screens: "battery-none", "battery-voltage" or "battery-external"
 const probing=mode.startsWith("battery-")?mode.slice(7):"";
 if(probing==="-external")adc.channelValues[5]=0;
-if(mode==="low")adc.channelValues[5]=1.0719; // about 4.6 V, as with only a USBasp
+const LOW_VOLTAGE=1.0719; // about 4.6 V, as with only a USBasp
+if(mode==="low")adc.channelValues[5]=LOW_VOLTAGE;
 // After the check at startup, which would refuse it.
 const damageText=()=>{
  if(fixtures==="glyph")mem.memory[sym.Prefix_table+2]=0x80; // damaged "n", there is no bitmap for 0x80
@@ -47,6 +48,7 @@ const damageText=()=>{
 };
 const LOSS="U_loss_str" in sym; // built with SW_C_VLOSS
 const SMALL=flash.toString('latin1',sym.SmallChars,flash.indexOf(0,sym.SmallChars));
+const LASTLINE=/^#define UI_BATTERY_LASTLINE\b/m.test(fs.readFileSync("config.h","latin1"));
 const COMMA=/^#define UI_COMMA\b/m.test(fs.readFileSync("config.h","latin1"));
 assert(SMALL.includes(COMMA?",":"."),"The font has the decimal character of config.h");
 const TERMINUS="BigFont" in sym; // built with UI_TERMINUS_VALUES
@@ -337,6 +339,9 @@ if(!TERMINUS)Object.assign(SCREENS,{
  "loss-only-ru":"8e250b40c0a7d92995bce12611e782233c476872303d058ca23dd973a66b3ed2",
 });
 let released=false,start=0,off=0,runs=0;
+// The battery is low from the start or, with "drained", once a result is shown.
+// Other modes check the screens before that.
+const DRAINED=mode==="drained",LOW_BATTERY=DRAINED||mode==="low";
 function screenshot(name){
  let pic=Buffer.alloc(128*64);
  for(let y=0;y<64;y++)for(let x=0;x<128;x++)pic[y*128+x]=display[(y>>3)*132+x]&(1<<(y%8))?0:255;
@@ -363,6 +368,7 @@ function entry(name,fn){hooks[address(name)]=fn}
 function skip(value){cpu.pc=RET/2;if(value!==undefined){d[24]=value&255;d[25]=value>>8}}
 for (let f of ['CheckProbes','MeasureCap'])entry(f,()=>{
  // the first run shows the battery, then a note while looking for capacitors
+ if(LOW_BATTERY)return skip();
  if(!runs)checkScreen(comma("probing"+probing));else if(runs===1&&!start&&f==='MeasureCap'&&[0,10].includes(d[sym.Check])){
   checkScreen(comma("probing-cap"+probing));
   if(probing){console.log("Probing screens OK:",mode);process.exit()}
@@ -387,6 +393,8 @@ entry('LCD_Char',()=>{if(drawn!==null)drawn+=String.fromCharCode(d[24])});
 entry('MainMenu',()=>{menu=true});
 entry('TestKey',()=>{
  if(!runs)return;
+ if(DRAINED&&!start){start=cpu.cycles;adc.channelValues[5]=LOW_VOLTAGE}
+ if(LOW_BATTERY)return;
  if(!start){start=cpu.cycles;const hash=screenshot(fixtures);
  // more lines than fit on a card, and errors, are shown as text
  const text=["discharge","battery","residual","norm","prefix","label","vth"].includes(fixtures)||fixtures==="loss"&&LOSS;
@@ -536,12 +544,13 @@ let ticks=0,wakes=0,pressed=false,done=false,defaults=false,loaded=false;
 entry('ManageAdjustmentStorage',()=>{loaded=true;damageText()});
 entry('SetAdjustmentDefaults',()=>{defaults=true});
 entry('MilliSleep',()=>{if(!start && d[24]+256*d[25]===1500)checkScreen("boot");if(start && d[24]===5&&d[25]===0)ticks++;
- if(mode==="low"&&d[24]+256*d[25]===3000){checkScreen(comma("low"));done=true}});
+ if(LOW_BATTERY&&d[24]+256*d[25]===3000){checkScreen(comma("low"));done=true}});
 entry('__vector_7',()=>{if(start && (d[0x53]&14)===6)wakes++});
 entry("PowerOff",()=>off=cpu.cycles);
 // "damaged" and "defaults" hold TEST for more than 2 s
 const release={continuous:5600000,damaged:20000000,defaults:20000000}[mode]??800000;
-const end=mode=="timeout"?560000000:80000000;
+// The battery is checked about 10 s after the result.
+const end={timeout:560000000,drained:240000000}[mode]??80000000;
 // This loop runs for every instruction, so the mode is only checked once.
 const MENU=mode==="menu",TAP=mode==="tap",REFUSED=["erased","damaged"].includes(mode),ONCE=["card","defaults"].includes(mode);
 while(cpu.cycles<end){
@@ -562,7 +571,11 @@ while(cpu.cycles<end){
 if(REFUSED){
  assert(off>32e6&&!runs&&!defaults&&!loaded);checkScreen("erased",!BOTH&&RUSSIAN);console.log("Turned off after",off/8e6,"s without probing");process.exit();
 }
-if(mode==="low"){assert(done&&off&&!runs);console.log("Turned off with a low battery");process.exit()}
+if(LOW_BATTERY){
+ // with UI_BATTERY_LASTLINE the first check is after probing
+ assert(done&&off);assert.equal(runs,DRAINED||LASTLINE?1:0);assert.equal(start>0,DRAINED);
+ console.log("Turned off with a low battery");process.exit();
+}
 assert(start>0);assert.deepEqual(cmd.slice(0,13),[64,160,192,162,47,248,0,39,129,11,172,0,175]);
 if(mode=='timeout'){const seconds=(off-start+16384*wakes)/8e6;
 console.log({runs,ticks,wakes,seconds});
