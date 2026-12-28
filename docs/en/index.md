@@ -13,7 +13,7 @@ Only for LCR-T4 boards with an **ATmega328P** chip. Boards that look the same ca
 ## Where to start
 
 - **The firmware is already installed:** [measure a first part](measure.md) and then see how to [read the result](results.md).
-- **You want to install it:** [check your board](board.md) first. There's no release to download yet, so you have to [build the firmware](https://github.com/KapJI/component-tester/blob/master/Firmware/T4-Classic/README.md#build) yourself and then [flash](https://github.com/KapJI/component-tester/blob/master/Firmware/T4-Classic/README.md#flash) it.
+- **You want to install it:** [check your board](board.md) first. Then [install the firmware](install.md) and [adjust the tester](adjust.md). There's no release to download yet, so you have to [build the firmware](https://github.com/KapJI/component-tester/blob/master/Firmware/T4-Classic/README.md#build) yourself.
 - **Something doesn't work:** see [Troubleshooting](troubleshooting.md).
 
 ## Language on the tester

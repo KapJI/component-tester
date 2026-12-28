@@ -19,13 +19,13 @@ It should say **ATmega328P**, often with more letters such as `MEGA328P-U`. Thes
 
 ## 2. Read the chip signature
 
-Connect your programmer and read the signature. This doesn't change anything on the chip. With a USBasp:
+[Connect your programmer](install.md#3-connect-the-programmer) and read the signature. This doesn't change anything on the chip. With a USBasp:
 
 ```sh
-avrdude -c usbasp -P usb -B 20 -p m328p
+avrdude -c usbasp -P usb -B 20 -p m328p -v
 ```
 
-An ATmega328P reports `1E 95 0F`. If avrdude reports another signature or can't find the chip, stop. Don't use `-F` to override the check.
+An ATmega328P reports `1E 95 0F`, or `0x1e950f` in older versions of AVRDUDE. If avrdude reports another signature or can't find the chip, stop. Don't use `-F` to override the check.
 
 ## 3. Check the display wiring
 
@@ -33,4 +33,4 @@ Some boards have the display's data line on PD1 instead of PD3. The firmware run
 
 ## Next step
 
-If everything matches, follow the steps to [build](https://github.com/KapJI/component-tester/blob/master/Firmware/T4-Classic/README.md#build) and [flash](https://github.com/KapJI/component-tester/blob/master/Firmware/T4-Classic/README.md#flash) the firmware. Back up the EEPROM first, because it holds your calibration.
+If everything matches, [install the firmware](install.md). The steps start with a backup.

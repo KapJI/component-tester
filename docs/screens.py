@@ -19,6 +19,9 @@ HEADER = b"P5\n128 64\n255\n"
 
 # picture in the guide: screen of the simulator
 SCREENS = {
+    "adjust-connect": "adjust-connect",
+    "adjust-disconnect": "adjust-disconnect",
+    "adjust-values": "adjust-values",
     "battery": "discharge",
     "capacitor": "ecap",
     "diode": "diode",

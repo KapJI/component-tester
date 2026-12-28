@@ -20,8 +20,8 @@ continuously.
 [Read the guide](docs/en/index.md) ·
 [Check my board](docs/en/board.md) ·
 [Build from source](Firmware/T4-Classic/README.md#build) ·
-[Flash](Firmware/T4-Classic/README.md#flash) and
-[adjust](Firmware/T4-Classic/README.md#adjust-the-tester) ·
+[Install](docs/en/install.md) and
+[adjust](docs/en/adjust.md) ·
 [Run the simulator](Firmware/T4-Classic/README.md#simulate-the-lcd)
 
 There is no release to download yet, so you have to build the firmware

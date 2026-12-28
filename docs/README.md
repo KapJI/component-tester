@@ -26,6 +26,7 @@ The screens come from the [simulator](../Firmware/T4-Classic/README.md#simulate-
 for f in r ecap diode npn nmos none discharge; do node sim.cjs "$f"; done
 node sim.cjs r menu
 node sim.cjs r erased
+node sim.cjs r adjust
 node sim.cjs cap monitor
 python3 ../../docs/screens.py . ../../docs/en/images
 ```

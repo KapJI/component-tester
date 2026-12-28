@@ -315,6 +315,8 @@ package() {
   # the profiles are stored back to back, and the symbols are sorted by address
   profiles=$(sed -n 's/^0081\(....\) . NV_Adjust_[12]$/\1/p' "$images/$1/symbols" | head -n 1)
   [ -n "$profiles" ] || fail "no address of the calibration: $1"
+  source=$(sed -n 's@^Source: *\(.*\)/Firmware/T4-Classic$@\1@p' "$tmp/default/NOTICE.txt")
+  [ -n "$source" ] || fail "no link to the source"
   {
     cat "$tmp/default/NOTICE.txt"
     echo
@@ -325,8 +327,8 @@ package() {
     echo
     echo "ComponentTester.hex and ComponentTester.eep belong together. The second one has"
     echo "the texts and replaces your calibration with default values. Check your board and"
-    echo "back up its flash and EEPROM before you write them:"
-    echo "$(sed -n 's/^Source: *//p' "$tmp/default/NOTICE.txt")#flash"
+    echo "back up its flash and EEPROM before you write them. These steps explain it:"
+    echo "$source/docs/en/install.md"
     echo
     echo "SHA-256:"
     (cd "$dir" && hashes ComponentTester.hex ComponentTester.eep)
