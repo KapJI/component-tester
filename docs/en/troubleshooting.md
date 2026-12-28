@@ -37,12 +37,12 @@ Turning off [after 60 seconds](measure.md#turning-off) is normal.
 
 The firmware and the data in the EEPROM belong to different builds, for example after you changed the language or restored an old backup. It can also mean that the EEPROM is damaged. The tester turns off, also if you hold TEST, because it needs these data to discharge the probes and to measure.
 
-[Write the firmware](install.md#5-write-the-firmware) together with the `.eep` file from the same ZIP or build. This replaces your calibration with default values. You can [move the calibration](https://github.com/KapJI/component-tester/blob/master/Firmware/T4-Classic/README.md#move-the-calibration-to-another-layout) from a backup or [adjust the tester](adjust.md) again.
+[Write the firmware](install.md#5-write-the-firmware) together with the `.eep` file from the same ZIP or build. This replaces your calibration with default values. You can [move the calibration](move-calibration.md) from a backup or [adjust the tester](adjust.md) again.
 
 ## The values are suddenly different
 
 - If you held TEST for more than 2 seconds when turning it on, the tester uses default values instead of your calibration. Hold TEST for about 0.3 seconds on the result screen to turn it off, and then turn it on with a brief press.
-- After flashing, the calibration may be back at the default values. **Show Values** in the menu shows them. Restore the full backup only if it comes from a build with the same EEPROM layout, because other data can cause an EEPROM mismatch or wrong readings. From another layout, [move only the calibration](https://github.com/KapJI/component-tester/blob/master/Firmware/T4-Classic/README.md#move-the-calibration-to-another-layout). If you have no backup or don't know which build it's from, [adjust the tester](adjust.md) again.
+- After flashing, the calibration may be back at the default values. **Show Values** in the menu shows them. Restore the full backup only if it comes from a build with the same EEPROM layout, because other data can cause an EEPROM mismatch or wrong readings. From another layout, [move only the calibration](move-calibration.md). If you have no backup or don't know which build it's from, [adjust the tester](adjust.md) again.
 
 ## Small resistances or capacitances are too high
 

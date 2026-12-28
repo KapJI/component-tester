@@ -83,7 +83,7 @@ Back up and verify your EEPROM before erasing the chip. Erasing can clear
 saved calibration, and a read-protected factory image may be impossible to
 recover. The generated EEPROM file contains default settings. The RCL monitor
 changed the EEPROM layout, so an older backup has to be
-[converted](Firmware/T4-Classic/README.md#move-the-calibration-to-another-layout)
+[converted](docs/en/move-calibration.md)
 before you restore it.
 
 ## License

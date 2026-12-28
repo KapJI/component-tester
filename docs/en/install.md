@@ -146,7 +146,7 @@ If the display stays empty or shows something else, see [Troubleshooting](troubl
 The tester now uses default values. The next step depends on what was on it before:
 
 - **The original firmware, or you don't know:** [adjust the tester](adjust.md).
-- **ComponentTester+ or another build of this project:** [move your calibration](https://github.com/KapJI/component-tester/blob/master/Firmware/T4-Classic/README.md#move-the-calibration-to-another-layout) from the backup, or adjust the tester again. Don't write the whole old `eeprom1.bin`, unless it comes from exactly the same version and language. The tester refuses most others.
+- **ComponentTester+ or another build of this project:** [move your calibration](move-calibration.md) from the backup, or adjust the tester again. Don't write the whole old `eeprom1.bin`, unless it comes from exactly the same version and language. The tester refuses most others.
 
 Then [measure a first part](measure.md) with a known value.
 
