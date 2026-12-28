@@ -191,9 +191,42 @@ void Display_Char(unsigned char Char)
 #ifdef UI_ENGLISH_RUSSIAN
 
 /*
+ *  The texts of var_english_russian.h are followed by their translation. They
+ *  are stored behind all other strings. Language_str is the first one there.
+ *  To save EEPROM the first letter of the translation ends the English text,
+ *  since only Russian letters have bit #7 set. There's a 0 in between if the
+ *  translation starts with another character.
+ */
+
+/* flag for such an English text, in a register to save flash */
+#define ENGLISH_TEXT     (GPIOR0 & (1 << 0))
+#define SET_ENGLISH()    GPIOR0 |= (1 << 0)
+#define CLEAR_ENGLISH()  GPIOR0 &= ~(1 << 0)
+
+
+/*
+ *  read a character of the string selected by EEText()
+ *
+ *  requires:
+ *  - pointer to character
+ *
+ *  returns:
+ *  - character, or 0 at the end of the text
+ */
+
+static __attribute__((noinline)) unsigned char EEChar(const unsigned char *String)
+{
+  unsigned char     Char;          /* character */
+
+  Char = DATA_read_byte(String);
+  if (ENGLISH_TEXT && (Char & 0x80)) Char = 0;    /* start of translation */
+
+  return Char;
+}
+
+
+/*
  *  select the language of a fixed string
- *  - The texts of var_english_russian.h are followed by their translation. They
- *    are stored behind all other strings. Language_str is the first one there.
  *
  *  requires:
  *  - pointer to fixed string
@@ -204,9 +237,18 @@ void Display_Char(unsigned char Char)
 
 static __attribute__((noinline)) const unsigned char *EEText(const unsigned char *String)
 {
-  if (Language && String >= Language_str)
+  CLEAR_ENGLISH();
+
+  if (String >= Language_str)      /* there's a translation */
   {
-    while (DATA_read_byte(String++));   /* skip English text */
+    SET_ENGLISH();
+
+    if (Language)
+    {
+      while (EEChar(String)) String++;    /* skip English text */
+      CLEAR_ENGLISH();
+      if (! EEChar(String)) String++;     /* and the 0 */
+    }
   }
 
   return String;
@@ -214,6 +256,7 @@ static __attribute__((noinline)) const unsigned char *EEText(const unsigned char
 
 #else
   #define EEText(String)      (String)
+  #define EEChar(String)      DATA_read_byte(String)
 #endif
 
 
@@ -232,7 +275,7 @@ void Display_EEString(const unsigned char *String)
   String = EEText(String);         /* select language */
 
   /* read characters until we get the terminating 0 */
-  while ((Char = DATA_read_byte(String)))
+  while ((Char = EEChar(String)))
   {
     Display_Char(Char);            /* send character */
     String++;                      /* next one */
@@ -259,7 +302,7 @@ void Display_EEString_Center(const unsigned char *String)
   /* get string length */
   TempStr = EEText(String);        /* select language */
   /* read characters until we get the terminating 0 */
-  while ((n = DATA_read_byte(TempStr)))
+  while ((n = EEChar(TempStr)))
   {
     Length++;                      /* got one character */
     TempStr++;                     /* next one */

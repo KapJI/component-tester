@@ -33,7 +33,7 @@ The current image uses 31,454 bytes of flash, leaving 1,314 bytes free. Its HEX 
 
 **Russian is a preview.** To try it in the simulator, comment out `UI_ENGLISH` and uncomment `UI_RUSSIAN` in [config.h](config.h). The menus, messages and result screens are in Russian. Units, symbols such as ESR and Vf, and types such as MOSFET N-ch are the same as in English. The texts are in [var_russian.h](var_russian.h) and [T4_texts.h](T4_texts.h). These files are UTF-8, and the [Makefile](Makefile) lets the compiler convert the texts to Windows-1251 for the font. It has only been tested in the simulator. It uses 31,998 bytes of flash, leaving 770 bytes free. The build with all measurement options has only 12 bytes free. The EEPROM has another layout than in English. The default English and Russian builds refuse each other's EEPROM data, so a new language also needs its own `.eep` file. The calibration can be [moved](#move-the-calibration-to-another-layout).
 
-**One firmware can have both languages.** Comment out `UI_ENGLISH` and uncomment `UI_ENGLISH_RUSSIAN` instead. It starts in English. To change it, choose `Language` (`Язык` in Russian) in the menu, then `English` or `Русский`. The tester keeps the language when it's off, and the calibration doesn't change. The texts are in [var_english_russian.h](var_english_russian.h), with each translation behind the English one. It leaves 312 bytes of flash and 17 bytes of EEPROM free, so there is little room for the texts of other tools. With all measurement options it only fits without `UI_TERMINUS_VALUES`. Then 26 bytes of flash are free, and the EEPROM is full. It has only been tested in the simulator, too.
+**One firmware can have both languages.** Comment out `UI_ENGLISH` and uncomment `UI_ENGLISH_RUSSIAN` instead. It starts in English. To change it, choose `Language` (`Язык` in Russian) in the menu, then `English` or `Русский`. The tester keeps the language when it's off, and the calibration doesn't change. The texts are in [var_english_russian.h](var_english_russian.h), with each translation behind the English one. It leaves 296 bytes of flash and 46 bytes of EEPROM free, so there is little room for other tools. With all measurement options it only fits without `UI_TERMINUS_VALUES`. Then 10 bytes of flash and 29 bytes of EEPROM are free. It has only been tested in the simulator, too.
 
 Run `./check.sh` with the default English configuration. It builds and tests the English and the Russian firmware and the one with both languages.
 
@@ -98,7 +98,8 @@ The adjustment profiles have the same format with and without the RCL monitor an
 | English with the monitor | 743 (0x2E7) | 22 |
 | Russian (`UI_RUSSIAN`) with the monitor and "ШИМ" in the menu | 807 (0x327) | 22 |
 | Older Russian one with the monitor and "10-бит ШИМ" in the menu | 813 (0x32D) | 22 |
-| Both languages (`UI_ENGLISH_RUSSIAN`) with the monitor | 984 (0x3D8) | 22 |
+| Both languages (`UI_ENGLISH_RUSSIAN`) with the monitor | 955 (0x3BB) | 22 |
+| Older one with both languages and the monitor | 984 (0x3D8) | 22 |
 
 After building, copy the profiles from the backup into a copy of the new EEPROM image. `skip` is the start in the backup and `seek` the one in the new image. This moves them from the first Classic image to the English build with the monitor:
 
