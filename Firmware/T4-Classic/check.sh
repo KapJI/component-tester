@@ -278,9 +278,10 @@ fixture() {
 
 # "monitor-NAME" shows a fixture in the RCL monitor. "battery-NAME" checks only
 # the probing screens, "adjust" the adjustment and "erased" only the message
-# about the EEPROM data. "tap", "menu", "continuous" and "timeout" are ways to
-# go on after a result. "language" changes the language in the menu,
-# "esr-tool" starts the ESR tool.
+# about the EEPROM data. "damaged" does it with one wrong bit and TEST held,
+# and "defaults" holds TEST with the right data. "tap", "menu", "continuous"
+# and "timeout" are ways to go on after a result. "language" changes the
+# language in the menu, "esr-tool" starts the ESR tool.
 # usage: fixtures BUILD FIXTURE...
 fixtures() {
   name=$1
@@ -288,7 +289,7 @@ fixtures() {
   for f in "$@"; do
     case $f in
       monitor-*) queue fixture "$name" "${f#monitor-}" monitor ;;
-      battery-* | adjust | erased | tap | menu | continuous | timeout | language | esr-tool)
+      battery-* | adjust | erased | damaged | defaults | tap | menu | continuous | timeout | language | esr-tool)
         queue fixture "$name" r "$f" ;;
       *) queue fixture "$name" "$f" ;;
     esac
@@ -387,7 +388,7 @@ run
 examples='r r13 r23 cap glyph unit ecap esr leak loss diode schottky wide prefix label reverse dual l none
   npn pnp npnd clamp nmos pmos depl idss jfet symfet vth igbt scr triac put ujt discharge battery residual
   monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust'
-fixtures default $examples erased tap menu continuous timeout
+fixtures default $examples erased damaged defaults tap menu continuous timeout
 fixtures loss cap leak scr loss loss-only discharge battery adjust
 fixtures combined scr loss loss-only \
   monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust
@@ -396,7 +397,7 @@ fixtures battery-symbol battery-voltage battery-external
 fixtures battery-last battery-none
 fixtures comma r cap ecap adjust
 fixtures norm norm
-fixtures russian $examples erased
+fixtures russian $examples erased damaged
 fixtures russian-loss cap leak scr loss loss-only discharge battery adjust
 fixtures russian-comma r cap ecap adjust
 fixtures russian-combined scr loss loss-only \
@@ -404,14 +405,16 @@ fixtures russian-combined scr loss loss-only \
 # the same screens as with one language, only those with translated texts
 translated='r l cap leak diode schottky dual none symfet scr triac discharge battery
   monitor-r monitor-none monitor-battery adjust menu language'
-fixtures both $translated erased
-fixtures both-ru $translated
+fixtures both $translated erased damaged
+fixtures both-ru $translated damaged
 fixtures both-combined $translated loss-only
 fixtures both-combined-ru $examples loss-only language
 fixtures both-esr none esr-tool language
 fixtures both-esr-ru none esr-tool language
 
-queue regression default pairs classic russian russian-combined both both-combined
+# this one also compares the EEPROM data of all builds with each other
+queue regression default pairs classic combined loss battery-symbol battery-last no-battery norm comma \
+  russian russian-loss russian-comma russian-combined both both-combined both-esr
 queue regression pairs default classic
 queue regression loss
 queue regression combined default pairs

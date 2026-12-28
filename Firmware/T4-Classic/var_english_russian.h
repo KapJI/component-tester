@@ -30,8 +30,7 @@
   const unsigned char Checksum_str[] MEM_TYPE = "Checksum" "Контр.сумма";
   const unsigned char Thyristor_str[] MEM_TYPE = "SCR" "Тиристор";
   const unsigned char Triac_str[] MEM_TYPE = "Triac" "Симистор";
-  #define BYE_TEXT "Bye!" "До свидания!"      /* also for EEPROM check */
-  const unsigned char Bye_str[] MEM_TYPE = BYE_TEXT;
+  const unsigned char Bye_str[] MEM_TYPE = "Bye!" "До свидания!";
   const unsigned char Hertz_str[] MEM_TYPE = "Hz" "Гц";
 
   #ifdef SW_SELFTEST

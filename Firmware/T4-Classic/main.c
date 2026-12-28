@@ -2477,14 +2477,17 @@ void CheckBattery(void)
  * ************************************************************************ */
 
 
-#if defined (DATA_EEPROM) && defined (BYE_TEXT)
+#ifdef DATA_EEPROM
+
+/* The Makefile sets the addresses of these two to the numbers. */
+extern const uint8_t    EEPROM_CheckSize[];  /* number of bytes to check */
+extern const uint8_t    EEPROM_CheckSum[];   /* and their checksum */
 
 /*
  *  check if EEPROM data matches firmware
- *  - Bye_str is the last text of the language that doesn't depend on the
- *    enabled features. Features and other languages change its address or text.
- *  - The texts and values at higher addresses can be leftovers of older data,
- *    because writing a shorter EEPROM image doesn't change them.
+ *  - Compares the checksum of all texts and tables. The adjustment values are
+ *    stored behind them and not included.
+ *  - The data doesn't match if it's from another build or damaged.
  *
  *  returns:
  *  - 0 if it matches
@@ -2493,20 +2496,16 @@ void CheckBattery(void)
 
 uint8_t EEPROM_Mismatch(void)
 {
-  static const char   Text[] PROGMEM = BYE_TEXT;
-  uint8_t             n;                /* counter */
+  uint16_t               Sum = 0;            /* checksum */
+  const uint8_t          *Address = 0;       /* EEPROM address */
 
-  #if EEPROM_LAYOUT > 0
-  /* other adjustment profiles than the default ones */
-  if (eeprom_read_byte(&NV_Layout) != EEPROM_LAYOUT) return 1;
-  #endif
-
-  for (n = 0; n < sizeof(Text); n++)
+  while (Address != EEPROM_CheckSize)
   {
-    if (eeprom_read_byte(&Bye_str[n]) != pgm_read_byte(&Text[n])) return 1;
+    Sum = (Sum * 33) + eeprom_read_byte(Address);
+    Address++;
   }
 
-  return 0;
+  return (Sum != (uint16_t)EEPROM_CheckSum);
 }
 
 #endif
@@ -2802,15 +2801,14 @@ int main(void)
   #endif
 
 
-  #if defined (DATA_EEPROM) && defined (BYE_TEXT)
+  #ifdef DATA_EEPROM
   /*
    *  check EEPROM data
    *  - Texts and tables are stored in the EEPROM and their addresses depend
    *    on the enabled features.
-   *  - Bye_str is located behind them. So it's only at the expected
-   *    address if the EEPROM image belongs to this firmware.
-   *  - Builds with other adjustment profiles also have a layout identifier.
    *  - The message has to be in RAM/Flash.
+   *  - There's no way to start anyway. The tables are needed to discharge the
+   *    probes and to measure.
    */
 
   if (EEPROM_Mismatch())
