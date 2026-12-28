@@ -3,7 +3,9 @@
 
 name: T4 Classic
 
-# No path filters: a required check that doesn't run would block the PR.
+# One job builds all images, three test them at the same time, and the last one
+# reports the result. No path filters: a required check that doesn't run would
+# block the PR.
 on:
   pull_request:
     branches: [master]
@@ -19,10 +21,10 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  t4-classic:
-    name: T4 Classic
+  build:
+    name: Build
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 10
     env:
       TOOLCHAIN: avr-gcc-7.3.0-atmel3.6.1-arduino7-x86_64-pc-linux-gnu.tar.bz2
       # From https://downloads.arduino.cc/packages/package_index.json
@@ -55,21 +57,100 @@ jobs:
           echo "$RUNNER_TEMP/toolchain/bin" >> "$GITHUB_PATH"
 
       # HEAD^1 is the base of the pull request or the previous master
-      - name: Build and test
-        run: Firmware/T4-Classic/check.sh HEAD^1
+      - name: Build
+        run: Firmware/T4-Classic/check.sh --build "$RUNNER_TEMP/builds" HEAD^1
+
+      - name: Save the images for the tests
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: images
+          path: ${{ runner.temp }}/builds/images
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Save the files for a release until the tests have passed
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: untested-release
+          path: ${{ runner.temp }}/builds/untested-release
+          if-no-files-found: error
+          retention-days: 1
+
+  test:
+    name: Test, part ${{ matrix.part }}
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false # show all failures
+      matrix:
+        part: [1, 2, 3] # only names, the tests are divided by the number of jobs
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: Firmware/T4-Classic/.node-version
+          package-manager-cache: false
+
+      - name: Get the images
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: images
+          path: ${{ runner.temp }}/builds/images
+
+      - name: Test
+        env:
+          INDEX: ${{ strategy.job-index }} # from 0, always different
+          PARTS: ${{ strategy.job-total }}
+        run: Firmware/T4-Classic/check.sh --test "$RUNNER_TEMP/builds" "$((INDEX + 1))/$PARTS"
 
       - name: Save changed screens
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: failed-screens
+          name: failed-screens-${{ matrix.part }}
           path: Firmware/T4-Classic/failed-screens
           if-no-files-found: ignore
+
+  # The required check of master. It always runs, because GitHub accepts a skipped
+  # one like one that has passed.
+  t4-classic:
+    name: T4 Classic
+    needs: [build, test]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check that the builds and all tests have passed
+        if: always()
+        env:
+          BUILD: ${{ needs.build.result }}
+          TEST: ${{ needs.test.result }}
+        run: |
+          echo "Build: $BUILD, tests: $TEST"
+          [ "$BUILD" = success ] && [ "$TEST" = success ]
+
+      - name: Get the files for a release
+        if: github.event_name == 'push'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: untested-release
+          path: release
+
+      - name: Check them
+        if: github.event_name == 'push'
+        run: |
+          cd release/*/
+          sha256sum -c --strict SHA256SUMS
 
       - name: Save the files for a release
         if: github.event_name == 'push'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release
-          path: Firmware/T4-Classic/release
+          path: release
           if-no-files-found: error
