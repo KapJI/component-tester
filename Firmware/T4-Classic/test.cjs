@@ -693,8 +693,12 @@ test('the firmware with both languages has the texts of the others', {skip: !BOT
   const both = strings('var_english_russian.h');
   delete both.Language_str;
   assert(Object.keys(both).length > 40, 'found the texts');
-  for (const name in both)
-    assert.equal(both[name], originals.map(texts => texts[name]).join('\0'), name);
+  for (const name in both) {
+    const [english, russian] = originals.map(texts => texts[name]);
+    assert(/^[^\x80-\xff]+$/.test(english), 'a Russian letter ends the English text of ' + name);
+    // that letter saves the 0
+    assert.equal(both[name], english + (/^[\x80-\xff]/.test(russian) ? '' : '\0') + russian, name);
+  }
   const names = Object.keys(sym).filter(name => name.endsWith('_str') && originals[0][name] !== undefined);
   assert(names.length > 25);
   for (const name of names) assert.equal(stored(name), originals[+RUSSIAN][name], name);
