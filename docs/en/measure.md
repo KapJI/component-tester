@@ -66,6 +66,6 @@ The list continues below the screen with Save, Load, Show Values and Exit. These
 
 ## Battery
 
-The probing screen shows the battery voltage with "ok" or, below 7.4 V, "weak". Below 6.4 V it shows "low" and turns off.
+The probing screen shows the battery voltage with "ok" or, below 7.4 V, "weak". Below 6.4 V the tester shows "Battery low" and turns off.
 
 The battery symbol has up to five bars, one at 6.7 V and one more for each 0.6 V, up to 9.1 V. This is a rough estimate for a 9 V alkaline battery. NiMH batteries have a lower voltage and show fewer bars.
