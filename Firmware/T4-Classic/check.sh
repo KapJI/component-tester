@@ -17,12 +17,13 @@
 # The two stages can also run on their own, even on different computers:
 #
 #   ./check.sh --build FOLDER [BASE]
-#   ./check.sh --test FOLDER
+#   ./check.sh --test FOLDER [PART/PARTS]
 #
 # --build does everything that needs the compiler and saves the images in FOLDER,
 # which must be new. --test runs the simulator and regression tests with them and
-# the scripts next to this one. It needs only Node.js and npm. The files for a
-# release stay in FOLDER/untested-release until the tests have passed.
+# the scripts next to this one. It needs only Node.js and npm. With 2/3, for example,
+# it runs the second of three parts, so that several computers can share the work.
+# The files for a release stay in FOLDER/untested-release until all tests have passed.
 #
 # Screens that differ from the expected ones are saved in failed-screens, and the
 # files for a release in release/VERSION.
@@ -76,6 +77,7 @@ fail() {
 tmp=$2
 shift 2
 stage=all
+part=1 parts=1
 case ${1:-} in
   --build | --test)
     stage=${1#--}
@@ -87,6 +89,14 @@ case ${1:-} in
     shift 2 ;;
   -*) fail "unknown option $1" ;;
 esac
+if [ $stage = test ] && [ $# = 1 ]; then
+  case $1 in
+    [1-9]/[1-9]) part=${1%/*} parts=${1#*/} ;;
+    *) fail "$1 isn't a part such as 2/3" ;;
+  esac
+  [ "$part" -le "$parts" ] || fail "there is no part $1"
+  shift
+fi
 [ $# = 0 ] || { [ $# = 1 ] && [ $stage != test ]; } || fail "too many arguments"
 base=${1:-}
 src=$(cd "$(dirname "$0")" && pwd)
@@ -107,6 +117,15 @@ esac
 : > "$tmp/tasks"
 queue() {
   echo "$*" >> "$tmp/tasks"
+}
+
+# Add a test, but only if it's in the part to run. The tests take turns, so every
+# one is in exactly one part and all parts take about the same time.
+# usage: queue_test FUNCTION [ARGUMENT...]
+tests=0
+queue_test() {
+  tests=$((tests + 1))
+  [ $(((tests - part) % parts)) != 0 ] || queue "$@"
 }
 
 # Do the tasks that no other worker has taken.
@@ -381,10 +400,10 @@ fixtures() {
   needs "$name"
   for f in "$@"; do
     case $f in
-      monitor-*) queue fixture "$name" "${f#monitor-}" monitor ;;
+      monitor-*) queue_test fixture "$name" "${f#monitor-}" monitor ;;
       battery-* | adjust | erased | damaged | defaults | tap | menu | continuous | timeout | language | esr-tool)
-        queue fixture "$name" r "$f" ;;
-      *) queue fixture "$name" "$f" ;;
+        queue_test fixture "$name" r "$f" ;;
+      *) queue_test fixture "$name" "$f" ;;
     esac
   done
 }
@@ -409,10 +428,11 @@ regression() {
 # usage: regressions BUILD [OTHER_BUILD...]
 regressions() {
   needs "$@"
-  queue regression "$@"
+  queue_test regression "$@"
 }
 
-# Run the simulator and regression tests with the images of all builds.
+# Run the simulator and regression tests with the images of all builds, or one part
+# of these tests.
 run_tests() {
   copy "$tmp/sources"
   mkdir "$tmp/screens"
@@ -506,7 +526,7 @@ if [ $stage = test ]; then
   queue install
   run
   run_tests
-  echo "All tests passed"
+  echo "All tests passed (part $part of $parts, $(((tests - part) / parts + 1)) of $tests tests)"
   exit
 fi
 
