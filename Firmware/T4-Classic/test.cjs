@@ -757,6 +757,24 @@ test('the 6x8 font has the original bitmaps of labels and readings', () => {
   }
 });
 
+const TERMINUS = {skip: !sym.BigFont && 'needs UI_TERMINUS_VALUES'};
+test('the 11x22 font has all characters of the large values', TERMINUS, () => {
+  const chars = fw.flash.toString('latin1', sym.BigChars, fw.flash.indexOf(0, sym.BigChars));
+  const prefixes = fw.eeprom.toString('latin1', sym.Prefix_table, sym.Resistor_str);
+  // 0x04 is omega and 0x05 is micro, no main value is as small as femto
+  const needed = POINT + '0123456789-AFHV\x04\x05' + prefixes.replaceAll('\0', '').replace('f', '');
+  for (const c of needed) assert(chars.includes(c), 'no 11x22 character ' + JSON.stringify(c));
+  assert.equal(chars.length, new Set(chars).size);
+  const column = (c, x) => fw.flash.readUInt16LE(sym.BigFont + 2 * (9 * chars.indexOf(c) + x - 1));
+  for (const c of chars) {
+    const columns = Array.from({length: 9}, (_, i) => column(c, i + 1));
+    assert(columns.some(Boolean), 'no bitmap for ' + JSON.stringify(c));
+  }
+  // column 0 comes from the character before
+  assert.equal(column('M', 0), 0x3fff);
+  assert.equal(column('m', 0), 0x3ff0);
+});
+
 test('the 8x8 font has the bitmaps of Rounded Bold and the original symbols', () => {
   const bold = {
     // approved samples

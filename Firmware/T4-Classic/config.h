@@ -1288,6 +1288,16 @@
 
 
 /*
+ *  Large values of the LCR-T4 cards in Terminus Bold (11x22).
+ *  - needs about 500 bytes of flash
+ *  - without it they are the 6x8 characters with doubled dots
+ *  - comment out if the firmware gets too large
+ */
+
+#define UI_TERMINUS_VALUES
+
+
+/*
  *  confirmation beep when probing is done
  *  - requires buzzer (HW_BUZZER)
  *  - uncomment to enable

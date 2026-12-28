@@ -45,7 +45,7 @@ static uint8_t itemCount;
 /* Sizes of characters */
 #define SMALL            0        /* 6x8 */
 #define NORMAL           1        /* 8x8, the font of the menus */
-#define BIG              2        /* 6x8 with doubled dots */
+#define BIG              2        /* 11x22, or 6x8 with doubled dots */
 
 /* Capture the lines of a single component. The caller selects the endpoints
  * before the standard Show_* code writes the existing, unit-scaled results.
@@ -92,6 +92,24 @@ static void box(uint8_t x, uint8_t y, uint8_t w, uint8_t h)
       dot(x + w, y + i);
 }
 
+#ifdef UI_TERMINUS_VALUES
+/* Index of a character in the list of a font, 0xff if it isn't included. */
+__attribute__((noinline)) static uint8_t charIndex(uint8_t c, const char *list)
+{
+  uint8_t i = 0, known;
+  while ((known = pgm_read_byte(list++)) && known != c)
+    i++;
+  return known ? i : 0xff;
+}
+
+/* Width of a character, a decimal point in small readings is narrow */
+static uint8_t advance(uint8_t c, uint8_t size)
+{
+  if (size == NORMAL) return 8;
+  if (size == BIG) return 11;
+  return c == DECIMAL_POINT[0] ? 3 : 6;
+}
+#else
 /* Index of a character in the 6x8 font. Unknown ones are shown as a space. */
 __attribute__((noinline)) static uint8_t smallIndex(uint8_t c)
 {
@@ -107,6 +125,7 @@ static uint8_t advance(uint8_t c, uint8_t size)
   if (size == NORMAL) return 8;
   return (c == DECIMAL_POINT[0] ? 3 : 6) << (size == BIG);
 }
+#endif
 
 static uint8_t width(const char *s, uint8_t size)
 {
@@ -137,6 +156,30 @@ __attribute__((noinline)) static uint8_t fontColumn(uint8_t index, uint8_t x)
 #define fontColumn(index, x) pgm_read_byte(&FontData[8 * (index) + (x)])
 #endif
 
+#ifdef UI_TERMINUS_VALUES
+/* The fonts store vertical strips of 8 or 16 pixels, low bit at top. */
+static void textAt(uint8_t x, uint8_t y, const char *s, uint8_t size)
+{
+  uint8_t c;
+  while ((c = *s++)) {
+    uint8_t id = size == NORMAL ? fontIndex(c) :
+                 charIndex(c, size == BIG ? BigChars : SmallChars);
+    uint8_t left = size == SMALL && c != DECIMAL_POINT[0] ? x + 1 : x;
+    x += advance(c, size);
+    if (id == 0xff) continue;       /* leave a gap if there is no bitmap */
+    uint8_t i = 0;
+    if (size == BIG && (c | 0x20) != 'm') i = 1, left++;    /* column 0 is empty */
+    for (; i < (size == NORMAL ? 8 : size == BIG ? 10 : 5); i++) {
+      uint16_t bits = size == NORMAL ? fontColumn(id, i) :
+                      size == BIG ? pgm_read_word(&BigFont[9 * id + i - 1]) :
+                      pgm_read_byte(&SmallFont[5 * id + i]);
+      for (uint8_t j = y; bits; bits >>= 1, j++)
+        if (bits & 1) dot(left, j);
+      left++;
+    }
+  }
+}
+#else
 /* The fonts store vertical eight-pixel strips, low bit at top. */
 static void textAt(uint8_t x, uint8_t y, const char *s, uint8_t size)
 {
@@ -156,6 +199,7 @@ static void textAt(uint8_t x, uint8_t y, const char *s, uint8_t size)
     x += advance(c, size);
   }
 }
+#endif
 
 static void centered(uint8_t y, const char *s)
 {

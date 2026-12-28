@@ -123,6 +123,7 @@ run() {
 # Build the sources in the current folder with some options of config.h enabled,
 # or disabled if they start with "!".
 # usage: compile [OPTION...]
+in_base=
 compile() {
   make clean > /dev/null
   for option in "$@"; do
@@ -133,6 +134,8 @@ compile() {
     LC_ALL=C sed "s@^/*#define $option\([[:space:]]\)@$line\1@" config.h > config.new
     mv config.new config.h
     LC_ALL=C grep -q "^$line[[:space:]]" config.h || {
+      # the base doesn't have an option that's new, so it's off there
+      case $in_base$line in base//*) continue ;; esac
       echo "no option $option" > build.log
       return 1
     }
@@ -177,7 +180,7 @@ check_build() {
   if [ -n "$base" ]; then
     mkdir "$tmp/$name-base"
     tar -xf "$tmp/base.tar" -C "$tmp/$name-base"
-    if (cd "$tmp/$name-base" && compile "$@"); then
+    if (cd "$tmp/$name-base" && in_base=base && compile "$@"); then
       old=$tmp/$name-base/sizes
     elif [ "$name" = default ] ||
       grep -qs "^build $name\( \|\$\)" "$tmp/$name-base/check.sh"; then
@@ -370,10 +373,12 @@ build comma UI_COMMA UI_QUESTION_MARK    # also symbols that aren't packed
 build norm SW_R_E24_5_T !SW_MONITOR_RCL
 build russian !UI_ENGLISH UI_RUSSIAN
 build russian-loss !UI_ENGLISH UI_RUSSIAN SW_C_VLOSS !SW_MONITOR_RCL
+build russian-comma !UI_ENGLISH UI_RUSSIAN UI_COMMA
 # the largest build
 build russian-combined !UI_ENGLISH UI_RUSSIAN R_MULTIOFFSET CAP_MULTIOFFSET SW_C_VLOSS
 build both !UI_ENGLISH UI_ENGLISH_RUSSIAN
-build both-combined !UI_ENGLISH UI_ENGLISH_RUSSIAN R_MULTIOFFSET CAP_MULTIOFFSET SW_C_VLOSS
+# too large with the font of the large values
+build both-combined !UI_ENGLISH UI_ENGLISH_RUSSIAN R_MULTIOFFSET CAP_MULTIOFFSET SW_C_VLOSS !UI_TERMINUS_VALUES
 # other settings that show texts it stores only once
 build both-esr !UI_ENGLISH UI_ENGLISH_RUSSIAN SW_ESR_TOOL !UI_CENTER_ALIGN
 run
@@ -381,8 +386,8 @@ run
 
 examples='r r13 r23 cap glyph unit ecap esr leak loss diode schottky wide prefix label reverse dual l none
   npn pnp npnd clamp nmos pmos depl idss jfet symfet vth igbt scr triac put ujt discharge battery residual
-  monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust erased'
-fixtures default $examples tap menu continuous timeout
+  monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust'
+fixtures default $examples erased tap menu continuous timeout
 fixtures loss cap leak scr loss loss-only discharge battery adjust
 fixtures combined scr loss loss-only \
   monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust
@@ -391,8 +396,9 @@ fixtures battery-symbol battery-voltage battery-external
 fixtures battery-last battery-none
 fixtures comma r cap ecap adjust
 fixtures norm norm
-fixtures russian $examples
+fixtures russian $examples erased
 fixtures russian-loss cap leak scr loss loss-only discharge battery adjust
+fixtures russian-comma r cap ecap adjust
 fixtures russian-combined scr loss loss-only \
   monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust
 # the same screens as with one language, only those with translated texts
@@ -400,8 +406,8 @@ translated='r l cap leak diode schottky dual none symfet scr triac discharge bat
   monitor-r monitor-none monitor-battery adjust menu language'
 fixtures both $translated erased
 fixtures both-ru $translated
-fixtures both-combined loss-only discharge
-fixtures both-combined-ru loss-only discharge language
+fixtures both-combined $translated loss-only
+fixtures both-combined-ru $examples loss-only language
 fixtures both-esr none esr-tool language
 fixtures both-esr-ru none esr-tool language
 
@@ -473,7 +479,7 @@ make ComponentTester.hex ComponentTester.eep > build.log 2>&1 || {
 for f in ComponentTester.hex ComponentTester.eep; do
   cmp "$f" "$tmp/$f" || fail "the archive builds another $f"
 done
-for f in .node-version check.sh sim.cjs symbols.cjs test.cjs; do
+for f in .node-version OFL-1.1.txt check.sh sim.cjs symbols.cjs test.cjs; do
   [ -s "$f" ] || fail "$f is not in the archive"
 done
 
