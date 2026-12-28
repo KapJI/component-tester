@@ -89,8 +89,9 @@ before you restore it.
 ## License
 
 The [ComponentTester+ firmware](Firmware/T4-Classic/) is licensed under the
-[European Union Public Licence v1.2 (EUPL-1.2)](LICENSE). Other projects
-and archives in this warehouse retain their own licensing terms.
+[European Union Public Licence v1.2 (EUPL-1.2)](LICENSE). Its font for
+large values has the [SIL Open Font License 1.1](Firmware/T4-Classic/OFL-1.1.txt).
+Other projects and archives in this warehouse retain their own licensing terms.
 
 This is a modified version of Markus Reschke's ComponentTester 1.57m, changed
 since 25 December 2026. The [commit history](https://github.com/KapJI/component-tester/commits/master)

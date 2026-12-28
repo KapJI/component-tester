@@ -123,6 +123,7 @@ run() {
 # Build the sources in the current folder with some options of config.h enabled,
 # or disabled if they start with "!".
 # usage: compile [OPTION...]
+in_base=
 compile() {
   make clean > /dev/null
   for option in "$@"; do
@@ -133,6 +134,8 @@ compile() {
     LC_ALL=C sed "s@^/*#define $option\([[:space:]]\)@$line\1@" config.h > config.new
     mv config.new config.h
     LC_ALL=C grep -q "^$line[[:space:]]" config.h || {
+      # the base doesn't have an option that's new, so it's off there
+      case $in_base$line in base//*) continue ;; esac
       echo "no option $option" > build.log
       return 1
     }
@@ -177,7 +180,7 @@ check_build() {
   if [ -n "$base" ]; then
     mkdir "$tmp/$name-base"
     tar -xf "$tmp/base.tar" -C "$tmp/$name-base"
-    if (cd "$tmp/$name-base" && compile "$@"); then
+    if (cd "$tmp/$name-base" && in_base=base && compile "$@"); then
       old=$tmp/$name-base/sizes
     elif [ "$name" = default ] ||
       grep -qs "^build $name\( \|\$\)" "$tmp/$name-base/check.sh"; then
@@ -373,7 +376,8 @@ build russian-loss !UI_ENGLISH UI_RUSSIAN SW_C_VLOSS !SW_MONITOR_RCL
 # the largest build
 build russian-combined !UI_ENGLISH UI_RUSSIAN R_MULTIOFFSET CAP_MULTIOFFSET SW_C_VLOSS
 build both !UI_ENGLISH UI_ENGLISH_RUSSIAN
-build both-combined !UI_ENGLISH UI_ENGLISH_RUSSIAN R_MULTIOFFSET CAP_MULTIOFFSET SW_C_VLOSS
+# too large with the font of the large values
+build both-combined !UI_ENGLISH UI_ENGLISH_RUSSIAN R_MULTIOFFSET CAP_MULTIOFFSET SW_C_VLOSS !UI_TERMINUS_VALUES
 # other settings that show texts it stores only once
 build both-esr !UI_ENGLISH UI_ENGLISH_RUSSIAN SW_ESR_TOOL !UI_CENTER_ALIGN
 run
@@ -473,7 +477,7 @@ make ComponentTester.hex ComponentTester.eep > build.log 2>&1 || {
 for f in ComponentTester.hex ComponentTester.eep; do
   cmp "$f" "$tmp/$f" || fail "the archive builds another $f"
 done
-for f in .node-version check.sh sim.cjs symbols.cjs test.cjs; do
+for f in .node-version OFL-1.1.txt check.sh sim.cjs symbols.cjs test.cjs; do
   [ -s "$f" ] || fail "$f is not in the archive"
 done
 

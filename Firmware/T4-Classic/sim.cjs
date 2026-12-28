@@ -43,6 +43,7 @@ const LOSS="U_loss_str" in sym; // built with SW_C_VLOSS
 const SMALL=flash.toString('latin1',sym.SmallChars,flash.indexOf(0,sym.SmallChars));
 const COMMA=/^#define UI_COMMA\b/m.test(fs.readFileSync("config.h","latin1"));
 assert(SMALL.includes(COMMA?",":"."),"The font has the decimal character of config.h");
+const TERMINUS="BigFont" in sym; // built with UI_TERMINUS_VALUES
 const BOTH="NV_Language" in sym; // built with UI_ENGLISH_RUSSIAN, the language is in the EEPROM
 const RUSSIAN=BOTH?process.env.T4_LANGUAGE==="ru":ee[sym.DischargeFailed_str]>=0xc0;
 if(BOTH&&mode!=="erased")mem.memory[sym.NV_Language]=RUSSIAN?1:255; // an invalid value is English
@@ -151,52 +152,52 @@ const SCREENS={
  "probing-external":"2ab24b6791197920dd8aa5100ba35d021401dabb40cc1b6d1ea948b126a698c8",
  "probing-cap-external":"bfe61d4c8c1e2edefc408926931085938e35f40400836c3b713fba3a55a7fbb6",
  "probing-cap":"420a0a0b8a7472a6be0a05d1051a15e76b5355a60d5d3a82d63d9831f86d921d",
- r:"464ef116b5b567f8a0d00478397c5c5206320d7f0b23722e00d3d9a8a4d4abd8",
- r13:"27ea43ae024881ec5cfbcac8a3d25611545246bfceaf13e0d2b92846d4ff8b99",
- r23:"516c28552ddbac71e9689b45c1a3f399fd6d22bf8fe2319afdcf706d19754056",
- cap:"b438e635e39b44b440ee803ecc81668371d8985f9ffa010341267eaf1355b2c2",
- glyph:"717332ce87f8e61a16f8ee8f02e247cb7cde8caba27a779eb653f4045d39d8a7", // like cap with a gap instead of the "n"
- leak:"8186df3b9ccd3e9dd18df417f507f49eb2587cd5bcdfcc13cfe2d0290ccecf24",
- diode:"c90248fe63298e7532d36ddda47d9b20fc2b8e5f9acd6eb175d7c3f51d739a6a",
- schottky:"fb02eac3215e12ab102192d47372c1b18e57c74d20cf0ddb027d114aa35ea372",
- wide:"0d59de0211fde030e9fc80a93132781f44d3441325eeb08c01e9e877018ab46f",
- reverse:"203c79a3c654e0d0c6fc179a33c0208b2b1f3bf5d4ba3939104ddaac4d131bb0",
- npn:"0c9be340cc82a1474cccc1f070e054e0191c6c483cff1c83c183ec5809104fbc",
- pnp:"3f74608e1b0b71f66813f0d0db708fba039c5af732b851fa1cd17e6b46e07bd8",
- dual:"b8a1bbe4af0a12e95975de893d9b019074cb93c9366f44d1492fecf1d36edcad",
- l:"ced39d5285bdc0ccc22b46721fe4cae6613433a5463910fa892afbb49cd5f43a",
+ r:"8f07bd9ad9776f243ab07b7c0d2fda81753844f61ccda372ad90ba7df4e4fe1a",
+ r13:"99859bb643bde005c54639fdeb06b68ecc6c807b3444233af81a5b8148152c8c",
+ r23:"31d4351673d3ba94dfae6d15e4d13e866834fe2ea0548814d164d07c9d3d4840",
+ cap:"9d43e68ebc08cb9590d302d81c906caafacd9b1c9547b46a69a28b1e52aea191",
+ glyph:"6709e72288edfb3b10b80b767e307f73f69ffc165886625fef5b938615826e3f", // like cap with a gap instead of the "n"
+ leak:"d03da2dce397a7ae3f6d72fbd964b086b9bb4c27f13c3d8344697469b7482259",
+ diode:"41087cd47c16ef57e2975003ef86df4b00370992d21cae9eedd41ff9806b001e",
+ schottky:"4722f40e7651c4a9cf024badded7a4a11df9756886b89aabac7e8bf6b76f85d2",
+ wide:"b536a1917728ba50fceba656f283fee88d422a80746b72c39b5908f41f865bbd",
+ reverse:"fed08a027196afeef342735faac7e52777e600afa091433fbf530e25c3522bd1",
+ npn:"1bc3df4881f986b8b000e6c6c610dd6dc2003e9378aff2b1f7e8e6ac70aace5f",
+ pnp:"7aa648f7b3b8cf7c9756efa8139e5cf79da7d9792ad36b9f27d4384557d025b1",
+ dual:"55d3ab59643474aabcecaabd8e65b2546d9ea5f1de2cc875aea38fbec687153a",
+ l:"9d3df1e12df505d5950877df040211825bdb4ea31a8aa2b1a513d24e775f4320",
  none:"407be6451d1c97d5fea2b5c131fad3200082d83877fdac2bed079a4eb09c8b65",
- esr:"5d4d6141d11a0a38fd96a3fa1a9a3ecfbecd6420cb81d702c762b7a3db0a4e1f",
- ecap:"c12dcd63e74231101381c2cf1adae57549722284e92107714b58b838e972077e",
- npnd:"7a23fd5315c98d751ad5e245d8f34f1b8f5c85769f61c851e9f0618938fac688",
- clamp:"ba57c9950c5937e4699037a4c8e0e76e477e25e30fe75dfaf0495a9752434677",
- nmos:"1aedc31546838eab37cda45b10c3815b74b98c346e8f18ef48ec69fd2381b641",
- pmos:"d229911e64ea9f41ac95307e667f39ff1646270adb4c22ce1ed30de57c3b5d81",
- depl:"71786b551419698e18b453444281381a5cce7b9eb545f723e3ccac35037dc4b3",
- idss:"d8022a814c45af1984a7f5f4e6cf7a1ce3b6ed7b8fe5fe3785191397c93ee630",
- jfet:"55a9f9caa4d816779e6f03a4ed296653385af3ac40ffe823311c872d14a247d2",
- symfet:"eacd7e11733e49e32868986065c60a98f40043ae65600402a32a62579c4be7b3",
+ esr:"34fc37c16d552fd71f377dc854ae8c6d0b666e20851a2dea97a2ac29a01884ca",
+ ecap:"145f0e7c3c8b7b4d019d7b9dfef1904d296a6c6c8a7f168a7cb522eb112576d3",
+ npnd:"52720cf632675f1ba1e8527335e87829309548ffe18260016fbed9f4c8da8890",
+ clamp:"8f46d9647f9e0b6c3ac70bed7209c226961f1d052a93bed4d3baddb077698a1f",
+ nmos:"9e90f135032625abddcda42acf9f3121e8ba768edaaa4d7775929302880174f9",
+ pmos:"b6b7d06f7a476b35f30c5af0708ec225fc24336c494a1c3fe772b4036e53a967",
+ depl:"dd31af6bdc5f6ca7f12b01b08f796c81b4752d1c204bbe541e8667432c25e8aa",
+ idss:"3f90e8a671344a8479295f9ca2df1287af8fcf82989283ff99b1b87ec3467664",
+ jfet:"355a65a60638dc708c85fd8b65d13cd03ef6c9316a2a4e4deaace2402d739527",
+ symfet:"54d8d8d0428197f22c2f0b3ffc518580aff03eff081d314bff19a7eac1aef797",
  vth:"7ef40ba638ed57b04efa5cd5a140abcfe893a133d5285e652039f5ff6cc60109",
- igbt:"9c9d9dbf6279626e47bfd503673355e05cdf0e4cea8c1d370a8f6c077aab01d9",
- scr:"000fe3054b01730a11cd6de6b7defacdb80bf7af45922a2bb2c460e57e77b724",
- triac:"32f4de98ce07ec48b1cfd0bb81bc8d80bcbf726212539b231d7a70b262226e02",
- put:"121ca5d08ea233ffa6f62f1470ad709d4f11d6e031d427b8d08638d085326be4",
- ujt:"422321c76de22e332e205be67862ea16ca48dca76145b93fa33c15d2e21a0023",
+ igbt:"8edeb820a93a572a5f93bd63c104976162c726d4f01ee5c5bf74e65aebeaa47b",
+ scr:"afdd907a2b7ea92457ac2d7408a9621fb56e593a598dabb733a9aeee1c84f4d8",
+ triac:"c0a1f8a05630fb78a18d983aa5ac2f7bfb986babb5b150cbc82e245c97e81535",
+ put:"57c67498dd645b0726fdf6bae61bee74c978a818af925c99c2750c3290d5e017",
+ ujt:"44b39a1bf0031672f29d0806f970120a79eba860d4d55671373f6ff62ce11aea",
  // with a failed discharge
  discharge:"2e6402375b458e03e26434ce793f16991f4b254d882285ef55d4724f699ec17f",
  battery:"891692cd95f679c8465f8eda346938e6075f2797202f9ee78452d5bc0c851fcc",
  residual:"891692cd95f679c8465f8eda346938e6075f2797202f9ee78452d5bc0c851fcc",
  // a fourth value is only shown with SW_C_VLOSS
- loss:"8186df3b9ccd3e9dd18df417f507f49eb2587cd5bcdfcc13cfe2d0290ccecf24",
- "monitor-r":"2235df4aacbe2508dbc8307c6adb9460122a788efe51f1ffd003f86e7dcf711f",
- "monitor-l":"17e9ee04c0c5fc359373f3f816d17bb19876cad68c000d8ee3e17d54b6f9900a",
- "monitor-cap":"65ec895b6096bf0f1a446c897d14d717f653bf56a4783281baaafdef4fedffc7",
+ loss:"d03da2dce397a7ae3f6d72fbd964b086b9bb4c27f13c3d8344697469b7482259",
+ "monitor-r":"87ec2d1d5ea77b75658b56a3e3ab0c04722039c467be4bb8e7ce38229bf0e951",
+ "monitor-l":"b48b124a433a04f7e8e89b7baf1f7f6e3baa0aff0673d5d94b4e0ff34f17f26d",
+ "monitor-cap":"befdf1e7487e1e860abdd6f854925f2a92e3796e4227f1fb01d4376e0f5be157",
  "monitor-battery":"eb0a70354fc9691a2d9fad690414c9bb012fadd4ef06ee89407262e5adb721d6",
- "monitor-none":"d5934dc8269f66f299ddd5c694549ddeff90afc9dc74392feaa7dff68abd703a",
+ "monitor-none":"d6c379c72cf933a268a2846f8d6aeadf95c02551ba8909ea1c4ec68a4fe1d7a7",
  "probing-comma":"48a4abd3489444d99c19fa0d23ac95708907f927f79ef20f58183a05546d236c",
  "probing-cap-comma":"aab450caf53da68db16e64987697e939420627c20d39168fe4b9df912a68c57e",
- "cap-comma":"5593edbe787eeede05e2e1060c3c898d97a2c5a678a91b7550c8707b7a708db8",
- "ecap-comma":"05fdf99e02f9f101d9370a560bbed6ac620ecda0431317cd3b6936977d48e81f",
+ "cap-comma":"c38cd3b17756a79f74485e281751fb5a9ce716812074f90064c119735c27bc35",
+ "ecap-comma":"91c23c271af614e5e03ab045976e8adf5b3cd8c419509e9e1e8a824e56bc2179",
  // the first menu
  erased:"0cb05a6c12bb596414c327132f5539f7faa8e9ba4245bfb608bb7075fbdd6c86",
  menu:"9f2702e5e90b90a2691d8e04dbdc16336b6f94b101787854a898040df627024c",
@@ -210,47 +211,52 @@ const SCREENS={
  // screens with russian text
  "probing-ru":"5553593a2ec0619b90022c401e84a1f746ec7946100bc494309f252d4c5fb226",
  "probing-cap-ru":"b2e311b5fd028efa25822d99f35aa48fbaeb43baf0965c1d5f4aca80e8679042",
- "r-ru":"971df3ea0d1b03b36f9d76c33e9bda287f625abba4d989db743ef1a2e0194982",
- "r13-ru":"530ba473f63bfe42e14081f3fb821344357f7510cc2d6475d333d773be9c03c2",
- "r23-ru":"fb8fb55fef2550d8b70f722922a57bb939e3f193b0fc792a6339a0d27ed4b301",
- "cap-ru":"46197330501bae2e5ea85f57679483c8e157321d91b59a0849a3a4f1aadb2eb3",
- "glyph-ru":"802cd8dd0432c348bb017a841dcc7361dfaa2174725f626e034719d7f2b83c22",
- "leak-ru":"6d50b14933c151f04762dd604bce9e9e0f5a3adbf2ca9d524ee11a487df2512f",
- "diode-ru":"ecea37006867207e42a3f0053c62d9f33c73b420e4dea5f45abaacd9e2aa9add",
- "schottky-ru":"044fb9e6b11c1d0bd653e893588760097e75f9e73ab5d015969227de6999593e",
- "wide-ru":"387ed85133b60f6cd4bb2760daf36abfc87dd487ad1479d65c9aa8117527080b",
- "reverse-ru":"fc5b99d2300a32042822ae6bef12d7511f1b277d4c7f9df0b24a335c59c8a366",
- "dual-ru":"f3c789aa583218726369a53c7c3ea2c7bd34ebf0ec6a625a05450433854d542c",
- "l-ru":"c6d4849a6c555b07d82401d04f0f5a5c8fcf6e0f42585f30a9c39c3e3ef6fb4d",
+ "r-ru":"79341d2127417078cfcdea4532b5885559a395998f335a01d95bcfff6b61e9de",
+ "r13-ru":"8a62341c44899e8d6a38a5b81e43342b133da50c1d89d92f7c19a4f9b7ecbe23",
+ "r23-ru":"c0ef266e578cf697c4adf763c77881c1f77051fa20c4692b76f3c8f7e003bb7d",
+ "cap-ru":"f82d01de05adac37061035afd7cb614fbb29445c397a8073213c267b75aafe57",
+ "glyph-ru":"0e9046fe176b00836f78df4dfd891bbe2f7267b171cd3f6ecffddb44d63a326b",
+ "leak-ru":"cb9e25d1730a6df7d69c5ed576394c5eee0a1f854329612885dbef1650672b9a",
+ "diode-ru":"d44b3f7ebb066b35104848a41ad82fa2920b0818b5d05c1ac419315b21e0fcbd",
+ "schottky-ru":"2d9bf0dfa914569c847728221726cb392b10d71c0cfede469941406b80e5057b",
+ "wide-ru":"6362d933541dd79306be5a9bbdea90dce044b643385b92838b3739c615747440",
+ "reverse-ru":"eebc897d8c5c500d48fe4282f9914baefefc7c8dadc2b2e9b3c0d7abc2f6cfa3",
+ "dual-ru":"2fc564308497d92fdf1c69832921198c2cb0b0e8a50e7ff85010d5319fca165c",
+ "l-ru":"cf9557084a1b0a9bf5ce5a43373ec7f3edf70d070084e5e279da01e2c8018340",
  "none-ru":"59ba0fb842dd39d43fb978d885f3a35b938f492cd14fb00d39a4b6242ddde644",
- "esr-ru":"93c05ad57b2eb58a307747762774c0bd1479e0c32461e949c211a68e7272e7f3",
- "ecap-ru":"5570bda2551c562f9faa065d625736d0f2d83a14832d8a562ab5b821ed183e5e",
- "jfet-ru":"56a0fa3747458c90b09bb4b451a5f705e0498deae67631d4bfaf84d2dc078856",
- "symfet-ru":"0a58654840649bd8fa91fa4adf9d134e4d57e6153472ffc3692672e216412c00",
- "scr-ru":"2a62cb6a17b4a4e0b93bf5d55352d8f5dda2750363c748b5493b4ce7e28bdb16",
- "triac-ru":"9ffd9b169f211a08122e1700b652295207ff4acfed1955a4739095f257ffdd44",
+ "esr-ru":"b59b88fb8fd2e30f7a90197a1e13efc0928e92861ae061b304bffe708c1d7871",
+ "ecap-ru":"245e84b58c90327a6c4b8c92a084ae7e5a18def010996c188044ca9a43773c7d",
+ "jfet-ru":"78ed9f0938696f33055b6aa0fe6b9f48a00dc7bac632f09b71ef4b5eebe1da09",
+ "symfet-ru":"b7d630c57030f00ff769b9e3bde83834db9d3c5c21e32a791c3e4fa94a9e1185",
+ "scr-ru":"6832a6dbf89488378403892ad9a4d1416d1ce31e203048ae8f1231536db0cc0a",
+ "triac-ru":"ba7e87e7d0fd32380a1fda46333661cd73227b599b7452efedb5889735b760a5",
  "discharge-ru":"c06318be5744601c971a54f5b0201cc5d70262e2922963a746e701fa49e790d0",
  "battery-ru":"2e620f44bd6e2f430729a432f859e254daab630e3b597be0562e1474b68a1b1d",
  "residual-ru":"2e620f44bd6e2f430729a432f859e254daab630e3b597be0562e1474b68a1b1d",
- "loss-ru":"6d50b14933c151f04762dd604bce9e9e0f5a3adbf2ca9d524ee11a487df2512f",
- "monitor-r-ru":"2fc9c10dcba5bf7b12c6a64f58a20cbaee416281eac450540aef7d72865715a0",
- "monitor-l-ru":"374515eb089124f4be969dd7e48a3f60af38f282fe59019e2c3f404e964f4fc4",
- "monitor-cap-ru":"f36232c27551c65541092884168a1e8c4d6e066a3a057d01ae98f24c78dacc90",
+ "loss-ru":"cb9e25d1730a6df7d69c5ed576394c5eee0a1f854329612885dbef1650672b9a",
+ "monitor-r-ru":"4291051e67c87bb66ae7b4094091e32916a02ac18b36dab5c97b00c634c4dbc5",
+ "monitor-l-ru":"af937215a36eb10f65d5cadbd8ca69e5b6c0894dc4ca742cce13f681053de101",
+ "monitor-cap-ru":"29752e887d81e094512102ed925045536e3f5e3608d78e82db086d81b8b4569e",
  "monitor-battery-ru":"10f90e6386e1964410a1d7b8b070279311d05f5ed8bb5de252eb5a00b40ab218",
- "monitor-none-ru":"7cf06e6bef64ab550a21e2bcba6f1138743ba9c446d16a9d1ac54c342b296d47",
+ "monitor-none-ru":"ceffad2cdc3761ef1be82fd3700d09573c84259f7f3837984746722f63fe36d8",
  "erased-ru":"e7c29a3284d9f84928ef5d38c4bace0b4a51fb28823324f5b4d83d1c406372ad",
  language:"d3bfa047c75c7656991f6c457602f154141fa8262d1bfdd2998fc17f60db96f7",
  "language-ru":"26e2972b12a797d973e5e4559ee6ce4e0be4f7a4f8ace11e6a3e7b9fb2d6ecdf",
  "menu-ru":"77919918c3b5c678828c303c64ed700762e149d29e148928f56078a93ddc14b4",
- "unit-ru":"802cd8dd0432c348bb017a841dcc7361dfaa2174725f626e034719d7f2b83c22",
+ "unit-ru":"0e9046fe176b00836f78df4dfd891bbe2f7267b171cd3f6ecffddb44d63a326b",
  prefix:"3b839556f7a9170b59d0d7511e6e3da177bb879734c438b71b88357bf139dcbb",
  label:"212fc56e6c17eb0829446a7b4d041a8c107bec313747885bc972cdde73349408",
- unit:"717332ce87f8e61a16f8ee8f02e247cb7cde8caba27a779eb653f4045d39d8a7",
- "loss-only":"632c5620dc87f4aaeb15746e9123b36a1a1641960bf710a43c8ae63f68933a55",
+ unit:"6709e72288edfb3b10b80b767e307f73f69ffc165886625fef5b938615826e3f",
+ "loss-only":"26863bf3c88f62fd2f226d7caabef4c11ebf942f0b166c9a8eaef020d1a04ff5",
  norm:"fd528ceddf4fbc609381d48e752f8b867dd21c11a95a8677c939ba87a9c0985f",
  "loss-vloss":"2f2fbe3d5265a9644b4f8d8447e62e567714d9b773388a9f7d43554712b1386f",
  "discharge-vloss":"a61f3d972a3945722e1ba1571c1af9515d26b6a6997d5e4409bb163bee89cded",
- "loss-only-ru":"8e250b40c0a7d92995bce12611e782233c476872303d058ca23dd973a66b3ed2",
+ "loss-only-ru":"04b5415def07c71d9ed5c832ef4c91663361c918da5fe623f2f4cb3fe95f65a2",
+ // without UI_TERMINUS_VALUES
+ "r-doubled":"464ef116b5b567f8a0d00478397c5c5206320d7f0b23722e00d3d9a8a4d4abd8",
+ "r-doubled-ru":"971df3ea0d1b03b36f9d76c33e9bda287f625abba4d989db743ef1a2e0194982",
+ "loss-only-doubled":"632c5620dc87f4aaeb15746e9123b36a1a1641960bf710a43c8ae63f68933a55",
+ "loss-only-doubled-ru":"8e250b40c0a7d92995bce12611e782233c476872303d058ca23dd973a66b3ed2",
  "discharge-vloss-ru":"5b8466f55c8af2035bc6b7f8afeee95d6663a4917d7b217ec78aa0a16ca1520c",
 };
 let released=false,start=0,off=0,runs=0;
@@ -266,6 +272,8 @@ const ADJUST=RUSSIAN?win("Корректировка"):"Adjustment";
 const SHORT=(RUSSIAN?["Замкните","Разомкните","контакты 1-2-3!"].map(win):["Create","Remove","Short Circuit!"]);
 // Screens without a decimal point are the same with UI_COMMA.
 const comma=name=>name+(COMMA&&Object.hasOwn(SCREENS,name+"-comma")?"-comma":"");
+// Only screens with large values are different without UI_TERMINUS_VALUES.
+const doubled=name=>name+(!TERMINUS&&Object.hasOwn(SCREENS,name+"-doubled")?"-doubled":"");
 // Screens without russian text are the same as in English.
 const language=(name,russian=RUSSIAN)=>name+(russian&&Object.hasOwn(SCREENS,name+"-ru")?"-ru":"");
 function checkScreen(name,russian){
@@ -292,7 +300,8 @@ entry('SemiPinDesignators',()=>{sample();runs++});
 entry('MeasureInductor',()=>{write("Inductor",-6,...u32(330));skip(fixtures=='l'?1:0)});
 entry('GetLeakageCurrent',()=>{d.set(fixtures==='wide'?[...u32(1234),-8]:[...u32(LOW?1030:0),-9],sym.Semi+17);skip()});
 entry('MeasureESR',()=>{if(fixtures==='discharge'){failed();skip(65535)}else skip({ecap:139,esr:1234}[fixtures]??37)});
-entry('smallIndex',()=>assert(fixtures==="glyph"||SMALL.includes(String.fromCharCode(d[24])),"No 6x8 character "+d[24]));
+entry(TERMINUS?'charIndex':'smallIndex',()=>{const list=TERMINUS?d[22]|d[23]<<8:sym.SmallChars;
+ assert(["glyph","unit"].includes(fixtures)||flash.subarray(list,flash.indexOf(0,list)).includes(d[24]),"No bitmap for character "+d[24])});
 let captured; // before it's prepared for the card
 entry('T4_Finish',()=>{if(runs)drawn??="";captured=Buffer.from(d.slice(sym.lines,sym.lines+8*17)).toString('latin1')});
 entry('LCD_CharPos',()=>{if(drawn!==null)drawn+="|"});
@@ -337,7 +346,7 @@ entry('TestKey',()=>{
    for(const row of rows)assert(drawn.includes(row),row);
    if(!["loss","norm","prefix","label","vth"].includes(fixtures))for(const row of [BATTERY,P3+": 765mV"])assert(drawn.includes(row),row);
  }
- const screen=language(comma(fixtures+(LOSS&&["loss","discharge"].includes(fixtures)?"-vloss":"")));
+ const screen=language(doubled(comma(fixtures+(LOSS&&["loss","discharge"].includes(fixtures)?"-vloss":""))));
  assert(Object.hasOwn(SCREENS,screen),"No expected hash for "+screen+", its screen has "+hash);
  assert.equal(hash,SCREENS[screen],fixtures+".pgm has changed");}
 });
