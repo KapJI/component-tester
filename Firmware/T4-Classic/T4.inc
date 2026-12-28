@@ -112,7 +112,7 @@ __attribute__((noinline)) static uint8_t fontIndex(uint8_t c)
   return FONT_INDEX(c);
 }
 
-#ifdef FONT_PACKED
+#ifdef T4_FONT_SEVEN_COLUMNS
 /* Column of a character of the 8x8 font */
 __attribute__((noinline)) static uint8_t fontColumn(uint8_t index, uint8_t x)
 {

@@ -532,7 +532,7 @@ void LCD_Char(unsigned char Char)
   Index = fontIndex(Char);              /* get font index number */
   if (Index == 0xff) return;            /* no character bitmap available */
 
-  #ifdef FONT_PACKED
+  #ifdef T4_FONT_SEVEN_COLUMNS
   /* send all column bytes, there's just one row */
   LCD_DotPos(X_Start, Y_Start);         /* set start position */
   for (uint8_t i = 0; i < FONT_BYTES_X; i++)

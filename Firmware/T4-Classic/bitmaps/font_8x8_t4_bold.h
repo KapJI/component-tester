@@ -38,7 +38,7 @@
 #define FONT_BYTES_N         8     /* 8 bytes per character */
 #define FONT_BYTES_X         8     /* 8 bytes in x direction */
 #define FONT_BYTES_Y         1     /* 1 byte in y direction */
-#define FONT_PACKED                /* without empty last columns */
+#define T4_FONT_SEVEN_COLUMNS      /* without empty last columns */
 
 /* position of a character, 0xff if it isn't available */
 #ifdef UI_BATTERY
