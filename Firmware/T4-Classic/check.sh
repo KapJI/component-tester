@@ -5,7 +5,8 @@
 # Build the default configuration and variants of it from scratch, check that they
 # fit the ATmega328P and run the simulator and regression tests. Then
 # check that broken builds are refused and that the source archive is complete.
-# Needs AVR GCC, Node.js and npm on PATH.
+# At the end, save the tested images and the source archive for a release.
+# Needs AVR GCC, Node.js, npm, zip and unzip on PATH.
 # Works on temporary copies, uses all CPU cores and never starts a programmer.
 #
 #   ./check.sh [BASE]
@@ -13,7 +14,8 @@
 # BASE is a git revision, such as origin/master. It's built the same way to
 # report memory changes and to fail on new compiler warnings.
 #
-# Screens that differ from the expected ones are saved in failed-screens.
+# Screens that differ from the expected ones are saved in failed-screens, and the
+# files for a release in release/VERSION.
 
 set -eu
 
@@ -60,6 +62,7 @@ tmp=$2
 base=${3:-}
 src=$(cd "$(dirname "$0")" && pwd)
 screens=$src/failed-screens
+packages=$tmp/packages
 
 fail() {
   echo "Error: $*" >&2
@@ -158,6 +161,13 @@ compile() {
     END { print f + 0, s + 0, e + 0 }' > sizes
 }
 
+# usage: copy NEW_FOLDER
+copy() {
+  mkdir "$1"
+  (cd "$src" && tar -cf - --exclude ./node_modules --exclude ./dep --exclude ./release .) |
+    (cd "$1" && tar -xf -)
+}
+
 # Build a copy, check the size and compare it with the base. The images are
 # left in the folder in the formats used by the simulator.
 # The base has to build too, except for configurations its check.sh doesn't have.
@@ -166,9 +176,7 @@ check_build() {
   name=$1
   shift
   echo "== Build: $name"
-  mkdir "$tmp/$name"
-  (cd "$src" && tar -cf - --exclude ./node_modules --exclude ./dep .) |
-    (cd "$tmp/$name" && tar -xf -)
+  copy "$tmp/$name"
   cd "$tmp/$name"
   compile "$@" || {
     cat build.log
@@ -236,12 +244,50 @@ report() {
     }' "$2" sizes
 }
 
+# usage: hashes FILE...
 hashes() {
   if command -v sha256sum > /dev/null; then
-    sha256sum ComponentTester.hex ComponentTester.eep
+    sha256sum "$@"
   else
-    shasum -a 256 ComponentTester.hex ComponentTester.eep
+    shasum -a 256 "$@"
   fi
+}
+
+# Put the tested images of a build into a ZIP, with the notice and licenses.
+# The dates are those of the commit, so the same commit gives the same ZIP.
+# usage: package BUILD CODE LANGUAGE
+package() {
+  name=ComponentTester+-$version-LCR-T4-328P-8MHz-PD3-$2
+  dir=$packages/$name
+  mkdir "$dir"
+  cp "$tmp/$1/ComponentTester.hex" "$tmp/$1/ComponentTester.eep" \
+    "$src/EUPL-v1.2.txt" "$src/OFL-1.1.txt" "$dir"
+  # the profiles are stored back to back, and the symbols are sorted by address
+  profiles=$(sed -n 's/^0081\(....\) . NV_Adjust_[12]$/\1/p' "$tmp/$1/symbols" | head -n 1)
+  [ -n "$profiles" ] || fail "no address of the calibration: $1"
+  {
+    cat "$tmp/default/NOTICE.txt"
+    echo
+    echo "Board:    LCR-T4 with ATmega328P, 8 MHz crystal and ST7565R display with data on PD3"
+    echo "Language: $3"
+    echo "EEPROM:   calibration at byte $(printf '%d (0x%X)' "0x$profiles" "0x$profiles")"
+    echo "Compiler: $(avr-gcc --version | head -n 1)"
+    echo
+    echo "ComponentTester.hex and ComponentTester.eep belong together. The second one has"
+    echo "the texts and replaces your calibration with default values. Check your board and"
+    echo "back up its flash and EEPROM before you write them:"
+    echo "$(sed -n 's/^Source: *//p' "$tmp/default/NOTICE.txt")#flash"
+    echo
+    echo "SHA-256:"
+    (cd "$dir" && hashes ComponentTester.hex ComponentTester.eep)
+  } > "$dir/NOTICE.txt"
+  (
+    export TZ=UTC
+    cd "$packages"
+    touch -t "$(git -C "$src" log -1 --format=%cd --date=format-local:%Y%m%d%H%M.%S)" "$name"/*
+    zip -q -X "$name.zip" "$name/ComponentTester.hex" "$name/ComponentTester.eep" \
+      "$name/NOTICE.txt" "$name/EUPL-v1.2.txt" "$name/OFL-1.1.txt"
+  )
 }
 
 # Language that sim.cjs and test.cjs expect. Without it, they use the one of the
@@ -354,6 +400,9 @@ case $node in
   "v$wanted".*) ;;
   *) echo "Warning: GitHub Actions uses Node.js $wanted" ;;
 esac
+for tool in zip unzip; do
+  command -v $tool > /dev/null || fail "$tool is missing"
+done
 
 node "$src/symbols.cjs" --check
 
@@ -383,7 +432,7 @@ build both-combined !UI_ENGLISH UI_ENGLISH_RUSSIAN R_MULTIOFFSET CAP_MULTIOFFSET
 # other settings that show texts it stores only once
 build both-esr !UI_ENGLISH UI_ENGLISH_RUSSIAN SW_ESR_TOOL !UI_CENTER_ALIGN
 run
-(cd "$tmp/default" && hashes)
+(cd "$tmp/default" && hashes ComponentTester.hex ComponentTester.eep)
 
 examples='r r13 r23 cap glyph unit ecap esr leak loss diode schottky wide prefix label reverse dual l none
   npn pnp npnd clamp nmos pmos depl idss jfet symfet vth igbt scr triac put ujt discharge battery residual
@@ -428,6 +477,17 @@ queue regression both-ru both-combined default russian
 queue regression both-combined-ru both combined russian-combined
 run
 
+# an unpacked source archive keeps its own notice, but has no commit to release
+"$src/notice.sh" > "$tmp/default/NOTICE.txt"
+version=
+mkdir "$packages"
+if git -C "$src" ls-files --error-unmatch notice.sh > /dev/null 2>&1; then
+  version=$("$src/notice.sh" --version)
+  echo "== Packages: $version"
+  package default en English
+  package russian ru Russian
+fi
+
 echo "== Failing builds"
 cd "$tmp/default"
 cp ComponentTester.hex ComponentTester.eep "$tmp"
@@ -471,7 +531,13 @@ touch "$tmp/leave-empty"
 no_upload "an empty EEPROM image after an error"
 
 echo "== Source archive"
+# the archive has a folder with the name of this one
+mkdir "$tmp/source"
+copy "$tmp/source/T4-Classic"
+cp "$tmp/default/NOTICE.txt" "$tmp/source/T4-Classic"
+cd "$tmp/source/T4-Classic"
 make dist > /dev/null
+[ -z "$version" ] || cp ./*.tgz "$packages/ComponentTester+-$version-source.tgz"
 mkdir "$tmp/dist"
 tar -xzf ./*.tgz -C "$tmp/dist"
 cd "$tmp"/dist/*
@@ -482,8 +548,16 @@ make ComponentTester.hex ComponentTester.eep > build.log 2>&1 || {
 for f in ComponentTester.hex ComponentTester.eep; do
   cmp "$f" "$tmp/$f" || fail "the archive builds another $f"
 done
-for f in .node-version OFL-1.1.txt check.sh sim.cjs symbols.cjs test.cjs; do
+for f in .node-version NOTICE.txt OFL-1.1.txt check.sh notice.sh sim.cjs symbols.cjs test.cjs; do
   [ -s "$f" ] || fail "$f is not in the archive"
+done
+./notice.sh | cmp - NOTICE.txt || fail "the archive doesn't keep its notice"
+compile !UI_ENGLISH UI_RUSSIAN || {
+  cat build.log
+  fail "the archive does not build in Russian"
+}
+for f in ComponentTester.hex ComponentTester.eep; do
+  cmp "$f" "$tmp/russian/$f" || fail "the archive builds another Russian $f"
 done
 
 echo "== Encoding of the texts"
@@ -513,5 +587,21 @@ make DHTxx.o OneWire.o MAX6675.o MAX31855.o > build.log 2>&1 || {
   cat build.log
   fail "the drivers of temperature sensors don't build in Russian"
 }
+
+if [ -n "$version" ]; then
+  echo "== Files for a release"
+  cd "$packages"
+  hashes ./*.zip ./*.tgz | sed 's@\./@@' > SHA256SUMS
+  mkdir "$tmp/unpacked"
+  for f in ./*.zip; do unzip -q "$f" -d "$tmp/unpacked"; done
+  for f in ComponentTester.hex ComponentTester.eep; do
+    cmp "$tmp/unpacked"/*-en/$f "$tmp/$f" || fail "another $f in the English package"
+    cmp "$tmp/unpacked"/*-ru/$f "$tmp/russian/$f" || fail "another $f in the Russian package"
+  done
+  mkdir -p "$src/release/$version"
+  cp ./*.zip ./*.tgz SHA256SUMS "$src/release/$version"
+  cat SHA256SUMS
+  echo "Saved in $src/release/$version"
+fi
 
 echo "All checks passed"

@@ -12,6 +12,9 @@
 *.bin
 *.pgm
 /failed-screens/
+/release/
+/NOTICE.txt
+/notice.new
 /symbols
 /dis
 .DS_Store

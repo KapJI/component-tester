@@ -39,17 +39,30 @@ Run `./check.sh` with the default English configuration. It builds and tests the
 
 ## Check
 
-`./check.sh` works in a temporary folder and needs the compiler, Node.js and npm. GitHub Actions runs the same script on every pull request and on `master`, with the Node.js version in [.node-version](.node-version). It does the following:
+`./check.sh` works in a temporary folder and needs the compiler, Node.js, npm, `zip` and `unzip`. GitHub Actions runs the same script on every pull request and on `master`, with the Node.js version in [.node-version](.node-version). It does the following:
 
 - Build the default configuration from scratch, and one that adds `R_MULTIOFFSET`, `CAP_MULTIOFFSET` and `SW_C_VLOSS` to it. Four are built without the RCL monitor: one with `R_MULTIOFFSET` and `CAP_MULTIOFFSET`, one with `SW_C_VLOSS`, one with `SW_R_E24_5_T` and one with the EEPROM layout of the first Classic image. Another one has `UI_COMMA`, and three have other battery settings: `BAT_NONE`, `UI_BATTERY` with `BAT_EXT_UNMONITORED`, and `UI_BATTERY_LASTLINE`. Four are in Russian: the default configuration, one with `UI_COMMA`, one with `SW_C_VLOSS` instead of the RCL monitor, and one with all three measurement options. The last three have both languages: the default configuration, one with the measurement options but without `UI_TERMINUS_VALUES`, and one with `SW_ESR_TOOL` and without `UI_CENTER_ALIGN`. Check that each fits the ATmega328P.
 - Run the simulator examples below and compare the readings.
 - Run the regression tests in [test.cjs](test.cjs). They call the compiled measurement and adjustment functions with simulated ADC and timer inputs.
 - Check that `make upload`, `make prog_fw` and `make prog_ee` don't start the programmer if an image is too large or missing, also when retrying, and that they replace damaged images.
-- Build the source archive of `make dist` and compare the images.
+- Build the source archive of `make dist` in English and in Russian and compare the images.
+- Save the [files for a release](#files-for-a-release) if everything passed.
 
 `./check.sh origin/master` also builds that revision, reports the change in memory use and fails on new compiler warnings.
 
 The simulator compares every pixel with a SHA-256 in [sim.cjs](sim.cjs). Screens that differ are saved in `failed-screens`, and GitHub Actions attaches them to the run. If a change is intended, look at the new screen before updating its hash.
+
+### Files for a release
+
+After all checks have passed, `check.sh` saves the images that it has tested in `release/VERSION`:
+
+- one ZIP for English and one for Russian, each with the matching `ComponentTester.hex` and `ComponentTester.eep`
+- the source archive of `make dist`
+- `SHA256SUMS`
+
+Each has a `NOTICE.txt` from [notice.sh](notice.sh) with the version, commit, source and licenses. In the ZIPs it also has the board, the language, the address of the calibration and the checksums of both images. An unpacked source archive keeps its notice.
+
+The version is a tag of the commit that starts with the version on the startup screen, such as `v0.1.0-rc.1`. Other commits get names such as `v0.1.0-dev-1a2b3c4`, with `-modified` behind it if files in this folder have been changed. GitHub Actions attaches the files to each run on `master`. They have only been tested in the simulator, so check them on the tester before publishing them.
 
 ## Flash
 

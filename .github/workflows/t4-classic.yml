@@ -57,3 +57,11 @@ jobs:
           name: failed-screens
           path: Firmware/T4-Classic/failed-screens
           if-no-files-found: ignore
+
+      - name: Save the files for a release
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: Firmware/T4-Classic/release
+          if-no-files-found: error
