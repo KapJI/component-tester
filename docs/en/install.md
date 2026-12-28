@@ -9,7 +9,7 @@ There's no release to download yet. Until then, [build the firmware](https://git
 ## What you need
 
 - A tester that passes all points of [Check your board](board.md).
-- A **USBasp** programmer that can be set to 5 V. For an AVRISP mkII see [Another programmer](#another-programmer).
+- A **USBasp** programmer with 5 V. For an AVRISP mkII see [Another programmer](#another-programmer).
 - Wires from the programmer to the tester.
 - The ZIP with your language, `en` for English or `ru` for Russian. It has two files that belong together: `ComponentTester.hex` is the firmware, and `ComponentTester.eep` has its texts and default settings.
 
@@ -64,12 +64,12 @@ Six signals have to be connected:
 | VCC, 5 V | 2 | 2 | 4 or 6 |
 | GND | 10 | 6 | 3 or 5 |
 
-The boards have different contacts for this, and not all are labelled. Use a multimeter to find out which contact is connected to which pin of the chip. A dot marks pin 1, and you count from there counterclockwise.
+The signals of the USBasp are often printed on its case. The boards of the testers have different contacts for them, and not all are labelled. Use a multimeter to find out which contact is connected to which pin of the chip. A dot marks pin 1, and you count from there counterclockwise.
 
 1. Take the battery out of the tester and the part out of the socket.
-2. Set the jumper of the USBasp to **5 V**. The programmer powers the tester.
+2. If the USBasp has a jumper for the voltage, set it to **5 V**. The programmer powers the tester.
 3. While the USBasp isn't plugged into the computer, connect the six signals.
-4. Check that VCC and GND aren't swapped or connected with each other. Then plug in the USBasp.
+4. Check that VCC and GND aren't swapped or connected with each other. Then plug in the USBasp. The tester may now start, show a low battery such as "4.61V low" and then "Bye!". That's normal without the battery.
 5. Read the signature with the command below. This doesn't change anything.
 
 ```sh
@@ -163,7 +163,7 @@ It has to say **verified** twice, too.
 ## Connection problems
 
 - **The programmer isn't found:** check the driver on Windows or the permission on Linux in [step 1](#1-install-avrdude), and try another USB port or cable.
-- **The programmer is found but the chip isn't:** check all six wires, the 5 V jumper and that the wires have good contact. Then try a slower connection with `-B 40` instead of `-B 20`.
+- **The programmer is found but the chip isn't:** check all six wires, the 5 V of the programmer and that the wires have good contact. Then try a slower connection with `-B 40` instead of `-B 20`.
 - **A warning that the USBasp can't set the SCK period:** its own firmware is old and ignores `-B`. If it has a jumper for a slow clock, often labelled JP3, close it.
 - **Another signature:** the chip isn't an ATmega328P or the connection is unreliable. Never use `-F` to skip this check.
 
