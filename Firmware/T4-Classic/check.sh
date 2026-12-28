@@ -276,7 +276,8 @@ fixture() {
 # "monitor-NAME" shows a fixture in the RCL monitor. "battery-NAME" checks only
 # the probing screens, "adjust" the adjustment and "erased" only the message
 # about the EEPROM data. "tap", "menu", "continuous" and "timeout" are ways to
-# go on after a result. "language" changes the language in the menu.
+# go on after a result. "language" changes the language in the menu,
+# "esr-tool" starts the ESR tool.
 # usage: fixtures BUILD FIXTURE...
 fixtures() {
   name=$1
@@ -284,7 +285,7 @@ fixtures() {
   for f in "$@"; do
     case $f in
       monitor-*) queue fixture "$name" "${f#monitor-}" monitor ;;
-      battery-* | adjust | erased | tap | menu | continuous | timeout | language)
+      battery-* | adjust | erased | tap | menu | continuous | timeout | language | esr-tool)
         queue fixture "$name" r "$f" ;;
       *) queue fixture "$name" "$f" ;;
     esac
@@ -373,6 +374,8 @@ build russian-loss !UI_ENGLISH UI_RUSSIAN SW_C_VLOSS !SW_MONITOR_RCL
 build russian-combined !UI_ENGLISH UI_RUSSIAN R_MULTIOFFSET CAP_MULTIOFFSET SW_C_VLOSS
 build both !UI_ENGLISH UI_ENGLISH_RUSSIAN
 build both-combined !UI_ENGLISH UI_ENGLISH_RUSSIAN R_MULTIOFFSET CAP_MULTIOFFSET SW_C_VLOSS
+# other settings that show texts it stores only once
+build both-esr !UI_ENGLISH UI_ENGLISH_RUSSIAN SW_ESR_TOOL !UI_CENTER_ALIGN
 run
 (cd "$tmp/default" && hashes)
 
@@ -399,6 +402,8 @@ fixtures both $translated erased
 fixtures both-ru $translated
 fixtures both-combined loss-only discharge
 fixtures both-combined-ru loss-only discharge language
+fixtures both-esr none esr-tool
+fixtures both-esr-ru none esr-tool
 
 queue regression default pairs classic russian russian-combined both both-combined
 queue regression pairs default classic

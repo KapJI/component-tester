@@ -130,6 +130,82 @@
     const unsigned char SymbolTest_str[] MEM_TYPE = "Symbols\0" "Символы";
   #endif
 
+  #ifdef UI_KEY_HINTS
+    const unsigned char Menu_or_Test_str[] MEM_TYPE = "<Menu Test>\0" "<Меню Тест>";
+  #endif
+
+  #if defined (HW_ZENER) || defined (HW_PROBE_ZENER)
+    const unsigned char Zener_str[] MEM_TYPE = "Zener\0" "Вольтметр";
+  #endif
+
+  #if defined (HW_ZENER) && ! defined (ZENER_UNSWITCHED)
+    const unsigned char Min_str[] MEM_TYPE = "Min\0" "Мин.";
+  #endif
+
+  #ifdef HW_FREQ_COUNTER
+    const unsigned char FreqCounter_str[] MEM_TYPE = "Freq. Counter\0" "Частотомер";
+  #endif
+
+  #ifdef HW_FREQ_COUNTER_EXT
+    const unsigned char CounterChannel_str[] MEM_TYPE = "Ch\0" "Вх.канал:";
+    const unsigned char FreqInput_str[] MEM_TYPE = "BNC\0" "BNC";
+    const unsigned char LF_Crystal_str[] MEM_TYPE = "LF crystal\0" "НЧ кварц";
+    const unsigned char HF_Crystal_str[] MEM_TYPE = "HF crystal\0" "ВЧ кварц";
+  #endif
+
+  #ifdef HW_RING_TESTER
+    const unsigned char RingTester_str[] MEM_TYPE = "Ring Tester\0" "Тест LOPT/FBT";
+  #endif
+
+  #ifdef HW_EVENT_COUNTER
+    const unsigned char EventCounter_str[] MEM_TYPE = "Event Counter\0" "Счетчик";
+    const unsigned char Count_str[] MEM_TYPE = "Count\0" "Подсчет";
+    const unsigned char Time_str[] MEM_TYPE = "Time\0" "Время";
+    const unsigned char Events_str[] MEM_TYPE = "Events\0" "События";
+    const unsigned char Stop_str[] MEM_TYPE = "Stop\0" "Стоп";
+  #endif
+
+  #ifdef HW_LC_METER
+    const unsigned char LC_Meter_str[] MEM_TYPE = "LC Meter\0" "LC-метр";
+    const unsigned char Adjusting_str[] MEM_TYPE = "adjusting...\0" "настройка...";
+  #endif
+
+  #ifdef HW_LOGIC_PROBE
+    const unsigned char LogicProbe_str[] MEM_TYPE = "Logic Probe\0" "Лог.пробник";
+  #endif
+
+  #ifdef SW_ENCODER
+    const unsigned char Encoder_str[] MEM_TYPE = "Rotary Encoder\0" "Энкодер";
+    const unsigned char TurnRight_str[] MEM_TYPE = "Turn right!\0" "Направо!";
+  #endif
+
+  #ifdef HW_TOUCH
+    const unsigned char TouchSetup_str[] MEM_TYPE = "Touch Setup\0" "Настр.сенсора";
+  #endif
+
+  #ifdef HW_FLASHLIGHT
+    const unsigned char Flashlight_str[] MEM_TYPE = "Flashlight\0" "Фонарик";
+  #endif
+
+  #ifdef SW_PHOTODIODE
+    const unsigned char Photodiode_str[] MEM_TYPE = "Photodiode\0" "Фотодиод";
+    const unsigned char NoBias_str[] MEM_TYPE = "no\0" "Ip_no";
+    const unsigned char ReverseBias_str[] MEM_TYPE = "rev\0" "Ip_rev";
+  #endif
+
+  #ifdef SW_DIODE_LED
+    const unsigned char Diode_LED_str[] MEM_TYPE = "Diode/LED\0" "Диод/LED";
+  #endif
+
+  #ifdef SW_METER_5VDC
+    const unsigned char Meter_5VDC_str[] MEM_TYPE = "5V-Meter\0" "5V-вольтметр";
+  #endif
+
+  #ifdef UI_SERIAL_COMMANDS
+    const unsigned char Failed1_str[] MEM_TYPE = "No component\0" "Детали нет";
+    const unsigned char Failed2_str[] MEM_TYPE = "found!\0" "или повреждена";
+  #endif
+
   /* keep this one at the end, it gets the lowest address, see EEText() */
   const unsigned char Language_str[] MEM_TYPE = "Language\0" "Язык";
 

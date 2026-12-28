@@ -341,7 +341,7 @@ entry('TestKey',()=>{
  assert(Object.hasOwn(SCREENS,screen),"No expected hash for "+screen+", its screen has "+hash);
  assert.equal(hash,SCREENS[screen],fixtures+".pgm has changed");}
 });
-if(["monitor","adjust","language"].includes(mode)){
+if(["monitor","adjust","language","esr-tool"].includes(mode)){
  let grid=[],x=1,y=1,keys=0,running=false,rounds=0;
  const row=n=>Array.from(grid[n]||[],c=>c||" ").join("").replace(/^ +| +$/g,"");
  entry('LCD_Clear',()=>{grid=[];x=y=1});
@@ -351,13 +351,13 @@ if(["monitor","adjust","language"].includes(mode)){
  entry('LCD_CharPos',()=>{pos();x=d[24];y=d[22]});
  entry('LCD_Char',()=>{char();(grid[y]??=[])[x++]=String.fromCharCode(d[24])});
  const rows=()=>[1,2,3,4,5,6,7,8].map(row).filter(Boolean);
- const item={adjust:ADJUST,monitor:TITLE,language:RUSSIAN?win("Язык"):"Language"}[mode];
+ const item={adjust:ADJUST,monitor:TITLE,language:RUSSIAN?win("Язык"):"Language","esr-tool":"ESR"}[mode];
  const markedItem=()=>[2,3,4,5,6,7,8].map(row).find(t=>t[0]==="*");
  // Choose an item of the main menu. Returns false once it's running.
  const choose=()=>{
   if(running)return false;
   const marked=markedItem();
-  if(!keys++&&sym.Monitor_RCL)checkScreen("menu"); // other builds have fewer items
+  if(!keys++&&sym.Monitor_RCL&&!sym.ESR_Tool)checkScreen("menu"); // other builds have other items
   assert(marked&&keys<=40,item+" is in the menu");
   skip(marked.slice(1).trim()===item?2:1);
   return true;
@@ -380,6 +380,15 @@ if(["monitor","adjust","language"].includes(mode)){
   assert.equal(hash,SCREENS[language("monitor-"+screen)],"monitor-"+screen+".pgm has changed");
   skip(++rounds>2?3:0); // two short presses end the monitor
  });
+ if(mode==="esr-tool"){
+  entry('ESR_Tool',()=>{running=true});
+  entry('TestKey',()=>{if(!menu)result();else if(!choose())skip(1)});
+  entry('MeasureCap',()=>{
+   if(!running)return skip();
+   assert.deepEqual([1,2].map(row),["ESR",RUSSIAN?win("Тестирование..."):"Probing..."]);
+   done=true;
+  });
+ }
  if(mode==="language"){
   const before=Uint8Array.from(mem.memory);
   const list=["English",win("Русский")];
@@ -441,11 +450,11 @@ const release=mode=="continuous"?5600000:800000;
 const end=mode=="timeout"?560000000:80000000;
 while(cpu.cycles<end){
  if(!released&&cpu.cycles>release){p.setPin(7,true);released=true}
- if(start&&["menu","monitor","adjust","language"].includes(mode)&&!menu){ // two presses of 50 ms, 100 ms apart
+ if(start&&["menu","monitor","adjust","language","esr-tool"].includes(mode)&&!menu){ // two presses of 50 ms, 100 ms apart
    const ms=(cpu.cycles-start)/8000-1000;
    p.setPin(7,!(ms>=0&&ms<50||ms>=150&&ms<200));
  }
- if(menu&&mode==="menu"||["monitor","adjust","language"].includes(mode)&&done)break;
+ if(menu&&mode==="menu"||["monitor","adjust","language","esr-tool"].includes(mode)&&done)break;
  if(start&&mode==="tap"&&!pressed&&cpu.cycles>start+8000000){p.setPin(7,false);pressed=true}
  if(pressed&&!done&&cpu.cycles>start+8800000){p.setPin(7,true);done=true}
  hooks.get(cpu.pc)?.();
@@ -464,6 +473,7 @@ while((d[0x2b]&64)&&cpu.cycles<off+24000000){a.avrInstruction(cpu);cpu.tick()}
 assert.equal(d[0x2b]&64,0);}
 if(mode==="monitor"){assert(done);console.log("Monitor OK:",...MONITOR[fixtures])}
 if(mode==="language"){assert(done);console.log("Language OK")}
+if(mode==="esr-tool"){assert(done);console.log("ESR tool OK")}
 if(mode==="adjust"){assert(done);console.log("Adjustment OK")}
 if(mode==="menu"){assert(menu&&runs===1);console.log("Menu OK")}
 if(mode=='continuous'){console.log({runs});assert(runs>1)}

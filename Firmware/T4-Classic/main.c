@@ -452,15 +452,16 @@ void Show_ENormEIA96(uint32_t Value, int8_t Scale)
 void Show_Fail(void)
 {
   /* display info */
-  #ifdef UI_CENTER_ALIGN
-    Display_CenterLine(2);                        /* center block: 2 lines */
-    #ifdef UI_ENGLISH_RUSSIAN
+  #ifdef UI_ENGLISH_RUSSIAN
+    #ifdef UI_CENTER_ALIGN
+    Display_CenterLine(2);              /* center block: 2 lines */
+    #endif
     /* otherwise it's on the card */
     if (Check.Found == COMP_ERROR) T4_Message(TEXT_NONE, UI.CharPos_Y);
-    #else
+  #elif defined (UI_CENTER_ALIGN)
+    Display_CenterLine(2);                        /* center block: 2 lines */
     Display_EEString_Center(Failed1_str);         /* display: No component */
     Display_NL_EEString_Center(Failed2_str);      /* display: found! */
-    #endif
   #else
     Display_EEString(Failed1_str);      /* display: No component */
     Display_NL_EEString(Failed2_str);   /* display: found! */
@@ -2858,7 +2859,7 @@ int main(void)
   Display_Serial_On();                  /* enable serial output & NL */
   #endif
 
-  #ifdef UI_CENTER_ALIGN
+  #if defined (UI_CENTER_ALIGN) || defined (UI_ENGLISH_RUSSIAN)
     T4_Splash();                             /* display name and version */
   #else
     Display_EEString(Tester_str);       /* display: Component Tester */

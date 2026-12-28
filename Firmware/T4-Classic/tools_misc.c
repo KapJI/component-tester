@@ -34,6 +34,10 @@
 
 void T4_Begin(uint8_t a, uint8_t b);
 void T4_Monitor(uint8_t type);
+#ifdef UI_ENGLISH_RUSSIAN
+#include "T4_texts.h"
+void T4_Message(const char *s, uint8_t line);
+#endif
 
 
 
@@ -557,7 +561,11 @@ void ESR_Tool(void)
       #endif
 
       LCD_ClearLine2();                 /* update line #2 */
+      #ifdef UI_ENGLISH_RUSSIAN
+      T4_Message(TEXT_PROBING, 2);      /* display: probing... */
+      #else
       Display_EEString(Probing_str);    /* display: probing... */
+      #endif
       Check.Found = COMP_NONE;          /* no component */
       MeasureCap(PROBE_1, PROBE_3, 0);  /* probe-1 = Vcc, probe-3 = Gnd */
       LCD_ClearLine2();                 /* update line #2 */

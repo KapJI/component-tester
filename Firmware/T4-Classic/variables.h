@@ -206,7 +206,7 @@
 
 
   /* firmware */
-  #ifndef UI_ENGLISH_RUSSIAN
+  #if ! defined (UI_ENGLISH_RUSSIAN) || defined (UI_SERIAL_COMMANDS)
   const unsigned char Version_str[] MEM_TYPE = "v1.57m";
   #endif
 
