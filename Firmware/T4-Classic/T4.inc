@@ -61,6 +61,16 @@ void T4_Begin(uint8_t a, uint8_t b)
   capturing = 1;
 }
 
+#ifdef UI_ENGLISH_RUSSIAN
+/* Select the language of a text. The translation follows the English text. */
+const char *T4_Text(const char *s)
+{
+  if (Language)
+    while (*s++) ;
+  return s;
+}
+#endif
+
 /* Show a text that is not stored in the EEPROM. */
 void T4_Message(const char *s, uint8_t line)
 {
@@ -492,11 +502,11 @@ static void addItems(void)
     if (s[0] == 'I' && s[1] == '_') {         /* I_l or I_R */
       uint8_t reverse = s[2] == 'R';
       relabel(s, reverse ? SMALL_REVERSE : SMALL_LEAK,
-              reverse ? sizeof SMALL_REVERSE - 1 : sizeof SMALL_LEAK - 1);
+              reverse ? strlen(SMALL_REVERSE) : strlen(SMALL_LEAK));
     }
     #ifdef SW_C_VLOSS
     if (s[0] == 'V' && s[2] == 'l') {         /* V_l */
-      relabel(s, SMALL_LOSS, sizeof SMALL_LOSS - 1);
+      relabel(s, SMALL_LOSS, strlen(SMALL_LOSS));
     }
     #endif
     items[itemCount++] = s;

@@ -188,6 +188,36 @@ void Display_Char(unsigned char Char)
 
 
 
+#ifdef UI_ENGLISH_RUSSIAN
+
+/*
+ *  select the language of a fixed string
+ *  - The texts of var_english_russian.h are followed by their translation. They
+ *    are stored behind all other strings. MOS_str is the last one of those.
+ *
+ *  requires:
+ *  - pointer to fixed string
+ *
+ *  returns:
+ *  - pointer to text in the selected language
+ */
+
+static const unsigned char *EEText(const unsigned char *String)
+{
+  if (Language && String > MOS_str)
+  {
+    while (DATA_read_byte(String++));   /* skip English text */
+  }
+
+  return String;
+}
+
+#else
+  #define EEText(String)      (String)
+#endif
+
+
+
 /*
  *  display a fixed string stored in EEPROM/Flash
  *
@@ -198,6 +228,8 @@ void Display_Char(unsigned char Char)
 void Display_EEString(const unsigned char *String)
 {
   unsigned char     Char;          /* character */
+
+  String = EEText(String);         /* select language */
 
   /* read characters until we get the terminating 0 */
   while ((Char = DATA_read_byte(String)))
@@ -225,7 +257,7 @@ void Display_EEString_Center(const unsigned char *String)
   const unsigned char    *TempStr;      /* string pointer */
 
   /* get string length */
-  TempStr = String;
+  TempStr = EEText(String);        /* select language */
   /* read characters until we get the terminating 0 */
   while ((n = DATA_read_byte(TempStr)))
   {

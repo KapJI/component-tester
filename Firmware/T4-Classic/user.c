@@ -1880,6 +1880,7 @@ void AdjustmentMenu(uint8_t Mode)
 #define MENUITEM_DIODE_LED        41
 #define MENUITEM_METER_5VDC       42
 #define MENUITEM_INA226           43
+#define MENUITEM_LANGUAGE         44
 
 
 /*
@@ -2135,7 +2136,13 @@ uint8_t PresentMainMenu(void)
   #define ITEMS_PACK_0   (ITEM_01 + ITEM_02 + ITEM_03 + ITEM_04 + ITEM_05 + ITEM_06 + ITEM_07 + ITEM_08 + ITEM_09 + ITEM_10)
   #define ITEMS_PACK_1   (ITEM_11 + ITEM_12 + ITEM_13 + ITEM_14 + ITEM_15 + ITEM_16 + ITEM_17 + ITEM_18 + ITEM_19 + ITEM_20)
   #define ITEMS_PACK_2   (ITEM_21 + ITEM_22 + ITEM_23 + ITEM_24 + ITEM_25 + ITEM_26 + ITEM_27 + ITEM_28 + ITEM_29 + ITEM_30)
-  #define ITEMS_PACK_3   (ITEM_31 + ITEM_32 + ITEM_33 + ITEM_34 + ITEM_35 + ITEM_36 + ITEM_37 + ITEM_38 + ITEM_39)
+  #ifdef UI_ENGLISH_RUSSIAN
+    #define ITEM_40      1
+  #else
+    #define ITEM_40      0
+  #endif
+
+  #define ITEMS_PACK_3   (ITEM_31 + ITEM_32 + ITEM_33 + ITEM_34 + ITEM_35 + ITEM_36 + ITEM_37 + ITEM_38 + ITEM_39 + ITEM_40)
 
   /* number of menu items */
   #define MENU_ITEMS     (ITEMS_BASIC + ITEMS_PACK_0 + ITEMS_PACK_1 + ITEMS_PACK_2 + ITEMS_PACK_3)
@@ -2437,6 +2444,13 @@ uint8_t PresentMainMenu(void)
   Item_ID[n] = MENUITEM_SHOW;
   n++;
 
+  #ifdef UI_ENGLISH_RUSSIAN
+  /* switch to the other language */
+  Item_Str[n] = (void *)Language_str;
+  Item_ID[n] = MENUITEM_LANGUAGE;
+  n++;
+  #endif
+
   #ifdef SW_FONT_TEST
   /* font test */
   Item_Str[n] = (void *)FontTest_str;
@@ -2526,6 +2540,7 @@ uint8_t PresentMainMenu(void)
   #undef ITEM_37
   #undef ITEM_38
   #undef ITEM_39
+  #undef ITEM_40
 
   return(ID);                 /* return item ID */
 }
@@ -2602,6 +2617,14 @@ uint8_t MainMenu(void)
     case MENUITEM_SHOW:
       ShowAdjustmentValues();
       break;
+
+    #ifdef UI_ENGLISH_RUSSIAN
+    /* switch language and keep it */
+    case MENUITEM_LANGUAGE:
+      Language ^= 1;
+      eeprom_update_byte((uint8_t *)&NV_Language, Language);
+      break;
+    #endif
 
     /*
      *  test/check/signal features
@@ -3005,6 +3028,7 @@ uint8_t MainMenu(void)
 #undef MENUITEM_DIODE_LED
 #undef MENUITEM_METER_5VDC
 #undef MENUITEM_INA226
+#undef MENUITEM_LANGUAGE
 
 
 

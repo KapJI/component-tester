@@ -911,6 +911,7 @@
 //#define UI_RUSSIAN
 //#define UI_RUSSIAN_2
 //#define UI_SPANISH
+//#define UI_ENGLISH_RUSSIAN    /* both, switch in the main menu, for the LCR-T4 */
 
 
 /*

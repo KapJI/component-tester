@@ -454,8 +454,13 @@ void Show_Fail(void)
   /* display info */
   #ifdef UI_CENTER_ALIGN
     Display_CenterLine(2);                        /* center block: 2 lines */
+    #ifdef UI_ENGLISH_RUSSIAN
+    /* otherwise it's on the card */
+    if (Check.Found == COMP_ERROR) T4_Message(TEXT_NONE, UI.CharPos_Y);
+    #else
     Display_EEString_Center(Failed1_str);         /* display: No component */
     Display_NL_EEString_Center(Failed2_str);      /* display: found! */
+    #endif
   #else
     Display_EEString(Failed1_str);      /* display: No component */
     Display_NL_EEString(Failed2_str);   /* display: found! */
@@ -2816,6 +2821,12 @@ int main(void)
 
     return 0;                           /* exit program */
   }
+  #endif
+
+
+  #ifdef UI_ENGLISH_RUSSIAN
+  /* load selected language, it's English for an invalid value */
+  if (eeprom_read_byte(&NV_Language) == 1) Language = 1;
   #endif
 
 

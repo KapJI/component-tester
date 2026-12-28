@@ -43,7 +43,9 @@ const LOSS="U_loss_str" in sym; // built with SW_C_VLOSS
 const SMALL=flash.toString('latin1',sym.SmallChars,flash.indexOf(0,sym.SmallChars));
 const COMMA=/^#define UI_COMMA\b/m.test(fs.readFileSync("config.h","latin1"));
 assert(SMALL.includes(COMMA?",":"."),"The font has the decimal character of config.h");
-const RUSSIAN=ee[sym.DischargeFailed_str]>=0xc0; // built with UI_RUSSIAN
+const BOTH="NV_Language" in sym; // built with UI_ENGLISH_RUSSIAN, the language is in the EEPROM
+const RUSSIAN=BOTH?process.env.T4_LANGUAGE==="ru":ee[sym.DischargeFailed_str]>=0xc0;
+if(BOTH&&mode!=="erased")mem.memory[sym.NV_Language]=RUSSIAN?1:255; // an invalid value is English
 // check.sh sets the language of the build
 if(process.env.T4_LANGUAGE)assert.equal(RUSSIAN?"ru":"en",process.env.T4_LANGUAGE,"Language of the firmware");
 // The codes of russian letters in Windows-1251, as captured characters
@@ -263,10 +265,10 @@ const SHORT=(RUSSIAN?["Замкните","Разомкните","контакт�
 // Screens without a decimal point are the same with UI_COMMA.
 const comma=name=>name+(COMMA&&Object.hasOwn(SCREENS,name+"-comma")?"-comma":"");
 // Screens without russian text are the same as in English.
-const language=name=>name+(RUSSIAN&&Object.hasOwn(SCREENS,name+"-ru")?"-ru":"");
-function checkScreen(name){
+const language=(name,russian=RUSSIAN)=>name+(russian&&Object.hasOwn(SCREENS,name+"-ru")?"-ru":"");
+function checkScreen(name,russian){
  const hash=screenshot(name);
- assert.equal(hash,SCREENS[language(name)],name+".pgm has changed");
+ assert.equal(hash,SCREENS[language(name,russian)],name+".pgm has changed");
 }
 let hooks=new Map();
 function entry(name,fn){assert(sym[name],name);hooks.set(sym[name]/2,fn)}
@@ -337,7 +339,7 @@ entry('TestKey',()=>{
  assert(Object.hasOwn(SCREENS,screen),"No expected hash for "+screen+", its screen has "+hash);
  assert.equal(hash,SCREENS[screen],fixtures+".pgm has changed");}
 });
-if(mode==="monitor"||mode==="adjust"){
+if(["monitor","adjust","language"].includes(mode)){
  let grid=[],x=1,y=1,keys=0,running=false,rounds=0;
  const row=n=>Array.from(grid[n]||[],c=>c||" ").join("").replace(/^ +| +$/g,"");
  entry('LCD_Clear',()=>{grid=[];x=y=1});
@@ -347,13 +349,13 @@ if(mode==="monitor"||mode==="adjust"){
  entry('LCD_CharPos',()=>{pos();x=d[24];y=d[22]});
  entry('LCD_Char',()=>{char();(grid[y]??=[])[x++]=String.fromCharCode(d[24])});
  const rows=()=>[1,2,3,4,5,6,7,8].map(row).filter(Boolean);
- const item=mode==="adjust"?ADJUST:TITLE;
+ const item={adjust:ADJUST,monitor:TITLE,language:RUSSIAN?"English":win("Русский")}[mode];
  // Choose an item of the main menu. Returns false once it's running.
  const choose=()=>{
   if(running)return false;
   const marked=[2,3,4,5,6,7,8].map(row).find(t=>t[0]==="*");
-  if(!keys&&sym.Monitor_RCL)checkScreen("menu"); // other builds have fewer items
-  assert(marked&&keys++<40,item+" is in the menu");
+  if(!keys++&&sym.Monitor_RCL)checkScreen("menu"); // other builds have fewer items
+  assert(marked&&keys<=40,item+" is in the menu");
   skip(marked.slice(1).trim()===item?2:1);
   return true;
  };
@@ -375,6 +377,23 @@ if(mode==="monitor"||mode==="adjust"){
   assert.equal(hash,SCREENS[language("monitor-"+screen)],"monitor-"+screen+".pgm has changed");
   skip(++rounds>2?3:0); // two short presses end the monitor
  });
+ if(mode==="language"){
+  const before=Uint8Array.from(mem.memory);
+  entry('TestKey',()=>{
+   if(!menu)return result();
+   if(!running){
+    choose();
+    // it's chosen with a long key press, then the menu is shown again
+    running=d[24]===2;
+    return;
+   }
+   assert.equal(row(1),RUSSIAN?"Select:":win("Режим:"));
+   checkScreen("menu",!RUSSIAN);
+   before[sym.NV_Language]=RUSSIAN?0:1;
+   assert.deepEqual(mem.memory,before); // the calibration is the same
+   done=true;
+  });
+ }
  if(mode==="adjust"){
   let shorted=0,asked=0; // result of ShortedProbes, number of prompts
   const steps=new Set();
@@ -412,11 +431,11 @@ const release=mode=="continuous"?5600000:800000;
 const end=mode=="timeout"?560000000:80000000;
 while(cpu.cycles<end){
  if(!released&&cpu.cycles>release){p.setPin(7,true);released=true}
- if(start&&["menu","monitor","adjust"].includes(mode)&&!menu){ // two presses of 50 ms, 100 ms apart
+ if(start&&["menu","monitor","adjust","language"].includes(mode)&&!menu){ // two presses of 50 ms, 100 ms apart
    const ms=(cpu.cycles-start)/8000-1000;
    p.setPin(7,!(ms>=0&&ms<50||ms>=150&&ms<200));
  }
- if(menu&&mode==="menu"||["monitor","adjust"].includes(mode)&&done)break;
+ if(menu&&mode==="menu"||["monitor","adjust","language"].includes(mode)&&done)break;
  if(start&&mode==="tap"&&!pressed&&cpu.cycles>start+8000000){p.setPin(7,false);pressed=true}
  if(pressed&&!done&&cpu.cycles>start+8800000){p.setPin(7,true);done=true}
  hooks.get(cpu.pc)?.();
@@ -434,6 +453,7 @@ assert(off&&runs===1&&ticks===12000&&Math.abs(seconds-60)<2);
 while((d[0x2b]&64)&&cpu.cycles<off+24000000){a.avrInstruction(cpu);cpu.tick()}
 assert.equal(d[0x2b]&64,0);}
 if(mode==="monitor"){assert(done);console.log("Monitor OK:",...MONITOR[fixtures])}
+if(mode==="language"){assert(done);console.log("Language OK")}
 if(mode==="adjust"){assert(done);console.log("Adjustment OK")}
 if(mode==="menu"){assert(menu&&runs===1);console.log("Menu OK")}
 if(mode=='continuous'){console.log({runs});assert(runs>1)}

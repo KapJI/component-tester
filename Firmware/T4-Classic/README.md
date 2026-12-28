@@ -33,13 +33,15 @@ The current image uses 30,948 bytes of flash, leaving 1,820 bytes free. Its HEX 
 
 **Russian is a preview.** To try it in the simulator, comment out `UI_ENGLISH` and uncomment `UI_RUSSIAN` in [config.h](config.h). The menus, messages and result screens are in Russian. Units, symbols such as ESR and Vf, and types such as MOSFET N-ch are the same as in English. The texts are in [var_russian.h](var_russian.h) and [T4_texts.h](T4_texts.h). It has only been tested in the simulator. It uses 31,490 bytes of flash, leaving 1,278 bytes free. The build with all measurement options has 520 bytes free. The EEPROM has another layout than in English. The default English and Russian builds refuse each other's EEPROM data, so a new language also needs its own `.eep` file. The calibration can be [moved](#move-the-calibration-to-another-layout).
 
-Run `./check.sh` with the default English configuration. It builds and tests both the English and the Russian firmware.
+**One firmware can have both languages.** Comment out `UI_ENGLISH` and uncomment `UI_ENGLISH_RUSSIAN` instead. It starts in English. To switch, choose `Русский` in the menu, or `English` to go back. The tester keeps the language when it's off, and the calibration doesn't change. The texts are in [var_english_russian.h](var_english_russian.h), with each translation behind the English one. It leaves 814 bytes of flash and 27 bytes of EEPROM free, so there is little room for the texts of other tools. With all measurement options, 20 bytes of flash and 10 bytes of EEPROM are free. It has only been tested in the simulator, too.
+
+Run `./check.sh` with the default English configuration. It builds and tests the English and the Russian firmware and the one with both languages.
 
 ## Check
 
 `./check.sh` works in a temporary folder and needs the compiler, Node.js and npm. GitHub Actions runs the same script on every pull request and on `master`, with the Node.js version in [.node-version](.node-version). It does the following:
 
-- Build the default configuration from scratch, and one that adds `R_MULTIOFFSET`, `CAP_MULTIOFFSET` and `SW_C_VLOSS` to it. Four are built without the RCL monitor: one with `R_MULTIOFFSET` and `CAP_MULTIOFFSET`, one with `SW_C_VLOSS`, one with `SW_R_E24_5_T` and one with the EEPROM layout of the first Classic image. Another one has `UI_COMMA`, and three have other battery settings: `BAT_NONE`, `UI_BATTERY` with `BAT_EXT_UNMONITORED`, and `UI_BATTERY_LASTLINE`. The last three are in Russian: the default configuration, one with `SW_C_VLOSS` instead of the RCL monitor, and one with all three measurement options, which needs the most flash. Check that each fits the ATmega328P.
+- Build the default configuration from scratch, and one that adds `R_MULTIOFFSET`, `CAP_MULTIOFFSET` and `SW_C_VLOSS` to it. Four are built without the RCL monitor: one with `R_MULTIOFFSET` and `CAP_MULTIOFFSET`, one with `SW_C_VLOSS`, one with `SW_R_E24_5_T` and one with the EEPROM layout of the first Classic image. Another one has `UI_COMMA`, and three have other battery settings: `BAT_NONE`, `UI_BATTERY` with `BAT_EXT_UNMONITORED`, and `UI_BATTERY_LASTLINE`. Three are in Russian: the default configuration, one with `SW_C_VLOSS` instead of the RCL monitor, and one with all three measurement options. The last two have both languages, without and with the measurement options. Check that each fits the ATmega328P.
 - Run the simulator examples below and compare the readings.
 - Run the regression tests in [test.cjs](test.cjs). They call the compiled measurement and adjustment functions with simulated ADC and timer inputs.
 - Check that `make upload`, `make prog_fw` and `make prog_ee` don't start the programmer if an image is too large or missing, also when retrying, and that they replace damaged images.
@@ -70,7 +72,7 @@ The commands below use the default programmer of the [Makefile](Makefile), an AV
    avrdude -c avrispmkII -P usb -B 1.0 -p m328p -U eeprom:w:backup.bin:r
    ```
 
-The EEPROM also holds texts and tables, and enabling or disabling features moves them. The RCL monitor moved them too, so full backups from before it was added don't fit: the tester shows "EEPROM mismatch". The new screens don't move anything. The calibration can be [moved](#move-the-calibration-to-another-layout). Without `SW_MONITOR_RCL` the layout is still that of the first Classic image. Builds with other adjustment profiles, such as `R_MULTIOFFSET` or `CAP_MULTIOFFSET`, store a layout identifier. Data of such builds from before the identifier was added can't be told apart, so write the `.eep` file and run Adjustment again. The default English and Russian builds refuse the EEPROM data of all other layouts that `check.sh` builds, also if a shorter `.eep` file has replaced only the start of it. Some other builds can't be told apart and show wrong texts with each other's data. Examples are the default build and one with `SW_FONT_TEST` instead of `SW_SELFTEST`, or one without `SW_MONITOR_RCL` and one with `UI_BATTERY` and `BAT_EXT_UNMONITORED`. So always write the `.eep` file of the same build. Builds in other languages don't check it. If the tester shows "EEPROM mismatch" ("Ошибка EEPROM" in Russian) and turns off, write the `.eep` file of the same build.
+The EEPROM also holds texts and tables, and enabling or disabling features moves them. The RCL monitor moved them too, so full backups from before it was added don't fit: the tester shows "EEPROM mismatch". The new screens don't move anything. The calibration can be [moved](#move-the-calibration-to-another-layout). Without `SW_MONITOR_RCL` the layout is still that of the first Classic image. Builds with other adjustment profiles, such as `R_MULTIOFFSET` or `CAP_MULTIOFFSET`, store a layout identifier. Data of such builds from before the identifier was added can't be told apart, so write the `.eep` file and run Adjustment again. The default English and Russian builds and the one with both languages refuse the EEPROM data of all other layouts that `check.sh` builds, also if a shorter `.eep` file has replaced only the start of it. Some other builds can't be told apart and show wrong texts with each other's data. Examples are the default build and one with `SW_FONT_TEST` instead of `SW_SELFTEST`, or one without `SW_MONITOR_RCL` and one with `UI_BATTERY` and `BAT_EXT_UNMONITORED`. So always write the `.eep` file of the same build. Builds in other languages don't check it. If the tester shows "EEPROM mismatch" ("Ошибка EEPROM" in Russian) and turns off, write the `.eep` file of the same build.
 
 ### Adjust the tester
 
@@ -88,7 +90,7 @@ If it shows "Error!", the previous values are kept. The resistance between two p
 
 ### Move the calibration to another layout
 
-The adjustment profiles have the same format with and without the RCL monitor and in both languages, but another address:
+The adjustment profiles have the same format with and without the RCL monitor and in all languages, but another address:
 
 | Default build | Start | Bytes |
 | --- | --- | --- |
@@ -96,6 +98,7 @@ The adjustment profiles have the same format with and without the RCL monitor an
 | English with the monitor | 743 (0x2E7) | 22 |
 | Russian (`UI_RUSSIAN`) with the monitor and "ШИМ" in the menu | 807 (0x327) | 22 |
 | Older Russian one with the monitor and "10-бит ШИМ" in the menu | 813 (0x32D) | 22 |
+| Both languages (`UI_ENGLISH_RUSSIAN`) with the monitor | 974 (0x3CE) | 22 |
 
 After building, copy the profiles from the backup into a copy of the new EEPROM image. `skip` is the start in the backup and `seek` the one in the new image. This moves them from the first Classic image to the English build with the monitor:
 
@@ -106,7 +109,7 @@ dd if=backup.bin of=moved.bin bs=1 skip=731 seek=743 count=22 conv=notrunc
 
 Then follow the steps above and write `moved.bin` instead of `backup.bin` in step 3. Don't change `ComponentTester.eep` itself: `make upload` and `make prog_ee` create it again and write the defaults. Afterwards use Show Values in the menu to check the calibration.
 
-These addresses are only for the default configuration, and the Russian one can still change. For other builds with the same profile format, the start is the lower address of `NV_Adjust_1` and `NV_Adjust_2` in the output of `avr-nm ComponentTester`, without the leading `0081`. That address is hexadecimal.
+These addresses are only for the default configuration, and those with Russian can still change. For other builds with the same profile format, the start is the lower address of `NV_Adjust_1` and `NV_Adjust_2` in the output of `avr-nm ComponentTester`, without the leading `0081`. That address is hexadecimal.
 
 ## Board and calibration
 
@@ -141,4 +144,4 @@ do
 done
 ```
 
-The `wide` example has values that need the whole width of the display. The `glyph`, `unit`, `prefix` and `label` examples have a damaged unit or label in the EEPROM. `loss-only` is for builds with `SW_C_VLOSS`. The `battery`, `residual` and `discharge` examples fail to discharge the probes before, during and after measuring, `menu` presses TEST twice, `monitor` and `adjust` start the RCL monitor and Adjustment from the menu, and `erased` starts with an empty EEPROM. For builds with other battery settings, `node sim.cjs r battery-none`, `battery-voltage` and `battery-external` check only the probing screens. Each example produces a 128 × 64 PGM file. The preview enlarges those pixels and approximates the green backlight. The timeout check counts 12,000 five-millisecond waits and checks that PD6 goes low. The 60.36-second estimate includes 16,384 oscillator startup cycles per wake that the simulator omits. Check timing, calibration and accuracy on the physical board after installation.
+The `wide` example has values that need the whole width of the display. The `glyph`, `unit`, `prefix` and `label` examples have a damaged unit or label in the EEPROM. `loss-only` is for builds with `SW_C_VLOSS`. The `battery`, `residual` and `discharge` examples fail to discharge the probes before, during and after measuring, `menu` presses TEST twice, `monitor` and `adjust` start the RCL monitor and Adjustment from the menu, and `erased` starts with an empty EEPROM. For a build with both languages, set `T4_LANGUAGE` to `en` or `ru`. There `node sim.cjs r language` switches to the other language in the menu. For builds with other battery settings, `node sim.cjs r battery-none`, `battery-voltage` and `battery-external` check only the probing screens. Each example produces a 128 × 64 PGM file. The preview enlarges those pixels and approximates the green backlight. The timeout check counts 12,000 five-millisecond waits and checks that PD6 goes low. The 60.36-second estimate includes 16,384 oscillator startup cycles per wake that the simulator omits. Check timing, calibration and accuracy on the physical board after installation.
