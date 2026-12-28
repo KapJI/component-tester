@@ -59,7 +59,7 @@ In continuous mode the tester measures again about 3 seconds after each result, 
 The list continues below the screen with Save, Load, Show Values and Exit. These items are useful to start with:
 
 - **RCL Monitor** measures one part [again and again](rcl-monitor.md).
-- **Adjustment** measures the tester's own resistance and capacitance, to [correct the readings](https://github.com/KapJI/component-tester/blob/master/Firmware/T4-Classic/README.md#adjust-the-tester). Use **Save** afterwards to keep the values.
+- **Adjustment** measures the tester's own resistance and capacitance, to [correct the readings](adjust.md). Use **Save** afterwards to keep the values.
 - **Show Values** shows the values that are in use.
 - **Contrast** changes the contrast of the display.
 - **Exit** closes the menu and shows "done!". Press TEST to measure again.

@@ -1,0 +1,158 @@
+# Install the firmware
+
+You write the firmware from a computer with the free program **AVRDUDE** and a USB programmer. You don't need a compiler for this.
+
+There's no release to download yet. Until then, [build the firmware](https://github.com/KapJI/component-tester/blob/master/Firmware/T4-Classic/README.md#build) yourself, skip step 2 and use your own `ComponentTester.hex` and `ComponentTester.eep` in step 5. Nobody has followed this page with a downloaded ZIP yet.
+
+**Installing erases the firmware on the tester and its calibration.** The original firmware is often protected. Then it can't be saved, and there's no way back to it. So do the steps in this order and stop if something doesn't match.
+
+## What you need
+
+- A tester that passes all points of [Check your board](board.md).
+- A **USBasp** programmer that can be set to 5 V. For an AVRISP mkII see [Another programmer](#another-programmer).
+- Wires from the programmer to the tester.
+- The ZIP with your language, `en` for English or `ru` for Russian. It has two files that belong together: `ComponentTester.hex` is the firmware, and `ComponentTester.eep` has its texts and default settings.
+
+## 1. Install AVRDUDE
+
+**Windows:** Download `avrdude-v8.3-windows-x64.zip` or a newer version from the [AVRDUDE releases](https://github.com/avrdudes/avrdude/releases) and extract it to `C:\avrdude`. Open PowerShell and run this command. It only applies to this window, so repeat it if you open another one.
+
+```powershell
+$env:Path += ";C:\avrdude"
+```
+
+Many USBasp programmers work without installing a driver. If AVRDUDE doesn't find yours, install the **WinUSB** driver for it with [Zadig](https://zadig.akeo.ie/). Make sure that you select the USBasp there, because this replaces the driver of the selected device.
+
+**macOS:** With [Homebrew](https://brew.sh/), run:
+
+```sh
+brew install avrdude
+```
+
+**Ubuntu and Debian:** The second command allows you to use a USBasp without `sudo`. Unplug the programmer afterwards and plug it in again.
+
+```sh
+sudo apt install avrdude
+echo 'SUBSYSTEM=="usb", ATTRS{idVendor}=="16c0", ATTRS{idProduct}=="05dc", TAG+="uaccess"' | sudo tee /etc/udev/rules.d/55-usbasp.rules
+sudo udevadm control --reload
+```
+
+## 2. Check the download
+
+Download `SHA256SUMS` too. Open a terminal in the folder with the ZIP and calculate its checksum:
+
+| System | Command |
+| --- | --- |
+| Windows, in PowerShell | `Get-FileHash *.zip` |
+| macOS | `shasum -a 256 *.zip` |
+| Linux | `sha256sum *.zip` |
+
+It has to be the same as in `SHA256SUMS`. Capital and small letters don't matter. Otherwise download the ZIP again.
+
+Then extract the ZIP, and open the terminal in the folder with `ComponentTester.hex`. Run all commands below there. `NOTICE.txt` in the same folder says which board and language the files are for.
+
+## 3. Connect the programmer
+
+Six signals have to be connected:
+
+| Signal | 10-pin plug of the USBasp | 6-pin plug | Pin of the ATmega328P with 32 pins |
+| --- | --- | --- | --- |
+| MOSI | 1 | 4 | 15 |
+| MISO | 9 | 1 | 16 |
+| SCK | 7 | 3 | 17 |
+| RESET | 5 | 5 | 29 |
+| VCC, 5 V | 2 | 2 | 4 or 6 |
+| GND | 10 | 6 | 3 or 5 |
+
+The boards have different contacts for this, and not all are labelled. Use a multimeter to find out which contact is connected to which pin of the chip. A dot marks pin 1, and you count from there counterclockwise.
+
+1. Take the battery out of the tester and the part out of the socket.
+2. Set the jumper of the USBasp to **5 V**. The programmer powers the tester.
+3. While the USBasp isn't plugged into the computer, connect the six signals.
+4. Check that VCC and GND aren't swapped or connected with each other. Then plug in the USBasp.
+5. Read the signature with the command below. This doesn't change anything.
+
+```sh
+avrdude -c usbasp -P usb -B 20 -p m328p -v
+```
+
+Near the end it has to show the signature `1E 95 0F`, or `0x1e950f` in older versions. If not, see [Connection problems](#connection-problems).
+
+## 4. Back up the tester
+
+First read the protection and the fuses, which are the basic settings of the chip:
+
+```sh
+avrdude -c usbasp -P usb -B 20 -p m328p -U lock:r:-:h -U lfuse:r:-:h -U hfuse:r:-:h -U efuse:r:-:h
+```
+
+It shows four values. Write them down. This guide never changes the fuses, because wrong ones can lock you out of the chip.
+
+The first value is the protection:
+
+- **`0xff`**: the chip isn't protected and you can make a backup.
+- **Anything else**: the firmware and the calibration may not be readable. A backup can then look fine but be useless. If you go on, you can't get the original firmware back.
+
+Now read the firmware and the calibration, both twice:
+
+```sh
+avrdude -c usbasp -P usb -B 20 -p m328p -U flash:r:flash1.bin:r -U eeprom:r:eeprom1.bin:r
+avrdude -c usbasp -P usb -B 20 -p m328p -U flash:r:flash2.bin:r -U eeprom:r:eeprom2.bin:r
+```
+
+Compare the copies with the command for your system:
+
+| System | Command |
+| --- | --- |
+| Windows, in PowerShell | `Get-FileHash flash1.bin, flash2.bin, eeprom1.bin, eeprom2.bin` |
+| macOS | `shasum -a 256 flash?.bin eeprom?.bin` |
+| Linux | `sha256sum flash?.bin eeprom?.bin` |
+
+Both `flash` files need the same checksum, and so do both `eeprom` files. The `eeprom` files have exactly 1,024 bytes. If something differs, check the wires and read everything again.
+
+Keep these files and the four values in a safe place, also after the installation. They are only for this one tester.
+
+## 5. Write the firmware
+
+Always write both files, and only those from the same ZIP or build:
+
+```sh
+avrdude -c usbasp -P usb -B 20 -p m328p -U flash:w:ComponentTester.hex:i -U eeprom:w:ComponentTester.eep:i
+```
+
+This erases the chip, writes the files and reads them again. At the end it has to say **verified** twice, for flash and for eeprom. If it was interrupted or shows an error, run the same command again. The tester can't work with only one of the files.
+
+## 6. Start the tester
+
+1. Unplug the USBasp and disconnect all its wires, because they change the readings.
+2. Connect the battery and press TEST. After the startup screen, the tester shows "No component".
+
+If the display stays empty or shows something else, see [Troubleshooting](troubleshooting.md#the-display-stays-empty).
+
+The tester now uses default values. The next step depends on what was on it before:
+
+- **The original firmware, or you don't know:** [adjust the tester](adjust.md).
+- **ComponentTester+ or another build of this project:** [move your calibration](https://github.com/KapJI/component-tester/blob/master/Firmware/T4-Classic/README.md#move-the-calibration-to-another-layout) from the backup, or adjust the tester again. Don't write the whole old `eeprom1.bin`, unless it comes from exactly the same version and language. The tester refuses most others.
+
+Then [measure a first part](measure.md) with a known value.
+
+## Go back to the old firmware
+
+This only works if the chip wasn't protected and both copies in step 4 were the same. Connect the programmer as in step 3 and run this in the folder with your backup:
+
+```sh
+avrdude -c usbasp -P usb -B 20 -p m328p -U flash:w:flash1.bin:r -U eeprom:w:eeprom1.bin:r
+```
+
+It has to say **verified** twice, too.
+
+## Connection problems
+
+- **The programmer isn't found:** check the driver on Windows or the permission on Linux in [step 1](#1-install-avrdude), and try another USB port or cable.
+- **The programmer is found but the chip isn't:** check all six wires, the 5 V jumper and that the wires have good contact. Then try a slower connection with `-B 40` instead of `-B 20`.
+- **A warning that the USBasp can't set the SCK period:** its own firmware is old and ignores `-B`. If it has a jumper for a slow clock, often labelled JP3, close it.
+- **Another signature:** the chip isn't an ATmega328P or the connection is unreliable. Never use `-F` to skip this check.
+
+## Another programmer
+
+Replace `-c usbasp -P usb -B 20` in every command with the options of your programmer. For an **AVRISP mkII** that's `-c avrispmkII -P usb -B 1.0`. It doesn't power the tester, so the tester needs 5 V on VCC and GND from another source. This has not been tried with this guide.

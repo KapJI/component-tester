@@ -77,6 +77,8 @@ GitHub Actions attaches the files as `release` to each run on `master` and for e
 
 ## Flash
 
+These are the steps with the source code. [Install the firmware](https://github.com/KapJI/component-tester/blob/master/docs/en/install.md) explains the connection, a full backup and how to do it without a compiler.
+
 `make upload` writes the firmware and the default EEPROM image, so it **erases your calibration**.
 
 The commands below use the default programmer of the [Makefile](Makefile), an AVRISP mkII or compatible. For another one, change the `avrdude` options in steps 1 and 3 and pass the same values in step 2. For a USBasp that's `-c usbasp -P usb -B 20` and `make upload PROGRAMMER=usbasp PORT=usb OPTIONS="-B 20"`. To see the upload command without running it, add `-n`.
@@ -90,7 +92,7 @@ The commands below use the default programmer of the [Makefile](Makefile), an AV
    ```
 
 2. Run `make upload`.
-3. If the backup comes from a build with the same EEPROM layout, restore it with the command below. If it's from a default build without the RCL monitor, in another language or with older Russian texts, [move the calibration](#move-the-calibration-to-another-layout) first. Otherwise [run Adjustment](#adjust-the-tester) and save it to profile 1.
+3. If the backup comes from a build with the same EEPROM layout, restore it with the command below. If it's from a default build without the RCL monitor, in another language or with older Russian texts, [move the calibration](#move-the-calibration-to-another-layout) first. Otherwise [run Adjustment](https://github.com/KapJI/component-tester/blob/master/docs/en/adjust.md) and save it to profile 1.
 
    ```sh
    avrdude -c avrispmkII -P usb -B 1.0 -p m328p -U eeprom:w:backup.bin:r
@@ -99,20 +101,6 @@ The commands below use the default programmer of the [Makefile](Makefile), an AV
 The EEPROM also holds texts and tables, and enabling or disabling features moves them. The RCL monitor moved them too, so full backups from before it was added don't fit: the tester shows "EEPROM mismatch". The new screens don't move anything. The calibration can be [moved](#move-the-calibration-to-another-layout). Without `SW_MONITOR_RCL` the layout is still that of the first Classic image. The firmware checks at startup that the texts and tables are those of its own build, also after a shorter `.eep` file has replaced only the start of the data. If the tester shows "EEPROM mismatch" ("Ошибка EEPROM" in Russian) and turns off, write the `.eep` file of the same build. Damaged data give the same message. Holding TEST at startup doesn't skip the check, because the tester needs the tables to discharge the probes and to measure. The check doesn't include the calibration itself.
 
 The checksum comes from the build: the `Makefile` links the firmware, reads the EEPROM data and links it again with their size and checksum. Data of the same build, or of another one with exactly the same texts and tables, are accepted, so a backup stays valid after a change that affects only the code. The default builds in English, in Russian and with both languages still have the same EEPROM data as before this check. Builds in other languages with other adjustment profiles, such as `R_MULTIOFFSET` or `CAP_MULTIOFFSET`, now also store a layout identifier. It moves their calibration by one byte, so their older full backups don't fit.
-
-### Adjust the tester
-
-Adjustment measures the resistance and capacitance of the sockets and leads and the internal resistance of the chip's pins. Run it on a new tester, or if you have no calibration to restore. You need a film capacitor between 100 nF and 3.3 µF, and short pieces of solid wire that connect all three probes.
-
-1. Disconnect the programmer and use a good battery.
-2. Measure the film capacitor three times and then remove it, because the adjustment can fail with a part connected. The measurements set the voltage offsets, so the first readings may be slightly off. Without such a capacitor you can skip this step and repeat the procedure later.
-3. Double-press TEST to open the menu. Tap to move to **Adjustment** and hold TEST to select it.
-4. When the tester shows "Create Short Circuit!", connect probes 1, 2 and 3 with each other. Don't press TEST during the steps A2 to A6, because skipped readings make the adjustment fail.
-5. When it shows "Remove Short Circuit!", take the wire out and don't touch the probes until the results appear.
-6. Select **Save** in the menu, then **#1**. The tester loads this profile at startup. Without saving, the new values are lost when it turns off.
-7. Check the values with **Show Values**.
-
-If it shows "Error!", the previous values are kept. The resistance between two probes has to be below 1.5 Ω and the capacitance at most 100 pF, so use a shorter wire with good contact and try again.
 
 ### Move the calibration to another layout
 
