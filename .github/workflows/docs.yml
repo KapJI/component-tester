@@ -71,6 +71,8 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # not updated by Dependabot. The action's default is the newest version 4.
+          wranglerVersion: "4.177.0"
           command: pages deploy site --project-name=component-tester --branch=main --commit-dirty=true
       # with another production branch, Cloudflare only makes a preview
       - name: Check that the site is public
