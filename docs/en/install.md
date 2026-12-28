@@ -4,7 +4,7 @@ You write the firmware from a computer with the free program **AVRDUDE** and a U
 
 There's no release to download yet. Until then, [build the firmware](https://github.com/KapJI/component-tester/blob/master/Firmware/T4-Classic/README.md#build) yourself, skip step 2 and use your own `ComponentTester.hex` and `ComponentTester.eep` in step 5. Nobody has followed this page with a downloaded ZIP yet.
 
-**Installing erases the firmware on the tester and its calibration.** The original firmware is often protected. Then it can't be saved, and there's no way back to it. So do the steps in this order and stop if something doesn't match.
+**Installing erases the firmware on the tester and its calibration.** The original firmware can be protected against reading. Then it can't be saved, and there's no way back to it. So do the steps in this order and stop if something doesn't match.
 
 ## What you need
 
@@ -88,29 +88,43 @@ avrdude -c usbasp -P usb -B 20 -p m328p -U lock:r:-:h -U lfuse:r:-:h -U hfuse:r:
 
 It shows four values. Write them down. This guide never changes the fuses, because wrong ones can lock you out of the chip.
 
-The first value is the protection:
+The first value is the protection. It should be **`0xff`**, which means that nothing is protected. If you see another value, stop. Some values block reading, others only protect a part of the chip. Compare it with the lock bits in the [datasheet](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf#page=241) and only go on if you know what it means for your backup.
 
-- **`0xff`**: the chip isn't protected and you can make a backup.
-- **Anything else**: the firmware and the calibration may not be readable. A backup can then look fine but be useless. If you go on, you can't get the original firmware back.
-
-Now read the firmware and the calibration, both twice:
+Make a new folder for the backup, so that you don't overwrite an older one. If the folder already exists, choose another name.
 
 ```sh
-avrdude -c usbasp -P usb -B 20 -p m328p -U flash:r:flash1.bin:r -U eeprom:r:eeprom1.bin:r
-avrdude -c usbasp -P usb -B 20 -p m328p -U flash:r:flash2.bin:r -U eeprom:r:eeprom2.bin:r
+mkdir tester-backup
+cd tester-backup
 ```
 
-Compare the copies with the command for your system:
+Now read the firmware and the calibration, both twice. `-A` keeps empty bytes at the end, so that the files are complete.
 
-| System | Command |
-| --- | --- |
-| Windows, in PowerShell | `Get-FileHash flash1.bin, flash2.bin, eeprom1.bin, eeprom2.bin` |
-| macOS | `shasum -a 256 flash?.bin eeprom?.bin` |
-| Linux | `sha256sum flash?.bin eeprom?.bin` |
+```sh
+avrdude -c usbasp -P usb -B 20 -p m328p -A -U flash:r:flash1.bin:r -U eeprom:r:eeprom1.bin:r
+avrdude -c usbasp -P usb -B 20 -p m328p -A -U flash:r:flash2.bin:r -U eeprom:r:eeprom2.bin:r
+```
 
-Both `flash` files need the same checksum, and so do both `eeprom` files. The `eeprom` files have exactly 1,024 bytes. If something differs, check the wires and read everything again.
+Show the sizes and checksums with the commands for your system:
 
-Keep these files and the four values in a safe place, also after the installation. They are only for this one tester.
+| System | Sizes | Checksums |
+| --- | --- | --- |
+| Windows, in PowerShell | `dir` | `Get-FileHash *.bin` |
+| macOS | `ls -l` | `shasum -a 256 *.bin` |
+| Linux | `ls -l` | `sha256sum *.bin` |
+
+The backup is only good if all of this is true:
+
+- Both `flash` files have exactly **32,768 bytes** and the same checksum.
+- Both `eeprom` files have exactly **1,024 bytes** and the same checksum.
+- The checksum of the `flash` files doesn't start with `2d864c0b` or `c3502047`. Those are files with only `FF` or only `00`, so there's no firmware in them.
+
+If something is wrong, check the wires, delete the four files and read everything again. If the `flash` files still have only `FF` or `00`, the chip is empty or can't be read, and there's no firmware that you could go back to.
+
+Keep these files and the four values in a safe place, also after the installation. They are only for this one tester. Then go back to the folder with the firmware:
+
+```sh
+cd ..
+```
 
 ## 5. Write the firmware
 
@@ -125,7 +139,7 @@ This erases the chip, writes the files and reads them again. At the end it has t
 ## 6. Start the tester
 
 1. Unplug the USBasp and disconnect all its wires, because they change the readings.
-2. Connect the battery and press TEST. After the startup screen, the tester shows "No component".
+2. Connect the battery and press TEST. After the startup screen, the tester shows "No component", or "Детали нет" with the Russian firmware.
 
 If the display stays empty or shows something else, see [Troubleshooting](troubleshooting.md#the-display-stays-empty).
 
@@ -138,7 +152,7 @@ Then [measure a first part](measure.md) with a known value.
 
 ## Go back to the old firmware
 
-This only works if the chip wasn't protected and both copies in step 4 were the same. Connect the programmer as in step 3 and run this in the folder with your backup:
+This only works if your backup passed all checks in step 4. Connect the programmer as in step 3 and run this in the folder with your backup:
 
 ```sh
 avrdude -c usbasp -P usb -B 20 -p m328p -U flash:w:flash1.bin:r -U eeprom:w:eeprom1.bin:r
