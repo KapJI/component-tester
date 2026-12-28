@@ -211,10 +211,13 @@ const SCREENS={
  // screens with russian text
  "probing-ru":"5553593a2ec0619b90022c401e84a1f746ec7946100bc494309f252d4c5fb226",
  "probing-cap-ru":"b2e311b5fd028efa25822d99f35aa48fbaeb43baf0965c1d5f4aca80e8679042",
+ "probing-comma-ru":"ca4e17b4aa8150dd20a6854457296a44cc728c4a0797f220a8f2d41903e6c655",
+ "probing-cap-comma-ru":"c1d233d029b7ed08e1fd144e4b56f191b2dd97ea51608ac9c58163d51aab4f03",
  "r-ru":"79341d2127417078cfcdea4532b5885559a395998f335a01d95bcfff6b61e9de",
  "r13-ru":"8a62341c44899e8d6a38a5b81e43342b133da50c1d89d92f7c19a4f9b7ecbe23",
  "r23-ru":"c0ef266e578cf697c4adf763c77881c1f77051fa20c4692b76f3c8f7e003bb7d",
  "cap-ru":"f82d01de05adac37061035afd7cb614fbb29445c397a8073213c267b75aafe57",
+ "cap-comma-ru":"a4d83d5c3f412a0a3b1e2c0920e6dc566a8654ce8f43628bc58e3b0c853b8bc3",
  "glyph-ru":"0e9046fe176b00836f78df4dfd891bbe2f7267b171cd3f6ecffddb44d63a326b",
  "leak-ru":"cb9e25d1730a6df7d69c5ed576394c5eee0a1f854329612885dbef1650672b9a",
  "diode-ru":"d44b3f7ebb066b35104848a41ad82fa2920b0818b5d05c1ac419315b21e0fcbd",
@@ -226,6 +229,7 @@ const SCREENS={
  "none-ru":"59ba0fb842dd39d43fb978d885f3a35b938f492cd14fb00d39a4b6242ddde644",
  "esr-ru":"b59b88fb8fd2e30f7a90197a1e13efc0928e92861ae061b304bffe708c1d7871",
  "ecap-ru":"245e84b58c90327a6c4b8c92a084ae7e5a18def010996c188044ca9a43773c7d",
+ "ecap-comma-ru":"85c855b749b0583d1934ae4c5c4196e1572acdfd946f0e5f297de096650ca90f",
  "jfet-ru":"78ed9f0938696f33055b6aa0fe6b9f48a00dc7bac632f09b71ef4b5eebe1da09",
  "symfet-ru":"b7d630c57030f00ff769b9e3bde83834db9d3c5c21e32a791c3e4fa94a9e1185",
  "scr-ru":"6832a6dbf89488378403892ad9a4d1416d1ce31e203048ae8f1231536db0cc0a",
@@ -252,13 +256,76 @@ const SCREENS={
  "loss-vloss":"2f2fbe3d5265a9644b4f8d8447e62e567714d9b773388a9f7d43554712b1386f",
  "discharge-vloss":"a61f3d972a3945722e1ba1571c1af9515d26b6a6997d5e4409bb163bee89cded",
  "loss-only-ru":"04b5415def07c71d9ed5c832ef4c91663361c918da5fe623f2f4cb3fe95f65a2",
- // without UI_TERMINUS_VALUES
- "r-doubled":"464ef116b5b567f8a0d00478397c5c5206320d7f0b23722e00d3d9a8a4d4abd8",
- "r-doubled-ru":"971df3ea0d1b03b36f9d76c33e9bda287f625abba4d989db743ef1a2e0194982",
- "loss-only-doubled":"632c5620dc87f4aaeb15746e9123b36a1a1641960bf710a43c8ae63f68933a55",
- "loss-only-doubled-ru":"8e250b40c0a7d92995bce12611e782233c476872303d058ca23dd973a66b3ed2",
  "discharge-vloss-ru":"5b8466f55c8af2035bc6b7f8afeee95d6663a4917d7b217ec78aa0a16ca1520c",
 };
+// Without UI_TERMINUS_VALUES the screens with large values are different.
+if(!TERMINUS)Object.assign(SCREENS,{
+ r:"464ef116b5b567f8a0d00478397c5c5206320d7f0b23722e00d3d9a8a4d4abd8",
+ r13:"27ea43ae024881ec5cfbcac8a3d25611545246bfceaf13e0d2b92846d4ff8b99",
+ r23:"516c28552ddbac71e9689b45c1a3f399fd6d22bf8fe2319afdcf706d19754056",
+ cap:"b438e635e39b44b440ee803ecc81668371d8985f9ffa010341267eaf1355b2c2",
+ glyph:"717332ce87f8e61a16f8ee8f02e247cb7cde8caba27a779eb653f4045d39d8a7",
+ leak:"8186df3b9ccd3e9dd18df417f507f49eb2587cd5bcdfcc13cfe2d0290ccecf24",
+ diode:"c90248fe63298e7532d36ddda47d9b20fc2b8e5f9acd6eb175d7c3f51d739a6a",
+ schottky:"fb02eac3215e12ab102192d47372c1b18e57c74d20cf0ddb027d114aa35ea372",
+ wide:"0d59de0211fde030e9fc80a93132781f44d3441325eeb08c01e9e877018ab46f",
+ reverse:"203c79a3c654e0d0c6fc179a33c0208b2b1f3bf5d4ba3939104ddaac4d131bb0",
+ npn:"0c9be340cc82a1474cccc1f070e054e0191c6c483cff1c83c183ec5809104fbc",
+ pnp:"3f74608e1b0b71f66813f0d0db708fba039c5af732b851fa1cd17e6b46e07bd8",
+ dual:"b8a1bbe4af0a12e95975de893d9b019074cb93c9366f44d1492fecf1d36edcad",
+ l:"ced39d5285bdc0ccc22b46721fe4cae6613433a5463910fa892afbb49cd5f43a",
+ esr:"5d4d6141d11a0a38fd96a3fa1a9a3ecfbecd6420cb81d702c762b7a3db0a4e1f",
+ ecap:"c12dcd63e74231101381c2cf1adae57549722284e92107714b58b838e972077e",
+ npnd:"7a23fd5315c98d751ad5e245d8f34f1b8f5c85769f61c851e9f0618938fac688",
+ clamp:"ba57c9950c5937e4699037a4c8e0e76e477e25e30fe75dfaf0495a9752434677",
+ nmos:"1aedc31546838eab37cda45b10c3815b74b98c346e8f18ef48ec69fd2381b641",
+ pmos:"d229911e64ea9f41ac95307e667f39ff1646270adb4c22ce1ed30de57c3b5d81",
+ depl:"71786b551419698e18b453444281381a5cce7b9eb545f723e3ccac35037dc4b3",
+ idss:"d8022a814c45af1984a7f5f4e6cf7a1ce3b6ed7b8fe5fe3785191397c93ee630",
+ jfet:"55a9f9caa4d816779e6f03a4ed296653385af3ac40ffe823311c872d14a247d2",
+ symfet:"eacd7e11733e49e32868986065c60a98f40043ae65600402a32a62579c4be7b3",
+ igbt:"9c9d9dbf6279626e47bfd503673355e05cdf0e4cea8c1d370a8f6c077aab01d9",
+ scr:"000fe3054b01730a11cd6de6b7defacdb80bf7af45922a2bb2c460e57e77b724",
+ triac:"32f4de98ce07ec48b1cfd0bb81bc8d80bcbf726212539b231d7a70b262226e02",
+ put:"121ca5d08ea233ffa6f62f1470ad709d4f11d6e031d427b8d08638d085326be4",
+ ujt:"422321c76de22e332e205be67862ea16ca48dca76145b93fa33c15d2e21a0023",
+ loss:"8186df3b9ccd3e9dd18df417f507f49eb2587cd5bcdfcc13cfe2d0290ccecf24",
+ "monitor-r":"2235df4aacbe2508dbc8307c6adb9460122a788efe51f1ffd003f86e7dcf711f",
+ "monitor-l":"17e9ee04c0c5fc359373f3f816d17bb19876cad68c000d8ee3e17d54b6f9900a",
+ "monitor-cap":"65ec895b6096bf0f1a446c897d14d717f653bf56a4783281baaafdef4fedffc7",
+ "monitor-none":"d5934dc8269f66f299ddd5c694549ddeff90afc9dc74392feaa7dff68abd703a",
+ "cap-comma":"5593edbe787eeede05e2e1060c3c898d97a2c5a678a91b7550c8707b7a708db8",
+ "ecap-comma":"05fdf99e02f9f101d9370a560bbed6ac620ecda0431317cd3b6936977d48e81f",
+ "r-ru":"971df3ea0d1b03b36f9d76c33e9bda287f625abba4d989db743ef1a2e0194982",
+ "r13-ru":"530ba473f63bfe42e14081f3fb821344357f7510cc2d6475d333d773be9c03c2",
+ "r23-ru":"fb8fb55fef2550d8b70f722922a57bb939e3f193b0fc792a6339a0d27ed4b301",
+ "cap-ru":"46197330501bae2e5ea85f57679483c8e157321d91b59a0849a3a4f1aadb2eb3",
+ "cap-comma-ru":"b62119aa3cd950839fe101a8f99791415398b8b217b7280d5f03fcd805eac515",
+ "glyph-ru":"802cd8dd0432c348bb017a841dcc7361dfaa2174725f626e034719d7f2b83c22",
+ "leak-ru":"6d50b14933c151f04762dd604bce9e9e0f5a3adbf2ca9d524ee11a487df2512f",
+ "diode-ru":"ecea37006867207e42a3f0053c62d9f33c73b420e4dea5f45abaacd9e2aa9add",
+ "schottky-ru":"044fb9e6b11c1d0bd653e893588760097e75f9e73ab5d015969227de6999593e",
+ "wide-ru":"387ed85133b60f6cd4bb2760daf36abfc87dd487ad1479d65c9aa8117527080b",
+ "reverse-ru":"fc5b99d2300a32042822ae6bef12d7511f1b277d4c7f9df0b24a335c59c8a366",
+ "dual-ru":"f3c789aa583218726369a53c7c3ea2c7bd34ebf0ec6a625a05450433854d542c",
+ "l-ru":"c6d4849a6c555b07d82401d04f0f5a5c8fcf6e0f42585f30a9c39c3e3ef6fb4d",
+ "esr-ru":"93c05ad57b2eb58a307747762774c0bd1479e0c32461e949c211a68e7272e7f3",
+ "ecap-ru":"5570bda2551c562f9faa065d625736d0f2d83a14832d8a562ab5b821ed183e5e",
+ "ecap-comma-ru":"3a4ec92561eaa2c2ecff46e80b77f8cd45f500efa7145041a016e58fff60173d",
+ "jfet-ru":"56a0fa3747458c90b09bb4b451a5f705e0498deae67631d4bfaf84d2dc078856",
+ "symfet-ru":"0a58654840649bd8fa91fa4adf9d134e4d57e6153472ffc3692672e216412c00",
+ "scr-ru":"2a62cb6a17b4a4e0b93bf5d55352d8f5dda2750363c748b5493b4ce7e28bdb16",
+ "triac-ru":"9ffd9b169f211a08122e1700b652295207ff4acfed1955a4739095f257ffdd44",
+ "loss-ru":"6d50b14933c151f04762dd604bce9e9e0f5a3adbf2ca9d524ee11a487df2512f",
+ "monitor-r-ru":"2fc9c10dcba5bf7b12c6a64f58a20cbaee416281eac450540aef7d72865715a0",
+ "monitor-l-ru":"374515eb089124f4be969dd7e48a3f60af38f282fe59019e2c3f404e964f4fc4",
+ "monitor-cap-ru":"f36232c27551c65541092884168a1e8c4d6e066a3a057d01ae98f24c78dacc90",
+ "monitor-none-ru":"7cf06e6bef64ab550a21e2bcba6f1138743ba9c446d16a9d1ac54c342b296d47",
+ "unit-ru":"802cd8dd0432c348bb017a841dcc7361dfaa2174725f626e034719d7f2b83c22",
+ unit:"717332ce87f8e61a16f8ee8f02e247cb7cde8caba27a779eb653f4045d39d8a7",
+ "loss-only":"632c5620dc87f4aaeb15746e9123b36a1a1641960bf710a43c8ae63f68933a55",
+ "loss-only-ru":"8e250b40c0a7d92995bce12611e782233c476872303d058ca23dd973a66b3ed2",
+});
 let released=false,start=0,off=0,runs=0;
 function screenshot(name){
  let pic=Buffer.alloc(128*64);
@@ -272,8 +339,6 @@ const ADJUST=RUSSIAN?win("Корректировка"):"Adjustment";
 const SHORT=(RUSSIAN?["Замкните","Разомкните","контакты 1-2-3!"].map(win):["Create","Remove","Short Circuit!"]);
 // Screens without a decimal point are the same with UI_COMMA.
 const comma=name=>name+(COMMA&&Object.hasOwn(SCREENS,name+"-comma")?"-comma":"");
-// Only screens with large values are different without UI_TERMINUS_VALUES.
-const doubled=name=>name+(!TERMINUS&&Object.hasOwn(SCREENS,name+"-doubled")?"-doubled":"");
 // Screens without russian text are the same as in English.
 const language=(name,russian=RUSSIAN)=>name+(russian&&Object.hasOwn(SCREENS,name+"-ru")?"-ru":"");
 function checkScreen(name,russian){
@@ -346,7 +411,7 @@ entry('TestKey',()=>{
    for(const row of rows)assert(drawn.includes(row),row);
    if(!["loss","norm","prefix","label","vth"].includes(fixtures))for(const row of [BATTERY,P3+": 765mV"])assert(drawn.includes(row),row);
  }
- const screen=language(doubled(comma(fixtures+(LOSS&&["loss","discharge"].includes(fixtures)?"-vloss":""))));
+ const screen=language(comma(fixtures+(LOSS&&["loss","discharge"].includes(fixtures)?"-vloss":"")));
  assert(Object.hasOwn(SCREENS,screen),"No expected hash for "+screen+", its screen has "+hash);
  assert.equal(hash,SCREENS[screen],fixtures+".pgm has changed");}
 });

@@ -373,6 +373,7 @@ build comma UI_COMMA UI_QUESTION_MARK    # also symbols that aren't packed
 build norm SW_R_E24_5_T !SW_MONITOR_RCL
 build russian !UI_ENGLISH UI_RUSSIAN
 build russian-loss !UI_ENGLISH UI_RUSSIAN SW_C_VLOSS !SW_MONITOR_RCL
+build russian-comma !UI_ENGLISH UI_RUSSIAN UI_COMMA
 # the largest build
 build russian-combined !UI_ENGLISH UI_RUSSIAN R_MULTIOFFSET CAP_MULTIOFFSET SW_C_VLOSS
 build both !UI_ENGLISH UI_ENGLISH_RUSSIAN
@@ -385,8 +386,8 @@ run
 
 examples='r r13 r23 cap glyph unit ecap esr leak loss diode schottky wide prefix label reverse dual l none
   npn pnp npnd clamp nmos pmos depl idss jfet symfet vth igbt scr triac put ujt discharge battery residual
-  monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust erased'
-fixtures default $examples tap menu continuous timeout
+  monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust'
+fixtures default $examples erased tap menu continuous timeout
 fixtures loss cap leak scr loss loss-only discharge battery adjust
 fixtures combined scr loss loss-only \
   monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust
@@ -395,8 +396,9 @@ fixtures battery-symbol battery-voltage battery-external
 fixtures battery-last battery-none
 fixtures comma r cap ecap adjust
 fixtures norm norm
-fixtures russian $examples
+fixtures russian $examples erased
 fixtures russian-loss cap leak scr loss loss-only discharge battery adjust
+fixtures russian-comma r cap ecap adjust
 fixtures russian-combined scr loss loss-only \
   monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust
 # the same screens as with one language, only those with translated texts
@@ -404,8 +406,8 @@ translated='r l cap leak diode schottky dual none symfet scr triac discharge bat
   monitor-r monitor-none monitor-battery adjust menu language'
 fixtures both $translated erased
 fixtures both-ru $translated
-fixtures both-combined loss-only discharge
-fixtures both-combined-ru loss-only discharge language
+fixtures both-combined $translated loss-only
+fixtures both-combined-ru $examples loss-only language
 fixtures both-esr none esr-tool language
 fixtures both-esr-ru none esr-tool language
 
