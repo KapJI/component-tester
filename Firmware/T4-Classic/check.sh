@@ -333,11 +333,14 @@ language() {
   esac
 }
 
-# Stop if something that the tests need from a build is missing.
+# what the tests need from each build
+inputs='flash.bin eeprom.bin symbols dis config.h'
+
+# Stop if one of these files is missing.
 # usage: needs BUILD...
 needs() {
   for build in "$@"; do
-    for f in flash.bin eeprom.bin symbols dis config.h; do
+    for f in $inputs; do
       [ -s "$images/${build%-ru}/$f" ] || fail "no $f of the build ${build%-ru} in $images"
     done
   done
@@ -352,7 +355,8 @@ fixture() {
   dir=$tmp/screens/$name-$2-$mode
   mkdir "$dir"
   cd "$dir"
-  ln -s "$images/${name%-ru}"/* .
+  # only these, or it would write through a link to another file with that name
+  for f in $inputs; do ln -s "$images/${name%-ru}/$f" .; done
   T4_LANGUAGE=$(language "$name") node "$tmp/sources/sim.cjs" "$2" "$mode" || {
     # it stops at the first screen that differs, which is the newest file
     for screen in $(ls -t ./*.pgm 2> /dev/null | head -n 1); do
