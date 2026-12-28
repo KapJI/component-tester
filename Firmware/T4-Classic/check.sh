@@ -254,7 +254,8 @@ hashes() {
 }
 
 # Put the tested images of a build into a ZIP, with the notice and licenses.
-# The dates are those of the commit, so the same commit gives the same ZIP.
+# The dates are those of the commit and the permissions are always the same, so the
+# same commit gives the same ZIP.
 # usage: package BUILD CODE LANGUAGE
 package() {
   name=ComponentTester+-$version-LCR-T4-328P-8MHz-PD3-$2
@@ -281,6 +282,7 @@ package() {
     echo "SHA-256:"
     (cd "$dir" && hashes ComponentTester.hex ComponentTester.eep)
   } > "$dir/NOTICE.txt"
+  chmod 644 "$dir"/*
   (
     export TZ=UTC
     cd "$packages"
@@ -531,9 +533,16 @@ touch "$tmp/leave-empty"
 no_upload "an empty EEPROM image after an error"
 
 echo "== Source archive"
-# the archive has a folder with the name of this one
+# The archive has a folder with the name of this one. With Git, it has only files
+# that are tracked.
 mkdir "$tmp/source"
-copy "$tmp/source/T4-Classic"
+if [ -n "$version" ]; then
+  mkdir "$tmp/source/T4-Classic" "$tmp/source/T4-Classic/dep"
+  (cd "$src" && git ls-files > "$tmp/tracked" && tar -cf - -T "$tmp/tracked") |
+    (cd "$tmp/source/T4-Classic" && tar -xf -)
+else
+  copy "$tmp/source/T4-Classic"
+fi
 cp "$tmp/default/NOTICE.txt" "$tmp/source/T4-Classic"
 cd "$tmp/source/T4-Classic"
 make dist > /dev/null
@@ -559,6 +568,37 @@ compile !UI_ENGLISH UI_RUSSIAN || {
 for f in ComponentTester.hex ComponentTester.eep; do
   cmp "$f" "$tmp/russian/$f" || fail "the archive builds another Russian $f"
 done
+
+echo "== Versions"
+# without the settings of the user, such as signing
+git_test() {
+  git -c user.name=Test -c user.email=test@example.com -c commit.gpgsign=false \
+    -c tag.gpgsign=false -c core.excludesFile= "$@"
+}
+# usage: version EXPECTED
+version() {
+  [ "$(./notice.sh --version)" = "$1" ] || fail "version $(./notice.sh --version) instead of $1"
+}
+mkdir "$tmp/versions"
+cd "$tmp/versions"
+cp "$src/notice.sh" "$src/T4.inc" .
+echo ignored.h > .gitignore
+git_test init -q
+git_test add .
+git_test commit -q -m Test
+screen=$(sed -n 's/.*"LCR-T4 *\(v[0-9.]*\)".*/\1/p' T4.inc)
+version "$screen-dev-$(git rev-parse HEAD | cut -c1-7)"
+for tag in v9.9.9 "${screen}0" "$screen-rc.2" "$screen-rc.10" "$screen-beta.3"; do git_test tag "$tag"; done
+version "$screen-rc.10"
+git_test tag "$screen"
+version "$screen"
+for f in ignored.h local-test.h; do
+  : > $f
+  version "$screen-modified"
+  mv $f "$tmp"
+done
+echo >> T4.inc
+version "$screen-modified"
 
 echo "== Encoding of the texts"
 # usage: encoding EXPECTED LINE...    LINEs replace the language in config.h
@@ -593,7 +633,10 @@ if [ -n "$version" ]; then
   cd "$packages"
   hashes ./*.zip ./*.tgz | sed 's@\./@@' > SHA256SUMS
   mkdir "$tmp/unpacked"
-  for f in ./*.zip; do unzip -q "$f" -d "$tmp/unpacked"; done
+  for f in ./*.zip; do
+    unzip -q "$f" -d "$tmp/unpacked"
+    [ "$(unzip -Z "$f" | grep -c '^-rw-r--r--')" = 5 ] || fail "wrong files or permissions in $f"
+  done
   for f in ComponentTester.hex ComponentTester.eep; do
     cmp "$tmp/unpacked"/*-en/$f "$tmp/$f" || fail "another $f in the English package"
     cmp "$tmp/unpacked"/*-ru/$f "$tmp/russian/$f" || fail "another $f in the Russian package"

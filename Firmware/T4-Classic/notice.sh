@@ -6,9 +6,11 @@
 #
 #   ./notice.sh [--version]
 #
-# --version prints only the version. It's a tag of the commit such as
-# v0.1.0-rc.1 if it belongs to the version on the startup screen. Other commits
-# get names such as v0.1.0-dev-1a2b3c4.
+# --version prints only the version. If the commit has the tag of the version on
+# the startup screen, such as v0.1.0, it's that one. Otherwise it's the last of
+# its prereleases, such as v0.1.0-rc.10 before v0.1.0-rc.2. Commits without such
+# a tag get names such as v0.1.0-dev-1a2b3c4. "-modified" is added if files in this
+# folder have been changed, or if there are new ones that aren't in Git.
 #
 # The version comes from Git. An unpacked source archive has no Git data, so its
 # own NOTICE.txt is printed again. Without that the commit is unknown.
@@ -39,14 +41,18 @@ if [ $in_git = yes ]; then
   commit=$(git rev-parse HEAD)
   date=$(git log -1 --format=%cd --date=short)
   version=$screen-dev-$(echo "$commit" | cut -c1-7)
-  for tag in $(git tag --points-at HEAD); do
-    case $tag in "$screen" | "$screen"-*) version=$tag ;; esac
+  # in ascending order, and the release is behind its prereleases
+  for tag in $(git tag --points-at HEAD --sort=version:refname --list "$screen-*") \
+    $(git tag --points-at HEAD --list "$screen"); do
+    version=$tag
   done
   modified=
-  git diff --quiet HEAD -- . || {
+  # "make dist" also takes sources that Git ignores
+  if [ -n "$(git status --porcelain --untracked-files=all -- .)" ] ||
+    [ -n "$(git ls-files --others -- ':(glob)*.[chS]' ':(glob)bitmaps/*.h')" ]; then
     version=$version-modified
     modified=' with local changes'
-  }
+  fi
 else
   commit=master date=unknown version=$screen-dev-unknown modified=' or older'
 fi

@@ -62,7 +62,9 @@ After all checks have passed, `check.sh` saves the images that it has tested in 
 
 Each has a `NOTICE.txt` from [notice.sh](notice.sh) with the version, commit, source and licenses. In the ZIPs it also has the board, the language, the address of the calibration and the checksums of both images. An unpacked source archive keeps its notice.
 
-The version is a tag of the commit that starts with the version on the startup screen, such as `v0.1.0-rc.1`. Other commits get names such as `v0.1.0-dev-1a2b3c4`, with `-modified` behind it if files in this folder have been changed. GitHub Actions attaches the files to each run on `master`. They have only been tested in the simulator, so check them on the tester before publishing them.
+The version is a tag of the commit that starts with the version on the startup screen. A release such as `v0.1.0` comes before its prereleases, and of those the last one is used, such as `v0.1.0-rc.10` before `v0.1.0-rc.2`. Other commits get names such as `v0.1.0-dev-1a2b3c4`. If files in this folder have been changed, or if there are new ones that aren't in Git, `-modified` is added. The source archive here has only files that are in Git, but `make dist` also takes new `.c`, `.h` and `.S` files.
+
+GitHub Actions attaches the files to each run on `master` and for each tag that starts with `v`. It fails if the tag doesn't fit the version on the startup screen. They have only been tested in the simulator, so check them on the tester before publishing them.
 
 ## Flash
 
