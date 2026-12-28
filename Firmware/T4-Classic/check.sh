@@ -14,6 +14,16 @@
 # BASE is a git revision, such as origin/master. It's built the same way to
 # report memory changes and to fail on new compiler warnings.
 #
+# The two stages can also run on their own, even on different computers:
+#
+#   ./check.sh --build FOLDER [BASE]
+#   ./check.sh --test FOLDER
+#
+# --build does everything that needs the compiler and saves the images in FOLDER,
+# which must be new. --test runs the simulator and regression tests with them and
+# the scripts next to this one. It needs only Node.js and npm. The files for a
+# release stay in FOLDER/untested-release until the tests have passed.
+#
 # Screens that differ from the expected ones are saved in failed-screens, and the
 # files for a release in release/VERSION.
 
@@ -27,7 +37,7 @@ STACK_SIZE=384    # SRAM reserved for the stack
 # Node.js runs the rest of this script in a process group of its own. A process
 # stays in its group when its parent is killed, so the whole group can be stopped
 # when the script ends or is cancelled. Then the temporary folder is removed.
-# Internal usage: check.sh --in-group TEMPORARY_FOLDER [BASE]
+# Internal usage: check.sh --in-group TEMPORARY_FOLDER [ARGUMENT...]
 [ "${1:-}" = --in-group ] || exec node -e '
   const { mkdtempSync, rmSync } = require("node:fs");
   const { spawn } = require("node:child_process");
@@ -58,16 +68,34 @@ STACK_SIZE=384    # SRAM reserved for the stack
   });
 ' -- "$0" "$@"
 
-tmp=$2
-base=${3:-}
-src=$(cd "$(dirname "$0")" && pwd)
-screens=$src/failed-screens
-packages=$tmp/packages
-
 fail() {
   echo "Error: $*" >&2
   exit 1
 }
+
+tmp=$2
+shift 2
+stage=all
+case ${1:-} in
+  --build | --test)
+    stage=${1#--}
+    [ -n "${2:-}" ] || fail "--$stage needs a folder"
+    case $2 in
+      /*) folder=$2 ;;
+      *) folder=$PWD/$2 ;;
+    esac
+    shift 2 ;;
+  -*) fail "unknown option $1" ;;
+esac
+[ $# = 0 ] || { [ $# = 1 ] && [ $stage != test ]; } || fail "too many arguments"
+base=${1:-}
+src=$(cd "$(dirname "$0")" && pwd)
+screens=$src/failed-screens
+packages=$tmp/packages
+result=$tmp/result    # what the build stage hands over
+images=$result/images
+[ $stage != test ] || images=$folder/images
+[ $stage != build ] || [ ! -e "$folder" ] || fail "$folder already exists"
 
 cores=$(getconf _NPROCESSORS_ONLN 2> /dev/null || true)
 case $cores in
@@ -168,8 +196,8 @@ copy() {
     (cd "$1" && tar -xf -)
 }
 
-# Build a copy, check the size and compare it with the base. The images are
-# left in the folder in the formats used by the simulator.
+# Build a copy, check the size and compare it with the base. The images and what
+# else the tests need are saved in a folder of their own.
 # The base has to build too, except for configurations its check.sh doesn't have.
 # usage: check_build NAME [OPTION...]
 check_build() {
@@ -191,7 +219,7 @@ check_build() {
     if (cd "$tmp/$name-base" && in_base=base && compile "$@"); then
       old=$tmp/$name-base/sizes
     elif [ "$name" = default ] ||
-      grep -qs "^build $name\( \|\$\)" "$tmp/$name-base/check.sh"; then
+      grep -qs "^ *build $name\( \|\$\)" "$tmp/$name-base/check.sh"; then
       cat "$tmp/$name-base/build.log"
       fail "the base doesn't build: $name"
     else
@@ -213,10 +241,12 @@ check_build() {
     }
   fi
 
-  avr-objcopy -Iihex -Obinary ComponentTester.hex flash.bin
-  avr-objcopy -Iihex -Obinary ComponentTester.eep eeprom.bin
-  avr-nm -n ComponentTester > symbols
-  avr-objdump -d ComponentTester > dis
+  mkdir "$images/$name"
+  avr-objcopy -Iihex -Obinary ComponentTester.hex "$images/$name/flash.bin"
+  avr-objcopy -Iihex -Obinary ComponentTester.eep "$images/$name/eeprom.bin"
+  avr-nm -n ComponentTester > "$images/$name/symbols"
+  avr-objdump -d ComponentTester > "$images/$name/dis"
+  cp config.h "$images/$name"
 }
 
 # usage: build NAME [OPTION...]
@@ -253,7 +283,7 @@ hashes() {
   fi
 }
 
-# Put the tested images of a build into a ZIP, with the notice and licenses.
+# Put the images of a build into a ZIP, with the notice and licenses.
 # The dates are those of the commit and the permissions are always the same, so the
 # same commit gives the same ZIP.
 # usage: package BUILD CODE LANGUAGE
@@ -264,7 +294,7 @@ package() {
   cp "$tmp/$1/ComponentTester.hex" "$tmp/$1/ComponentTester.eep" \
     "$src/EUPL-v1.2.txt" "$src/OFL-1.1.txt" "$dir"
   # the profiles are stored back to back, and the symbols are sorted by address
-  profiles=$(sed -n 's/^0081\(....\) . NV_Adjust_[12]$/\1/p' "$tmp/$1/symbols" | head -n 1)
+  profiles=$(sed -n 's/^0081\(....\) . NV_Adjust_[12]$/\1/p' "$images/$1/symbols" | head -n 1)
   [ -n "$profiles" ] || fail "no address of the calibration: $1"
   {
     cat "$tmp/default/NOTICE.txt"
@@ -303,17 +333,27 @@ language() {
   esac
 }
 
+# Stop if something that the tests need from a build is missing.
+# usage: needs BUILD...
+needs() {
+  for build in "$@"; do
+    for f in flash.bin eeprom.bin symbols dis config.h; do
+      [ -s "$images/${build%-ru}/$f" ] || fail "no $f of the build ${build%-ru} in $images"
+    done
+  done
+}
+
 # Show a fixture in the simulator.
 # usage: fixture BUILD FIXTURE [MODE]
 fixture() {
   name=$1 mode=${3:-card}
   echo "== Simulator: $name, $2, $mode"
   # it writes the screens to the current folder
-  dir=$tmp/${name%-ru}/$2-$mode-$(language "$name")
+  dir=$tmp/screens/$name-$2-$mode
   mkdir "$dir"
   cd "$dir"
-  for f in config.h dis eeprom.bin flash.bin symbols; do ln -s "../$f" .; done
-  T4_LANGUAGE=$(language "$name") node ../sim.cjs "$2" "$mode" || {
+  ln -s "$images/${name%-ru}"/* .
+  T4_LANGUAGE=$(language "$name") node "$tmp/sources/sim.cjs" "$2" "$mode" || {
     # it stops at the first screen that differs, which is the newest file
     for screen in $(ls -t ./*.pgm 2> /dev/null | head -n 1); do
       mkdir -p "$screens"
@@ -334,6 +374,7 @@ fixture() {
 fixtures() {
   name=$1
   shift
+  needs "$name"
   for f in "$@"; do
     case $f in
       monitor-*) queue fixture "$name" "${f#monitor-}" monitor ;;
@@ -354,11 +395,66 @@ regression() {
   echo "== Regression tests: $1"
   name=$1
   for build in "$@"; do
-    set -- "$@" "$tmp/${build%-ru}"
+    set -- "$@" "$images/${build%-ru}"
     shift
   done
-  T4_LANGUAGE=$(language "$name") node --test-reporter=spec "$tmp/${name%-ru}/test.cjs" "$@" ||
+  T4_LANGUAGE=$(language "$name") node --test-reporter=spec "$tmp/sources/test.cjs" "$@" ||
     fail "regression tests: $name"
+}
+
+# usage: regressions BUILD [OTHER_BUILD...]
+regressions() {
+  needs "$@"
+  queue regression "$@"
+}
+
+# Run the simulator and regression tests with the images of all builds.
+run_tests() {
+  copy "$tmp/sources"
+  mkdir "$tmp/screens"
+
+  examples='r r13 r23 cap glyph unit ecap esr leak loss diode schottky wide prefix label reverse dual l none
+    npn pnp npnd clamp nmos pmos depl idss jfet symfet vth igbt scr triac put ujt discharge battery residual
+    monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust'
+  fixtures default $examples erased damaged defaults tap menu continuous timeout
+  fixtures loss cap leak scr loss loss-only discharge battery adjust
+  fixtures combined scr loss loss-only \
+    monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust
+  fixtures no-battery battery-none
+  fixtures battery-symbol battery-voltage battery-external
+  fixtures battery-last battery-none
+  fixtures comma r cap ecap adjust
+  fixtures norm norm
+  fixtures russian $examples erased damaged
+  fixtures russian-loss cap leak scr loss loss-only discharge battery adjust
+  fixtures russian-comma r cap ecap adjust
+  fixtures russian-combined scr loss loss-only \
+    monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust
+  # the same screens as with one language, only those with translated texts
+  translated='r l cap leak diode schottky dual none symfet scr triac discharge battery
+    monitor-r monitor-none monitor-battery adjust menu language'
+  fixtures both $translated erased damaged
+  fixtures both-ru $translated damaged
+  fixtures both-combined $translated loss-only
+  fixtures both-combined-ru $examples loss-only language
+  fixtures both-esr none esr-tool language
+  fixtures both-esr-ru none esr-tool language
+
+  # this one also compares the EEPROM data of all builds with each other
+  regressions default pairs classic combined loss battery-symbol battery-last no-battery norm comma \
+    russian russian-loss russian-comma russian-combined both both-combined both-esr
+  regressions pairs default classic
+  regressions loss
+  regressions combined default pairs
+  regressions norm pairs default classic
+  regressions comma pairs classic
+  regressions russian pairs default classic russian-combined both both-combined
+  regressions russian-loss pairs default russian
+  regressions russian-combined russian combined
+  regressions both both-combined default russian
+  regressions both-ru both-combined default russian
+  regressions both-combined-ru both combined russian-combined
+  run
 }
 
 # A programming target has to stop before the programmer starts.
@@ -394,7 +490,7 @@ starts() {
 }
 
 rm -f "$screens"/*.pgm
-avr-gcc --version | head -n 1
+[ $stage = test ] || avr-gcc --version | head -n 1
 node=$(node --version)
 echo "Node.js $node"
 wanted=$(cat "$src/.node-version")
@@ -402,6 +498,14 @@ case $node in
   "v$wanted".*) ;;
   *) echo "Warning: GitHub Actions uses Node.js $wanted" ;;
 esac
+if [ $stage = test ]; then
+  queue install
+  run
+  run_tests
+  echo "All tests passed"
+  exit
+fi
+
 for tool in git zip unzip; do
   command -v $tool > /dev/null || fail "$tool is missing"
 done
@@ -411,7 +515,8 @@ node "$src/symbols.cjs" --check
 if [ -n "$base" ]; then
   git -C "$src" archive "$base" . > "$tmp/base.tar" || fail "no revision $base"
 fi
-queue install
+mkdir "$result" "$images"
+[ $stage = build ] || queue install
 build default
 # all measurement options: per-pair offsets, voltage loss and the RCL monitor
 build combined R_MULTIOFFSET CAP_MULTIOFFSET SW_C_VLOSS
@@ -435,49 +540,6 @@ build both-combined !UI_ENGLISH UI_ENGLISH_RUSSIAN R_MULTIOFFSET CAP_MULTIOFFSET
 build both-esr !UI_ENGLISH UI_ENGLISH_RUSSIAN SW_ESR_TOOL !UI_CENTER_ALIGN
 run
 (cd "$tmp/default" && hashes ComponentTester.hex ComponentTester.eep)
-
-examples='r r13 r23 cap glyph unit ecap esr leak loss diode schottky wide prefix label reverse dual l none
-  npn pnp npnd clamp nmos pmos depl idss jfet symfet vth igbt scr triac put ujt discharge battery residual
-  monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust'
-fixtures default $examples erased damaged defaults tap menu continuous timeout
-fixtures loss cap leak scr loss loss-only discharge battery adjust
-fixtures combined scr loss loss-only \
-  monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust
-fixtures no-battery battery-none
-fixtures battery-symbol battery-voltage battery-external
-fixtures battery-last battery-none
-fixtures comma r cap ecap adjust
-fixtures norm norm
-fixtures russian $examples erased damaged
-fixtures russian-loss cap leak scr loss loss-only discharge battery adjust
-fixtures russian-comma r cap ecap adjust
-fixtures russian-combined scr loss loss-only \
-  monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust
-# the same screens as with one language, only those with translated texts
-translated='r l cap leak diode schottky dual none symfet scr triac discharge battery
-  monitor-r monitor-none monitor-battery adjust menu language'
-fixtures both $translated erased damaged
-fixtures both-ru $translated damaged
-fixtures both-combined $translated loss-only
-fixtures both-combined-ru $examples loss-only language
-fixtures both-esr none esr-tool language
-fixtures both-esr-ru none esr-tool language
-
-# this one also compares the EEPROM data of all builds with each other
-queue regression default pairs classic combined loss battery-symbol battery-last no-battery norm comma \
-  russian russian-loss russian-comma russian-combined both both-combined both-esr
-queue regression pairs default classic
-queue regression loss
-queue regression combined default pairs
-queue regression norm pairs default classic
-queue regression comma pairs classic
-queue regression russian pairs default classic russian-combined both both-combined
-queue regression russian-loss pairs default russian
-queue regression russian-combined russian combined
-queue regression both both-combined default russian
-queue regression both-ru both-combined default russian
-queue regression both-combined-ru both combined russian-combined
-run
 
 # an unpacked source archive keeps its own notice, but has no commit to release
 "$src/notice.sh" > "$tmp/default/NOTICE.txt"
@@ -641,9 +703,24 @@ if [ -n "$version" ]; then
     cmp "$tmp/unpacked"/*-en/$f "$tmp/$f" || fail "another $f in the English package"
     cmp "$tmp/unpacked"/*-ru/$f "$tmp/russian/$f" || fail "another $f in the Russian package"
   done
-  mkdir -p "$src/release/$version"
-  cp ./*.zip ./*.tgz SHA256SUMS "$src/release/$version"
   cat SHA256SUMS
+  mkdir "$result/untested-release" "$result/untested-release/$version"
+  cp ./*.zip ./*.tgz SHA256SUMS "$result/untested-release/$version"
+fi
+
+if [ $stage = build ]; then
+  mkdir -p "$(dirname "$folder")"
+  mkdir "$folder"
+  cp -R "$result/." "$folder"
+  echo "All builds passed, saved in $folder for the tests"
+  exit
+fi
+
+run_tests
+
+if [ -n "$version" ]; then
+  mkdir -p "$src/release/$version"
+  cp "$result/untested-release/$version"/* "$src/release/$version"
   echo "Saved in $src/release/$version"
 fi
 
