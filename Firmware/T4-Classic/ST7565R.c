@@ -524,25 +524,25 @@ void LCD_Char(unsigned char Char)
       lines[UI.CharPos_Y-1][UI.CharPos_X++ - 1] = Char;
     return;
   }
-  uint8_t           *Table;        /* pointer to table */
   uint8_t           Index;         /* font index */
-  uint16_t          Offset;        /* address offset */
-  uint8_t           Page;          /* page number */
-  uint8_t           x;             /* bitmap x byte counter */
-  uint8_t           y = 1;         /* bitmap y byte counter */
 
   /* prevent x overflow */
   if (UI.CharPos_X > LCD_CHAR_X) return;
 
-  /* get font index number */
-  #ifdef FONT_INDEX
-  Index = FONT_INDEX(Char);             /* characters are in order */
-  #else
-  Table = (uint8_t *)&FontTable;        /* start address of lookup table */
-  Table += Char;                        /* add offset for character */
-  Index = pgm_read_byte(Table);         /* get index number */
-  #endif
+  Index = fontIndex(Char);              /* get font index number */
   if (Index == 0xff) return;            /* no character bitmap available */
+
+  #ifdef T4_FONT_SEVEN_COLUMNS
+  /* send all column bytes, there's just one row */
+  LCD_DotPos(X_Start, Y_Start);         /* set start position */
+  for (uint8_t i = 0; i < FONT_BYTES_X; i++)
+    LCD_Data(fontColumn(Index, i));
+  #else
+  uint8_t           *Table;        /* pointer to table */
+  uint16_t          Offset;        /* address offset */
+  uint8_t           Page;          /* page number */
+  uint8_t           x;             /* bitmap x byte counter */
+  uint8_t           y = 1;         /* bitmap y byte counter */
 
   /* calculate start address of character bitmap */
   Table = (uint8_t *)&FontData;        /* start address of font data */
@@ -569,6 +569,7 @@ void LCD_Char(unsigned char Char)
     Page++;                             /* next page */
     y++;                                /* next row */
   }
+  #endif
 
   /* update character position */
   UI.CharPos_X++;                  /* next character in current line */

@@ -796,6 +796,15 @@ test('the 8x8 font has the bitmaps of Rounded Bold and the original symbols', ()
 
 /* Cards */
 
+test('the fonts and symbols do not change the options of config.h', () => {
+  const macros = source => [...source.matchAll(/^[ \t]*(?:\/\/)?[ \t]*#define[ \t]+(\w+)/gm)].map(m => m[1]);
+  const options = new Set(macros(CONFIG)), bitmaps = path.join(__dirname, 'bitmaps');
+  assert(options.has('FONT_PACKED'));   // also the ones that are off
+  for (const file of fs.readdirSync(bitmaps).filter(f => /_t4(_bold)?\.h$/.test(f)))
+    for (const name of macros(fs.readFileSync(path.join(bitmaps, file), 'latin1')))
+      assert(!options.has(name), `${file} defines ${name}`);
+});
+
 test('the component symbols have the original bitmaps', () => {
   const {original, SYMBOLS, SIZE} = require('./symbols.cjs');
   const bitmaps = original();
