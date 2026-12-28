@@ -3,7 +3,7 @@
  *   global variables
  *
  *   (c) 2012-2026 by Markus Reschke
- *   based on code from Markus Frejek and Karl-Heinz K¸bbeler
+ *   based on code from Markus Frejek and Karl-Heinz K√ºbbeler
  *
  * ************************************************************************ */
 
@@ -225,7 +225,7 @@
     #endif
   /* menu for the language */
   const unsigned char English_str[] MEM_TYPE = "English";
-  const unsigned char Russian_str[] MEM_TYPE = "–ÛÒÒÍËÈ";
+  const unsigned char Russian_str[] MEM_TYPE = "–†—É—Å—Å–∫–∏–π";
   #endif
   const unsigned char FET_str[] MEM_TYPE = "FET";
   const unsigned char Channel_str[] MEM_TYPE = "-ch";
@@ -283,7 +283,7 @@
       const unsigned char IR_RCA_str[] MEM_TYPE = "RCA";
       const unsigned char IR_RECS80_str[] MEM_TYPE = "RECS80";
       const unsigned char IR_Sanyo_str[] MEM_TYPE = "Sanyo";
-      const unsigned char IR_uPD1986C_str[] MEM_TYPE = "µPD1986C";
+      const unsigned char IR_uPD1986C_str[] MEM_TYPE = "\xb5" "PD1986C";
     #endif
   #endif
 
@@ -523,7 +523,7 @@
    *  - stored in EEPROM/Flash
    */
 
-  /* unit prefixes: f, p, n, µ, m, 0, k, M (used by value display) */
+  /* unit prefixes: f, p, n, ¬µ, m, 0, k, M (used by value display) */
   const unsigned char Prefix_table[NUM_PREFIXES] MEM_TYPE = {'f', 'p', 'n', LCD_CHAR_MICRO, 'm', 0, 'k', 'M'};
 
   /* voltage based factors for large caps (using Rl) */
@@ -1110,7 +1110,7 @@
    *  - stored in EEPROM/Flash
    */
 
-  /* unit prefixes: p, n, µ, m, 0, k, M (used by value display) */
+  /* unit prefixes: p, n, ¬µ, m, 0, k, M (used by value display) */
   extern const unsigned char Prefix_table[];
 
   /* voltage based factors for large caps (using Rl) */

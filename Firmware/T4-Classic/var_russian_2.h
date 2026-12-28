@@ -1,10 +1,10 @@
 /* ************************************************************************
  *
- *   language specific global variables: Russian (Windows-1251)
+ *   language specific global variables: Russian (Windows-1251 in the firmware)
  *
  *   (c) 2017-2024 by Markus Reschke
  *   translation by hapless@EEVblog
- *   based on code from Markus Frejek and Karl-Heinz Kьbbeler
+ *   based on code from Markus Frejek and Karl-Heinz KГјbbeler
  *
  * ************************************************************************ */
 
@@ -22,213 +22,213 @@
 
 
   /* firmware */
-  const unsigned char Tester_str[] MEM_TYPE = "Мультитестер";
+  const unsigned char Tester_str[] MEM_TYPE = "РњСѓР»СЊС‚РёС‚РµСЃС‚РµСЂ";
 
 
   /* common terms and texts */
-  const unsigned char Probing_str[] MEM_TYPE = "Тестирование...";
-  const unsigned char Timeout_str[] MEM_TYPE = "Время истекло";
-  const unsigned char Failed1_str[] MEM_TYPE = "Компонент не";
-  const unsigned char Failed2_str[] MEM_TYPE = "найден!";
-  const unsigned char Done_str[] MEM_TYPE = "Выполнено!";
-  const unsigned char Select_str[] MEM_TYPE = "Выберите";
-  const unsigned char Adjustment_str[] MEM_TYPE = "Корректировка";
-  const unsigned char Save_str[] MEM_TYPE = "Сохранить";
-  const unsigned char Load_str[] MEM_TYPE = "Загрузить";
-  const unsigned char Show_str[] MEM_TYPE = "Данные";
-  const unsigned char Remove_str[] MEM_TYPE = "Разомкните";
-  const unsigned char Create_str[] MEM_TYPE = "Замкните";
-  const unsigned char ShortCircuit_str[] MEM_TYPE = "все 3 контакта!";
-  const unsigned char DischargeFailed_str[] MEM_TYPE = "Батарея?";
-  const unsigned char Error_str[] MEM_TYPE = "Ошибка!";
-  const unsigned char Exit_str[] MEM_TYPE = "Выход";
-  const unsigned char Checksum_str[] MEM_TYPE = "Контр. сумма";
-  const unsigned char BJT_str[] MEM_TYPE = "Транз.(бипол.)";
-  const unsigned char Thyristor_str[] MEM_TYPE = "Тиристор";
-  const unsigned char Triac_str[] MEM_TYPE = "Симистор";
-  const unsigned char PUT_str[] MEM_TYPE = "Транз.(ПОПТ)";
-  #define BYE_TEXT          "До свидания!"      /* also for EEPROM check */
+  const unsigned char Probing_str[] MEM_TYPE = "РўРµСЃС‚РёСЂРѕРІР°РЅРёРµ...";
+  const unsigned char Timeout_str[] MEM_TYPE = "Р’СЂРµРјСЏ РёСЃС‚РµРєР»Рѕ";
+  const unsigned char Failed1_str[] MEM_TYPE = "РљРѕРјРїРѕРЅРµРЅС‚ РЅРµ";
+  const unsigned char Failed2_str[] MEM_TYPE = "РЅР°Р№РґРµРЅ!";
+  const unsigned char Done_str[] MEM_TYPE = "Р’С‹РїРѕР»РЅРµРЅРѕ!";
+  const unsigned char Select_str[] MEM_TYPE = "Р’С‹Р±РµСЂРёС‚Рµ";
+  const unsigned char Adjustment_str[] MEM_TYPE = "РљРѕСЂСЂРµРєС‚РёСЂРѕРІРєР°";
+  const unsigned char Save_str[] MEM_TYPE = "РЎРѕС…СЂР°РЅРёС‚СЊ";
+  const unsigned char Load_str[] MEM_TYPE = "Р—Р°РіСЂСѓР·РёС‚СЊ";
+  const unsigned char Show_str[] MEM_TYPE = "Р”Р°РЅРЅС‹Рµ";
+  const unsigned char Remove_str[] MEM_TYPE = "Р Р°Р·РѕРјРєРЅРёС‚Рµ";
+  const unsigned char Create_str[] MEM_TYPE = "Р—Р°РјРєРЅРёС‚Рµ";
+  const unsigned char ShortCircuit_str[] MEM_TYPE = "РІСЃРµ 3 РєРѕРЅС‚Р°РєС‚Р°!";
+  const unsigned char DischargeFailed_str[] MEM_TYPE = "Р‘Р°С‚Р°СЂРµСЏ?";
+  const unsigned char Error_str[] MEM_TYPE = "РћС€РёР±РєР°!";
+  const unsigned char Exit_str[] MEM_TYPE = "Р’С‹С…РѕРґ";
+  const unsigned char Checksum_str[] MEM_TYPE = "РљРѕРЅС‚СЂ. СЃСѓРјРјР°";
+  const unsigned char BJT_str[] MEM_TYPE = "РўСЂР°РЅР·.(Р±РёРїРѕР».)";
+  const unsigned char Thyristor_str[] MEM_TYPE = "РўРёСЂРёСЃС‚РѕСЂ";
+  const unsigned char Triac_str[] MEM_TYPE = "РЎРёРјРёСЃС‚РѕСЂ";
+  const unsigned char PUT_str[] MEM_TYPE = "РўСЂР°РЅР·.(РџРћРџРў)";
+  #define BYE_TEXT          "Р”Рѕ СЃРІРёРґР°РЅРёСЏ!"      /* also for EEPROM check */
   const unsigned char Bye_str[] MEM_TYPE = BYE_TEXT;
 
 
   /* units */
-  const unsigned char Hertz_str[] MEM_TYPE = "Гц";
+  const unsigned char Hertz_str[] MEM_TYPE = "Р“С†";
 
 
   /* options */
   #ifdef SW_SELFTEST
-    const unsigned char Selftest_str[] MEM_TYPE = "Самопроверка";
+    const unsigned char Selftest_str[] MEM_TYPE = "РЎР°РјРѕРїСЂРѕРІРµСЂРєР°";
   #endif
 
   #if ! defined (BAT_NONE) && ! defined (UI_BATTERY)
-    const unsigned char Battery_str[] MEM_TYPE = "Бат";
+    const unsigned char Battery_str[] MEM_TYPE = "Р‘Р°С‚";
     const unsigned char OK_str[] MEM_TYPE = "ok";
-    const unsigned char Weak_str[] MEM_TYPE = "слабая";
-    const unsigned char Low_str[] MEM_TYPE = "разряд";
+    const unsigned char Weak_str[] MEM_TYPE = "СЃР»Р°Р±Р°СЏ";
+    const unsigned char Low_str[] MEM_TYPE = "СЂР°Р·СЂСЏРґ";
   #endif
 
   #ifdef BAT_EXT_UNMONITORED
-    const unsigned char External_str[] MEM_TYPE = "внешн.";
+    const unsigned char External_str[] MEM_TYPE = "РІРЅРµС€РЅ.";
   #endif
 
   #ifdef UI_KEY_HINTS
-    const unsigned char Menu_or_Test_str[] MEM_TYPE = "<Меню Тест>";
+    const unsigned char Menu_or_Test_str[] MEM_TYPE = "<РњРµРЅСЋ РўРµСЃС‚>";
   #endif
 
   #if defined (SW_PWM_SIMPLE) || defined (SW_PWM_PLUS)
-    const unsigned char PWM_str[] MEM_TYPE = "ШИМ";
+    const unsigned char PWM_str[] MEM_TYPE = "РЁРРњ";
   #endif
 
   #ifdef SW_SQUAREWAVE
-    const unsigned char SquareWave_str[] MEM_TYPE = "Генератор";
+    const unsigned char SquareWave_str[] MEM_TYPE = "Р“РµРЅРµСЂР°С‚РѕСЂ";
   #endif
 
   #if defined (HW_ZENER) || defined (HW_PROBE_ZENER)
-    const unsigned char Zener_str[] MEM_TYPE = "Напряжение";
+    const unsigned char Zener_str[] MEM_TYPE = "РќР°РїСЂСЏР¶РµРЅРёРµ";
   #endif
 
   #if defined (HW_ZENER) && ! defined (ZENER_UNSWITCHED)
-    const unsigned char Min_str[] MEM_TYPE = "Мин.";
+    const unsigned char Min_str[] MEM_TYPE = "РњРёРЅ.";
   #endif
 
   #ifdef HW_FREQ_COUNTER
-    const unsigned char FreqCounter_str[] MEM_TYPE = "Частотомер";
+    const unsigned char FreqCounter_str[] MEM_TYPE = "Р§Р°СЃС‚РѕС‚РѕРјРµСЂ";
   #endif
 
   #ifdef HW_FREQ_COUNTER_EXT
-    const unsigned char CounterChannel_str[] MEM_TYPE = "Вх.канал:";
+    const unsigned char CounterChannel_str[] MEM_TYPE = "Р’С….РєР°РЅР°Р»:";
     const unsigned char FreqInput_str[] MEM_TYPE = "BNC";
-    const unsigned char LF_Crystal_str[] MEM_TYPE = "НЧ кварц";
-    const unsigned char HF_Crystal_str[] MEM_TYPE = "ВЧ кварц";
+    const unsigned char LF_Crystal_str[] MEM_TYPE = "РќР§ РєРІР°СЂС†";
+    const unsigned char HF_Crystal_str[] MEM_TYPE = "Р’Р§ РєРІР°СЂС†";
   #endif
 
   #ifdef HW_RING_TESTER
-    const unsigned char RingTester_str[] MEM_TYPE = "Тест LOPT/FBT";
+    const unsigned char RingTester_str[] MEM_TYPE = "РўРµСЃС‚ LOPT/FBT";
   #endif
 
   #ifdef HW_EVENT_COUNTER
-    const unsigned char EventCounter_str[] MEM_TYPE = "Счетчик";
-    const unsigned char Count_str[] MEM_TYPE = "Подсчет";
-    const unsigned char Time_str[] MEM_TYPE = "Время";
-    const unsigned char Events_str[] MEM_TYPE = "События";
-    const unsigned char Stop_str[] MEM_TYPE = "Стоп";
+    const unsigned char EventCounter_str[] MEM_TYPE = "РЎС‡РµС‚С‡РёРє";
+    const unsigned char Count_str[] MEM_TYPE = "РџРѕРґСЃС‡РµС‚";
+    const unsigned char Time_str[] MEM_TYPE = "Р’СЂРµРјСЏ";
+    const unsigned char Events_str[] MEM_TYPE = "РЎРѕР±С‹С‚РёСЏ";
+    const unsigned char Stop_str[] MEM_TYPE = "РЎС‚РѕРї";
   #endif
 
   #ifdef HW_LC_METER
-    const unsigned char LC_Meter_str[] MEM_TYPE = "LC-метр";
-    const unsigned char Adjusting_str[] MEM_TYPE = "настройка...";
+    const unsigned char LC_Meter_str[] MEM_TYPE = "LC-РјРµС‚СЂ";
+    const unsigned char Adjusting_str[] MEM_TYPE = "РЅР°СЃС‚СЂРѕР№РєР°...";
   #endif
 
   #ifdef HW_LOGIC_PROBE
-    const unsigned char LogicProbe_str[] MEM_TYPE = "Лог.пробник";
+    const unsigned char LogicProbe_str[] MEM_TYPE = "Р›РѕРі.РїСЂРѕР±РЅРёРє";
   #endif
 
   #ifdef SW_ENCODER
-    const unsigned char Encoder_str[] MEM_TYPE = "Энкодер";
-    const unsigned char TurnRight_str[] MEM_TYPE = "Направо!";
+    const unsigned char Encoder_str[] MEM_TYPE = "Р­РЅРєРѕРґРµСЂ";
+    const unsigned char TurnRight_str[] MEM_TYPE = "РќР°РїСЂР°РІРѕ!";
   #endif
 
   #ifdef SW_CONTRAST
-    const unsigned char Contrast_str[] MEM_TYPE = "Контраст";
+    const unsigned char Contrast_str[] MEM_TYPE = "РљРѕРЅС‚СЂР°СЃС‚";
   #endif
 
   #if defined (SW_IR_RECEIVER) || defined (HW_IR_RECEIVER)
-    const unsigned char IR_Detector_str[] MEM_TYPE = "ИК-приёмник";
+    const unsigned char IR_Detector_str[] MEM_TYPE = "РРљ-РїСЂРёС‘РјРЅРёРє";
   #endif
 
   #ifdef SW_IR_TRANSMITTER
-    const unsigned char IR_Transmitter_str[] MEM_TYPE = "ИК передатчик";
-    const unsigned char IR_Send_str[] MEM_TYPE = "Код.посылка...";
+    const unsigned char IR_Transmitter_str[] MEM_TYPE = "РРљ РїРµСЂРµРґР°С‚С‡РёРє";
+    const unsigned char IR_Send_str[] MEM_TYPE = "РљРѕРґ.РїРѕСЃС‹Р»РєР°...";
   #endif
 
   #ifdef SW_OPTO_COUPLER
-    const unsigned char OptoCoupler_str[] MEM_TYPE = "Оптрон";
-    const unsigned char None_str[] MEM_TYPE = "не найден";
+    const unsigned char OptoCoupler_str[] MEM_TYPE = "РћРїС‚СЂРѕРЅ";
+    const unsigned char None_str[] MEM_TYPE = "РЅРµ РЅР°Р№РґРµРЅ";
     const unsigned char CTR_str[] MEM_TYPE = "CTR";
   #endif
 
   #ifdef VAR_START_STR
-    const unsigned char Start_str[] MEM_TYPE = "Начать проверку";
+    const unsigned char Start_str[] MEM_TYPE = "РќР°С‡Р°С‚СЊ РїСЂРѕРІРµСЂРєСѓ";
   #endif
 
   #ifdef SW_UJT
-    const unsigned char UJT_str[] MEM_TYPE = "Транз.(ОПТ)";
+    const unsigned char UJT_str[] MEM_TYPE = "РўСЂР°РЅР·.(РћРџРў)";
   #endif
 
   #ifdef SW_SERVO
-    const unsigned char Servo_str[] MEM_TYPE = "Сервопривод";
+    const unsigned char Servo_str[] MEM_TYPE = "РЎРµСЂРІРѕРїСЂРёРІРѕРґ";
     const unsigned char Sweep_str[] MEM_TYPE = "<->";
   #endif
 
   #ifdef SW_CAP_LEAKAGE
-    const unsigned char CapLeak_str[] MEM_TYPE = "Ток утечки С";
-    const unsigned char CapCharge_str[] MEM_TYPE = "Заряд";
+    const unsigned char CapLeak_str[] MEM_TYPE = "РўРѕРє СѓС‚РµС‡РєРё РЎ";
+    const unsigned char CapCharge_str[] MEM_TYPE = "Р—Р°СЂСЏРґ";
     const unsigned char CapHigh_str[] MEM_TYPE = "Rl";
     const unsigned char CapLow_str[] MEM_TYPE = "Rh";
-    const unsigned char CapDischarge_str[] MEM_TYPE = "Разряд";
+    const unsigned char CapDischarge_str[] MEM_TYPE = "Р Р°Р·СЂСЏРґ";
   #endif
 
   #ifdef SW_MONITOR_R
-    const unsigned char Monitor_R_str[] MEM_TYPE = "R-монитор";
+    const unsigned char Monitor_R_str[] MEM_TYPE = "R-РјРѕРЅРёС‚РѕСЂ";
   #endif
 
   #ifdef SW_MONITOR_C
-    const unsigned char Monitor_C_str[] MEM_TYPE = "C-монитор";
+    const unsigned char Monitor_C_str[] MEM_TYPE = "C-РјРѕРЅРёС‚РѕСЂ";
   #endif
 
   #ifdef SW_MONITOR_L
-    const unsigned char Monitor_L_str[] MEM_TYPE = "L-монитор";
+    const unsigned char Monitor_L_str[] MEM_TYPE = "L-РјРѕРЅРёС‚РѕСЂ";
   #endif
 
   #ifdef SW_MONITOR_RCL
-    const unsigned char Monitor_RCL_str[] MEM_TYPE = "RCL-монитор";
+    const unsigned char Monitor_RCL_str[] MEM_TYPE = "RCL-РјРѕРЅРёС‚РѕСЂ";
   #endif
 
   #ifdef SW_MONITOR_RL
-    const unsigned char Monitor_RL_str[] MEM_TYPE = "RL-монитор";
+    const unsigned char Monitor_RL_str[] MEM_TYPE = "RL-РјРѕРЅРёС‚РѕСЂ";
   #endif
 
   #ifdef HW_TOUCH
-    const unsigned char TouchSetup_str[] MEM_TYPE = "Настр.сенсора";
+    const unsigned char TouchSetup_str[] MEM_TYPE = "РќР°СЃС‚СЂ.СЃРµРЅСЃРѕСЂР°";
   #endif
 
   #ifdef SW_POWER_OFF
-    const unsigned char PowerOff_str[] MEM_TYPE = "Выключить";
+    const unsigned char PowerOff_str[] MEM_TYPE = "Р’С‹РєР»СЋС‡РёС‚СЊ";
   #endif
 
   #ifdef SW_ONEWIRE_SCAN
-    const unsigned char OneWire_Scan_str[] MEM_TYPE = "1-Wire детект";
-    const unsigned char Bus_str[] MEM_TYPE = "Шина";
+    const unsigned char OneWire_Scan_str[] MEM_TYPE = "1-Wire РґРµС‚РµРєС‚";
+    const unsigned char Bus_str[] MEM_TYPE = "РЁРёРЅР°";
   #endif
 
   #ifdef SW_CONTINUITY_CHECK
-    const unsigned char ContinuityCheck_str[] MEM_TYPE = "Звук.прозвонка";
+    const unsigned char ContinuityCheck_str[] MEM_TYPE = "Р—РІСѓРє.РїСЂРѕР·РІРѕРЅРєР°";
   #endif
 
   #ifdef SW_FONT_TEST
-    const unsigned char FontTest_str[] MEM_TYPE = "Шрифт";
+    const unsigned char FontTest_str[] MEM_TYPE = "РЁСЂРёС„С‚";
   #endif
 
   #ifdef SW_SYMBOL_TEST
-    const unsigned char SymbolTest_str[] MEM_TYPE = "Символы";
+    const unsigned char SymbolTest_str[] MEM_TYPE = "РЎРёРјРІРѕР»С‹";
   #endif
 
   #ifdef HW_FLASHLIGHT
-    const unsigned char Flashlight_str[] MEM_TYPE = "Фонарик";
+    const unsigned char Flashlight_str[] MEM_TYPE = "Р¤РѕРЅР°СЂРёРє";
   #endif
 
   #ifdef SW_PHOTODIODE
-    const unsigned char Photodiode_str[] MEM_TYPE = "Фотодиод";
+    const unsigned char Photodiode_str[] MEM_TYPE = "Р¤РѕС‚РѕРґРёРѕРґ";
     const unsigned char NoBias_str[] MEM_TYPE = "no";
     const unsigned char ReverseBias_str[] MEM_TYPE = "rev";
   #endif
 
   #ifdef SW_DIODE_LED
-    const unsigned char Diode_LED_str[] MEM_TYPE = "Диод/LED";
+    const unsigned char Diode_LED_str[] MEM_TYPE = "Р”РёРѕРґ/LED";
   #endif
 
   #ifdef SW_METER_5VDC
-    const unsigned char Meter_5VDC_str[] MEM_TYPE = "5V-вольтметр";
+    const unsigned char Meter_5VDC_str[] MEM_TYPE = "5V-РІРѕР»СЊС‚РјРµС‚СЂ";
   #endif
 
 #endif
