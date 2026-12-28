@@ -25,10 +25,12 @@ STACK_SIZE=384    # SRAM reserved for the stack
 # Node.js runs the rest of this script in a process group of its own. A process
 # stays in its group when its parent is killed, so the whole group can be stopped
 # when the script ends or is cancelled. Then the temporary folder is removed.
-[ -n "${CHECK_TMP:-}" ] || exec node -e '
+# Internal usage: check.sh --in-group TEMPORARY_FOLDER [BASE]
+[ "${1:-}" = --in-group ] || exec node -e '
   const { mkdtempSync, rmSync } = require("node:fs");
   const { spawn } = require("node:child_process");
   const { setTimeout: sleep } = require("node:timers/promises");
+  const [, file, ...args] = process.argv;
   let script;
   const kill = (signal) => {
     try {
@@ -39,11 +41,11 @@ STACK_SIZE=384    # SRAM reserved for the stack
   };
   for (const signal of ["SIGHUP", "SIGINT", "SIGTERM"]) process.on(signal, () => kill("SIGKILL"));
   const tmp = mkdtempSync(require("node:path").join(require("node:os").tmpdir(), "check-"));
-  script = spawn("/bin/sh", process.argv.slice(1), {
+  script = spawn("/bin/sh", [file, "--in-group", tmp, ...args], {
     detached: true,
     stdio: ["ignore", "inherit", "inherit"],
     // the compiler leaves files in TMPDIR when it is stopped
-    env: { ...process.env, CHECK_TMP: tmp, TMPDIR: tmp },
+    env: { ...process.env, TMPDIR: tmp },
   });
   script.on("exit", async (code) => {
     kill("SIGKILL");
@@ -54,10 +56,10 @@ STACK_SIZE=384    # SRAM reserved for the stack
   });
 ' -- "$0" "$@"
 
-base=${1:-}
+tmp=$2
+base=${3:-}
 src=$(cd "$(dirname "$0")" && pwd)
 screens=$src/failed-screens
-tmp=$CHECK_TMP
 
 fail() {
   echo "Error: $*" >&2
