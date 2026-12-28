@@ -22,39 +22,42 @@ SRAM_SIZE=2048
 EEPROM_SIZE=1024
 STACK_SIZE=384    # SRAM reserved for the stack
 
+# Node.js runs the rest of this script in a process group of its own. A process
+# stays in its group when its parent is killed, so the whole group can be stopped
+# when the script ends or is cancelled. Then the temporary folder is removed.
+[ -n "${CHECK_TMP:-}" ] || exec node -e '
+  const { mkdtempSync, rmSync } = require("node:fs");
+  const { spawn } = require("node:child_process");
+  const { setTimeout: sleep } = require("node:timers/promises");
+  let script;
+  const kill = (signal) => {
+    try {
+      return process.kill(-script.pid, signal);
+    } catch {
+      return false; // nothing is left
+    }
+  };
+  for (const signal of ["SIGHUP", "SIGINT", "SIGTERM"]) process.on(signal, () => kill("SIGKILL"));
+  const tmp = mkdtempSync(require("node:path").join(require("node:os").tmpdir(), "check-"));
+  script = spawn("/bin/sh", process.argv.slice(1), {
+    detached: true,
+    stdio: ["ignore", "inherit", "inherit"],
+    // the compiler leaves files in TMPDIR when it is stopped
+    env: { ...process.env, CHECK_TMP: tmp, TMPDIR: tmp },
+  });
+  script.on("exit", async (code) => {
+    kill("SIGKILL");
+    // up to 5 s, because some containers never remove killed processes
+    for (let i = 0; i < 100 && kill(0); i++) await sleep(50);
+    rmSync(tmp, { recursive: true, force: true, maxRetries: 3 });
+    process.exitCode = code ?? 1;
+  });
+' -- "$0" "$@"
+
 base=${1:-}
 src=$(cd "$(dirname "$0")" && pwd)
 screens=$src/failed-screens
-tmp=$(mktemp -d)
-trap 'stop; rm -rf "$tmp"' EXIT
-trap 'exit 1' HUP INT TERM
-export TMPDIR="$tmp"    # the compiler leaves files there when it's stopped
-
-# Stop everything this script has started, also what make and npm have started.
-# Paused processes can't start others, so pause them until no new ones appear.
-# The tasks are listed too, in case their worker was killed.
-stop() {
-  known=
-  tasks=$(cat "$tmp"/task*/pid 2> /dev/null || true)
-  while
-    ps -A -o pid= -o ppid= -o comm= > "$tmp/processes"
-    found=$(awk -v script=$$ -v tasks="$(echo $tasks)" '
-      BEGIN { n = split(tasks, id); while (n) root[id[n--]]; root[script] }
-      $3 !~ /(^|\/)ps$/ { parent[$1] = $2 }
-      END {
-        for (pid in parent) {
-          for (p = pid; p in parent && p > 1 && !(p in root); p = parent[p]);
-          if (p in parent && p in root && pid != script) print pid
-        }
-      }' "$tmp/processes" | sort)
-    [ "$found" != "$known" ]
-  do
-    known=$found
-    kill -STOP $known 2> /dev/null || true
-  done
-  [ -z "$known" ] || kill -KILL $known 2> /dev/null || true
-  wait 2> /dev/null || true
-}
+tmp=$CHECK_TMP
 
 fail() {
   echo "Error: $*" >&2
@@ -82,9 +85,7 @@ work() {
     mkdir "$out" 2> /dev/null || continue
     # in the background, so that "set -e" applies to it
     ($task; : > "$out/ok") < /dev/null > "$out/log" 2>&1 &
-    echo $! > "$out/pid"
     wait $! || true
-    rm "$out/pid"
   done < "$tmp/tasks"
 }
 
