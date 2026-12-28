@@ -353,11 +353,13 @@ if(["monitor","adjust","language","esr-tool"].includes(mode)){
  const rows=()=>[1,2,3,4,5,6,7,8].map(row).filter(Boolean);
  const item={adjust:ADJUST,monitor:TITLE,language:RUSSIAN?win("Язык"):"Language","esr-tool":"ESR"}[mode];
  const markedItem=()=>[2,3,4,5,6,7,8].map(row).find(t=>t[0]==="*");
+ // Builds with other tools have other items.
+ const checkMenu=russian=>{if(sym.Monitor_RCL&&!sym.ESR_Tool)checkScreen("menu",russian)};
  // Choose an item of the main menu. Returns false once it's running.
  const choose=()=>{
   if(running)return false;
   const marked=markedItem();
-  if(!keys++&&sym.Monitor_RCL&&!sym.ESR_Tool)checkScreen("menu"); // other builds have other items
+  if(!keys++)checkMenu();
   assert(marked&&keys<=40,item+" is in the menu");
   skip(marked.slice(1).trim()===item?2:1);
   return true;
@@ -405,7 +407,7 @@ if(["monitor","adjust","language","esr-tool"].includes(mode)){
    }
    if(chosen&&!keys){ // the main menu is shown again
     assert.equal(row(1),russian?win("Режим:"):"Select:");
-    checkScreen("menu",russian);
+    checkMenu(russian);
     before[sym.NV_Language]=+russian;
     assert.deepEqual(mem.memory,before); // the calibration is the same
     if(chosen===2)return done=true;

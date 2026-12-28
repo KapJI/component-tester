@@ -402,8 +402,8 @@ fixtures both $translated erased
 fixtures both-ru $translated
 fixtures both-combined loss-only discharge
 fixtures both-combined-ru loss-only discharge language
-fixtures both-esr none esr-tool
-fixtures both-esr-ru none esr-tool
+fixtures both-esr none esr-tool language
+fixtures both-esr-ru none esr-tool language
 
 queue regression default pairs classic russian russian-combined both both-combined
 queue regression pairs default classic
