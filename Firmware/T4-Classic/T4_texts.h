@@ -23,7 +23,7 @@ _Static_assert(sizeof "Я" == 2,
 
 /* 8x8 font, up to 16 characters */
 #define TEXT_PROBING      TEXT("Probing...", "Тестирование...")
-#define TEXT_BATTERY_LOW  TEXT("Battery low", "Батарея села")
+#define TEXT_BATTERY_LOW  TEXT("Battery low", "Низкий заряд")
 #define TEXT_CAP_TEST     TEXT("Capacitor test", "Тест ёмкости")
 #define TEXT_NONE         TEXT("No component", "Детали нет")
 #define TEXT_PRESS_TEST   TEXT("Press TEST", "Нажмите TEST")

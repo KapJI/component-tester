@@ -217,8 +217,8 @@ const SCREENS={
  "adjust-disconnect":"8c83585e338af00eb3bb57709f44216bf1e0afb1fd5dde97e69279e7337192c6",
  "adjust-connect":"2541b36e29e6a18abfb1bf7442e6b93cb4ce6b08d39c8e6a8efbac15ab667342",
  // screens with russian text
- "low-ru":"4f932fc191d7ecd92cee9cc25e4c5e973d56f3ad164ca2ddb19cabcccec2beb8",
- "low-comma-ru":"5be69fa3263055f2bb6a4b687b04abd927d03318e20df4f0f5ff19b8e4a7e7c1",
+ "low-ru":"9a81d9149a7e9ea832933d2d3b8b1204556c5132f08358a2c12384a90b649b90",
+ "low-comma-ru":"0127698920983f154b4b0ae2b31e0016417f80e37b1f2452ab27ff73b1e3c606",
  "probing-ru":"5553593a2ec0619b90022c401e84a1f746ec7946100bc494309f252d4c5fb226",
  "probing-cap-ru":"b2e311b5fd028efa25822d99f35aa48fbaeb43baf0965c1d5f4aca80e8679042",
  "probing-comma-ru":"ca4e17b4aa8150dd20a6854457296a44cc728c4a0797f220a8f2d41903e6c655",
