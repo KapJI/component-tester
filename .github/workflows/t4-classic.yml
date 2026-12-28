@@ -9,6 +9,7 @@ on:
     branches: [master]
   push:
     branches: [master]
+    tags: ['v*'] # for the files of a release
 
 permissions:
   contents: read
@@ -31,6 +32,13 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 2 # the base to compare with
+
+      - name: Compare the tag with the version on the startup screen
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(Firmware/T4-Classic/notice.sh --version)
+          echo "Tag $GITHUB_REF_NAME, version $version"
+          [ "$version" = "$GITHUB_REF_NAME" ]
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -57,3 +65,11 @@ jobs:
           name: failed-screens
           path: Firmware/T4-Classic/failed-screens
           if-no-files-found: ignore
+
+      - name: Save the files for a release
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: Firmware/T4-Classic/release
+          if-no-files-found: error

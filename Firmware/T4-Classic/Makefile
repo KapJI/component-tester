@@ -403,6 +403,8 @@ prog_ee: ${NAME} ${NAME}.eep ${NAME}.lss size
 # create distribution package
 .PHONY: dist clean
 dist: clean
+	./notice.sh > notice.new
+	mv notice.new NOTICE.txt
 	cd ..; tar -czf ${DIST}/${DIST}.tgz \
 	  ${DIST}/*.h ${DIST}/*.c ${DIST}/*.S ${DIST}/bitmaps/*.h \
 	  ${DIST}/Makefile ${DIST}/README ${DIST}/CHANGES \
@@ -411,6 +413,7 @@ dist: clean
 	  ${DIST}/T4.inc ${DIST}/README.md ${DIST}/sim.cjs ${DIST}/test.cjs \
 	  ${DIST}/symbols.cjs \
 	  ${DIST}/check.sh ${DIST}/.node-version \
+	  ${DIST}/notice.sh ${DIST}/NOTICE.txt \
 	  ${DIST}/preview.png ${DIST}/preview.png.license
 
 # clean up
