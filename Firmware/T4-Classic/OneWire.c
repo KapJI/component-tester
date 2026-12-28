@@ -1287,7 +1287,7 @@ uint8_t DS18B20_Tool(void)
         #endif
 
         /* todo: add degree symbol to bitmap fonts */
-        Display_SignedFullValue(Value, Scale, '°');
+        Display_SignedFullValue(Value, Scale, '\xb0');
 
         #ifdef UI_FAHRENHEIT
           Display_Char('F');       /* display: F (Fahrenheit) */
@@ -1631,7 +1631,7 @@ uint8_t DS18S20_Tool(void)
         #endif
 
         /* todo: add degree symbol to bitmap fonts */
-        Display_SignedFullValue(Value, Scale, '°');
+        Display_SignedFullValue(Value, Scale, '\xb0');
 
         #ifdef UI_FAHRENHEIT
           Display_Char('F');       /* display: F (Fahrenheit) */
