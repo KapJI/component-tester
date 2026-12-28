@@ -50,6 +50,15 @@ Run `./check.sh` with the default English configuration. It builds and tests the
 
 `./check.sh origin/master` also builds that revision, reports the change in memory use and fails on new compiler warnings.
 
+The builds and the tests can also run separately, even on different computers:
+
+```sh
+./check.sh --build /tmp/t4-builds origin/master
+./check.sh --test /tmp/t4-builds
+```
+
+The first command does everything that needs the compiler and saves the images in a new folder. The revision to compare with is optional. The second one runs the simulator and the regression tests with these images and needs only Node.js and npm. Use the same commit for both. If you only changed a test or an expected screen, run just the second one again. The files for a release stay in `untested-release` in that folder and aren't saved in `release`.
+
 The simulator compares every pixel with a SHA-256 in [sim.cjs](sim.cjs). Screens that differ are saved in `failed-screens`, and GitHub Actions attaches them to the run. If a change is intended, look at the new screen before updating its hash.
 
 ### Files for a release
