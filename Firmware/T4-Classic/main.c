@@ -2807,8 +2807,8 @@ int main(void)
    *  - Texts and tables are stored in the EEPROM and their addresses depend
    *    on the enabled features.
    *  - The message has to be in RAM/Flash.
-   *  - A very long key press starts the tester anyway, with default
-   *    adjustment values. Otherwise a damaged text would lock it.
+   *  - There's no way to start anyway. The tables are needed to discharge the
+   *    probes and to measure.
    */
 
   if (EEPROM_Mismatch())
@@ -2816,13 +2816,9 @@ int main(void)
     T4_Message(TEXT_MISMATCH, 1);
     T4_Message(TEXT_WRITE_EEP, 2);
     MilliSleep(5000);                   /* give user some time to read */
+    POWER_PORT &= ~(1 << POWER_CTRL);   /* power off myself: set pin low */
 
-    if (Key != KEY_DEFAULTS)            /* no key press >2s */
-    {
-      POWER_PORT &= ~(1 << POWER_CTRL);   /* power off myself: set pin low */
-
-      return 0;                           /* exit program */
-    }
+    return 0;                           /* exit program */
   }
   #endif
 

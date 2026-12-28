@@ -278,9 +278,10 @@ fixture() {
 
 # "monitor-NAME" shows a fixture in the RCL monitor. "battery-NAME" checks only
 # the probing screens, "adjust" the adjustment and "erased" only the message
-# about the EEPROM data. "damaged" starts with a damaged text. "tap", "menu",
-# "continuous" and "timeout" are ways to go on after a result. "language"
-# changes the language in the menu, "esr-tool" starts the ESR tool.
+# about the EEPROM data. "damaged" does it with one wrong bit and TEST held,
+# and "defaults" holds TEST with the right data. "tap", "menu", "continuous"
+# and "timeout" are ways to go on after a result. "language" changes the
+# language in the menu, "esr-tool" starts the ESR tool.
 # usage: fixtures BUILD FIXTURE...
 fixtures() {
   name=$1
@@ -288,7 +289,7 @@ fixtures() {
   for f in "$@"; do
     case $f in
       monitor-*) queue fixture "$name" "${f#monitor-}" monitor ;;
-      battery-* | adjust | erased | damaged | tap | menu | continuous | timeout | language | esr-tool)
+      battery-* | adjust | erased | damaged | defaults | tap | menu | continuous | timeout | language | esr-tool)
         queue fixture "$name" r "$f" ;;
       *) queue fixture "$name" "$f" ;;
     esac
@@ -387,7 +388,7 @@ run
 examples='r r13 r23 cap glyph unit ecap esr leak loss diode schottky wide prefix label reverse dual l none
   npn pnp npnd clamp nmos pmos depl idss jfet symfet vth igbt scr triac put ujt discharge battery residual
   monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust'
-fixtures default $examples erased damaged tap menu continuous timeout
+fixtures default $examples erased damaged defaults tap menu continuous timeout
 fixtures loss cap leak scr loss loss-only discharge battery adjust
 fixtures combined scr loss loss-only \
   monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust

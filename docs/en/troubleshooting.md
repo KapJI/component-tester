@@ -35,11 +35,9 @@ Turning off [after 60 seconds](measure.md#turning-off) is normal.
 
 ![Text screen: EEPROM mismatch, Flash .eep file](images/eeprom.png)
 
-The firmware and the data in the EEPROM belong to different builds, for example after you changed the language or restored an old backup. It can also mean that the EEPROM is damaged. The tester turns off to avoid wrong readings.
+The firmware and the data in the EEPROM belong to different builds, for example after you changed the language or restored an old backup. It can also mean that the EEPROM is damaged. The tester turns off, also if you hold TEST, because it needs these data to discharge the probes and to measure.
 
 Write the `.eep` file that was built together with the firmware. This replaces your calibration with default values. You can [move the calibration](https://github.com/KapJI/component-tester/blob/master/Firmware/T4-Classic/README.md#move-the-calibration-to-another-layout) from a backup or [adjust the tester](https://github.com/KapJI/component-tester/blob/master/Firmware/T4-Classic/README.md#adjust-the-tester) again.
-
-To use the tester before that, hold TEST for more than 2 seconds when you turn it on. It starts after the message with default values instead of your calibration, and some texts can be wrong.
 
 ## The values are suddenly different
 
