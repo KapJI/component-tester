@@ -43,7 +43,9 @@ const LOSS="U_loss_str" in sym; // built with SW_C_VLOSS
 const SMALL=flash.toString('latin1',sym.SmallChars,flash.indexOf(0,sym.SmallChars));
 const COMMA=/^#define UI_COMMA\b/m.test(fs.readFileSync("config.h","latin1"));
 assert(SMALL.includes(COMMA?",":"."),"The font has the decimal character of config.h");
-const RUSSIAN=ee[sym.DischargeFailed_str]>=0xc0; // built with UI_RUSSIAN
+const BOTH="NV_Language" in sym; // built with UI_ENGLISH_RUSSIAN, the language is in the EEPROM
+const RUSSIAN=BOTH?process.env.T4_LANGUAGE==="ru":ee[sym.DischargeFailed_str]>=0xc0;
+if(BOTH&&mode!=="erased")mem.memory[sym.NV_Language]=RUSSIAN?1:255; // an invalid value is English
 // check.sh sets the language of the build
 if(process.env.T4_LANGUAGE)assert.equal(RUSSIAN?"ru":"en",process.env.T4_LANGUAGE,"Language of the firmware");
 // The codes of russian letters in Windows-1251, as captured characters
@@ -237,6 +239,8 @@ const SCREENS={
  "monitor-battery-ru":"10f90e6386e1964410a1d7b8b070279311d05f5ed8bb5de252eb5a00b40ab218",
  "monitor-none-ru":"7cf06e6bef64ab550a21e2bcba6f1138743ba9c446d16a9d1ac54c342b296d47",
  "erased-ru":"e7c29a3284d9f84928ef5d38c4bace0b4a51fb28823324f5b4d83d1c406372ad",
+ language:"d3bfa047c75c7656991f6c457602f154141fa8262d1bfdd2998fc17f60db96f7",
+ "language-ru":"26e2972b12a797d973e5e4559ee6ce4e0be4f7a4f8ace11e6a3e7b9fb2d6ecdf",
  "menu-ru":"77919918c3b5c678828c303c64ed700762e149d29e148928f56078a93ddc14b4",
  "unit-ru":"802cd8dd0432c348bb017a841dcc7361dfaa2174725f626e034719d7f2b83c22",
  prefix:"3b839556f7a9170b59d0d7511e6e3da177bb879734c438b71b88357bf139dcbb",
@@ -263,10 +267,10 @@ const SHORT=(RUSSIAN?["Замкните","Разомкните","контакт�
 // Screens without a decimal point are the same with UI_COMMA.
 const comma=name=>name+(COMMA&&Object.hasOwn(SCREENS,name+"-comma")?"-comma":"");
 // Screens without russian text are the same as in English.
-const language=name=>name+(RUSSIAN&&Object.hasOwn(SCREENS,name+"-ru")?"-ru":"");
-function checkScreen(name){
+const language=(name,russian=RUSSIAN)=>name+(russian&&Object.hasOwn(SCREENS,name+"-ru")?"-ru":"");
+function checkScreen(name,russian){
  const hash=screenshot(name);
- assert.equal(hash,SCREENS[language(name)],name+".pgm has changed");
+ assert.equal(hash,SCREENS[language(name,russian)],name+".pgm has changed");
 }
 let hooks=new Map();
 function entry(name,fn){assert(sym[name],name);hooks.set(sym[name]/2,fn)}
@@ -337,7 +341,7 @@ entry('TestKey',()=>{
  assert(Object.hasOwn(SCREENS,screen),"No expected hash for "+screen+", its screen has "+hash);
  assert.equal(hash,SCREENS[screen],fixtures+".pgm has changed");}
 });
-if(mode==="monitor"||mode==="adjust"){
+if(["monitor","adjust","language","esr-tool"].includes(mode)){
  let grid=[],x=1,y=1,keys=0,running=false,rounds=0;
  const row=n=>Array.from(grid[n]||[],c=>c||" ").join("").replace(/^ +| +$/g,"");
  entry('LCD_Clear',()=>{grid=[];x=y=1});
@@ -347,13 +351,16 @@ if(mode==="monitor"||mode==="adjust"){
  entry('LCD_CharPos',()=>{pos();x=d[24];y=d[22]});
  entry('LCD_Char',()=>{char();(grid[y]??=[])[x++]=String.fromCharCode(d[24])});
  const rows=()=>[1,2,3,4,5,6,7,8].map(row).filter(Boolean);
- const item=mode==="adjust"?ADJUST:TITLE;
+ const item={adjust:ADJUST,monitor:TITLE,language:RUSSIAN?win("Язык"):"Language","esr-tool":"ESR"}[mode];
+ const markedItem=()=>[2,3,4,5,6,7,8].map(row).find(t=>t[0]==="*");
+ // Builds with other tools have other items.
+ const checkMenu=russian=>{if(sym.Monitor_RCL&&!sym.ESR_Tool)checkScreen("menu",russian)};
  // Choose an item of the main menu. Returns false once it's running.
  const choose=()=>{
   if(running)return false;
-  const marked=[2,3,4,5,6,7,8].map(row).find(t=>t[0]==="*");
-  if(!keys&&sym.Monitor_RCL)checkScreen("menu"); // other builds have fewer items
-  assert(marked&&keys++<40,item+" is in the menu");
+  const marked=markedItem();
+  if(!keys++)checkMenu();
+  assert(marked&&keys<=40,item+" is in the menu");
   skip(marked.slice(1).trim()===item?2:1);
   return true;
  };
@@ -375,6 +382,39 @@ if(mode==="monitor"||mode==="adjust"){
   assert.equal(hash,SCREENS[language("monitor-"+screen)],"monitor-"+screen+".pgm has changed");
   skip(++rounds>2?3:0); // two short presses end the monitor
  });
+ if(mode==="esr-tool"){
+  entry('ESR_Tool',()=>{running=true});
+  entry('TestKey',()=>{if(!menu)result();else if(!choose())skip(1)});
+  entry('MeasureCap',()=>{
+   if(!running)return skip();
+   assert.deepEqual([1,2].map(row),["ESR",RUSSIAN?win("Тестирование..."):"Probing..."]);
+   done=true;
+  });
+ }
+ if(mode==="language"){
+  const before=Uint8Array.from(mem.memory);
+  const list=["English",win("Русский")];
+  let russian=RUSSIAN,chosen=0; // choose the same language first, then the other one
+  entry('TestKey',()=>{
+   if(!menu)return result();
+   if(row(1)===(russian?win("Язык:"):"Language:")){
+    const marked=markedItem();
+    assert.deepEqual(rows().slice(1).map(t=>t.replace("*","")),list);
+    if(marked==="*English")checkScreen("language",russian);
+    const next=chosen?!RUSSIAN:RUSSIAN,found=marked==="*"+list[+next];
+    if(found){russian=next;chosen++;keys=0}
+    return skip(found?2:1);
+   }
+   if(chosen&&!keys){ // the main menu is shown again
+    assert.equal(row(1),russian?win("Режим:"):"Select:");
+    checkMenu(russian);
+    before[sym.NV_Language]=+russian;
+    assert.deepEqual(mem.memory,before); // the calibration is the same
+    if(chosen===2)return done=true;
+   }
+   choose();
+  });
+ }
  if(mode==="adjust"){
   let shorted=0,asked=0; // result of ShortedProbes, number of prompts
   const steps=new Set();
@@ -412,11 +452,11 @@ const release=mode=="continuous"?5600000:800000;
 const end=mode=="timeout"?560000000:80000000;
 while(cpu.cycles<end){
  if(!released&&cpu.cycles>release){p.setPin(7,true);released=true}
- if(start&&["menu","monitor","adjust"].includes(mode)&&!menu){ // two presses of 50 ms, 100 ms apart
+ if(start&&["menu","monitor","adjust","language","esr-tool"].includes(mode)&&!menu){ // two presses of 50 ms, 100 ms apart
    const ms=(cpu.cycles-start)/8000-1000;
    p.setPin(7,!(ms>=0&&ms<50||ms>=150&&ms<200));
  }
- if(menu&&mode==="menu"||["monitor","adjust"].includes(mode)&&done)break;
+ if(menu&&mode==="menu"||["monitor","adjust","language","esr-tool"].includes(mode)&&done)break;
  if(start&&mode==="tap"&&!pressed&&cpu.cycles>start+8000000){p.setPin(7,false);pressed=true}
  if(pressed&&!done&&cpu.cycles>start+8800000){p.setPin(7,true);done=true}
  hooks.get(cpu.pc)?.();
@@ -434,6 +474,8 @@ assert(off&&runs===1&&ticks===12000&&Math.abs(seconds-60)<2);
 while((d[0x2b]&64)&&cpu.cycles<off+24000000){a.avrInstruction(cpu);cpu.tick()}
 assert.equal(d[0x2b]&64,0);}
 if(mode==="monitor"){assert(done);console.log("Monitor OK:",...MONITOR[fixtures])}
+if(mode==="language"){assert(done);console.log("Language OK")}
+if(mode==="esr-tool"){assert(done);console.log("ESR tool OK")}
 if(mode==="adjust"){assert(done);console.log("Adjustment OK")}
 if(mode==="menu"){assert(menu&&runs===1);console.log("Menu OK")}
 if(mode=='continuous'){console.log({runs});assert(runs>1)}

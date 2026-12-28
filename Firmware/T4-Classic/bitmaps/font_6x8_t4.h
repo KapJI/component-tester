@@ -23,7 +23,7 @@ const char SmallChars[] PROGMEM =
   #ifdef SW_REVERSE_HFE
   "r"
   #endif
-  #if defined (UI_RUSSIAN) || defined (UI_RUSSIAN_2)
+  #if defined (UI_RUSSIAN) || defined (UI_RUSSIAN_2) || defined (UI_ENGLISH_RUSSIAN)
   "Утчкпивныб"
     #ifdef SW_C_VLOSS
   "П"
@@ -93,7 +93,7 @@ const uint8_t SmallFont[] PROGMEM = {
 #ifdef SW_REVERSE_HFE
   0x04,0x78,0x04,0x04,0x08,   /* r */
 #endif
-#if defined (UI_RUSSIAN) || defined (UI_RUSSIAN_2)
+#if defined (UI_RUSSIAN) || defined (UI_RUSSIAN_2) || defined (UI_ENGLISH_RUSSIAN)
   0x27,0x48,0x48,0x48,0x3F,   /* У */
   0x04,0x04,0x7C,0x04,0x04,   /* т */
   0x0C,0x10,0x10,0x10,0x7C,   /* ч */

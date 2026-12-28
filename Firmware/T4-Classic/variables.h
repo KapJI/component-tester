@@ -60,6 +60,10 @@
   Config_Type       Cfg;                     /* tester modes, offsets and values */
   Adjust_Type       NV;                      /* basic adjustment offsets and values */
 
+  #ifdef UI_ENGLISH_RUSSIAN
+    uint8_t         Language;                /* 0: English, 1: Russian */
+  #endif
+
   #ifdef HW_TOUCH
     Touch_Type      Touch;                   /* touch screen adjustment offsets */
   #endif
@@ -116,6 +120,11 @@
     #define NV_C_ZERO         C_ZERO
   #endif
 
+  #ifdef UI_ENGLISH_RUSSIAN
+    /* selected language, outside of the profiles */
+    const uint8_t   NV_Language EEMEM = 0;
+  #endif
+
   /* basic adjustment values: profile #1 */
   const Adjust_Type     NV_Adjust_1 EEMEM = {R_MCU_LOW, R_MCU_HIGH, NV_R_ZERO, NV_C_ZERO, UREF_OFFSET, COMPARATOR_OFFSET, LCD_CONTRAST, 0};
 
@@ -144,6 +153,7 @@
   #include "var_czech_2.h"
   #include "var_danish.h"
   #include "var_english.h"
+  #include "var_english_russian.h"
   #include "var_french.h"
   #include "var_german.h"
   #include "var_italian.h"
@@ -196,11 +206,27 @@
 
 
   /* firmware */
+  #if ! defined (UI_ENGLISH_RUSSIAN) || defined (UI_SERIAL_COMMANDS)
   const unsigned char Version_str[] MEM_TYPE = "v1.57m";
+  #endif
 
 
   /* common terms and texts */
   const unsigned char MOS_str[] MEM_TYPE = "MOS";
+  #ifdef UI_ENGLISH_RUSSIAN
+  /* the same in both languages, see EEText() */
+  const unsigned char BJT_str[] MEM_TYPE = "BJT";
+  const unsigned char PUT_str[] MEM_TYPE = "PUT";
+    #ifdef SW_UJT
+    const unsigned char UJT_str[] MEM_TYPE = "UJT";
+    #endif
+    #ifdef SW_OPTO_COUPLER
+    const unsigned char CTR_str[] MEM_TYPE = "CTR";
+    #endif
+  /* menu for the language */
+  const unsigned char English_str[] MEM_TYPE = "English";
+  const unsigned char Russian_str[] MEM_TYPE = "Русский";
+  #endif
   const unsigned char FET_str[] MEM_TYPE = "FET";
   const unsigned char Channel_str[] MEM_TYPE = "-ch";
   const unsigned char Enhancement_str[] MEM_TYPE = "enh.";
@@ -219,7 +245,9 @@
   const unsigned char I_R_str[] MEM_TYPE = "I_R";
   const unsigned char V_T_str[] MEM_TYPE = "VT";
   const unsigned char URef_str[] MEM_TYPE = "Vref";
+  #ifndef UI_ENGLISH_RUSSIAN
   const unsigned char RhLow_str[] MEM_TYPE = "Rh-";
+  #endif
   const unsigned char RhHigh_str[] MEM_TYPE = "Rh+";
   const unsigned char RiLow_str[] MEM_TYPE = "Ri-";
   const unsigned char RiHigh_str[] MEM_TYPE = "Ri+";
@@ -663,6 +691,14 @@
    *  - stored in EEPROM
    */
 
+  #ifdef UI_ENGLISH_RUSSIAN
+    extern uint8_t            Language;      /* 0: English, 1: Russian */
+    extern const uint8_t      NV_Language;   /* selected language */
+    extern const unsigned char Language_str[];
+    extern const unsigned char English_str[];
+    extern const unsigned char Russian_str[];
+  #endif
+
   /* basic adjustment values: profile #1 */
   extern const Adjust_Type    NV_Adjust_1;
 
@@ -723,7 +759,11 @@
   extern const unsigned char Vf_str[];
   extern const unsigned char Vth_str[];
   extern const unsigned char URef_str[];
-  extern const unsigned char RhLow_str[];
+  #ifdef UI_ENGLISH_RUSSIAN
+    #define RhLow_str         (Rh_str + 1)   /* the end of "+Rh-", to save EEPROM */
+  #else
+    extern const unsigned char RhLow_str[];
+  #endif
   extern const unsigned char RhHigh_str[];
   extern const unsigned char RiLow_str[];
   extern const unsigned char RiHigh_str[];

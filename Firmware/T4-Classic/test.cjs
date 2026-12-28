@@ -31,7 +31,8 @@ function load(dir) {
 const args = process.argv.slice(2);
 assert(args.length, 'usage: node test.cjs BUILD_DIR [OTHER_BUILD_DIR...]');
 const fw = load(args[0]), others = args.slice(1).map(load), other = others[0];
-const {sym} = fw, RUSSIAN = fw.eeprom[sym.DischargeFailed_str] >= 0xc0;
+const {sym} = fw, BOTH = 'NV_Language' in sym; // built with UI_ENGLISH_RUSSIAN
+const RUSSIAN = BOTH ? process.env.T4_LANGUAGE === 'ru' : fw.eeprom[sym.DischargeFailed_str] >= 0xc0;
 if (process.env.T4_LANGUAGE)      // check.sh sets the language of the build
   assert.equal(RUSSIAN ? 'ru' : 'en', process.env.T4_LANGUAGE, 'language of the firmware');
 const CONFIG = fs.readFileSync(path.join(args[0], 'config.h'), 'latin1');
@@ -57,6 +58,7 @@ function cpu(eeprom = fw.eeprom) {
   d[0x8f0] = END & 255;
   d.set(u16(1100), sym.Cfg + 6);  // Cfg.Bandgap
   d.set(u16(5000), sym.Cfg + 8);  // Cfg.Vcc
+  if (BOTH) d[sym.Language] = +RUSSIAN;
   return c;
 }
 
@@ -83,6 +85,15 @@ function call(c, name, hooks = {}, watch, limit = 2e8) {
     c.tick();
   }
   return c.data[24];
+}
+
+// Displayed text of a string in the EEPROM
+function stored(name) {
+  const c = cpu();
+  let text = '';
+  c.data.set(u16(sym[name]), 24);
+  call(c, 'Display_EEString', {LCD_Char: d => { text += String.fromCharCode(d[24]); }});
+  return text;
 }
 
 
@@ -283,8 +294,7 @@ function monitor(rounds, hooks) {
 }
 
 const MONITOR = {skip: !sym.Monitor_RCL && 'needs the RCL monitor'};
-const WARNING = fw.eeprom.toString('latin1', sym.DischargeFailed_str,
-  fw.eeprom.indexOf(0, sym.DischargeFailed_str)) + ' \n: 765mV', OHM = '\x04';
+const WARNING = stored('DischargeFailed_str') + ' \n: 765mV', OHM = '\x04';
 
 // Voltage in mV with a resistor between the probes 1 and 3. The driven pins
 // have 20 or 22 Ohms.
@@ -654,10 +664,12 @@ function font(file, size) {
 
 // Character with a code of the russian texts and fonts
 const win1251 = c => new TextDecoder('windows-1251').decode(Uint8Array.of(c));
+// Text of a string in the source
+const literal = s => s.replace(/"([^"]*)" */g, '$1').replace(/\\(x05|0)/g, (_, c) => c === '0' ? '\0' : '\x05');
 // Texts of the cards in the language of the firmware
 const TEXTS = Object.fromEntries([...fs.readFileSync(path.join(__dirname, 'T4_texts.h'), 'latin1')
-  .split('#else')[RUSSIAN ? 0 : 1].matchAll(/^ *#define ((?:TEXT|SMALL)_\w+) +"(.*?)"(?: "(A)")?/gm)]
-  .map(([, name, text, unit = '']) => [name, text.replace('\\x05', '\x05') + unit]));
+  .matchAll(/^#define ((?:TEXT|SMALL)_\w+) +TEXT\((.*), (.*)\)/gm)]
+  .map(([, name, ...texts]) => [name, literal(texts[+RUSSIAN])]));
 
 test('the texts of the cards fit and are in the firmware', () => {
   const big = Object.entries(TEXTS).filter(([name]) =>
@@ -670,14 +682,36 @@ test('the texts of the cards fit and are in the firmware', () => {
   }
 });
 
+test('the firmware with both languages has the texts of the others', {skip: !BOTH && 'one language'}, () => {
+  const strings = file => Object.fromEntries([...fs.readFileSync(path.join(__dirname, file), 'latin1')
+    .replace(/(BYE_TEXT)( +)(".*")([^]*?MEM_TYPE = )BYE_TEXT/, '$1$2$3$4$3')
+    .matchAll(/unsigned char (\w+_str)\[\] MEM_TYPE = (".*");/g)].map(([, name, text]) => [name, literal(text)]));
+  const originals = ['var_english.h', 'var_russian.h'].map(strings);
+  const both = strings('var_english_russian.h');
+  delete both.Language_str;
+  assert(Object.keys(both).length > 40, 'found the texts');
+  for (const name in both)
+    assert.equal(both[name], originals.map(texts => texts[name]).join('\0'), name);
+  const names = Object.keys(sym).filter(name => name.endsWith('_str') && originals[0][name] !== undefined);
+  assert(names.length > 25);
+  for (const name of names) assert.equal(stored(name), originals[+RUSSIAN][name], name);
+  assert.equal(stored('Language_str').replace(/[^]/g, c => win1251(c.charCodeAt())), RUSSIAN ? 'Язык' : 'Language');
+  assert(Object.keys(both).every(name => !(sym[name] <= sym.Language_str)), 'EEText() needs the lowest address');
+  // these have no translation
+  for (const name of ['MOS', 'NPN', 'BJT']) assert.equal(stored(name + '_str'), name);
+  assert.equal(stored('English_str'), 'English');
+  assert.equal(stored('Russian_str').replace(/[^]/g, c => win1251(c.charCodeAt())), 'Русский');
+  assert.equal(fw.eeprom[sym.NV_Language], 0, 'English after flashing');
+});
+
 test('the texts in the EEPROM fit in a line', () => {
-  const text = name => fw.eeprom.toString('latin1', sym[name], fw.eeprom.indexOf(0, sym[name]));
+  const text = stored;
   const names = Object.keys(sym).filter(name => name.endsWith('_str') && sym[name] < fw.eeprom.length);
   assert(names.length > 60, 'found the texts');
   for (const name of names) assert(text(name).length <= 16, name);
   // the menu marks an item in the first column
   for (const name of ['PWM', 'Monitor_RCL', 'IR_Detector', 'OptoCoupler', 'Selftest', 'Adjustment',
-                      'Contrast', 'Save', 'Load', 'Show', 'Exit'])
+                      'Contrast', 'Save', 'Load', 'Show', 'Exit', 'Language'])
     if (sym[name + '_str']) assert(text(name + '_str').length <= 15, name);
   // title of the PWM tool with the highest frequency
   if (sym.PWM_str) assert((text('PWM_str') + ' 25000' + text('Hertz_str')).length <= 16, 'PWM');

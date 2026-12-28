@@ -21,7 +21,7 @@
 #ifdef FONT_8X8_T4_BOLD
 
 
-#if defined (UI_RUSSIAN) || defined (UI_RUSSIAN_2)
+#if defined (UI_RUSSIAN) || defined (UI_RUSSIAN_2) || defined (UI_ENGLISH_RUSSIAN)
   #define FONT_CYRILLIC
 #elif ! defined (UI_ENGLISH)
   #error <<< FONT_8X8_T4_BOLD is for English and Russian only, select a font with the encoding of your language! >>>

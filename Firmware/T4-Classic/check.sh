@@ -242,11 +242,12 @@ hashes() {
 }
 
 # Language that sim.cjs and test.cjs expect. Without it, they use the one of the
-# firmware, and the russian checks would pass with an English build.
+# firmware, and the russian checks would pass with an English build. "-ru" behind
+# the name of a build with both languages selects Russian.
 # usage: language BUILD
 language() {
   case $1 in
-    russian*) echo ru ;;
+    russian* | *-ru) echo ru ;;
     *) echo en ;;
   esac
 }
@@ -257,8 +258,9 @@ fixture() {
   name=$1 mode=${3:-card}
   echo "== Simulator: $name, $2, $mode"
   # it writes the screens to the current folder
-  mkdir "$tmp/$name/$2-$mode"
-  cd "$tmp/$name/$2-$mode"
+  dir=$tmp/${name%-ru}/$2-$mode-$(language "$name")
+  mkdir "$dir"
+  cd "$dir"
   for f in config.h dis eeprom.bin flash.bin symbols; do ln -s "../$f" .; done
   T4_LANGUAGE=$(language "$name") node ../sim.cjs "$2" "$mode" || {
     # it stops at the first screen that differs, which is the newest file
@@ -274,7 +276,8 @@ fixture() {
 # "monitor-NAME" shows a fixture in the RCL monitor. "battery-NAME" checks only
 # the probing screens, "adjust" the adjustment and "erased" only the message
 # about the EEPROM data. "tap", "menu", "continuous" and "timeout" are ways to
-# go on after a result.
+# go on after a result. "language" changes the language in the menu,
+# "esr-tool" starts the ESR tool.
 # usage: fixtures BUILD FIXTURE...
 fixtures() {
   name=$1
@@ -282,7 +285,7 @@ fixtures() {
   for f in "$@"; do
     case $f in
       monitor-*) queue fixture "$name" "${f#monitor-}" monitor ;;
-      battery-* | adjust | erased | tap | menu | continuous | timeout)
+      battery-* | adjust | erased | tap | menu | continuous | timeout | language | esr-tool)
         queue fixture "$name" r "$f" ;;
       *) queue fixture "$name" "$f" ;;
     esac
@@ -299,10 +302,10 @@ regression() {
   echo "== Regression tests: $1"
   name=$1
   for build in "$@"; do
-    set -- "$@" "$tmp/$build"
+    set -- "$@" "$tmp/${build%-ru}"
     shift
   done
-  T4_LANGUAGE=$(language "$name") node --test-reporter=spec "$tmp/$name/test.cjs" "$@" ||
+  T4_LANGUAGE=$(language "$name") node --test-reporter=spec "$tmp/${name%-ru}/test.cjs" "$@" ||
     fail "regression tests: $name"
 }
 
@@ -369,6 +372,10 @@ build russian !UI_ENGLISH UI_RUSSIAN
 build russian-loss !UI_ENGLISH UI_RUSSIAN SW_C_VLOSS !SW_MONITOR_RCL
 # the largest build
 build russian-combined !UI_ENGLISH UI_RUSSIAN R_MULTIOFFSET CAP_MULTIOFFSET SW_C_VLOSS
+build both !UI_ENGLISH UI_ENGLISH_RUSSIAN
+build both-combined !UI_ENGLISH UI_ENGLISH_RUSSIAN R_MULTIOFFSET CAP_MULTIOFFSET SW_C_VLOSS
+# other settings that show texts it stores only once
+build both-esr !UI_ENGLISH UI_ENGLISH_RUSSIAN SW_ESR_TOOL !UI_CENTER_ALIGN
 run
 (cd "$tmp/default" && hashes)
 
@@ -388,16 +395,28 @@ fixtures russian $examples
 fixtures russian-loss cap leak scr loss loss-only discharge battery adjust
 fixtures russian-combined scr loss loss-only \
   monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust
+# the same screens as with one language, only those with translated texts
+translated='r l cap leak diode schottky dual none symfet scr triac discharge battery
+  monitor-r monitor-none monitor-battery adjust menu language'
+fixtures both $translated erased
+fixtures both-ru $translated
+fixtures both-combined loss-only discharge
+fixtures both-combined-ru loss-only discharge language
+fixtures both-esr none esr-tool language
+fixtures both-esr-ru none esr-tool language
 
-queue regression default pairs classic russian russian-combined
+queue regression default pairs classic russian russian-combined both both-combined
 queue regression pairs default classic
 queue regression loss
 queue regression combined default pairs
 queue regression norm pairs default classic
 queue regression comma pairs classic
-queue regression russian pairs default classic russian-combined
+queue regression russian pairs default classic russian-combined both both-combined
 queue regression russian-loss pairs default russian
 queue regression russian-combined russian combined
+queue regression both both-combined default russian
+queue regression both-ru both-combined default russian
+queue regression both-combined-ru both combined russian-combined
 run
 
 echo "== Failing builds"
