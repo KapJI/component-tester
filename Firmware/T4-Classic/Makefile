@@ -268,9 +268,39 @@ define CHECK_SIZE
 	  }'
 endef
 
+# size and checksum of the texts and tables in the EEPROM, for EEPROM_Mismatch()
+# The adjustment values are stored behind them.
+define EEPROM_CHECK
+$$({ avr-nm ${NAME}; avr-objdump -s -j .eeprom ${NAME}; } | awk ' \
+	  function hex(s,  i, n) { \
+	    for (i = 1; i <= length(s); i++) \
+	      n = n * 16 + index("0123456789abcdef", substr(s, i, 1)) - 1; \
+	    return n \
+	  } \
+	  $$3 ~ /^NV_(Adjust|Touch)/ { \
+	    a = hex($$1) % 65536; \
+	    if (size == 0 || a < size) size = a \
+	  } \
+	  /^ 81[0-9a-f]* / { \
+	    s = substr($$0, length($$1) + 3, 35); \
+	    gsub(/ /, "", s); \
+	    for (i = 1; i < length(s); i += 2) data[n++] = hex(substr(s, i, 2)) \
+	  } \
+	  END { \
+	    for (i = 0; i < size; i++) sum = (sum * 33 + data[i]) % 65536; \
+	    if (size > 0 && n > size) \
+	      print "-Wl,--defsym=EEPROM_CheckSize=" size " -Wl,--defsym=EEPROM_CheckSum=" sum + 0 \
+	  }')
+endef
+
 # link firmware
+# The checksum is only known after linking. So it's linked again with it, which
+# changes nothing else. Without a checksum the second time fails.
+LINK = ${CC} ${LDFLAGS} ${OBJECTS} ${LIBDIRS} ${LIBS} -o ${NAME}
+
 $(NAME): ${OBJECTS}
-	 ${CC} ${LDFLAGS} ${OBJECTS} ${LIBDIRS} ${LIBS} -o ${NAME}
+	${LINK} -Wl,--defsym=EEPROM_CheckSize=1 -Wl,--defsym=EEPROM_CheckSum=0
+	${LINK} ${EEPROM_CHECK}
 	${CHECK_SIZE}
 
 # The hex files are always created again. So they are complete and belong to the

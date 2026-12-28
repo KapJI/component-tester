@@ -24,7 +24,7 @@ function load(dir) {
   // both profiles are stored back to back
   const size = Math.abs(sym.NV_Adjust_1 - sym.NV_Adjust_2);
   assert(size === 11 || size === 17, 'known profile formats');
-  return {flash: read('flash.bin'), eeprom: read('eeprom.bin'), sym, size,
+  return {dir, flash: read('flash.bin'), eeprom: read('eeprom.bin'), sym, size,
           ret: parseInt(ret, 16) / 2, pairs: size === 17};
 }
 
@@ -578,12 +578,19 @@ for (const id of IDS) {
   });
 }
 
+// The firmware has the size and checksum of the texts and tables of its own build.
+const checked = (o, data = o.eeprom) => data.subarray(0, o.sym.EEPROM_CheckSize);
+const checksum = data => data.reduce((sum, byte) => (sum * 33 + byte) & 0xffff, 0);
+// Builds that differ only in the code have the same data.
+const sameData = (a, b) => Buffer.compare(checked(a), checked(b)) === 0;
+const foreign = others.filter(o => !sameData(o, fw));
+
 // Plausibility checks can't detect all values from another layout. Without a layout
 // identifier the default build accepted this per-pair profile as its profile 2.
 test('an EEPROM with another layout is detected',
      {skip: !other && 'needs a second build'}, () => {
   const p = profile(other, [65, 30, 35], [38, 42, 46]);
-  for (const o of others) {
+  for (const o of foreign) {
     assert.notEqual(call(cpu(eeprom(o, 2, profile(o))), 'EEPROM_Mismatch'), 0);
     assert.notEqual(call(cpu(eeprom(o, 1, profile(o))), 'EEPROM_Mismatch'), 0);
   }
@@ -599,7 +606,7 @@ test('the end of old EEPROM data is not enough',
     e.set(image);
     return e;
   };
-  for (const o of others) {
+  for (const o of foreign) {
     assert.notEqual(call(cpu(over(fw, o.eeprom)), 'EEPROM_Mismatch'), 0);
     const e = over(o, fw.eeprom);
     assert.equal(call(cpu(e), 'EEPROM_Mismatch'), 0);
@@ -635,6 +642,36 @@ test('only other layouts than the default one have an identifier', () => {
     const e = Uint8Array.from(fw.eeprom);
     e[sym.NV_Layout] = id;
     assert.notEqual(call(cpu(e), 'EEPROM_Mismatch'), 0, `identifier ${id}`);
+  }
+});
+
+test('the EEPROM check covers all texts and tables, but no adjustment values', () => {
+  const start = Math.min(sym.NV_Adjust_1, sym.NV_Adjust_2);
+  assert.equal(sym.EEPROM_CheckSize, start);
+  assert.equal(checksum(checked(fw)), sym.EEPROM_CheckSum);
+  for (const name in sym)
+    if (/_(str|table)$/.test(name) && sym[name] < fw.eeprom.length)
+      assert(sym[name] < start, name);
+  for (let i = 0; i < fw.eeprom.length; i += i < start - 1 ? Math.min(23, start - 1 - i) : 1) {
+    const e = Uint8Array.from(fw.eeprom);
+    e[i] ^= 1 << i % 8;
+    assert.equal(call(cpu(e), 'EEPROM_Mismatch'), +(i < start), `byte ${i}`);
+  }
+});
+
+// The images of two builds can have the same size and the same address of most texts.
+test('no build accepts the EEPROM data of another one unless they are the same', {skip: !other && 'needs a second build'}, () => {
+  const accepts = (o, data) => checksum(checked(o, data)) === o.sym.EEPROM_CheckSum;
+  const all = [fw, ...others];
+  for (const a of all) for (const b of all) {
+    const equal = sameData(a, b), names = `${a.dir}, ${b.dir}`;
+    assert.equal(accepts(a, b.eeprom), equal, names);
+    // a shorter image has replaced only the start of the data
+    if (a.eeprom.length >= b.eeprom.length) continue;
+    const mixed = Buffer.from(b.eeprom);
+    a.eeprom.copy(mixed);
+    assert(accepts(a, mixed), names);
+    assert.equal(accepts(b, mixed), equal, names);
   }
 });
 
@@ -687,7 +724,6 @@ test('the texts of the cards fit and are in the firmware', () => {
 
 test('the firmware with both languages has the texts of the others', {skip: !BOTH && 'one language'}, () => {
   const strings = file => Object.fromEntries([...encoded(file)
-    .replace(/(BYE_TEXT)( +)(".*")([^]*?MEM_TYPE = )BYE_TEXT/, '$1$2$3$4$3')
     .matchAll(/unsigned char (\w+_str)\[\] MEM_TYPE = (".*");/g)].map(([, name, text]) => [name, literal(text)]));
   const originals = ['var_english.h', 'var_russian.h'].map(strings);
   const both = strings('var_english_russian.h');

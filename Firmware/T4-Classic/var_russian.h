@@ -47,8 +47,7 @@
   const unsigned char Thyristor_str[] MEM_TYPE = "Тиристор";
   const unsigned char Triac_str[] MEM_TYPE = "Симистор";
   const unsigned char PUT_str[] MEM_TYPE = "PUT";
-  #define BYE_TEXT          "До свидания!"      /* also for EEPROM check */
-  const unsigned char Bye_str[] MEM_TYPE = BYE_TEXT;
+  const unsigned char Bye_str[] MEM_TYPE = "До свидания!";
   
 
 

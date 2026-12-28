@@ -30,15 +30,20 @@ const sym=Object.fromEntries([...fs.readFileSync('symbols','utf8').matchAll(/^(\
 const RET=parseInt(fs.readFileSync("dis","utf8").match(/^ +([a-f0-9]+):\s+08 95\s+ret/m)[1],16);
 const d=cpu.data, fixtures=process.argv[2]||"r",mode=process.argv[3]||"card";
 if(mode==="erased")mem.memory.fill(255);
+// a damaged text, and TEST is held for more than 2 s to start anyway
+if(mode==="damaged")mem.memory[sym.Bye_str]^=1;
 // check only the probing screens: "battery-none", "battery-voltage" or "battery-external"
 const probing=mode.startsWith("battery-")?mode.slice(7):"";
 if(probing==="-external")adc.channelValues[5]=0;
-if(fixtures==="glyph")mem.memory[sym.Prefix_table+2]=0x80; // damaged "n", there is no bitmap for 0x80
-// Damaged EEPROM: a space as prefix ("470 F", "302 V"), a space in "Vth", or no end of "Vf"
-if(fixtures==="unit")mem.memory[sym.Prefix_table+2]=0x20;
-if(fixtures==="prefix")mem.memory[sym.Prefix_table+4]=0x20;
-if(fixtures==="vth")mem.memory[sym.Vth_str+1]=0x20;
-if(fixtures==="label")mem.memory[sym.Vf_str+2]=0x2d;
+// After the check at startup, which would refuse it.
+const damageText=()=>{
+ if(fixtures==="glyph")mem.memory[sym.Prefix_table+2]=0x80; // damaged "n", there is no bitmap for 0x80
+ // Damaged EEPROM: a space as prefix ("470 F", "302 V"), a space in "Vth", or no end of "Vf"
+ if(fixtures==="unit")mem.memory[sym.Prefix_table+2]=0x20;
+ if(fixtures==="prefix")mem.memory[sym.Prefix_table+4]=0x20;
+ if(fixtures==="vth")mem.memory[sym.Vth_str+1]=0x20;
+ if(fixtures==="label")mem.memory[sym.Vf_str+2]=0x2d;
+};
 const LOSS="U_loss_str" in sym; // built with SW_C_VLOSS
 const SMALL=flash.toString('latin1',sym.SmallChars,flash.indexOf(0,sym.SmallChars));
 const COMMA=/^#define UI_COMMA\b/m.test(fs.readFileSync("config.h","latin1"));
@@ -378,7 +383,7 @@ entry('TestKey',()=>{
  // more lines than fit on a card, and errors, are shown as text
  const text=["discharge","battery","residual","norm","prefix","label","vth"].includes(fixtures)||fixtures==="loss"&&LOSS;
  assert.equal(d[sym.cardShown],text?0:1);
- assert.equal(d[sym.Cfg]&1,mode==="continuous"?0:1);
+ assert.equal(d[sym.Cfg]&1,["continuous","damaged"].includes(mode)?0:1);
  const ink=(x,y)=>!!(display[(y>>3)*132+x]&(1<<(y&7)));
  if(!text)assert.ok(display[0]===255&&display[127]===255);
  if(!text)for(let y=10;y<64;y++)assert(!ink(127,y),"Line "+y+" is cut off");
@@ -518,11 +523,12 @@ if(["monitor","adjust","language","esr-tool"].includes(mode)){
   });
  }
 }
-let ticks=0,wakes=0,pressed=false,done=false;
-entry('MilliSleep',()=>{if(!start && d[24]+256*d[25]===1500)checkScreen("boot");if(start && d[24]===5&&d[25]===0)ticks++});
+let ticks=0,wakes=0,pressed=false,done=false,warned=false;
+entry('ManageAdjustmentStorage',damageText);
+entry('MilliSleep',()=>{if(!start && d[24]+256*d[25]===1500)checkScreen("boot");if(mode==="damaged"&&!start&&d[24]+256*d[25]===5000){checkScreen("erased",!BOTH&&RUSSIAN);warned=true}if(start && d[24]===5&&d[25]===0)ticks++});
 entry('__vector_7',()=>{if(start && (d[0x53]&14)===6)wakes++});
 entry("PowerOff",()=>off=cpu.cycles);
-const release=mode=="continuous"?5600000:800000;
+const release={continuous:5600000,damaged:20000000}[mode]??800000;
 const end=mode=="timeout"?560000000:80000000;
 while(cpu.cycles<end){
  if(!released&&cpu.cycles>release){p.setPin(7,true);released=true}
@@ -535,7 +541,7 @@ while(cpu.cycles<end){
  if(pressed&&!done&&cpu.cycles>start+8800000){p.setPin(7,true);done=true}
  hooks.get(cpu.pc)?.();
  if(mode==='erased'&&!off&&cpu.cycles>8e6&&!(d[0x2b]&64))off=cpu.cycles; // PD6 is low
- if(start&&mode=='card'||runs>1||off)break;
+ if(start&&['card','damaged'].includes(mode)||runs>1||off)break;
  a.avrInstruction(cpu);cpu.tick();
 }
 if(mode==="erased"){
@@ -548,6 +554,7 @@ assert(off&&runs===1&&ticks===12000&&Math.abs(seconds-60)<2);
 while((d[0x2b]&64)&&cpu.cycles<off+24000000){a.avrInstruction(cpu);cpu.tick()}
 assert.equal(d[0x2b]&64,0);}
 if(mode==="monitor"){assert(done);console.log("Monitor OK:",...MONITOR[fixtures])}
+if(mode==="damaged"){assert(warned&&runs===1);console.log("Started with a damaged EEPROM")}
 if(mode==="language"){assert(done);console.log("Language OK")}
 if(mode==="esr-tool"){assert(done);console.log("ESR tool OK")}
 if(mode==="adjust"){assert(done);console.log("Adjustment OK")}
