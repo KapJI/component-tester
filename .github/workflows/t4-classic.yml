@@ -85,7 +85,7 @@ jobs:
     strategy:
       fail-fast: false # show all failures
       matrix:
-        part: [1, 2, 3] # check.sh divides the tests by the number of parts
+        part: [1, 2, 3] # only names, the tests are divided by the number of jobs
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -104,8 +104,9 @@ jobs:
 
       - name: Test
         env:
-          PART: ${{ matrix.part }}/${{ strategy.job-total }}
-        run: Firmware/T4-Classic/check.sh --test "$RUNNER_TEMP/builds" "$PART"
+          INDEX: ${{ strategy.job-index }} # from 0, always different
+          PARTS: ${{ strategy.job-total }}
+        run: Firmware/T4-Classic/check.sh --test "$RUNNER_TEMP/builds" "$((INDEX + 1))/$PARTS"
 
       - name: Save changed screens
         if: failure()
