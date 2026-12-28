@@ -346,7 +346,7 @@ void MAX31855_Tool(void)
         #endif
 
         /* todo: add degree symbol to bitmap fonts */
-        Display_SignedFullValue(Value, Scale, '°');
+        Display_SignedFullValue(Value, Scale, '\xb0');
 
         #ifdef UI_FAHRENHEIT
           Display_Char('F');       /* display: F (Fahrenheit) */
