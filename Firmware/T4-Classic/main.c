@@ -2410,6 +2410,30 @@ void ShowBattery(void)
 
 
 /*
+ *  first column of the centered message about a low battery, such as
+ *  "Bat 4.61V low"
+ *  - the display has 8 lines with 16 characters
+ */
+
+#ifdef UI_CENTER_ALIGN
+#ifdef UI_BATTERY
+  /* a symbol with two characters and no status */
+  #define BATTERY_LENGTH   (2 + 1 + 5)
+#else
+  /* the sizes include the terminating 0, here for the two spaces */
+  #define BATTERY_LENGTH   (sizeof(Battery_str) + 5 + sizeof(Low_str))
+#endif
+
+#if defined (UI_ENGLISH_RUSSIAN) && ! defined (UI_BATTERY)
+  /* 13 characters in English, 16 in Russian */
+  #define BATTERY_COLUMN   (2 - Language)
+#else
+  #define BATTERY_COLUMN   (BATTERY_LENGTH < 16 ? (16 - BATTERY_LENGTH) / 2 + 1 : 1)
+#endif
+#endif
+
+
+/*
  *  check battery
  *  - store battery voltage in Cfg.Vbat
  *  - power off in case of a low battery
@@ -2458,6 +2482,9 @@ void CheckBattery(void)
       #endif
 
       LCD_Clear();                 /* clear display */
+      #ifdef UI_CENTER_ALIGN
+      LCD_CharPos(BATTERY_COLUMN, 4);   /* center it */
+      #endif
       ShowBattery();               /* display battery status */
       MilliSleep(3000);            /* let user read info */
       PowerOff();                  /* power off */

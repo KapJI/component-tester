@@ -35,6 +35,7 @@ if(mode==="damaged")mem.memory[sym.Channel_table]^=1;
 // check only the probing screens: "battery-none", "battery-voltage" or "battery-external"
 const probing=mode.startsWith("battery-")?mode.slice(7):"";
 if(probing==="-external")adc.channelValues[5]=0;
+if(mode==="low")adc.channelValues[5]=1.0719; // about 4.6 V, as with only a USBasp
 // After the check at startup, which would refuse it.
 const damageText=()=>{
  if(fixtures==="glyph")mem.memory[sym.Prefix_table+2]=0x80; // damaged "n", there is no bitmap for 0x80
@@ -156,6 +157,9 @@ const SCREENS={
  "probing-cap-voltage":"97bbc471c565f83fe5760125a2668ab2fe09084d3eefb119d76e0e871086c035",
  "probing-external":"2ab24b6791197920dd8aa5100ba35d021401dabb40cc1b6d1ea948b126a698c8",
  "probing-cap-external":"bfe61d4c8c1e2edefc408926931085938e35f40400836c3b713fba3a55a7fbb6",
+ low:"1a1246d55b14bf621fa83df20fff3650791338fecd327ef37b859fad6fe503db",
+ "low-comma":"d35bd74a2a7be173694bb1014a93f978de12a65094cfad5ce9a0a111fafa6338",
+ "low-symbol":"71fdd3657269bc0c70ef60daca5f2f416cbaaf491b91d8c5f7d47ff5fea38e5d",
  "probing-cap":"420a0a0b8a7472a6be0a05d1051a15e76b5355a60d5d3a82d63d9831f86d921d",
  r:"8f07bd9ad9776f243ab07b7c0d2fda81753844f61ccda372ad90ba7df4e4fe1a",
  r13:"99859bb643bde005c54639fdeb06b68ecc6c807b3444233af81a5b8148152c8c",
@@ -214,6 +218,8 @@ const SCREENS={
  "adjust-disconnect":"8c83585e338af00eb3bb57709f44216bf1e0afb1fd5dde97e69279e7337192c6",
  "adjust-connect":"2541b36e29e6a18abfb1bf7442e6b93cb4ce6b08d39c8e6a8efbac15ab667342",
  // screens with russian text
+ "low-ru":"cf4d290d3ccf95335c97ef51dbcd60f4a006a7fe4dfa4d14a12e641446e23a7b",
+ "low-comma-ru":"f515a15c96ca8f7566f57b3c277f0e333d82c814077ef93517f7dff14884bbb2",
  "probing-ru":"5553593a2ec0619b90022c401e84a1f746ec7946100bc494309f252d4c5fb226",
  "probing-cap-ru":"b2e311b5fd028efa25822d99f35aa48fbaeb43baf0965c1d5f4aca80e8679042",
  "probing-comma-ru":"ca4e17b4aa8150dd20a6854457296a44cc728c4a0797f220a8f2d41903e6c655",
@@ -530,7 +536,8 @@ if(TOOL){
 let ticks=0,wakes=0,pressed=false,done=false,defaults=false,loaded=false;
 entry('ManageAdjustmentStorage',()=>{loaded=true;damageText()});
 entry('SetAdjustmentDefaults',()=>{defaults=true});
-entry('MilliSleep',()=>{if(!start && d[24]+256*d[25]===1500)checkScreen("boot");if(start && d[24]===5&&d[25]===0)ticks++});
+entry('MilliSleep',()=>{if(!start && d[24]+256*d[25]===1500)checkScreen("boot");if(start && d[24]===5&&d[25]===0)ticks++;
+ if(mode==="low"&&d[24]+256*d[25]===3000){checkScreen(comma("low"+(sym.Low_str?"":"-symbol")));done=true}});
 entry('__vector_7',()=>{if(start && (d[0x53]&14)===6)wakes++});
 entry("PowerOff",()=>off=cpu.cycles);
 // "damaged" and "defaults" hold TEST for more than 2 s
@@ -556,6 +563,7 @@ while(cpu.cycles<end){
 if(REFUSED){
  assert(off>32e6&&!runs&&!defaults&&!loaded);checkScreen("erased",!BOTH&&RUSSIAN);console.log("Turned off after",off/8e6,"s without probing");process.exit();
 }
+if(mode==="low"){assert(done&&off&&!runs);console.log("Turned off with a low battery");process.exit()}
 assert(start>0);assert.deepEqual(cmd.slice(0,13),[64,160,192,162,47,248,0,39,129,11,172,0,175]);
 if(mode=='timeout'){const seconds=(off-start+16384*wakes)/8e6;
 console.log({runs,ticks,wakes,seconds});
