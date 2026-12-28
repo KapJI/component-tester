@@ -497,5 +497,12 @@ for language in RUSSIAN RUSSIAN_2 ENGLISH_RUSSIAN; do
   encoding 1 "#define UI_$language"
   encoding 1 "  #  define UI_$language  /* indented */"
 done
+# the drivers of temperature sensors have a degree sign
+encoding 1 '#define UI_RUSSIAN' '#define SW_DHTXX' '#define ONEWIRE_PROBES' \
+  '#define SW_DS18B20' '#define SW_DS18S20' '#define HW_MAX6675' '#define HW_MAX31855'
+make DHTxx.o OneWire.o MAX6675.o MAX31855.o > build.log 2>&1 || {
+  cat build.log
+  fail "the drivers of temperature sensors don't build in Russian"
+}
 
 echo "All checks passed"

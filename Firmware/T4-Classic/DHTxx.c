@@ -429,7 +429,7 @@ void DHT11_DisplayValues(uint8_t H_High, uint8_t T_High)
   #endif
 
   /* todo: add degree symbol to bitmap fonts */
-  Display_FullValue(Temp, 0, '°');      /* display temperature */
+  Display_FullValue(Temp, 0, '\xb0');      /* display temperature */
 
   #ifdef UI_FAHRENHEIT
     Display_Char('F');             /* display: F (Fahrenheit) */
@@ -495,7 +495,7 @@ void DHT22_DisplayValues(uint8_t H_High, uint8_t H_Low, uint8_t T_High, uint8_t 
   #endif
 
   /* todo: add degree symbol to bitmap fonts */
-  Display_SignedFullValue(Temp, 1, '°');
+  Display_SignedFullValue(Temp, 1, '\xb0');
 
   #ifdef UI_FAHRENHEIT
     Display_Char('F');             /* display: F (Fahrenheit) */
