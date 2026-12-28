@@ -145,6 +145,11 @@ CFLAGS += -funsigned-char -funsigned-bitfields -fpack-struct -fshort-enums
 # separate sections, so that the linker can remove unused functions and variables
 CFLAGS += -ffunction-sections -fdata-sections
 #CFLAGS += -flto
+# The Russian texts are UTF-8 in the source and Windows-1251 in the firmware.
+# Other languages aren't UTF-8 yet, so their texts must not be converted.
+ifneq ($(shell grep -E '^.define +UI_(RUSSIAN|ENGLISH_RUSSIAN)' config.h),)
+  CFLAGS += -fexec-charset=CP1251
+endif
 CFLAGS += -MD -MP -MT $(*F).o -MF dep/$(@F).d
 
 # linker flags

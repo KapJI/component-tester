@@ -3,9 +3,14 @@
  * Copyright (c) 2026 Ruslan Sayfutdinov
  */
 
-/* Texts of the T4 cards that are not stored in the EEPROM. The encoding of this
- * file is Windows-1251, like var_russian.h. Languages without texts here use the
- * English ones. */
+/* Texts of the T4 cards that are not stored in the EEPROM. The compiler
+ * converts them to Windows-1251, like those of var_russian.h. Languages without
+ * texts here use the English ones. */
+
+#if defined (UI_RUSSIAN) || defined (UI_RUSSIAN_2) || defined (UI_ENGLISH_RUSSIAN)
+_Static_assert(sizeof "РЇ" == 2,
+  "Russian texts need -fexec-charset=CP1251, see Makefile");
+#endif
 
 #if defined (UI_ENGLISH_RUSSIAN)
   const char *T4_Text(const char *s);
@@ -17,23 +22,23 @@
 #endif
 
 /* 8x8 font, up to 16 characters */
-#define TEXT_PROBING      TEXT("Probing...", "Тестирование...")
-#define TEXT_CAP_TEST     TEXT("Capacitor test", "Тест ёмкости")
-#define TEXT_NONE         TEXT("No component", "Детали нет")
-#define TEXT_PRESS_TEST   TEXT("Press TEST", "Нажмите TEST")
-#define TEXT_RESISTOR     TEXT("Resistor", "Резистор")
-#define TEXT_CAPACITOR    TEXT("Capacitor", "Конденсатор")
-#define TEXT_INDUCTOR     TEXT("Inductor", "Катушка")
-#define TEXT_DIODE        TEXT("Diode", "Диод")
-#define TEXT_2_DIODES     TEXT("2 Diodes", "2 диода")
-#define TEXT_MONITOR      TEXT("RCL Monitor", "RCL-монитор")
-#define TEXT_MISMATCH     TEXT("EEPROM mismatch", "Ошибка EEPROM")
-#define TEXT_WRITE_EEP    TEXT("Flash .eep file", "Запишите .eep")
+#define TEXT_PROBING      TEXT("Probing...", "РўРµСЃС‚РёСЂРѕРІР°РЅРёРµ...")
+#define TEXT_CAP_TEST     TEXT("Capacitor test", "РўРµСЃС‚ С‘РјРєРѕСЃС‚Рё")
+#define TEXT_NONE         TEXT("No component", "Р”РµС‚Р°Р»Рё РЅРµС‚")
+#define TEXT_PRESS_TEST   TEXT("Press TEST", "РќР°Р¶РјРёС‚Рµ TEST")
+#define TEXT_RESISTOR     TEXT("Resistor", "Р РµР·РёСЃС‚РѕСЂ")
+#define TEXT_CAPACITOR    TEXT("Capacitor", "РљРѕРЅРґРµРЅСЃР°С‚РѕСЂ")
+#define TEXT_INDUCTOR     TEXT("Inductor", "РљР°С‚СѓС€РєР°")
+#define TEXT_DIODE        TEXT("Diode", "Р”РёРѕРґ")
+#define TEXT_2_DIODES     TEXT("2 Diodes", "2 РґРёРѕРґР°")
+#define TEXT_MONITOR      TEXT("RCL Monitor", "RCL-РјРѕРЅРёС‚РѕСЂ")
+#define TEXT_MISMATCH     TEXT("EEPROM mismatch", "РћС€РёР±РєР° EEPROM")
+#define TEXT_WRITE_EEP    TEXT("Flash .eep file", "Р—Р°РїРёС€РёС‚Рµ .eep")
 
 /* 6x8 font. It has only the letters used here. Those that look like latin
  * ones are latin: D, I, S, a, e, o and p. */
-#define SMALL_LEAK        TEXT("Leak ", "Утeчкa ")
-#define SMALL_REVERSE     TEXT("Leak ", "Ioбp ")   /* diode, next to its capacitance */
-#define SMALL_LOSS        TEXT("Loss ", "Пoтepи ")
-#define SMALL_LOW_CURRENT TEXT("mV at 10\x05" "A", "mV пpи 10\x05" "A")
-#define SMALL_SYMMETRICAL TEXT("D and S alike", "D и S paвны")
+#define SMALL_LEAK        TEXT("Leak ", "РЈС‚eС‡Рєa ")
+#define SMALL_REVERSE     TEXT("Leak ", "IoР±p ")   /* diode, next to its capacitance */
+#define SMALL_LOSS        TEXT("Loss ", "РџoС‚epРё ")
+#define SMALL_LOW_CURRENT TEXT("mV at 10\x05" "A", "mV РїpРё 10\x05" "A")
+#define SMALL_SYMMETRICAL TEXT("D and S alike", "D Рё S paРІРЅС‹")

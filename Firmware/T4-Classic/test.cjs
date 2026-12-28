@@ -664,10 +664,13 @@ function font(file, size) {
 
 // Character with a code of the russian texts and fonts
 const win1251 = c => new TextDecoder('windows-1251').decode(Uint8Array.of(c));
+// Source with the codes of the firmware
+const encoded = file => fs.readFileSync(path.join(__dirname, file), 'utf8')
+  .replace(/[ЁёА-я]/g, c => c === 'Ё' ? '\xa8' : c === 'ё' ? '\xb8' : String.fromCharCode(c.charCodeAt() - 0x350));
 // Text of a string in the source
 const literal = s => s.replace(/"([^"]*)" */g, '$1').replace(/\\(x05|0)/g, (_, c) => c === '0' ? '\0' : '\x05');
 // Texts of the cards in the language of the firmware
-const TEXTS = Object.fromEntries([...fs.readFileSync(path.join(__dirname, 'T4_texts.h'), 'latin1')
+const TEXTS = Object.fromEntries([...encoded('T4_texts.h')
   .matchAll(/^#define ((?:TEXT|SMALL)_\w+) +TEXT\((.*), (.*)\)/gm)]
   .map(([, name, ...texts]) => [name, literal(texts[+RUSSIAN])]));
 
@@ -683,7 +686,7 @@ test('the texts of the cards fit and are in the firmware', () => {
 });
 
 test('the firmware with both languages has the texts of the others', {skip: !BOTH && 'one language'}, () => {
-  const strings = file => Object.fromEntries([...fs.readFileSync(path.join(__dirname, file), 'latin1')
+  const strings = file => Object.fromEntries([...encoded(file)
     .replace(/(BYE_TEXT)( +)(".*")([^]*?MEM_TYPE = )BYE_TEXT/, '$1$2$3$4$3')
     .matchAll(/unsigned char (\w+_str)\[\] MEM_TYPE = (".*");/g)].map(([, name, text]) => [name, literal(text)]));
   const originals = ['var_english.h', 'var_russian.h'].map(strings);
