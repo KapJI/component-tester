@@ -34,6 +34,7 @@
 
 void T4_Begin(uint8_t a, uint8_t b);
 void T4_Finish(void);
+void T4_LowBattery(void);
 #include "T4_texts.h"
 void T4_Message(const char *s, uint8_t line);
 void T4_Probing(const char *note);
@@ -2276,6 +2277,13 @@ void PowerOff(void)
 
 void ShowBatteryVoltage(void)
 {
+  #ifndef UI_BATTERY_LASTLINE
+  /* The screens need it at the start of the first line, wherever the cursor
+     is. In the last line it's displayed directly. */
+  LCD_CharPos(1, 1);
+  T4_Begin(0, 0);
+  #endif
+
   #ifdef BAT_EXT_UNMONITORED
   /* check for unmonitored external power supply */
   if (Cfg.Vbat < 900)              /* < 0.9V */
@@ -2299,15 +2307,10 @@ void ShowBatteryVoltage(void)
     #ifndef UI_BATTERY
     Display_Space();
 
-    /* display status (ok, weak, low) */
-    if (Cfg.Vbat < BAT_LOW)             /* low level reached */
-    {
-      #ifdef LCD_COLOR
-      UI.PenColor = COLOR_BAT_LOW;      /* set LOW color */
-      #endif
-      Display_EEString(Low_str);        /* display: low */
-    }
-    else if (Cfg.Vbat < BAT_WEAK)       /* warning level reached */
+    /* display status (ok, weak)
+     * - low is in the title of T4_LowBattery()
+     * - Low_str stays in the EEPROM, so the calibration keeps its address */
+    if (Cfg.Vbat < BAT_WEAK)            /* warning level reached */
     {
       #ifdef LCD_COLOR
       UI.PenColor = COLOR_BAT_WEAK;     /* set WEAK color */
@@ -2331,6 +2334,8 @@ void ShowBatteryVoltage(void)
   UI.PenColor = COLOR_PEN;         /* set color back to default */
   #endif
 }
+
+#ifdef UI_BATTERY_LASTLINE
 
 /*
  *  display battery status
@@ -2407,6 +2412,8 @@ void ShowBattery(void)
   ShowBatteryVoltage();            /* display voltage and status */
 }
 
+#endif
+
 
 
 /*
@@ -2457,8 +2464,12 @@ void CheckBattery(void)
       UI.PenColor = COLOR_PEN;     /* set default pen color */
       #endif
 
-      LCD_Clear();                 /* clear display */
-      ShowBattery();               /* display battery status */
+      #ifdef UI_BATTERY_LASTLINE
+      LCD_CharPos(1, 1);
+      T4_Begin(0, 0);              /* only for this screen */
+      #endif
+      ShowBatteryVoltage();        /* get battery voltage */
+      T4_LowBattery();             /* display it */
       MilliSleep(3000);            /* let user read info */
       PowerOff();                  /* power off */
 
@@ -3009,7 +3020,6 @@ cycle_start:
     /* battery monitoring */
     CheckBattery();                     /* check battery voltage */
                                         /* will power off on low battery */
-    T4_Begin(0, 0);                     /* for the probing screen */
     ShowBatteryVoltage();               /* get battery voltage and status */
   #endif
   T4_Probing("");                       /* display battery and probing */

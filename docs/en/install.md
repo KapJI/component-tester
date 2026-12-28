@@ -69,7 +69,7 @@ The signals of the USBasp are often printed on its case. The boards of the teste
 1. Take the battery out of the tester and the part out of the socket.
 2. If the USBasp has a jumper for the voltage, set it to **5 V**. The programmer powers the tester.
 3. While the USBasp isn't plugged into the computer, connect the six signals.
-4. Check that VCC and GND aren't swapped or connected with each other. Then plug in the USBasp. The tester may now start, show a low battery such as "4.61V low" and then "Bye!". That's normal without the battery.
+4. Check that VCC and GND aren't swapped or connected with each other. Then plug in the USBasp. The tester may now start, show that the battery is low and then "Bye!". The original firmware shows something like "4.61V low", ComponentTester+ a screen with the title "Battery low" ("Низкий заряд" in Russian). That's normal without the battery.
 5. Read the signature with the command below. This doesn't change anything.
 
 ```sh

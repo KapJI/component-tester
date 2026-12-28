@@ -27,6 +27,7 @@ static uint8_t kind;              /* COMP_... or one of these */
 #define CARD_PROBING     201
 #define CARD_EMPTY       202      /* RCL monitor without a component */
 #define CARD_DIODES      203      /* two anti-parallel diodes */
+#define CARD_BATTERY     204      /* low battery */
 static const char *title, *label, *value;
 static const char *mode;          /* circuit used for h_FE */
 static const char *items[7];      /* other values */
@@ -283,41 +284,51 @@ static void splash(void)
 }
 
 #ifndef BAT_NONE
-/* Show the battery with its voltage and status, such as "9.36V ok" */
-static void battery(const char *s)
+/* Show the battery with its voltage and status, such as "9.36V ok" or "4.61V" */
+static void battery(uint8_t y, const char *s)
 {
   uint16_t charge = Cfg.Vbat;
   #ifdef BAT_EXT_UNMONITORED
   if (charge < 900) charge = 9100;        /* external power supply */
   #endif
   uint8_t x = 49 - 4 * strlen(s);
-  box(x, 17, 23, 11);
-  box(x + 1, 18, 21, 9);
-  box(x + 23, 20, 2, 5);
+  box(x, y, 23, 11);
+  box(x + 1, y + 1, 21, 9);
+  box(x + 23, y + 3, 2, 5);
   /* One bar for each 0.6 V from 6.7 V to 9.1 V. The tester turns off at 6.4 V. */
-  uint16_t level = 6700;
-  for (uint8_t i = 2; i < 22 && charge >= level; i += 4, level += 600)
-    box(x + i, 19, 3, 7);
-  textAt(x + 29, 19, s, NORMAL);
+  for (uint8_t i = 2; i < 22 && charge >= 6700; i += 4, charge -= 600)
+    box(x + i, y + 2, 3, 7);
+  textAt(x + 29, y + 2, s, NORMAL);
 }
 #endif
 
 static void probing(void)
 {
   #ifndef BAT_NONE
-  if (lines[0][0]) battery(lines[0]);     /* unless it's shown later */
+  uint8_t y = kind == CARD_BATTERY ? 32 : 17;     /* a low one is in the middle */
+  #ifdef UI_BATTERY_LASTLINE
+  if (lines[0][0])                        /* otherwise it's shown later */
+  #endif
+    battery(y, lines[0]);
+  if (y == 32) return;
   #endif
   centered(36, value);
   terminals(1);
 }
 
+/* Width of some of the other values with a gap of 8 dots behind each */
+static uint8_t rowWidth(uint8_t from, uint8_t to)
+{
+  uint8_t w = 0;
+  for (; from < to; from++)
+    w += width(items[from], SMALL) + 8;
+  return w;
+}
+
 /* Show some of the other values side by side. */
 static void row(uint8_t y, uint8_t from, uint8_t to)
 {
-  uint8_t w = 8 * (to - from) - 8;
-  for (uint8_t i = from; i < to; i++)
-    w += width(items[i], SMALL);
-  uint8_t x = 63 - w / 2;
+  uint8_t x = 67 - rowWidth(from, to) / 2;
   for (; from < to; from++) {
     textAt(x, y, items[from], SMALL);
     x += width(items[from], SMALL) + 8;
@@ -336,9 +347,7 @@ static void pair(void)
 
   /* Use a second line if the values are too long for a single one. That needs
    * all rows of the display to keep a gap of one dot between the elements. */
-  uint8_t sum = 0;
-  for (uint8_t i = 0; i < itemCount; i++)
-    sum += width(items[i], SMALL) + 8;
+  uint8_t sum = rowWidth(0, itemCount);
   if (sum > 134) {
     uint8_t line = 28;
     valueRow = 11;
@@ -355,14 +364,15 @@ static void pair(void)
   textAt(x + w, valueRow, value, BIG);
   if (kind == CARD_EMPTY) return;
 
-  box(l, y + 1, 1, 54 - y);
-  box(r, y + 1, 1, 54 - y);
+  for (uint8_t i = y; ++i < 55;) {
+    dot(l, i);
+    dot(r, i);
+  }
   w = kind == COMP_CAPACITOR ? 3 : kind == COMP_DIODE ? 5 : 12;
-  box(l, y, mid - w - l, 1);
-  box(mid + w + 1, y, r - mid - w, 1);
+  box(l, y, r - l + 1, 1);
+  box(mid - w, y, 2 * w + 1, 1);          /* gap for the symbol */
   if (kind == COMP_INDUCTOR) {
-    for (uint8_t i = 0; i < 4; i++) {
-      x = mid - 12 + 6 * i;
+    for (x = mid - 12; x < mid + 12; x += 6) {
       box(x, y - 2, 1, 3);
       dot(x + 1, y - 3);
       box(x + 2, y - 4, 3, 1);
@@ -429,9 +439,11 @@ static void semi(void)
       terminal(5, y, pin, 1);
       if (id != 11) dot(11, y + 4);
     } else {
-      y = pos & PIN_TOP ? 13 : 49;
+      uint8_t line = 47;            /* above or below the number */
+      y = 49;
+      if (pos & PIN_TOP) y = 13, line = 22;
       terminal(x, y, pin, 1);
-      box(x, pos & PIN_TOP ? 22 : 47, 1, 2);
+      box(x, line, 1, 2);
     }
   }
 
@@ -464,6 +476,7 @@ static void draw(void)
   box(0, 0, 128, 10);
   centered(1, title);
   switch (kind) {
+    case CARD_BATTERY:
     case CARD_PROBING:
       probing();
       break;
@@ -515,6 +528,17 @@ void T4_Probing(const char *note)
   value = note;
   show(CARD_PROBING);
 }
+
+#ifndef BAT_NONE
+/* Show the captured voltage of a low battery, such as "4.61V", without status. */
+void T4_LowBattery(void)
+{
+  capturing = 0;
+  lines[0][5] = 0;
+  title = TEXT_BATTERY_LOW;
+  show(CARD_BATTERY);
+}
+#endif
 
 /* Split a line at the first space and return the second part. */
 static char *split(char *s)

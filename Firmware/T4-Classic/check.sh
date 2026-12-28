@@ -389,12 +389,14 @@ fixture() {
   }
 }
 
-# "monitor-NAME" shows a fixture in the RCL monitor. "battery-NAME" checks only
-# the probing screens, "adjust" the adjustment and "erased" only the message
-# about the EEPROM data. "damaged" does it with one wrong bit and TEST held,
-# and "defaults" holds TEST with the right data. "tap", "menu", "continuous"
-# and "timeout" are ways to go on after a result. "language" changes the
-# language in the menu, "esr-tool" starts the ESR tool.
+# "monitor-NAME" shows a fixture in the RCL monitor. "drained-NAME" shows its
+# result until the battery is low. "battery-NAME" checks only
+# the probing screens, "adjust" the adjustment, "low" the message about a low
+# battery and "erased" only the one about the EEPROM data. "damaged" does it
+# with one wrong bit and TEST held, and "defaults" holds TEST with the right
+# data. "tap", "menu", "continuous" and "timeout" are ways to go on after a
+# result. "language" changes the language in the menu, "esr-tool" starts the
+# ESR tool.
 # usage: fixtures BUILD FIXTURE...
 fixtures() {
   name=$1
@@ -403,7 +405,8 @@ fixtures() {
   for f in "$@"; do
     case $f in
       monitor-*) queue_test fixture "$name" "${f#monitor-}" monitor ;;
-      battery-* | adjust | erased | damaged | defaults | tap | menu | continuous | timeout | language | esr-tool)
+      drained-*) queue_test fixture "$name" "${f#drained-}" drained ;;
+      battery-* | adjust | low | erased | damaged | defaults | tap | menu | continuous | timeout | language | esr-tool)
         queue_test fixture "$name" r "$f" ;;
       *) queue_test fixture "$name" "$f" ;;
     esac
@@ -441,26 +444,26 @@ run_tests() {
 
   examples='r r13 r23 cap glyph unit ecap esr leak loss diode schottky wide prefix label reverse dual l none
     npn pnp npnd clamp nmos pmos depl idss jfet symfet vth igbt scr triac put ujt discharge battery residual
-    monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust'
-  fixtures default $examples erased damaged defaults tap menu continuous timeout
+    monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust low'
+  fixtures default $examples drained-r drained-cap drained-none erased damaged defaults tap menu continuous timeout
   fixtures loss cap leak scr loss loss-only discharge battery adjust
   fixtures combined scr loss loss-only \
     monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust
   fixtures no-battery battery-none
-  fixtures battery-symbol battery-voltage battery-external
-  fixtures battery-last battery-none
-  fixtures comma r cap ecap adjust
+  fixtures battery-symbol battery-voltage battery-external low drained-r
+  fixtures battery-last battery-none low drained-r
+  fixtures comma r cap ecap adjust low
   fixtures norm norm
   fixtures russian $examples erased damaged
   fixtures russian-loss cap leak scr loss loss-only discharge battery adjust
-  fixtures russian-comma r cap ecap adjust
+  fixtures russian-comma r cap ecap adjust low
   fixtures russian-combined scr loss loss-only \
     monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust
   # the same screens as with one language, only those with translated texts
   translated='r l cap leak diode schottky dual none symfet scr triac discharge battery
-    monitor-r monitor-none monitor-battery adjust menu language'
+    monitor-r monitor-none monitor-battery adjust low menu language'
   fixtures both $translated erased damaged
-  fixtures both-ru $translated damaged
+  fixtures both-ru $translated drained-r drained-cap drained-none damaged
   fixtures both-combined $translated loss-only
   fixtures both-combined-ru $examples loss-only language
   fixtures both-esr none esr-tool language

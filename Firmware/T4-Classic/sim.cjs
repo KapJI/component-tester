@@ -35,6 +35,8 @@ if(mode==="damaged")mem.memory[sym.Channel_table]^=1;
 // check only the probing screens: "battery-none", "battery-voltage" or "battery-external"
 const probing=mode.startsWith("battery-")?mode.slice(7):"";
 if(probing==="-external")adc.channelValues[5]=0;
+const LOW_VOLTAGE=1.0719; // about 4.6 V, as with only a USBasp
+if(mode==="low")adc.channelValues[5]=LOW_VOLTAGE;
 // After the check at startup, which would refuse it.
 const damageText=()=>{
  if(fixtures==="glyph")mem.memory[sym.Prefix_table+2]=0x80; // damaged "n", there is no bitmap for 0x80
@@ -46,6 +48,7 @@ const damageText=()=>{
 };
 const LOSS="U_loss_str" in sym; // built with SW_C_VLOSS
 const SMALL=flash.toString('latin1',sym.SmallChars,flash.indexOf(0,sym.SmallChars));
+const LASTLINE=/^#define UI_BATTERY_LASTLINE\b/m.test(fs.readFileSync("config.h","latin1"));
 const COMMA=/^#define UI_COMMA\b/m.test(fs.readFileSync("config.h","latin1"));
 assert(SMALL.includes(COMMA?",":"."),"The font has the decimal character of config.h");
 const TERMINUS="BigFont" in sym; // built with UI_TERMINUS_VALUES
@@ -156,6 +159,8 @@ const SCREENS={
  "probing-cap-voltage":"97bbc471c565f83fe5760125a2668ab2fe09084d3eefb119d76e0e871086c035",
  "probing-external":"2ab24b6791197920dd8aa5100ba35d021401dabb40cc1b6d1ea948b126a698c8",
  "probing-cap-external":"bfe61d4c8c1e2edefc408926931085938e35f40400836c3b713fba3a55a7fbb6",
+ low:"34f4dfb33643c563a445969e67c0ec2a50b901a8e9f26f8d908f8b70dae434cb",
+ "low-comma":"99dd7cf88903eb2620b6798054e4cad111adbcd3fcbf89d6a318e3876ccdfcc6",
  "probing-cap":"420a0a0b8a7472a6be0a05d1051a15e76b5355a60d5d3a82d63d9831f86d921d",
  r:"8f07bd9ad9776f243ab07b7c0d2fda81753844f61ccda372ad90ba7df4e4fe1a",
  r13:"99859bb643bde005c54639fdeb06b68ecc6c807b3444233af81a5b8148152c8c",
@@ -214,6 +219,8 @@ const SCREENS={
  "adjust-disconnect":"8c83585e338af00eb3bb57709f44216bf1e0afb1fd5dde97e69279e7337192c6",
  "adjust-connect":"2541b36e29e6a18abfb1bf7442e6b93cb4ce6b08d39c8e6a8efbac15ab667342",
  // screens with russian text
+ "low-ru":"9a81d9149a7e9ea832933d2d3b8b1204556c5132f08358a2c12384a90b649b90",
+ "low-comma-ru":"0127698920983f154b4b0ae2b31e0016417f80e37b1f2452ab27ff73b1e3c606",
  "probing-ru":"5553593a2ec0619b90022c401e84a1f746ec7946100bc494309f252d4c5fb226",
  "probing-cap-ru":"b2e311b5fd028efa25822d99f35aa48fbaeb43baf0965c1d5f4aca80e8679042",
  "probing-comma-ru":"ca4e17b4aa8150dd20a6854457296a44cc728c4a0797f220a8f2d41903e6c655",
@@ -332,6 +339,9 @@ if(!TERMINUS)Object.assign(SCREENS,{
  "loss-only-ru":"8e250b40c0a7d92995bce12611e782233c476872303d058ca23dd973a66b3ed2",
 });
 let released=false,start=0,off=0,runs=0;
+// The battery is low from the start or, with "drained", once a result is shown.
+// Other modes check the screens before that.
+const DRAINED=mode==="drained",LOW_BATTERY=DRAINED||mode==="low";
 function screenshot(name){
  let pic=Buffer.alloc(128*64);
  for(let y=0;y<64;y++)for(let x=0;x<128;x++)pic[y*128+x]=display[(y>>3)*132+x]&(1<<(y%8))?0:255;
@@ -358,6 +368,7 @@ function entry(name,fn){hooks[address(name)]=fn}
 function skip(value){cpu.pc=RET/2;if(value!==undefined){d[24]=value&255;d[25]=value>>8}}
 for (let f of ['CheckProbes','MeasureCap'])entry(f,()=>{
  // the first run shows the battery, then a note while looking for capacitors
+ if(LOW_BATTERY)return skip();
  if(!runs)checkScreen(comma("probing"+probing));else if(runs===1&&!start&&f==='MeasureCap'&&[0,10].includes(d[sym.Check])){
   checkScreen(comma("probing-cap"+probing));
   if(probing){console.log("Probing screens OK:",mode);process.exit()}
@@ -382,6 +393,8 @@ entry('LCD_Char',()=>{if(drawn!==null)drawn+=String.fromCharCode(d[24])});
 entry('MainMenu',()=>{menu=true});
 entry('TestKey',()=>{
  if(!runs)return;
+ if(DRAINED&&!start){start=cpu.cycles;adc.channelValues[5]=LOW_VOLTAGE}
+ if(LOW_BATTERY)return;
  if(!start){start=cpu.cycles;const hash=screenshot(fixtures);
  // more lines than fit on a card, and errors, are shown as text
  const text=["discharge","battery","residual","norm","prefix","label","vth"].includes(fixtures)||fixtures==="loss"&&LOSS;
@@ -530,12 +543,14 @@ if(TOOL){
 let ticks=0,wakes=0,pressed=false,done=false,defaults=false,loaded=false;
 entry('ManageAdjustmentStorage',()=>{loaded=true;damageText()});
 entry('SetAdjustmentDefaults',()=>{defaults=true});
-entry('MilliSleep',()=>{if(!start && d[24]+256*d[25]===1500)checkScreen("boot");if(start && d[24]===5&&d[25]===0)ticks++});
+entry('MilliSleep',()=>{if(!start && d[24]+256*d[25]===1500)checkScreen("boot");if(start && d[24]===5&&d[25]===0)ticks++;
+ if(LOW_BATTERY&&d[24]+256*d[25]===3000){checkScreen(comma("low"));done=true}});
 entry('__vector_7',()=>{if(start && (d[0x53]&14)===6)wakes++});
 entry("PowerOff",()=>off=cpu.cycles);
 // "damaged" and "defaults" hold TEST for more than 2 s
 const release={continuous:5600000,damaged:20000000,defaults:20000000}[mode]??800000;
-const end=mode=="timeout"?560000000:80000000;
+// The battery is checked about 10 s after the result.
+const end={timeout:560000000,drained:240000000}[mode]??80000000;
 // This loop runs for every instruction, so the mode is only checked once.
 const MENU=mode==="menu",TAP=mode==="tap",REFUSED=["erased","damaged"].includes(mode),ONCE=["card","defaults"].includes(mode);
 while(cpu.cycles<end){
@@ -555,6 +570,11 @@ while(cpu.cycles<end){
 }
 if(REFUSED){
  assert(off>32e6&&!runs&&!defaults&&!loaded);checkScreen("erased",!BOTH&&RUSSIAN);console.log("Turned off after",off/8e6,"s without probing");process.exit();
+}
+if(LOW_BATTERY){
+ // with UI_BATTERY_LASTLINE the first check is after probing
+ assert(done&&off);assert.equal(runs,DRAINED||LASTLINE?1:0);assert.equal(start>0,DRAINED);
+ console.log("Turned off with a low battery");process.exit();
 }
 assert(start>0);assert.deepEqual(cmd.slice(0,13),[64,160,192,162,47,248,0,39,129,11,172,0,175]);
 if(mode=='timeout'){const seconds=(off-start+16384*wakes)/8e6;
