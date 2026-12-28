@@ -147,7 +147,9 @@ CFLAGS += -ffunction-sections -fdata-sections
 #CFLAGS += -flto
 # The Russian texts are UTF-8 in the source and Windows-1251 in the firmware.
 # Other languages aren't UTF-8 yet, so their texts must not be converted.
-ifneq ($(shell grep -E '^.define +UI_(RUSSIAN|ENGLISH_RUSSIAN)' config.h),)
+# The compiler lists the macros that are defined after reading config.h.
+MACROS = $(shell ${CC} ${CFLAGS} -E -dM config.h 2> /dev/null)
+ifneq ($(filter UI_RUSSIAN UI_RUSSIAN_2 UI_ENGLISH_RUSSIAN,${MACROS}),)
   CFLAGS += -fexec-charset=CP1251
 endif
 CFLAGS += -MD -MP -MT $(*F).o -MF dep/$(@F).d

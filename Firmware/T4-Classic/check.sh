@@ -477,4 +477,25 @@ for f in .node-version check.sh sim.cjs symbols.cjs test.cjs; do
   [ -s "$f" ] || fail "$f is not in the archive"
 done
 
+echo "== Encoding of the texts"
+# usage: encoding EXPECTED LINE...    LINEs replace the language in config.h
+encoding() {
+  expected=$1
+  shift
+  LC_ALL=C grep -v '^#define UI_ENGLISH[[:space:]]' "$src/config.h" > config.h
+  printf '%s\n' "$@" >> config.h
+  flag=$(make -n -W main.c main.o | grep -c -e '-fexec-charset=CP1251' || true)
+  [ "$flag" = "$expected" ] || fail "wrong encoding of the texts with: $*"
+}
+mkdir "$tmp/encoding"
+(cd "$tmp/default" && tar -cf - ./*.h ./*.c ./*.S ./*.inc bitmaps Makefile) | tar -xf - -C "$tmp/encoding"
+cd "$tmp/encoding"
+encoding 0 '#define UI_ENGLISH'
+encoding 0 '#define UI_GERMAN'
+encoding 0 '#define UI_GERMAN' '#if 0' '#define UI_RUSSIAN' '#endif'
+for language in RUSSIAN RUSSIAN_2 ENGLISH_RUSSIAN; do
+  encoding 1 "#define UI_$language"
+  encoding 1 "  #  define UI_$language  /* indented */"
+done
+
 echo "All checks passed"
