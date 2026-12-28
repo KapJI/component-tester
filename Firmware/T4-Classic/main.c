@@ -34,6 +34,7 @@
 
 void T4_Begin(uint8_t a, uint8_t b);
 void T4_Finish(void);
+void T4_LowBattery(void);
 #include "T4_texts.h"
 void T4_Message(const char *s, uint8_t line);
 void T4_Probing(const char *note);
@@ -2299,15 +2300,10 @@ void ShowBatteryVoltage(void)
     #ifndef UI_BATTERY
     Display_Space();
 
-    /* display status (ok, weak, low) */
-    if (Cfg.Vbat < BAT_LOW)             /* low level reached */
-    {
-      #ifdef LCD_COLOR
-      UI.PenColor = COLOR_BAT_LOW;      /* set LOW color */
-      #endif
-      Display_EEString(Low_str);        /* display: low */
-    }
-    else if (Cfg.Vbat < BAT_WEAK)       /* warning level reached */
+    /* display status (ok, weak)
+     * - low is in the title of T4_LowBattery()
+     * - Low_str stays in the EEPROM, so the calibration keeps its address */
+    if (Cfg.Vbat < BAT_WEAK)            /* warning level reached */
     {
       #ifdef LCD_COLOR
       UI.PenColor = COLOR_BAT_WEAK;     /* set WEAK color */
@@ -2331,6 +2327,8 @@ void ShowBatteryVoltage(void)
   UI.PenColor = COLOR_PEN;         /* set color back to default */
   #endif
 }
+
+#ifdef UI_BATTERY_LASTLINE
 
 /*
  *  display battery status
@@ -2407,30 +2405,8 @@ void ShowBattery(void)
   ShowBatteryVoltage();            /* display voltage and status */
 }
 
-
-
-/*
- *  first column of the centered message about a low battery, such as
- *  "Bat 4.61V low"
- *  - the display has 8 lines with 16 characters
- */
-
-#ifdef UI_CENTER_ALIGN
-#ifdef UI_BATTERY
-  /* a symbol with two characters and no status */
-  #define BATTERY_LENGTH   (2 + 1 + 5)
-#else
-  /* the sizes include the terminating 0, here for the two spaces */
-  #define BATTERY_LENGTH   (sizeof(Battery_str) + 5 + sizeof(Low_str))
 #endif
 
-#if defined (UI_ENGLISH_RUSSIAN) && ! defined (UI_BATTERY)
-  /* 13 characters in English, 16 in Russian */
-  #define BATTERY_COLUMN   (2 - Language)
-#else
-  #define BATTERY_COLUMN   (BATTERY_LENGTH < 16 ? (16 - BATTERY_LENGTH) / 2 + 1 : 1)
-#endif
-#endif
 
 
 /*
@@ -2481,11 +2457,9 @@ void CheckBattery(void)
       UI.PenColor = COLOR_PEN;     /* set default pen color */
       #endif
 
-      LCD_Clear();                 /* clear display */
-      #ifdef UI_CENTER_ALIGN
-      LCD_CharPos(BATTERY_COLUMN, 4);   /* center it */
-      #endif
-      ShowBattery();               /* display battery status */
+      T4_Begin(0, 0);              /* for the screen */
+      ShowBatteryVoltage();        /* get battery voltage */
+      T4_LowBattery();             /* display it */
       MilliSleep(3000);            /* let user read info */
       PowerOff();                  /* power off */
 
