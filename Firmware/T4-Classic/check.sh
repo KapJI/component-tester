@@ -6,7 +6,7 @@
 # fit the ATmega328P and run the simulator and regression tests. Then
 # check that broken builds are refused and that the source archive is complete.
 # At the end, save the tested images and the source archive for a release.
-# Needs AVR GCC, Node.js, npm, zip and unzip on PATH.
+# Needs AVR GCC, Node.js, npm, Git, zip and unzip on PATH.
 # Works on temporary copies, uses all CPU cores and never starts a programmer.
 #
 #   ./check.sh [BASE]
@@ -402,7 +402,7 @@ case $node in
   "v$wanted".*) ;;
   *) echo "Warning: GitHub Actions uses Node.js $wanted" ;;
 esac
-for tool in zip unzip; do
+for tool in git zip unzip; do
   command -v $tool > /dev/null || fail "$tool is missing"
 done
 
