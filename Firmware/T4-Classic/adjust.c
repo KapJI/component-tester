@@ -1152,8 +1152,8 @@ uint8_t SelfTest(void)
           /* TP3: Gnd -- Rl -- probe-2 -- probe-1 -- Rl -- Vcc */
           R_PORT = (1 << R_RL_1);
           R_DDR = (1 << R_RL_1) | (1 << R_RL_2);
-          Val3 = ReadU_20ms(TP3);
-          Val3 -= Temp;
+          Val1 = ReadU_20ms(TP3);
+          Val1 -= Temp;
 
           /* TP2: Gnd -- Rl -- probe-3 -- probe-1 -- Rl -- Vcc */
           R_DDR = (1 << R_RL_1) | (1 << R_RL_3);
@@ -1163,8 +1163,8 @@ uint8_t SelfTest(void)
           /* TP1: Gnd -- Rl -- probe-3 -- probe-2 -- Rl -- Vcc */
           R_PORT = (1 << R_RL_2);
           R_DDR = (1 << R_RL_2) | (1 << R_RL_3);
-          Val1 = ReadU_20ms(TP1);
-          Val1 -= Temp;
+          Val3 = ReadU_20ms(TP1);
+          Val3 -= Temp;
 
           break;
 
@@ -1188,8 +1188,8 @@ uint8_t SelfTest(void)
           /* TP3: Gnd -- Rh -- probe-2 -- probe-1 -- Rh -- Vcc */
           R_PORT = (1 << R_RH_1);
           R_DDR = (1 << R_RH_1) | (1 << R_RH_2);
-          Val3 = ReadU_20ms(TP3);
-          Val3 -= Temp;
+          Val1 = ReadU_20ms(TP3);
+          Val1 -= Temp;
 
           /* TP2: Gnd -- Rh -- probe-3 -- probe-1 -- Rh -- Vcc */
           R_DDR = (1 << R_RH_1) | (1 << R_RH_3);
@@ -1199,8 +1199,8 @@ uint8_t SelfTest(void)
           /* TP1: Gnd -- Rh -- probe-3 -- probe-2 -- Rh -- Vcc */
           R_PORT = (1 << R_RH_2);
           R_DDR = (1 << R_RH_2) | (1 << R_RH_3);
-          Val1 = ReadU_20ms(TP1);
-          Val1 -= Temp;
+          Val3 = ReadU_20ms(TP1);
+          Val3 -= Temp;
 
           break;
 

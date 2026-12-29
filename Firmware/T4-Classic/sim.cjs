@@ -211,6 +211,11 @@ const SCREENS={
  // the first menu
  erased:"0cb05a6c12bb596414c327132f5539f7faa8e9ba4245bfb608bb7075fbdd6c86",
  menu:"9f2702e5e90b90a2691d8e04dbdc16336b6f94b101787854a898040df627024c",
+ "selftest-t1":"a368b1327a38e4aaf1f3be38be71152b1f6324b76bba5dedcc83a4d3d1a4dc5c",
+ "selftest-t2":"c4ef870c7e0da44189d28cd7d881f28b0f39789fcb9194541c7582c719c9d826",
+ "selftest-t3":"ee3becbc606b0c20520ff0f834bfc78f82764842c38c6cbd38bb940d3f41d3cb",
+ "selftest-t5":"fdd06b2dafe121a19aa6bd32ac936243a91e2276f1ea25c4972ccb96a6bc853d",
+ "selftest-t6":"122ca0f78210c15095badd439c6e1dbae139d77a94f10aff33e0af2d94f23529",
  "adjust-disconnect-ru":"eee29381a2504aedea17525c83ed1c8fd9a3aac0788e37a026430adadb36e2b4",
  "adjust-connect-ru":"f3004b3fa9008cd4c3a4624f2e5ddeb287b864ab503ea4b3e17216a719eb8670",
  "adjust-values":"4c0cad99d103800ab1838cc6f986cb58dcf8847239522bc2b54413a40bdcf225",
@@ -452,7 +457,7 @@ entry('TestKey',()=>{
  assert(Object.hasOwn(SCREENS,screen),"No expected hash for "+screen+", its screen has "+hash);
  assert.equal(hash,SCREENS[screen],fixtures+".pgm has changed");}
 });
-const TOOL=["monitor","adjust","language","esr-tool","pwm","ir","opto"].includes(mode); // from the menu
+const TOOL=["monitor","adjust","language","esr-tool","pwm","ir","opto","selftest"].includes(mode); // from the menu
 if(TOOL){
  let grid=[],x=1,y=1,keys=0,running=false,rounds=0;
  const row=n=>Array.from(grid[n]||[],c=>c||" ").join("").replace(/^ +| +$/g,"");
@@ -464,7 +469,8 @@ if(TOOL){
  entry('LCD_Char',()=>{char();(grid[y]??=[])[x++]=String.fromCharCode(d[24])});
  const rows=()=>[1,2,3,4,5,6,7,8].map(row).filter(Boolean);
  const item={adjust:ADJUST,monitor:TITLE,language:RUSSIAN?win("Язык"):"Language","esr-tool":"ESR",
-  pwm:RUSSIAN?win("ШИМ"):"PWM",ir:RUSSIAN?win("ИК-приёмник"):"IR detector",opto:RUSSIAN?win("Оптрон"):"Opto Coupler"}[mode];
+  pwm:RUSSIAN?win("ШИМ"):"PWM",ir:RUSSIAN?win("ИК-приёмник"):"IR detector",opto:RUSSIAN?win("Оптрон"):"Opto Coupler",
+  selftest:RUSSIAN?win("Самопроверка"):"Test"}[mode];
  const markedItem=()=>[2,3,4,5,6,7,8].map(row).find(t=>t[0]==="*");
  // Builds with other tools have other items.
  const checkMenu=russian=>{if(sym.Monitor_RCL&&!sym.ESR_Tool)checkScreen("menu",russian)};
@@ -686,6 +692,53 @@ if(TOOL){
    checkScreen("ir-pins");waiting=false;send(0);skip(0);
   });
  }
+ if(mode==="selftest"){
+  // The first run is stopped before the probes are connected. The second one is
+  // complete: five measurements in T1, then a short press goes on after each one.
+  // A long press stops the third one in T2.
+  let shorted=0,starts=0,prompts=0,steps=[];
+  const RL=[680,682,679],RH=[470,469,471.5]; // ohm and kOhm, different for each probe
+  const VCC=sym.Cfg+8; // see common.h
+  // Voltage of a probe in mV, from the pins, their resistors and the connected probes
+  const voltage=probe=>{
+   const vcc=d[VCC]|d[VCC+1]<<8;let g=0,current=0;
+   const add=(r,u)=>{g+=1/r;current+=u/r};
+   for(let k=0;k<3;k++){
+    if(!shorted&&k!==probe)continue;
+    if(d[0x27]>>k&1)add(20,d[0x28]>>k&1?vcc:0);
+    for(const [bit,r] of [[2*k,RL[k]],[2*k+1,RH[k]*1000]])
+     if(d[0x24]>>bit&1){const high=d[0x25]>>bit&1;add(r+(high?22:20),high?vcc:0)}
+    add(1e9,2000); // a little leakage
+   }
+   return Math.round(current/g)};
+  const [T1,T2,T3,T5,T6]=[["T1 Vref","1101mV"],["T2 +Rl- 12 13 23","4 -1 -4"],["T3 +Rh- 12 13 23","-3 4 7"],
+   ["T5 Rh-","1 1 1"],["T6 Rh+","5010 5010 5010"]];
+  const RUNS=[[],[...Array(5).fill([T1,0]),[T2,1],[T3,1],[T5,1],[T6,1]],[[T1,1],[T2,2]]]; // screens and keys
+  entry('SelfTest',()=>{running=true;shorted=0;steps=RUNS[starts++]});
+  entry('ShortedProbes',()=>skip(shorted));
+  entry('ReadU_20ms',()=>{if(running)skip(voltage(d[24]))});
+  entry('TestKey',()=>{
+   if(!menu)return result();
+   const time=d[24]|d[25]<<8;
+   if(row(1)===(RUSSIAN?win("Режим:"):"Select:")){
+    if(running){running=false;keys=0;assert.equal(steps.length,0)}
+    if(starts<RUNS.length)return choose();
+    assert.equal(prompts,4);return done=true;
+   }
+   if(time===100){ // it waits until the probes are connected or disconnected
+    assert.deepEqual(rows(),[SHORT[+(shorted===3)],SHORT[2]]);
+    prompts++;
+    if(starts===1)return skip(1);
+    shorted=shorted?0:3;return skip(0);
+   }
+   assert.equal(time,1000);
+   assert(steps.length,"The self-test goes on: "+rows());
+   const [screen,key]=steps.shift();
+   assert.deepEqual(rows(),screen);
+   checkScreen("selftest-"+screen[0].slice(0,2).toLowerCase());
+   skip(key);
+  });
+ }
  if(mode==="adjust"){
   let shorted=0,asked=0; // result of ShortedProbes, number of prompts
   const steps=new Set();
@@ -760,7 +813,7 @@ assert.equal(d[0x2b]&64,0);}
 if(mode==="monitor"){assert(done);console.log("Monitor OK:",...MONITOR[fixtures])}
 if(mode==="defaults"){assert(defaults&&!loaded);console.log("Started with the default calibration")}
 if(mode==="language"){assert(done);console.log("Language OK")}
-if(["pwm","ir","opto"].includes(mode)){assert(done);console.log("Tool OK:",mode)}
+if(["pwm","ir","opto","selftest"].includes(mode)){assert(done);console.log("Tool OK:",mode)}
 if(mode==="esr-tool"){assert(done);console.log("ESR tool OK")}
 if(mode==="adjust"){assert(done);console.log("Adjustment OK")}
 if(mode==="menu"){assert(menu&&runs===1);console.log("Menu OK")}
