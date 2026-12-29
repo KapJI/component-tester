@@ -22,7 +22,7 @@ Each language has its own folder and `zensical.LANGUAGE.toml`. [_redirects](_red
 
 All languages have the same pages, and the build fails if one is missing. After changing a page, change it in the other languages too. If you can't translate it, say so in the pull request.
 
-The Russian pages show the screens of the Russian firmware, with a table of the English texts in [index.md](ru/index.md). The English pages have no Russian texts. The front page of the repository has a short version in Russian, [README.ru.md](../README.ru.md). Links to sections use the Russian headings, in the form that GitHub uses too. `guide.css` and `chip.svg` are links to the English ones. Pictures have to be copied, because GitHub doesn't show pictures that are symbolic links.
+The Russian pages show the screens of the Russian firmware, with a table of the English texts in [index.md](ru/index.md). The English pages have no Russian texts. The front page of the repository is in [English](../README.md) and [Russian](../README.ru.md). Both have the same sections, so change them together and keep them short: details belong in the guide. Links to sections use the Russian headings, in the form that GitHub uses too. `guide.css` and `chip.svg` are links to the English ones. Pictures have to be copied, because GitHub doesn't show pictures that are symbolic links.
 
 ## Pages in the ZIPs
 

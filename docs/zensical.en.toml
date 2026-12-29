@@ -22,6 +22,7 @@ nav = [
   { "RCL Monitor" = "rcl-monitor.md" },
   { "Troubleshooting" = "troubleshooting.md" },
   { "Build the firmware" = "build.md" },
+  { "Sources and credits" = "sources.md" },
 ]
 
 [project.theme]

@@ -7,109 +7,90 @@ Modified by Ruslan Sayfutdinov since 2026-12-25
 
 English · [Русский](README.ru.md)
 
-Open-source firmware for the yellow, one-button **LCR-T4 component and
-transistor tester**. Based on Markus Reschke's
-[ComponentTester 1.57m](#upstream-resources), it adds graphical pin diagrams,
-fixes measurement and calibration errors and comes with automated regression
-tests.
+Open-source firmware for the yellow, one-button **LCR-T4** component and
+transistor tester. It's based on Markus Reschke's ComponentTester 1.57m, shows
+how a part is connected and fixes measurement and calibration errors.
 
-Tap TEST to identify a part. The screen shows the reading and which numbered
-socket each lead is in, and stays on for 60 seconds. Tap again to measure the
-next part. While probing, it shows the battery voltage and a rough charge level.
-The RCL monitor in the menu measures one resistor, inductor or capacitor
+Insert a part and press TEST. The tester shows what it is, its values and which
+lead is in which numbered socket. The result stays on the screen for 60 seconds.
+The RCL monitor in the menu measures a resistor, inductor or capacitor
 continuously.
 
-**[Read the guide](https://component-tester.pages.dev/en/)** ·
-[Check my board](https://component-tester.pages.dev/en/board/) ·
-[Build from source](https://component-tester.pages.dev/en/build/) ·
-[Install](https://component-tester.pages.dev/en/install/) and
-[adjust](https://component-tester.pages.dev/en/adjust/) ·
-[Run the simulator](Firmware/T4-Classic/README.md#simulate-the-lcd)
+<img src="docs/en/images/lcd/capacitor.png" width="306" alt="Result screen: Capacitor, 12.11 µF, ESR 1.39 ohm, leakage 3.63 µA, between sockets 1 and 3"> <img src="docs/en/images/lcd/npn.png" width="306" alt="Result screen: BJT NPN, hFE e 214, Vbe 663 mV, Cbe 19 pF, collector in socket 1, base in socket 2, emitter in socket 3"><br>
+<img src="docs/en/images/lcd/mosfet.png" width="306" alt="Result screen: MOSFET N-ch enh., Vth 3210 mV, Cgs 2100 pF, Rds 0.02 ohm, body diode from S to D with Vf 512 mV, drain in socket 2, gate in socket 1, source in socket 3"> <img src="docs/en/images/lcd/diode.png" width="306" alt="Result screen: Diode, Vf 668 mV, C 7 pF, the diode's triangle points from socket 2 to socket 1">
 
-The pages of the guide are also [here on GitHub](docs/en/index.md).
+The screens come from a simulator with example readings.
 
-There is no release to download yet, so you have to build the firmware
-yourself. The screens are in English. A Russian build is a
-[preview](Firmware/T4-Classic/README.md#build).
+## Getting started
 
-## Who is it for?
+1. [Check your board](https://component-tester.pages.dev/en/board/), because
+   testers that look the same can have different chips.
+2. [Install the firmware](https://component-tester.pages.dev/en/install/),
+   starting with a backup.
+3. [Adjust the tester](https://component-tester.pages.dev/en/adjust/),
+   [measure a part](https://component-tester.pages.dev/en/measure/) and see how
+   to [read the result](https://component-tester.pages.dev/en/results/).
 
-- **LCR-T4 owners** who prefer the original tester's diagrams and want to
-  read each result at their own pace. To measure one part after another
-  without pressing TEST, hold it for about 0.7 seconds at startup.
-- **People sorting parts or repairing boards** who need to see which way a
-  diode conducts or which transistor lead is the base, collector or emitter.
-  The diagrams label the socket pins directly.
-- **Firmware developers** who want to change the [screen layouts](Firmware/T4-Classic/T4.inc)
-  and check them on a simulated 128 × 64 display before programming the chip.
+The **[guide](https://component-tester.pages.dev/en/)** also helps with
+[problems](https://component-tester.pages.dev/en/troubleshooting/). Its pages
+are [here on GitHub](docs/en/index.md) too.
 
-## What's different from ComponentTester 1.57m?
+## What's improved
 
-- The startup, probing and result screens are graphical, and the result stays
-  on the screen until you measure again or the tester turns off.
-- [Bugs are fixed](https://github.com/KapJI/component-tester/pull/3), such as a
-  wrong capacitance offset after adjustment, or readings that were lost when a
+Compared with ComponentTester 1.57m:
+
+- **Graphical screens** for startup, probing and results. The diagrams show the
+  socket number of each lead.
+- **[Bugs are fixed](https://github.com/KapJI/component-tester/pull/3)**, such as
+  a wrong capacitance offset after adjustment, or readings that were lost when a
   part couldn't be discharged.
-- The firmware refuses EEPROM data that are erased, damaged or from another
-  build, such as one in another language.
-- A simulator and regression tests check every change.
+- **EEPROM data are checked** at startup. The tester refuses them if they are
+  erased, damaged or from another build.
+- **Russian** menus, messages and results are available in a separate build.
+- **Automated tests** check every change in a simulator.
 
-The measurement methods are still those of ComponentTester 1.57m, so don't
-expect more accurate readings of parts that it already measured correctly.
-After the first release, a comparison with Karl-Heinz Kübbeler's
-[TransistorTester firmware](https://github.com/kubi48/TransistorTester-source)
-and the original factory firmware on the same parts is planned. Methods that
-measure better there may then be adopted.
+The measurement methods are the same, so don't expect more accurate readings of
+parts that 1.57m already measured correctly.
 
-## LCD screenshots
+## Supported hardware
 
-These screens come from the compiled firmware running in an AVR simulator
-with example readings. The first two show startup and probing. In the
-capacitor example, the diagram connects pins 1 and 3. Pin 2 is unused, so
-its number has no box.
+Only LCR-T4 boards with an **ATmega328P** at 8 MHz and an **ST7565R** display with
+its data line on **PD3**. Boards that look the same can have an LGT8F328 or
+APT32F172K8T6, and this firmware doesn't work on them.
 
-<img src="Firmware/T4-Classic/preview.png" width="542" alt="Simulated LCR-T4 screens for startup, probing, a resistor, capacitor, Schottky diode, inductor, NPN transistor, MOSFET, JFET, triac, two diodes and the RCL monitor">
+> **[Make a backup](https://component-tester.pages.dev/en/install/#4-back-up-the-tester)
+> before you write anything.** Erasing the chip also erases its calibration. If the
+> factory firmware is read-protected, you can't get it back.
 
-## Before you flash
+After an update, the
+[calibration may have to be moved](https://component-tester.pages.dev/en/move-calibration/).
 
-The build targets an **ATmega328P at 8 MHz** with an **ST7565R LCD and data
-on PD3**. Boards sold as LCR-T4 can use different LCD wiring. Check the
-[pin map](Firmware/T4-Classic/README.md#board-and-calibration) against your
-board before programming it.
+## Downloads
 
-Some newer LCR-T4 boards have an APT32F172K8T6, sometimes with a fake Atmel
-marking, or an LGT8F328. This firmware doesn't support them. Read the chip
-signature before erasing. An ATmega328P reports `1E 95 0F`. Other boards have
-the LCD data line on PD1 and need the other T4 pin assignment from the
-[Clones notes](Firmware/T4-Classic/Clones).
+There is no release to download yet, so
+[build the firmware](https://component-tester.pages.dev/en/build/) yourself.
+[Releases](https://github.com/KapJI/component-tester/releases) will have separate
+files for English and Russian. The current version has only been tested in the
+simulator, in both languages.
 
-Back up and verify your EEPROM before erasing the chip. Erasing can clear
-saved calibration, and a read-protected factory image may be impossible to
-recover. The generated EEPROM file contains default settings. The RCL monitor
-changed the EEPROM layout, so an older backup has to be
-[converted](https://component-tester.pages.dev/en/move-calibration/)
-before you restore it.
+## Development
 
-## License
+- [Firmware](Firmware/T4-Classic/README.md): source code, options and tests
+- [Simulator](Firmware/T4-Classic/README.md#simulate-the-lcd): see the screens
+  without a tester
+- [Guide](docs/README.md): change or translate its pages
 
-The [ComponentTester+ firmware](Firmware/T4-Classic/) is licensed under the
-[European Union Public Licence v1.2 (EUPL-1.2)](LICENSE). Its font for
-large values has the [SIL Open Font License 1.1](Firmware/T4-Classic/OFL-1.1.txt).
-Other projects and archives in this warehouse retain their own licensing terms.
+Found a bug? [Report it](https://github.com/KapJI/component-tester/issues).
 
-This is a modified version of Markus Reschke's ComponentTester 1.57m, changed
-since 25 December 2026. The [commit history](https://github.com/KapJI/component-tester/commits/main)
-has the date of each change.
+## License and credits
+<a name="upstream-resources"></a>
 
-## Upstream resources
+ComponentTester+ is licensed under the [EUPL-1.2](LICENSE). The font of the large
+values has the [SIL Open Font License 1.1](Firmware/T4-Classic/OFL-1.1.txt).
 
-This repository started as a fork of [Transistortester Warehouse](https://github.com/madires/Transistortester-Warehouse).
-The [ComponentTester+ source](Firmware/T4-Classic/) is based on the
-[original 1.57m archive](Firmware/m-firmware/ComponentTester-1.57m.tgz).
-See the [1.57m manual](Documentation/English/ctester-1.57m.pdf) for measurement
-methods, adjustment and menu options.
-
-The warehouse's [firmware packages](Firmware/), [documentation](Documentation/),
-[hardware designs](Hardware/) and [software](Software/) are still available.
-For the wider project, see the [AVR Transistortester project page](https://www.mikrocontroller.net/articles/AVR_Transistortester)
-and [main source repository](https://github.com/kubi48/TransistorTester-source).
+It's a modified version of ComponentTester 1.57m by Markus Reschke, changed since
+25 December 2026. The
+[history](https://github.com/KapJI/component-tester/commits/main) has the date of
+each change. The project goes back to the testers of Markus Frejek and Karl-Heinz
+Kübbeler. [Sources and credits](https://component-tester.pages.dev/en/sources/)
+has their manuals, firmware and hardware designs.
