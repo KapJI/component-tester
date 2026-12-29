@@ -7,7 +7,7 @@ site_description = "Как пользоваться прошивкой Component
 site_url = "https://component-tester.pages.dev/ru/"
 repo_url = "https://github.com/KapJI/component-tester"
 repo_name = "KapJI/component-tester"
-copyright = "На основе ComponentTester Маркуса Решке. Лицензия EUPL-1.2."
+copyright = '<a href="/ru/sources/">Источники и авторы</a> · <a href="https://github.com/KapJI/component-tester/blob/main/LICENSE">EUPL-1.2</a>'
 docs_dir = "ru"
 site_dir = "site/ru"
 extra_css = ["guide.css"]
@@ -54,6 +54,10 @@ media = "(prefers-color-scheme: dark)"
 scheme = "slate"
 toggle.icon = "lucide/moon"
 toggle.name = "Включить тему системы"
+
+# No "Made with Zensical" in the footer. The pages come with its license.
+[project.extra]
+generator = false
 
 [[project.extra.alternate]]
 name = "English"
