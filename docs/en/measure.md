@@ -21,11 +21,11 @@ Use a resistor with a known value, for example 10 kΩ. The numbers of the holes 
 
 The tester shows its name and then "Probing..." with the battery voltage.
 
-![Probing screen: a battery symbol with four bars, 9.00V ok, and the numbers 1, 2 and 3](images/probing.png)
+![Probing screen: a battery symbol with four bars, 9.00V ok, and the numbers 1, 2 and 3](images/lcd/probing.png)
 
 If it shows "Capacitor test", it's looking for a capacitor, which takes longer for large ones. After a few seconds you see the result. The value should be close to the one on the resistor and within its tolerance, such as 9.5 to 10.5 kΩ for 10 kΩ ± 5 %. This example is another resistor:
 
-![Result screen: Resistor, 3833 ohms, with a resistor symbol between pins 1 and 2](images/resistor.png)
+![Result screen: Resistor, 3833 ohms, with a resistor symbol between pins 1 and 2](images/lcd/resistor.png)
 
 You can use any two of the three numbers and either direction. Parts with three leads need all three numbers in any order, because the tester finds out which lead is which.
 
@@ -58,7 +58,7 @@ In continuous mode the tester measures again about 3 seconds after each result, 
 
 ## The menu
 
-![Menu screen: Select, with PWM marked by an asterisk, RCL Monitor, IR detector, Opto Coupler, Test, Adjustment and Contrast](images/menu.png)
+![Menu screen: Select, with PWM marked by an asterisk, RCL Monitor, IR detector, Opto Coupler, Test, Adjustment and Contrast](images/lcd/menu.png)
 
 The list continues below the screen with Save, Load, Show Values and Exit. These items are useful to start with:
 

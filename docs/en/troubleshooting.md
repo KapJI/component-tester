@@ -6,7 +6,7 @@ icon: lucide/circle-help
 
 ## No component
 
-![Screen: No component, Press TEST](images/none.png)
+![Screen: No component, Press TEST](images/lcd/none.png)
 
 The tester found nothing between the three pins.
 
@@ -17,7 +17,7 @@ The tester found nothing between the three pins.
 
 ## Battery?
 
-![Text screen: Battery?, pin 3 with 765 millivolts](images/battery.png)
+![Text screen: Battery?, pin 3 with 765 millivolts](images/lcd/battery.png)
 
 There's a voltage at the pin shown, here 0.765 V at pin 3, and the tester can't discharge it. This is about the part in the socket, not the battery of the tester. It's usually a charged capacitor. If there are other values above this message, they were measured before the problem appeared, so don't rely on them.
 
@@ -37,7 +37,7 @@ Turning off [after 60 seconds](measure.md#turning-off) is normal.
 
 ## EEPROM mismatch
 
-![Text screen: EEPROM mismatch, Flash .eep file](images/eeprom.png)
+![Text screen: EEPROM mismatch, Flash .eep file](images/lcd/eeprom.png)
 
 The firmware and the data in the EEPROM belong to different builds, for example after you changed the language or restored an old backup. It can also mean that the EEPROM is damaged. The tester turns off, also if you hold TEST, because it needs these data to discharge the probes and to measure.
 

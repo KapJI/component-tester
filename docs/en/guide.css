@@ -65,3 +65,14 @@ body[data-md-color-scheme="slate"][data-md-color-primary] {
   font-weight: 400;
   margin-bottom: 0.65em;
 }
+
+/* Screens of the tester, see screens.py. */
+.md-typeset img[src*="images/lcd/"] {
+  width: 408px;
+  height: auto;
+  max-width: 100%;
+}
+
+[data-md-color-scheme="slate"] .md-typeset img[src*="images/lcd/"] {
+  filter: brightness(0.85);
+}
