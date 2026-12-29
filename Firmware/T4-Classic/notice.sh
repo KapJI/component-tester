@@ -54,7 +54,7 @@ if [ $in_git = yes ]; then
     modified=' with local changes'
   fi
 else
-  commit=master date=unknown version=$screen-dev-unknown modified=' or older'
+  commit=main date=unknown version=$screen-dev-unknown modified=' or older'
 fi
 
 if [ "${1:-}" = --version ]; then

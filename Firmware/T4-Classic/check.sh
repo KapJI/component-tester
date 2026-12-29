@@ -11,7 +11,7 @@
 #
 #   ./check.sh [BASE]
 #
-# BASE is a git revision, such as origin/master. It's built the same way to
+# BASE is a git revision, such as origin/main. It's built the same way to
 # report memory changes and to fail on new compiler warnings.
 #
 # The two stages can also run on their own, even on different computers:

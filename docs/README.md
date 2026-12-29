@@ -20,12 +20,12 @@ Each language has its own folder and `zensical.LANGUAGE.toml`. So far there's on
 
 ## Publishing
 
-Every change of the guide on `master` goes to <https://component-tester.pages.dev/> with the [Guide workflow](../.github/workflows/docs.yml). To publish again without a change, start it by hand on `master`. It needs a GitHub environment `docs`, limited to the branch `master`, with two secrets:
+Every change of the guide on `main` goes to <https://component-tester.pages.dev/> with the [Guide workflow](../.github/workflows/docs.yml). To publish again without a change, start it by hand on `main`. It needs a GitHub environment `docs`, limited to the branch `main`, with two secrets:
 
 - `CLOUDFLARE_API_TOKEN`: a token with only the permission **Account > Cloudflare Pages > Edit**
 - `CLOUDFLARE_ACCOUNT_ID`: the ID of the account with the Pages project `component-tester`
 
-Each pull request that changes the guide gets a preview at `https://pr-NUMBER.component-tester.pages.dev/en/`, with a link in a comment. A [workflow of its own](../.github/workflows/docs-preview.yml) uploads it with the same environment. GitHub always uses the version of this workflow on `master`, so a change to it only works after the merge.
+Each pull request that changes the guide gets a preview at `https://pr-NUMBER.component-tester.pages.dev/en/`, with a link in a comment. A [workflow of its own](../.github/workflows/docs-preview.yml) uploads it with the same environment. GitHub always uses the version of this workflow on `main`, so a change to it only works after the merge.
 
 ## Pictures
 

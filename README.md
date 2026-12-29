@@ -30,7 +30,7 @@ There is no release to download yet, so you have to build the firmware
 yourself. The screens are in English. A Russian build is a
 [preview](Firmware/T4-Classic/README.md#build).
 
-## Who is this fork for?
+## Who is it for?
 
 - **LCR-T4 owners** who prefer the original tester's diagrams and want to
   read each result at their own pace. To measure one part after another
@@ -96,12 +96,12 @@ large values has the [SIL Open Font License 1.1](Firmware/T4-Classic/OFL-1.1.txt
 Other projects and archives in this warehouse retain their own licensing terms.
 
 This is a modified version of Markus Reschke's ComponentTester 1.57m, changed
-since 25 December 2026. The [commit history](https://github.com/KapJI/component-tester/commits/master)
+since 25 December 2026. The [commit history](https://github.com/KapJI/component-tester/commits/main)
 has the date of each change.
 
 ## Upstream resources
 
-This repository is a fork of [Transistortester Warehouse](https://github.com/madires/Transistortester-Warehouse).
+This repository started as a fork of [Transistortester Warehouse](https://github.com/madires/Transistortester-Warehouse).
 The [ComponentTester+ source](Firmware/T4-Classic/) is based on the
 [original 1.57m archive](Firmware/m-firmware/ComponentTester-1.57m.tgz).
 See the [1.57m manual](Documentation/English/ctester-1.57m.pdf) for measurement

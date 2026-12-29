@@ -29,7 +29,7 @@ An ATmega328P reports `1E 95 0F`, or `0x1e950f` in older versions of AVRDUDE. If
 
 ## 3. Check the display wiring
 
-Some boards have the display's data line on PD1 instead of PD3. The firmware runs on them, but the display stays empty or shows nothing useful. Compare your board with the [pin map](https://github.com/KapJI/component-tester/blob/master/Firmware/T4-Classic/README.md#board-and-calibration). The other wiring needs the other T4 pin assignment from the [Clones notes](https://github.com/KapJI/component-tester/blob/master/Firmware/T4-Classic/Clones) and your own build.
+Some boards have the display's data line on PD1 instead of PD3. The firmware runs on them, but the display stays empty or shows nothing useful. Compare your board with the [pin map](https://github.com/KapJI/component-tester/blob/main/Firmware/T4-Classic/README.md#board-and-calibration). The other wiring needs the other T4 pin assignment from the [Clones notes](https://github.com/KapJI/component-tester/blob/main/Firmware/T4-Classic/Clones) and your own build.
 
 ## Next step
 
