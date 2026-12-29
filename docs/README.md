@@ -26,7 +26,7 @@ Owners extract the ZIP and open `README.html`. [readme.py](readme.py) writes it 
 
 [check_offline.py](check_offline.py) checks the extracted ZIPs: nothing is loaded from other sites, and links within them lead to existing files and anchors, not to folders. Test it in `docs` with `uv run --locked python -m unittest test_offline.py`.
 
-The artifact `guide` of the [Guide workflow](../.github/workflows/docs.yml) is only for the site. Its links need a web server.
+The artifact `guide-site` of the [Guide workflow](../.github/workflows/docs.yml) is only for the site. Its links need a web server.
 
 ## Publishing
 
