@@ -97,7 +97,11 @@ The settings of the board, such as the pins of the display, are in `config_328.h
 
 ## 5. Test your build
 
-The simulator runs the compiled firmware with example readings and saves the screens as pictures. `check.sh` builds the firmware in 17 variants and runs all tests. Both need [Node.js](https://nodejs.org/) 24, and `check.sh` also `zip`, `unzip` and [uv](https://docs.astral.sh/uv/). The firmware README has the commands to [simulate the screens](https://github.com/KapJI/component-tester/blob/main/Firmware/T4-Classic/README.md#simulate-the-lcd) and to [run the checks](https://github.com/KapJI/component-tester/blob/main/Firmware/T4-Classic/README.md#check).
+The simulator runs the compiled firmware with example readings and saves the screens as pictures. Use it to [test a customised build](https://github.com/KapJI/component-tester/blob/main/Firmware/T4-Classic/README.md#simulate-the-lcd). An example can also fail because your option changes its screen, so look at the picture then.
+
+`check.sh` builds the firmware in 17 variants and [runs all tests](https://github.com/KapJI/component-tester/blob/main/Firmware/T4-Classic/README.md#check). It switches the options itself, so it only works with the default English configuration. Run it before you change any options.
+
+Both need [Node.js](https://nodejs.org/) 24, and `check.sh` also `zip`, `unzip` and [uv](https://docs.astral.sh/uv/).
 
 Neither of them checks real measurements, so compare a few known parts on the tester afterwards.
 
