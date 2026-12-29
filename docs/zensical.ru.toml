@@ -22,6 +22,7 @@ nav = [
   { "RCL-монитор" = "rcl-monitor.md" },
   { "Решение проблем" = "troubleshooting.md" },
   { "Сборка прошивки" = "build.md" },
+  { "Источники и авторы" = "sources.md" },
 ]
 
 [project.theme]
