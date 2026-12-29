@@ -60,13 +60,15 @@ The tester knows JVC, Kaseikyo (`Kas`), Matsushita (`Mat`), Motorola (`Mot`), NE
 | What you see | What it means |
 | --- | --- |
 | The line `1:- 2:+ 3:d` stays | The tester doesn't find the module. Check its leads and the wires |
-| A name with `?`, such as `NEC ?` | The signal was damaged. Go closer and try again |
+| A name with `?`, such as `Sams ?` | The signal was damaged. Go closer and try again |
 | Only numbers, such as `67:179-89` | The remote control works, but its protocol is unknown. These are the number of pulses and pauses and the length of the first two, in steps of 50 µs |
 | Nothing | Try fresh batteries and another remote control. Some remote controls use radio instead of infrared |
 
 ## Optocoupler
 
 **Opto Coupler** tests optocouplers with a transistor or triac at the output. An optocoupler has an LED on one side that switches the other side with its light.
+
+**Warning: this test can damage the tester.** To measure the CTR, it connects the output of the optocoupler to 5 V for about 3 ms without a resistor. The higher the CTR, the higher the current, up to about 100 mA. The absolute maximum for a pin of the ATmega328P is 40 mA. Don't test optocouplers that can have a CTR above about 300 % according to their data sheet, such as Darlington types, and don't repeat the test more often than you need.
 
 It has four connections but the tester only three pins, so you need three wires, for example with a breadboard. Connect the cathode of the LED with the emitter. This is a PC817 or another one with the same four pins:
 
@@ -85,10 +87,10 @@ The dot on the case marks pin 1. Others have their pins in a different order, so
 | BJT or Triac | Type of the output. A triac shows only Vf below it |
 | CTR | Current transfer ratio: the current of the output as a percentage of the current through the LED |
 | If | Current through the LED during the test |
-| t_on, t_off | Time until the output switches on and off. If a line is missing, it took longer than about 0.2 ms |
+| t_on, t_off | Time until the output switches on and off. The tester can't measure more than about 0.2 ms, so with a slow optocoupler a time can be missing or wrong |
 | Vf | Forward voltage of the LED |
 
-The CTR depends on the current, so compare it with the data sheet at about 5 mA or with a new part of the same type. Values above 2000 % are not reliable. A solid-state relay with MOSFETs is shown as BJT, and its CTR means nothing.
+The CTR depends on the current, so compare it with the data sheet at about 5 mA or with a new part of the same type. A solid-state relay with MOSFETs is shown as BJT, and its CTR means nothing.
 
 "None" means that the tester found no LED or that the output didn't switch. Check the wiring first, above all the connection between cathode and emitter. If a good part of the same type works with the same wires, the optocoupler is broken. The tester also shows "None" for good parts with two LEDs in opposite directions, with a logic output, or that need more than about 5 mA.
 

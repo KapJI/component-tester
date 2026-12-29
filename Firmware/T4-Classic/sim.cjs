@@ -551,6 +551,8 @@ if(TOOL){
    const top=d[0x88]|d[0x89]<<8;
    assert.equal(8e6/2/top,1000);assert.equal(d[0x8a]|d[0x8b]<<8,top*ratios[ratio]/100);
    assert.deepEqual([d[0x24],d[0x27],d[0x28]],[4,5,0]);
+   // It runs without prescaler in phase correct mode up to OCR1A, with OC1B as output.
+   assert.deepEqual([d[0x80],d[0x81]],[0x23,0x11]);
    if(ratio===3)done=true;
    skip(steps[ratio++]);
   });
