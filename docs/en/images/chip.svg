@@ -1,0 +1,13 @@
+<!-- SPDX-License-Identifier: EUPL-1.2
+     Copyright (c) 2026 Ruslan Sayfutdinov -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" id="dark">
+  <style>
+    :target rect { display: none; }
+    :target path { fill: #ffcf30; }
+  </style>
+  <rect width="16" height="16" rx="3" fill="#ffcf30"/>
+  <path fill="#201f19" fill-rule="evenodd" d="
+    M1 3h2V1h1v2h2V1h1v2h2V1h1v2h2V1h1v2h2v4h-1v2h1v4h-2v2h-1v-2h-2v2H9v-2H7v2H6v-2H4v2H3v-2H1V9h1V7H1Z
+    M7 5h2v2h2v2H9v2H7V9H5V7h2Z
+    M3 11h1v1H3Z"/>
+</svg>

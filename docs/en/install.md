@@ -1,3 +1,7 @@
+---
+icon: lucide/download
+---
+
 # Install the firmware
 
 You write the firmware from a computer with the free program **AVRDUDE** and a USB programmer. You don't need a compiler for this.

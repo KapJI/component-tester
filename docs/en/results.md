@@ -1,3 +1,7 @@
+---
+icon: lucide/monitor
+---
+
 # Read the result
 
 The title is the type of the part and the large number its main value. The diagram shows how the part is connected to the holes of the socket. Holes in use have their number in a dark box.
