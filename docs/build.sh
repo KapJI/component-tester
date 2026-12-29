@@ -26,6 +26,15 @@ build() {
   uv run --locked zensical build --clean --strict --config-file "$1"
 }
 
+for config in zensical.*.toml; do
+  language=${config#zensical.}
+  language=${language%.toml}
+  if [ "$(cd en && echo *.md)" != "$(cd "$language" && echo *.md)" ]; then
+    echo "Error: docs/$language and docs/en have different pages" >&2
+    exit 1
+  fi
+done
+
 if [ -z "$version" ]; then
   rm -rf site
   for config in zensical.*.toml; do
@@ -52,7 +61,7 @@ text = Path(source).read_text(encoding="utf-8")
 for old, new in [
     (r'site_url = ".*"\n', "use_directory_urls = false\n"),
     (r'repo_url = ".*"\nrepo_name = ".*"\n', ""),
-    (r'copyright = "', f'copyright = "Guide for {version}. '),
+    (r'copyright = "', f'copyright = "ComponentTester+ {version}. '),
     (r'site_dir = "site/', 'site_dir = "offline/'),
 ]:
     text, count = re.subn(f"^{old}", new, text, flags=re.MULTILINE)
@@ -65,4 +74,14 @@ EOF
   rm "offline.$language.toml" # only this script needs it
   (cd "offline/$language" && rm -f 404.html search.json sitemap.xml)
 done
+# The theme's script finds the same page in the other language, but only on a site.
+uv run --locked python - << 'EOF'
+import re
+from pathlib import Path
+
+for page in Path("offline").glob("*/*.html"):
+    text = page.read_text(encoding="utf-8")
+    text = re.sub(r'href="(\.\./\w+/)" hreflang=', rf'href="\1{page.name}" hreflang=', text)
+    page.write_text(text, encoding="utf-8")
+EOF
 uv run --locked python check_offline.py offline

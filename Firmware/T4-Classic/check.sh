@@ -590,7 +590,8 @@ if git -C "$src" ls-files --error-unmatch notice.sh > /dev/null 2>&1; then
   root=$(git -C "$src" rev-parse --show-toplevel)
   case $version in
     *-dev-*) ;;
-    *) if git -C "$root" grep -n "no release to download yet" HEAD -- README.md docs/en; then
+    *) if git -C "$root" grep -n -e "no release to download yet" \
+         -e "для скачивания пока нет" HEAD -- README.md docs; then
          fail "these pages say that there's no release"
        fi ;;
   esac

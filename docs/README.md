@@ -5,7 +5,7 @@ Copyright (c) 2026 Ruslan Sayfutdinov
 
 # Guide sources
 
-The guide for owners of an LCR-T4. Read it [on its site](https://component-tester.pages.dev/en/) or [here on GitHub](en/index.md).
+The guide for owners of an LCR-T4, in [English](https://component-tester.pages.dev/en/) and [Russian](https://component-tester.pages.dev/ru/). You can also read it here on GitHub: [English](en/index.md), [Russian](ru/index.md).
 
 [Zensical](https://zensical.org/) builds the site from these pages. With [uv](https://docs.astral.sh/uv/) installed, build it from the repository root:
 
@@ -14,15 +14,21 @@ docs/build.sh
 python3 -m http.server --directory docs/site
 ```
 
-Then open <http://localhost:8000/en/>. The build fails on broken links between the pages, missing anchors in them and missing pictures. It doesn't check links to other sites. That includes those to GitHub, such as the sections of the firmware README, so check them yourself when a heading there changes. The versions are pinned in [uv.lock](uv.lock).
+Then open <http://localhost:8000/en/> or <http://localhost:8000/ru/>. The build fails on broken links between the pages, missing anchors in them and missing pictures. It doesn't check links to other sites. That includes those to GitHub, such as the sections of the firmware README, so check them yourself when a heading there changes. The versions are pinned in [uv.lock](uv.lock).
 
-Each language has its own folder and `zensical.LANGUAGE.toml`. So far there's only English, so [_redirects](_redirects) sends `/` there.
+## Languages
+
+Each language has its own folder and `zensical.LANGUAGE.toml`. [_redirects](_redirects) sends `/` to English. The language of the guide is independent of the one on the tester. The selector at the top of the pages opens the same page in another language. Its entries are in each `zensical.LANGUAGE.toml`.
+
+All languages have the same pages, and the build fails if one is missing. After changing a page, change it in the other languages too. If you can't translate it, say so in the pull request.
+
+The Russian pages show the screens of the Russian firmware, with a table of the English texts in [index.md](ru/index.md). The English pages have no Russian texts. Links to sections use the Russian headings, in the form that GitHub uses too. `guide.css` and `chip.svg` are links to the English ones. Pictures have to be copied, because GitHub doesn't show pictures that are symbolic links.
 
 ## Pages in the ZIPs
 
 `docs/build.sh --offline VERSION` builds the same pages into `docs/offline` for reading without a web server or internet. They have no search, because browsers don't let local pages load its index. [check.sh](../Firmware/T4-Classic/README.md#files-for-a-release) puts the pages of the commit into the folder `guide` of both ZIPs.
 
-Owners extract the ZIP and open `README.html`. [readme.py](readme.py) writes it from [readme.html](readme.html), with the version, board and language of the firmware. It links all languages of the guide, whatever the language on the tester is. For a new language of the guide, add its names there.
+Owners extract the ZIP and open `README.html`. [readme.py](readme.py) writes it from [readme.html](readme.html), with the version, board and language of the firmware. It links all languages of the guide, whatever the language on the tester is.
 
 [check_offline.py](check_offline.py) checks the extracted ZIPs: nothing is loaded from other sites, and links within them lead to existing files and anchors, not to folders. Test it in `docs` with `uv run --locked python -m unittest test_offline.py`.
 
@@ -49,6 +55,8 @@ node sim.cjs r adjust
 node sim.cjs cap monitor
 python3 ../../docs/screens.py . ../../docs/en/images/lcd
 ```
+
+For `docs/ru/images/lcd`, build the firmware with `UI_RUSSIAN` instead of `UI_ENGLISH` and run the same commands with that folder at the end.
 
 The pictures show the pixels on the glass of an LCD, with a faint grid and some space around them. [screens.py](screens.py) draws this and always gives the same files, so don't edit them. Also check the text and the descriptions of the pictures in the pages.
 
