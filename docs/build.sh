@@ -65,7 +65,4 @@ EOF
   rm "offline.$language.toml" # only this script needs it
   (cd "offline/$language" && rm -f 404.html search.json sitemap.xml)
 done
-if grep -rlE --include='*.html' '<(script|link|img)[^>]*(src|href)="(https?:)?//' offline; then
-  echo "Error: these pages load something from the internet" >&2
-  exit 1
-fi
+uv run --locked python check_offline.py offline

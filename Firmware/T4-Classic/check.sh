@@ -581,9 +581,15 @@ if git -C "$src" ls-files --error-unmatch notice.sh > /dev/null 2>&1; then
   version=$("$src/notice.sh" --version)
   echo "== Packages: $version"
   command -v uv > /dev/null || fail "uv is missing"
+  root=$(git -C "$src" rev-parse --show-toplevel)
+  case $version in
+    *-dev-*) ;;
+    *) if git -C "$root" grep -n "no release to download yet" HEAD -- README.md docs/en; then
+         fail "these pages say that there's no release"
+       fi ;;
+  esac
   # the guide of the commit, also if there are changes that aren't in Git
   mkdir "$tmp/docs"
-  root=$(git -C "$src" rev-parse --show-toplevel)
   git -C "$root" archive HEAD:docs > "$tmp/docs.tar"
   tar -xf "$tmp/docs.tar" -C "$tmp/docs"
   "$tmp/docs/build.sh" --offline "$version" > "$tmp/docs.log" 2>&1 || {
