@@ -560,15 +560,19 @@ if(TOOL){
  if(mode==="opto"){
   // Optocouplers with a transistor: LED from 1 to 2, emitter at 2, collector at 3.
   // ctr: current of the output / current of the LED, sat: lowest voltage of the output,
-  // on, off: delays in us until the output is on and off, times: those on the screen.
+  // on, off: delays in us until the output is on and off, times: those on the screen,
+  // If: expected current of the LED in uA. It's about 5 mA until the output is saturated,
+  // between a CTR of 96 and 97 %, and then gets lower, so that no current gets high.
   // Each loop run is 0.875 us, up to about 220 us. "leaky" still conducts when the
   // times are measured. With a low CTR the collector's voltage doesn't get low enough
   // for a digital input, so there are no times. The two relays need 3 mA or stay on
   // after their LED went dark. They have no valid CTR. The last one isn't connected.
-  const fast={ctr:0.9,sat:0.2,on:3,off:18,times:["t_on 3.5","t_off 18.3"]};
+  const fast={ctr:0.9,If:5170,sat:0.2,on:3,off:18,times:["t_on 3.5","t_off 18.3"]};
   const PARTS=[fast,{...fast,on:400,times:[]},{...fast,off:400,times:["t_on 3.5"]},
-   {...fast,leaky:true,times:[]},{...fast,ctr:0.4,times:[]},{...fast,ctr:1.3},{...fast,ctr:3},{...fast,ctr:6},
-   {...fast,ctr:20,sat:1},{...fast,ctr:1000,sat:0,min:3,relay:true},{...fast,ctr:1000,sat:0,stays:true,relay:true},null];
+   {...fast,leaky:true,times:[]},{...fast,ctr:0.4,If:5240,times:[]},
+   {...fast,ctr:0.96},{...fast,ctr:0.97,If:1840},{...fast,ctr:1.3,If:1655},{...fast,ctr:3,If:1090},
+   {...fast,ctr:6,If:685},{...fast,ctr:20,If:247,sat:1},
+   {...fast,ctr:1000,sat:0,min:3,relay:true},{...fast,ctr:1000,sat:0,stays:true,relay:true},null];
   const VCC=sym.Cfg+8,BANDGAP=sym.Cfg+6; // see common.h
   let round=-1,dark=0,light=false,on=false,stored=0,high=true,change=null,part;
   const word=ad=>d[ad]|d[ad+1]<<8;
@@ -649,8 +653,7 @@ if(TOOL){
      // the screen shows whole percents, a step of the ADC is 4.9 mV, and If flows through 702 ohm
      const real=part.ctr*100;
      assert(Math.abs(ctr-real)<1+real*(0.01+4.9/(led*0.702)),`CTR ${ctr} %, If ${led}`);
-     // measured at about 5 mA up to about 90 %, then with less, so that no current gets high
-     assert(part.ctr<1?led>5000:led<2800,`If ${led}`);
+     assert(Math.abs(led-part.If)<10,`CTR ${ctr} %, If ${led}`); // a step of the ADC is 7 uA
     }
     assert(!lit(),"The LED is off");
    }
