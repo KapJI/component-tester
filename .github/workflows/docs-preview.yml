@@ -4,7 +4,7 @@
 name: Guide preview
 
 # Publishes the guide of a pull request at https://pr-NUMBER.component-tester.pages.dev/
-# and links it there. This workflow is always the one of master, and it only uploads
+# and links it there. This workflow is always the one on main, and it only uploads
 # the files that the Guide workflow built. It never runs code of the pull request,
 # because it can use the Cloudflare token.
 on:

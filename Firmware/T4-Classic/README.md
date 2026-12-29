@@ -7,7 +7,7 @@ Copyright (c) 2026 Ruslan Sayfutdinov
 
 Custom firmware for the yellow, one-button LCR-T4 with an ATmega328P, 8 MHz crystal and 128 × 64 ST7565R LCD. Based on Markus Reschke’s [ComponentTester 1.57m release](https://github.com/madires/Transistortester-Warehouse/tree/f179bb71ac35fdba88ae77c8d99fa48bf65704ab/Firmware/m-firmware). The upstream manual is in [README](./README) and the license is in [EUPL-v1.2.txt](EUPL-v1.2.txt). The font of the large values is derived from Terminus Font and has the [SIL Open Font License 1.1](OFL-1.1.txt).
 
-This is a modified version, changed since 25 December 2026. The [commit history](https://github.com/KapJI/component-tester/commits/master/Firmware/T4-Classic) has the date of each change. ComponentTester+ adds graphical startup, probing and result screens and an LCD simulator to ComponentTester 1.57m. It removes the blinking cursor from the graphical screens and enables the RCL monitor and auto-hold with a 60-second timeout.
+This is a modified version, changed since 25 December 2026. The [commit history](https://github.com/KapJI/component-tester/commits/main/Firmware/T4-Classic) has the date of each change. ComponentTester+ adds graphical startup, probing and result screens and an LCD simulator to ComponentTester 1.57m. It removes the blinking cursor from the graphical screens and enables the RCL monitor and auto-hold with a 60-second timeout.
 
 At startup the tester shows a chip with the name ComponentTester+, and below it the board and the ComponentTester+ version. Both texts are in `splash()` in [T4.inc](T4.inc).
 
@@ -39,7 +39,7 @@ Run `./check.sh` with the default English configuration. It builds and tests the
 
 ## Check
 
-`./check.sh` works in a temporary folder and needs the compiler, Node.js, npm, Git, `zip` and `unzip`. GitHub Actions runs the same checks on every pull request and on `master`, with the Node.js version in [.node-version](.node-version). It does the following:
+`./check.sh` works in a temporary folder and needs the compiler, Node.js, npm, Git, `zip` and `unzip`. GitHub Actions runs the same checks on every pull request and on `main`, with the Node.js version in [.node-version](.node-version). It does the following:
 
 - Build the default configuration from scratch, and one that adds `R_MULTIOFFSET`, `CAP_MULTIOFFSET` and `SW_C_VLOSS` to it. Four are built without the RCL monitor: one with `R_MULTIOFFSET` and `CAP_MULTIOFFSET`, one with `SW_C_VLOSS`, one with `SW_R_E24_5_T` and one with the EEPROM layout of the first Classic image. Another one has `UI_COMMA`, and three have other battery settings: `BAT_NONE`, `UI_BATTERY` with `BAT_EXT_UNMONITORED`, and `UI_BATTERY_LASTLINE`. Four are in Russian: the default configuration, one with `UI_COMMA`, one with `SW_C_VLOSS` instead of the RCL monitor, and one with all three measurement options. The last three have both languages: the default configuration, one with the measurement options but without `UI_TERMINUS_VALUES`, and one with `SW_ESR_TOOL` and without `UI_CENTER_ALIGN`. Check that each fits the ATmega328P.
 - Run the simulator examples below and compare the readings.
@@ -48,12 +48,12 @@ Run `./check.sh` with the default English configuration. It builds and tests the
 - Build the source archive of `make dist` in English and in Russian and compare the images.
 - Save the [files for a release](#files-for-a-release) if everything passed.
 
-`./check.sh origin/master` also builds that revision, reports the change in memory use and fails on new compiler warnings.
+`./check.sh origin/main` also builds that revision, reports the change in memory use and fails on new compiler warnings.
 
 The builds and the tests can also run separately, even on different computers:
 
 ```sh
-./check.sh --build /tmp/t4-builds origin/master
+./check.sh --build /tmp/t4-builds origin/main
 ./check.sh --test /tmp/t4-builds
 ```
 
@@ -73,7 +73,7 @@ Each has a `NOTICE.txt` from [notice.sh](notice.sh) with the version, commit, so
 
 The version is a tag of the commit that starts with the version on the startup screen. A release such as `v0.1.0` comes before its prereleases, and of those the last one is used, such as `v0.1.0-rc.10` before `v0.1.0-rc.2`. Other commits get names such as `v0.1.0-dev-1a2b3c4`. If files in this folder have been changed, or if there are new ones that aren't in Git, `-modified` is added. The source archive here has only files that are in Git, but `make dist` also takes new `.c`, `.h` and `.S` files.
 
-GitHub Actions attaches the files as `release` to each run on `master` and for each tag that starts with `v`, after all tests have passed. The files in `untested-release` are the same ones before the tests, and are deleted after a day. It fails if the tag doesn't fit the version on the startup screen. They have only been tested in the simulator, so check them on the tester before publishing them.
+GitHub Actions attaches the files as `release` to each run on `main` and for each tag that starts with `v`, after all tests have passed. The files in `untested-release` are the same ones before the tests, and are deleted after a day. It fails if the tag doesn't fit the version on the startup screen. They have only been tested in the simulator, so check them on the tester before publishing them.
 
 ## Flash
 

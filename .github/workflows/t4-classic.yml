@@ -8,9 +8,9 @@ name: T4 Classic
 # block the PR.
 on:
   pull_request:
-    branches: [master]
+    branches: [main]
   push:
-    branches: [master]
+    branches: [main]
     tags: ['v*'] # for the files of a release
 
 permissions:
@@ -56,7 +56,7 @@ jobs:
           tar -xjf "$TOOLCHAIN" -C toolchain --strip-components=1
           echo "$RUNNER_TEMP/toolchain/bin" >> "$GITHUB_PATH"
 
-      # HEAD^1 is the base of the pull request or the previous master
+      # HEAD^1 is the base of the pull request or the previous main
       - name: Build
         run: Firmware/T4-Classic/check.sh --build "$RUNNER_TEMP/builds" HEAD^1
 
@@ -116,7 +116,7 @@ jobs:
           path: Firmware/T4-Classic/failed-screens
           if-no-files-found: ignore
 
-  # The required check of master. It always runs, because GitHub accepts a skipped
+  # The required check of main. It always runs, because GitHub accepts a skipped
   # one like one that has passed.
   t4-classic:
     name: T4 Classic
