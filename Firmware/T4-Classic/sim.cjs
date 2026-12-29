@@ -693,10 +693,10 @@ if(TOOL){
   });
  }
  if(mode==="selftest"){
-  // The first start is stopped before the probes are connected. The second one measures
-  // five times in T1, goes on after one measurement with a short press and ends in T6
-  // with a long one.
-  let shorted=0,starts=0,prompts=0,shown=0,stopped=false;
+  // The first run is stopped before the probes are connected. The second one is
+  // complete: five measurements in T1, then a short press goes on after each one.
+  // A long press stops the third one in T2.
+  let shorted=0,starts=0,prompts=0,steps=[];
   const RL=[680,682,679],RH=[470,469,471.5]; // ohm and kOhm, different for each probe
   const VCC=sym.Cfg+8; // see common.h
   // Voltage of a probe in mV, from the pins, their resistors and the connected probes
@@ -711,31 +711,32 @@ if(TOOL){
     add(1e9,2000); // a little leakage
    }
    return Math.round(current/g)};
-  const EXPECTED=[["T2 +Rl- 12 13 23","4 -1 -4"],["T3 +Rh- 12 13 23","-3 4 7"],["T5 Rh-","1 1 1"],["T6 Rh+","5010 5010 5010"]];
-  entry('SelfTest',()=>{running=true;starts++});
+  const [T1,T2,T3,T5,T6]=[["T1 Vref","1101mV"],["T2 +Rl- 12 13 23","4 -1 -4"],["T3 +Rh- 12 13 23","-3 4 7"],
+   ["T5 Rh-","1 1 1"],["T6 Rh+","5010 5010 5010"]];
+  const RUNS=[[],[...Array(5).fill([T1,0]),[T2,1],[T3,1],[T5,1],[T6,1]],[[T1,1],[T2,2]]]; // screens and keys
+  entry('SelfTest',()=>{running=true;shorted=0;steps=RUNS[starts++]});
   entry('ShortedProbes',()=>skip(shorted));
   entry('ReadU_20ms',()=>{if(running)skip(voltage(d[24]))});
   entry('TestKey',()=>{
    if(!menu)return result();
    const time=d[24]|d[25]<<8;
    if(row(1)===(RUSSIAN?win("Режим:"):"Select:")){
-    if(shown){assert(stopped);assert.deepEqual([starts,prompts],[2,2]);return done=true}
-    running=false;
-    return choose();
+    if(running){running=false;keys=0;assert.equal(steps.length,0)}
+    if(starts<RUNS.length)return choose();
+    assert.equal(prompts,4);return done=true;
    }
    if(time===100){ // it waits until the probes are connected or disconnected
     assert.deepEqual(rows(),[SHORT[+(shorted===3)],SHORT[2]]);
-    if(starts===1){keys=0;return skip(1)}
-    prompts++;shorted=shorted?0:3;return skip(0);
+    prompts++;
+    if(starts===1)return skip(1);
+    shorted=shorted?0:3;return skip(0);
    }
    assert.equal(time,1000);
-   if(process.env.SHOW)console.log(JSON.stringify(rows()));
-   if(shown<5){ // five measurements
-    assert.deepEqual(rows(),["T1 Vref","1101mV"]);checkScreen("selftest-t1");shown++;return skip(0);
-   }
-   assert.deepEqual(rows(),EXPECTED[shown-5]);
-   checkScreen("selftest-"+row(1).slice(0,2).toLowerCase());
-   stopped=++shown===9;skip(stopped?2:1);
+   assert(steps.length,"The self-test goes on: "+rows());
+   const [screen,key]=steps.shift();
+   assert.deepEqual(rows(),screen);
+   checkScreen("selftest-"+screen[0].slice(0,2).toLowerCase());
+   skip(key);
   });
  }
  if(mode==="adjust"){
@@ -812,7 +813,7 @@ assert.equal(d[0x2b]&64,0);}
 if(mode==="monitor"){assert(done);console.log("Monitor OK:",...MONITOR[fixtures])}
 if(mode==="defaults"){assert(defaults&&!loaded);console.log("Started with the default calibration")}
 if(mode==="language"){assert(done);console.log("Language OK")}
-if(["pwm","ir","opto"].includes(mode)){assert(done);console.log("Tool OK:",mode)}
+if(["pwm","ir","opto","selftest"].includes(mode)){assert(done);console.log("Tool OK:",mode)}
 if(mode==="esr-tool"){assert(done);console.log("ESR tool OK")}
 if(mode==="adjust"){assert(done);console.log("Adjustment OK")}
 if(mode==="menu"){assert(menu&&runs===1);console.log("Menu OK")}
