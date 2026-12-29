@@ -25,7 +25,7 @@ Only for LCR-T4 boards with an **ATmega328P** chip. Boards that look the same ca
 
 The tester's own texts are in **English**. The firmware can also be built in **Russian**, which is a preview. Each of these has only one language, so you can't change it in the menu. This guide uses the English texts.
 
-If you build the firmware yourself, it can also have [both languages](build.md#3-choose-the-language). Then you choose one in the menu under **Language**, or "Язык" in Russian.
+If you build the firmware yourself, it can also have [both languages](build.md#3-choose-the-language). Then you choose one in the menu under **Language**.
 
 ## Version of this guide
 

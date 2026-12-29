@@ -14,18 +14,7 @@ The socket, its connections and the chip itself have a little resistance and cap
 
 Disconnect the programmer and take the part out of the socket.
 
-The pictures and names on this page are from the English firmware. These are the ones in the Russian firmware:
-
-| English | Russian |
-| --- | --- |
-| Adjustment | Корректировка |
-| Create Short Circuit! | Замкните контакты 1-2-3! |
-| Remove Short Circuit! | Разомкните контакты 1-2-3! |
-| Error! | Ошибка! |
-| Save | Сохранить |
-| Show Values | Данные |
-| Exit | Выход |
-| done! | Готово! |
+The pictures and names on this page are from the English firmware. The guide in Russian has the ones of the Russian firmware.
 
 ## 1. Measure the capacitor
 
