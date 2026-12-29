@@ -26,6 +26,7 @@ nav = [
 ]
 
 [project.theme]
+custom_dir = "theme"
 language = "en"
 logo = "images/chip.svg"
 favicon = "images/chip.svg"
