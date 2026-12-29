@@ -20,6 +20,7 @@ nav = [
   { "Measure a part" = "measure.md" },
   { "Read the result" = "results.md" },
   { "RCL Monitor" = "rcl-monitor.md" },
+  { "Other tools" = "tools.md" },
   { "Troubleshooting" = "troubleshooting.md" },
   { "Build the firmware" = "build.md" },
   { "Sources and credits" = "sources.md" },

@@ -52,6 +52,7 @@ for f in r ecap diode npn nmos none discharge; do node sim.cjs "$f"; done
 node sim.cjs r menu
 node sim.cjs r erased
 node sim.cjs r adjust
+for tool in pwm ir opto; do node sim.cjs r "$tool"; done
 node sim.cjs cap monitor
 python3 ../../docs/screens.py . ../../docs/en/images/lcd
 ```
