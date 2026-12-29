@@ -1072,9 +1072,10 @@ void OptoCoupler_Tool(void)
         /* set probes: Gnd -- probe-2 / probe-1 -- Rl -- Vcc / probe-3 -- Rl -- Vcc */
         R_DDR = Probes.Rl_1 | Probes.Rl_3;   /* select Rl for probe-1 & Rl for probe-3 */
         R_PORT = Probes.Rl_1 | Probes.Rl_3;  /* turn on LED, pull up collector via Rl */
-        U2 = ReadU_5ms(Probes.Ch_3);         /* voltage at collector */
+        U1 = ReadU_5ms(Probes.Ch_3);         /* voltage at collector */
+        U2 = Cfg.Vcc - U1;                   /* voltage across collector's Rl (I_c) */
 
-        if (U2 < 1500)        /* saturated, CTR is higher than about 90% */
+        if (U1 < 1500)        /* saturated, CTR is higher than about 90% */
         {
           /*
            *  Use the BJT as emitter follower. The voltage at Rl reduces the
@@ -1085,17 +1086,20 @@ void OptoCoupler_Tool(void)
           ADC_PORT = Probes.Pin_3;           /* pull up probe-3 directly */
           ADC_DDR = Probes.Pin_3;            /* also releases probe-2 */
           R_DDR = Probes.Rl_1 | Probes.Rl_2; /* select Rl for probe-1 & Rl for probe-2 */
-          U2 = ReadU_5ms(Probes.Ch_2);       /* voltage at emitter (I_e + If) */
-          U3 = Cfg.Vcc - ReadU(Probes.Ch_1); /* voltage across LED's Rl (If) */
-          /* a solid-state relay may be off or turn off its own LED */
-          if (U3 == 0) U3 = 1;               /* prevent division by zero */
-          if (U2 < U3) U2 = U3;              /* prevent underflow */
-          U2 -= U3;                          /* I_e */
+          U2 = ReadU_5ms(Probes.Ch_2);       /* voltage across emitter's Rl (I_e + If) */
         }
-        else                  /* not saturated */
+
+        U3 = Cfg.Vcc - ReadU(Probes.Ch_1);   /* voltage across LED's Rl (If) */
+
+        if (U1 < 1500)        /* emitter follower */
         {
-          U3 = Cfg.Vcc - ReadU(Probes.Ch_1); /* voltage across LED's Rl (If) */
-          U2 = Cfg.Vcc - U2;                 /* voltage across collector's Rl (I_c) */
+          /* A solid-state relay may turn off its own LED or stay off. */
+          if ((U3 < 50) || (U2 < U3))        /* If < 70µA or no I_e */
+          {
+            U2 = U3 = 50;                    /* makes CTR zero */
+          }
+
+          U2 -= U3;                          /* I_e */
         }
 
         R_PORT = 0;                     /* turn LED off */
@@ -1189,11 +1193,14 @@ void OptoCoupler_Tool(void)
       {
         Display_EEString(BJT_str);      /* display: BJT */
 
-        Display_NL_EEString_Space(CTR_str);       /* display: CTR */
-        Display_Value(CTR, 0, '%');               /* display CTR */
+        if (CTR >= 10)        /* valid, see above */
+        {
+          Display_NL_EEString_Space(CTR_str);     /* display: CTR */
+          Display_Value(CTR, 0, '%');             /* display CTR */
 
-        Display_NL_EEString_Space(If_str);        /* display: If */
-        Display_Value(U3, -6, 'A');               /* display If */
+          Display_NL_EEString_Space(If_str);      /* display: If */
+          Display_Value(U3, -6, 'A');             /* display If */
+        }
 
         /* without t_on the output wasn't turned on, so there's no t_off */
         if (U1 <= 250)
