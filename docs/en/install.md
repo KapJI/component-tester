@@ -6,7 +6,7 @@ icon: lucide/download
 
 You write the firmware from a computer with the free program **AVRDUDE** and a USB programmer. You don't need a compiler for this.
 
-There's no release to download yet. Until then, [build the firmware](https://github.com/KapJI/component-tester/blob/main/Firmware/T4-Classic/README.md#build) yourself, skip step 2 and use your own `ComponentTester.hex` and `ComponentTester.eep` in step 5. Nobody has followed this page with a downloaded ZIP yet.
+There's no release to download yet. Until then, [build the firmware](build.md) yourself, skip step 2 and use your own `ComponentTester.hex` and `ComponentTester.eep` in step 5. Nobody has followed this page with a downloaded ZIP yet.
 
 **Installing erases the firmware on the tester and its calibration.** The original firmware can be protected against reading. Then it can't be saved, and there's no way back to it. So do the steps in this order and stop if something doesn't match.
 
