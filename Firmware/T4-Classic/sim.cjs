@@ -224,7 +224,7 @@ const SCREENS={
  "ir-pins":"932113ec704ceb3a6bb1bf5a437e413a884021a856b1e8fec763202f02def056",
  ir:"448159f0b872b40c3b19dcd4657e00f7fa05650d5991d5e5a857f75e029cd871",
  "opto-start":"7c4904d4e8ed51bf83787ecc52bb7789e951ab248ca0e0159761021a9f977c58",
- opto:"1047a5cb7f0f2b8d28c3a82a5d53292dace57fc645548b2c075a02f04b9370b5",
+ opto:"1eaa9208af22913db362a4e8f238d06480e2dd7bc8402848e3f86f1ee16dd744",
  "opto-none":"b122fe2cc08ad16a305cd18bb5ab090ff9cceccca4004827a305e213207b4301",
  // screens with russian text
  "low-ru":"9a81d9149a7e9ea832933d2d3b8b1204556c5132f08358a2c12384a90b649b90",
@@ -270,7 +270,7 @@ const SCREENS={
  "ir-pins-ru":"b5ad9d3f914fe3fd2706966cee44adcc8dc7b26c770af240dc2018f1afd89baf",
  "ir-ru":"7e0009898fdc6c0b0d2e0dad7cfb5786dfb49b9ab379d9961301e89b56f81686",
  "opto-start-ru":"9d64bba470fd5e14a8b1ab57f762c9ef5bf63642d602ee94b7ad145439b14d86",
- "opto-ru":"8e9f80de6a1a6476a849c2b2319d6f3706f34a4cf407a75d56262ab0394995f1",
+ "opto-ru":"09507fd276fd0a8547b791b57bca3ca0240eb7fd97ced658ee4f62d409db0588",
  "opto-none-ru":"a6a281a6cf935f665a24a4ded106e78d4d80aa4c53d15d6defd40c0a414aab83",
  language:"d3bfa047c75c7656991f6c457602f154141fa8262d1bfdd2998fc17f60db96f7",
  "language-ru":"26e2972b12a797d973e5e4559ee6ce4e0be4f7a4f8ace11e6a3e7b9fb2d6ecdf",
@@ -558,29 +558,46 @@ if(TOOL){
   });
  }
  if(mode==="opto"){
-  // An optocoupler with a transistor: LED from 1 to 2, emitter at 2, collector at 3.
-  // It conducts 3 us after the LED is on and stops 18 us after it's off.
-  let round=0;
+  // Optocouplers with a transistor: LED from 1 to 2, emitter at 2, collector at 3.
+  // The delays in us until the output is on and off, and the times on the screen.
+  // Each loop run is 0.875 us, up to about 220 us. "leaky" still conducts when
+  // the times are measured, and the last one isn't connected.
+  const PARTS=[{on:3,off:18,times:["t_on 3.5","t_off 18.3"]},{on:400,off:18,times:[]},
+   {on:3,off:400,times:["t_on 3.5"]},{on:3,off:18,leaky:true,times:[]},null];
+  let round=-1,reads=0,light=false,change=null;
   const lit=()=>!!(d[0x25]&d[0x24]&1);
   portC.setPin(2,true);
-  let light=false;
   portB.addListener(()=>{
-   if(!running||lit()===light)return;
-   light=lit();const now=light;
-   cpu.addClockEvent(()=>portC.setPin(2,!now),now?24:144);
+   if(!running||!PARTS[round]||lit()===light)return;
+   light=lit();
+   if(change)cpu.clearClockEvent(change);
+   const on=light;
+   change=cpu.addClockEvent(()=>{change=null;portC.setPin(2,!on)},PARTS[round][on?"on":"off"]*8);
   });
   entry('OptoCoupler_Tool',()=>{running=true});
   entry('Check_LED',()=>{
-   if(round===1&&d[24]===0&&d[22]===1){write('Diodes',0,1,...u16(1184),...u16(1010));d[sym.Check+5]=1}
+   if(PARTS[round]&&d[24]===0&&d[22]===1){write('Diodes',0,1,...u16(1184),...u16(1010));d[sym.Check+5]=1}
    skip()});
-  entry('ReadU_5ms',()=>{if(running)skip(lit()?180:4960)}); // at the collector
+  entry('ReadU_5ms',()=>{ // at the collector, the fourth time before measuring the times
+   if(!running)return;
+   reads++;skip(lit()?180:PARTS[round].leaky&&reads===4?3000:4960);
+   portC.setPin(2,!lit());
+  });
   entry('ReadU',()=>{if(running)skip(d[24]===0?1240:d[24]===1?205:0)}); // LED and total current
   entry('TestKey',()=>{
    if(!menu)return result();
    if(choose())return;
-   checkScreen(["opto-start","opto","opto-none"][round]);
-   if(round===2)done=true;
-   skip(round++<2?1:3);
+   const part=PARTS[round];
+   if(round<0)checkScreen("opto-start");
+   else if(!part)checkScreen("opto-none");
+   else{
+    if(!round)checkScreen("opto");
+    assert.deepEqual(rows().filter(t=>t.startsWith("t_")),part.times.map(t=>(COMMA?t.replace(".",","):t)+MICRO+"s"));
+    assert.equal(rows().length,5+part.times.length); // the other values are still there
+    assert(!lit(),"The LED is off");
+   }
+   if(!part&&round>=0)done=true;
+   round++;reads=0;skip(done?3:1);
   });
  }
  if(mode==="ir"){

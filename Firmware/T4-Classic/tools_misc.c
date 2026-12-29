@@ -875,6 +875,34 @@ void Check_LED(uint8_t Probe1, uint8_t Probe2)
 
 
 /*
+ *  show turn-on or turn-off time of an opto coupler
+ *
+ *  requires:
+ *  - String: pointer to label
+ *  - Count: loop runs, more than 250 if there's no time
+ */
+
+static void Show_OptoTime(const unsigned char *String, uint8_t Count)
+{
+  uint16_t          Time;               /* time */
+
+  if (Count <= 250)                /* no overrun */
+  {
+    Display_NL_EEString_Space(String);  /* display label */
+    Time = Count * 70;             /* 7 MCU cycles per run (0.1 cycles) */
+    Time /= MCU_CYCLES_PER_US;     /* time (0.1 탎) */
+    if (Time < 10)                 /* < 1탎 */
+    {
+      Display_Char('<');
+      Time = 10;                   /* 1탎 */
+    }
+    Display_Value(Time, -7, 's');  /* display time */
+  }
+}
+
+
+
+/*
  *  check opto couplers
  *  - uses standard probes
  *  - pins which have to be connected (common Gnd):
@@ -1083,18 +1111,16 @@ void OptoCoupler_Tool(void)
 
       if (Test == DETECTED_BJT)    /* BJT type */
       {
-        U1 = UINT16_MAX;           /* reset value */
-        U2 = UINT16_MAX;
+        U1 = UINT8_MAX;            /* no turn-on time */
 
         ADC_DDR = Probes.Pin_2;              /* set probe-2 to output */
         ADC_PORT = 0;                        /* pull down probe-2 directly */
         R_DDR = Probes.Rl_1 | Probes.Rl_3;   /* select Rl for probe-1 & Rl for probe-3 */
         R_PORT = Probes.Rl_3;                /* pull up collector via Rl */
 
-        U1 = ReadU_5ms(Probes.Ch_3);         /* voltage at collector when LED is off */
-
         /* make sure we have no conduction without the LED lit */
-        if (U1 > 4000)        /* allow a leakage current of 1.5mA */
+        /* allow a leakage current of 1.5mA */
+        if (ReadU_5ms(Probes.Ch_3) > 4000)   /* voltage at collector when LED is off */
         {
           Test = Probes.Pin_3;     /* port pin mask for probe-3 */
 
@@ -1116,11 +1142,7 @@ void OptoCoupler_Tool(void)
             if (Run > 250) break;       /* check for overflow */
           }
 
-          if (Run <= 250)          /* no overrun */
-          {
-            U1 = Run * 70;                   /* delay (0.1 MCU cycles) */
-            U1 /= MCU_CYCLES_PER_US;         /* delay (0.1 탎) */
-          }
+          U1 = Run;           /* loop runs until turned on */
 
 
           /*
@@ -1141,11 +1163,7 @@ void OptoCoupler_Tool(void)
             if (Run > 250) break;       /* check for overflow */
           }
 
-          if (Run <= 250)          /* no overrun */
-          {
-            U2 = Run * 70;                   /* delay (0.1 MCU cycles) */
-            U2 /= MCU_CYCLES_PER_US;         /* delay (0.1 탎) */
-          }
+          U2 = Run;           /* loop runs until turned off */
 
           Run = 1;            /* reset value */
           Test = 100;         /* reset value */
@@ -1167,26 +1185,11 @@ void OptoCoupler_Tool(void)
         Display_NL_EEString_Space(If_str);        /* display: If */
         Display_Value(U3, -6, 'A');               /* display If */
 
-        if (U1 < UINT16_MAX)       /* valid t_on */
+        /* without t_on the output wasn't turned on, so there's no t_off */
+        if (U1 <= 250)
         {
-          Display_NL_EEString_Space(t_on_str);    /* display: t_on */
-          if (U1 < 10)        /* < 1탎 */
-          {
-            Display_Char('<');
-            U1 = 10;          /* 1탎 */
-          }
-          Display_Value(U1, -7, 's');
-        }
-
-        if (U2 < UINT16_MAX)       /* valid t_off */
-        {
-          Display_NL_EEString_Space(t_off_str);   /* display: t_off */
-          if (U2 < 10)        /* < 1탎 */
-          {
-            Display_Char('<');
-            U2 = 10;          /* 1탎 */
-          }
-          Display_Value(U2, -7, 's');
+          Show_OptoTime(t_on_str, U1);            /* display t_on */
+          Show_OptoTime(t_off_str, U2);           /* display t_off */
         }
 
         Display_NL_EEString_Space(Vf_str);        /* display: Vf */

@@ -80,14 +80,14 @@ The dot on the case marks pin 1. Others have their pins in a different order, so
 2. Connect the wires and press TEST briefly. Press it again for the next part.
 3. Press TEST twice quickly to go back to the menu.
 
-![Opto Coupler screen: BJT, CTR 90 percent, If 5371 microamperes, t_on 2.6 microseconds, t_off 15.7 microseconds, Vf 1184 millivolts](images/lcd/optocoupler.png)
+![Opto Coupler screen: BJT, CTR 90 percent, If 5371 microamperes, t_on 3.5 microseconds, t_off 18.3 microseconds, Vf 1184 millivolts](images/lcd/optocoupler.png)
 
 | Label | Meaning |
 | --- | --- |
 | BJT or Triac | Type of the output. A triac shows only Vf below it |
 | CTR | Current transfer ratio: the current of the output as a percentage of the current through the LED |
 | If | Current through the LED during the test |
-| t_on, t_off | Time until the output switches on and off. The tester can't measure more than about 0.2 ms, so with a slow optocoupler a time can be missing or wrong |
+| t_on, t_off | Time until the output switches on and off, up to about 0.2 ms. The tester doesn't show a longer time, and without t_on it doesn't show t_off either |
 | Vf | Forward voltage of the LED |
 
 The CTR depends on the current, so compare it with the data sheet at about 5 mA or with a new part of the same type. A solid-state relay with MOSFETs is shown as BJT, and its CTR means nothing.
