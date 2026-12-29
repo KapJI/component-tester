@@ -56,6 +56,13 @@ jobs:
           tar -xjf "$TOOLCHAIN" -C toolchain --strip-components=1
           echo "$RUNNER_TEMP/toolchain/bin" >> "$GITHUB_PATH"
 
+      # builds the guide for the ZIPs
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          python-version: "3.12"
+
       # HEAD^1 is the base of the pull request or the previous main
       - name: Build
         run: Firmware/T4-Classic/check.sh --build "$RUNNER_TEMP/builds" HEAD^1

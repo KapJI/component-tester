@@ -18,6 +18,10 @@ Then open <http://localhost:8000/en/>. The build fails on broken links between t
 
 Each language has its own folder and `zensical.LANGUAGE.toml`. So far there's only English, so [_redirects](_redirects) sends `/` there.
 
+## Pages in the ZIPs
+
+`docs/build.sh --offline VERSION` builds the same pages into `docs/offline` for reading without a web server or internet. They have no search, because browsers don't let local pages load its index. [check.sh](../Firmware/T4-Classic/README.md#files-for-a-release) puts the pages of the commit into the ZIPs.
+
 ## Publishing
 
 Every change of the guide on `main` goes to <https://component-tester.pages.dev/> with the [Guide workflow](../.github/workflows/docs.yml). To publish again without a change, start it by hand on `main`. It needs a GitHub environment `docs`, limited to the branch `main`, with two secrets:

@@ -1,3 +1,5 @@
 .cache/
 .venv/
 site/
+offline/
+offline.*.toml

@@ -49,7 +49,7 @@ Download `SHA256SUMS` too. Open a terminal in the folder with the ZIP and calcul
 
 It has to be the same as in `SHA256SUMS`. Capital and small letters don't matter. Otherwise download the ZIP again.
 
-Then extract the ZIP, and open the terminal in the folder with `ComponentTester.hex`. Run all commands below there. `NOTICE.txt` in the same folder says which board and language the files are for.
+Then extract the ZIP, and open the terminal in the folder with `ComponentTester.hex`. Run all commands below there. `NOTICE.txt` in the same folder says which board and language the files are for. The folder `guide` has these pages for reading without internet. Open `guide/en/install.html` in your browser.
 
 ## 3. Connect the programmer
 

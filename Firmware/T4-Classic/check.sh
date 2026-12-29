@@ -6,7 +6,8 @@
 # fit the ATmega328P and run the simulator and regression tests. Then
 # check that broken builds are refused and that the source archive is complete.
 # At the end, save the tested images and the source archive for a release.
-# Needs AVR GCC, Node.js, npm, Git, zip and unzip on PATH.
+# Needs AVR GCC, Node.js, npm, Git, zip, unzip and uv on PATH. An unpacked source
+# archive has no guide and needs no uv.
 # Works on temporary copies, uses all CPU cores and never starts a programmer.
 #
 #   ./check.sh [BASE]
@@ -302,7 +303,7 @@ hashes() {
   fi
 }
 
-# Put the images of a build into a ZIP, with the notice and licenses.
+# Put the images of a build into a ZIP, with the guide, notice and licenses.
 # The dates are those of the commit and the permissions are always the same, so the
 # same commit gives the same ZIP.
 # usage: package BUILD CODE LANGUAGE
@@ -312,11 +313,10 @@ package() {
   mkdir "$dir"
   cp "$tmp/$1/ComponentTester.hex" "$tmp/$1/ComponentTester.eep" \
     "$src/EUPL-v1.2.txt" "$src/OFL-1.1.txt" "$dir"
+  cp -R "$tmp/docs/offline" "$dir/guide"
   # the profiles are stored back to back, and the symbols are sorted by address
   profiles=$(sed -n 's/^0081\(....\) . NV_Adjust_[12]$/\1/p' "$images/$1/symbols" | head -n 1)
   [ -n "$profiles" ] || fail "no address of the calibration: $1"
-  source=$(sed -n 's@^Source: *\(.*\)/Firmware/T4-Classic$@\1@p' "$tmp/default/NOTICE.txt")
-  [ -n "$source" ] || fail "no link to the source"
   {
     cat "$tmp/default/NOTICE.txt"
     echo
@@ -327,21 +327,22 @@ package() {
     echo
     echo "ComponentTester.hex and ComponentTester.eep belong together. The second one has"
     echo "the texts and replaces your calibration with default values. Check your board and"
-    echo "back up its flash and EEPROM before you write them. These steps explain it:"
-    echo "$source/docs/en/install.md"
+    echo "back up its flash and EEPROM before you write them. These steps explain it, open"
+    echo "them in your browser: guide/en/install.html"
     echo
     echo "The guide for the newest version is on https://component-tester.pages.dev/en/"
     echo
     echo "SHA-256:"
     (cd "$dir" && hashes ComponentTester.hex ComponentTester.eep)
   } > "$dir/NOTICE.txt"
-  chmod 644 "$dir"/*
   (
-    export TZ=UTC
+    export TZ=UTC LC_ALL=C
     cd "$packages"
-    touch -t "$(git -C "$src" log -1 --format=%cd --date=format-local:%Y%m%d%H%M.%S)" "$name"/*
-    zip -q -X "$name.zip" "$name/ComponentTester.hex" "$name/ComponentTester.eep" \
-      "$name/NOTICE.txt" "$name/EUPL-v1.2.txt" "$name/OFL-1.1.txt"
+    find "$name" -type f | sort > files
+    date=$(git -C "$src" log -1 --format=%cd --date=format-local:%Y%m%d%H%M.%S)
+    find "$name" -type f -exec chmod 644 {} + -exec touch -t "$date" {} +
+    zip -q -X "$name.zip" -@ < files
+    rm files
   )
 }
 
@@ -579,6 +580,16 @@ mkdir "$packages"
 if git -C "$src" ls-files --error-unmatch notice.sh > /dev/null 2>&1; then
   version=$("$src/notice.sh" --version)
   echo "== Packages: $version"
+  command -v uv > /dev/null || fail "uv is missing"
+  # the guide of the commit, also if there are changes that aren't in Git
+  mkdir "$tmp/docs"
+  root=$(git -C "$src" rev-parse --show-toplevel)
+  git -C "$root" archive HEAD:docs > "$tmp/docs.tar"
+  tar -xf "$tmp/docs.tar" -C "$tmp/docs"
+  "$tmp/docs/build.sh" --offline "$version" > "$tmp/docs.log" 2>&1 || {
+    cat "$tmp/docs.log"
+    fail "the guide does not build"
+  }
   package default en English
   package russian ru Russian
 fi
@@ -728,11 +739,19 @@ if [ -n "$version" ]; then
   mkdir "$tmp/unpacked"
   for f in ./*.zip; do
     unzip -q "$f" -d "$tmp/unpacked"
-    [ "$(unzip -Z "$f" | grep -c '^-rw-r--r--')" = 5 ] || fail "wrong files or permissions in $f"
+    [ "$(unzip -Z1 "$f" | grep -vc /guide/)" = 5 ] || fail "wrong files in $f"
+    if unzip -Z "$f" | grep '^[-dl][-r][-w]' | grep -v '^-rw-r--r--'; then
+      fail "wrong permissions in $f"
+    fi
   done
   for f in ComponentTester.hex ComponentTester.eep; do
     cmp "$tmp/unpacked"/*-en/$f "$tmp/$f" || fail "another $f in the English package"
     cmp "$tmp/unpacked"/*-ru/$f "$tmp/russian/$f" || fail "another $f in the Russian package"
+  done
+  for dir in "$tmp/unpacked"/*; do
+    page=$(sed -n 's/.*browser: //p' "$dir/NOTICE.txt")
+    [ -n "$page" ] && [ -s "$dir/$page" ] || fail "no installation page in $dir"
+    diff -r "$tmp/docs/offline" "$dir/guide" || fail "another guide in $dir"
   done
   cat SHA256SUMS
   mkdir "$result/untested-release" "$result/untested-release/$version"
