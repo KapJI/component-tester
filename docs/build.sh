@@ -61,7 +61,7 @@ text = Path(source).read_text(encoding="utf-8")
 for old, new in [
     (r'site_url = ".*"\n', "use_directory_urls = false\n"),
     (r'repo_url = ".*"\nrepo_name = ".*"\n', ""),
-    (r'copyright = "', f'copyright = "Guide for {version}. '),
+    (r'copyright = "', f'copyright = "ComponentTester+ {version}. '),
     (r'site_dir = "site/', 'site_dir = "offline/'),
 ]:
     text, count = re.subn(f"^{old}", new, text, flags=re.MULTILINE)
