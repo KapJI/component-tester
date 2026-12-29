@@ -21,7 +21,7 @@ Parts with more values, optional E series norm values (such as `SW_R_E24_5_T`), 
 
 ## Build
 
-From the repository root, change to `Firmware/T4-Classic`. With Arduino AVR GCC 7.3.0 (7.3.0-atmel3.6.1-arduino7) on PATH, run the following commands.
+From the repository root, change to `Firmware/T4-Classic`. With Arduino AVR GCC 7.3.0 (7.3.0-atmel3.6.1-arduino7) on PATH, run the following commands. [Build the firmware](https://component-tester.pages.dev/en/build/) explains how to install the compiler on Linux, macOS and Windows, and the size of some options.
 
 ```sh
 make ComponentTester.hex ComponentTester.eep

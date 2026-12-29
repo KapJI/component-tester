@@ -3,10 +3,10 @@ SPDX-License-Identifier: EUPL-1.2
 Modified by Ruslan Sayfutdinov since 2026-12-25
 -->
 
-# ComponentTester+ for LCR-T4
+# ComponentTester+
 
-ComponentTester+ is open-source firmware for the yellow, one-button
-**LCR-T4 component and transistor tester**. Based on Markus Reschke's
+Open-source firmware for the yellow, one-button **LCR-T4 component and
+transistor tester**. Based on Markus Reschke's
 [ComponentTester 1.57m](#upstream-resources), it adds graphical pin diagrams,
 fixes measurement and calibration errors and comes with automated regression
 tests.
@@ -19,7 +19,7 @@ continuously.
 
 **[Read the guide](https://component-tester.pages.dev/en/)** ·
 [Check my board](https://component-tester.pages.dev/en/board/) ·
-[Build from source](Firmware/T4-Classic/README.md#build) ·
+[Build from source](https://component-tester.pages.dev/en/build/) ·
 [Install](https://component-tester.pages.dev/en/install/) and
 [adjust](https://component-tester.pages.dev/en/adjust/) ·
 [Run the simulator](Firmware/T4-Classic/README.md#simulate-the-lcd)
