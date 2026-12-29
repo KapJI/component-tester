@@ -58,7 +58,7 @@ if(BOTH&&mode!=="erased")mem.memory[sym.NV_Language]=RUSSIAN?1:255; // an invali
 // check.sh sets the language of the build
 if(process.env.T4_LANGUAGE)assert.equal(RUSSIAN?"ru":"en",process.env.T4_LANGUAGE,"Language of the firmware");
 // The codes of russian letters in Windows-1251, as captured characters
-const win=s=>s.replace(/[А-я]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x410+0xc0));
+const win=s=>s.replace(/[А-я]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x410+0xc0)).replace(/ё/g,"\xb8");
 const BATTERY=RUSSIAN?win("Батарея?"):"Battery?";
 // Captured text of each fixture. Digits, units and symbols are font codes.
 const [P1,P2,P3,OHM,MICRO]=["\b","\t","\n","\x04","\x05"];
@@ -218,6 +218,14 @@ const SCREENS={
  "adjust-values-pairs":"72a706547b4f2c68ce5991c049e9014207c8991209e1be644a063a34cd395e1e", // with offsets for each pair
  "adjust-disconnect":"8c83585e338af00eb3bb57709f44216bf1e0afb1fd5dde97e69279e7337192c6",
  "adjust-connect":"2541b36e29e6a18abfb1bf7442e6b93cb4ce6b08d39c8e6a8efbac15ab667342",
+ "pwm-frequency":"8fda28e73ac7e0c4f6b44919ec8ec0ebab621be45af557d08e54cd04000a5ab9",
+ "pwm-pins":"36c11b93f6a5a0ba02983306680319b331c5abc0dd0031ddbcbcdcbb565a86cc",
+ pwm:"b79bba4f516887ebd0739add0fc89d4a9b9b5cd1c23deddfd23dcb3794879cec",
+ "ir-pins":"932113ec704ceb3a6bb1bf5a437e413a884021a856b1e8fec763202f02def056",
+ ir:"448159f0b872b40c3b19dcd4657e00f7fa05650d5991d5e5a857f75e029cd871",
+ "opto-start":"7c4904d4e8ed51bf83787ecc52bb7789e951ab248ca0e0159761021a9f977c58",
+ opto:"1047a5cb7f0f2b8d28c3a82a5d53292dace57fc645548b2c075a02f04b9370b5",
+ "opto-none":"b122fe2cc08ad16a305cd18bb5ab090ff9cceccca4004827a305e213207b4301",
  // screens with russian text
  "low-ru":"9a81d9149a7e9ea832933d2d3b8b1204556c5132f08358a2c12384a90b649b90",
  "low-comma-ru":"0127698920983f154b4b0ae2b31e0016417f80e37b1f2452ab27ff73b1e3c606",
@@ -256,6 +264,14 @@ const SCREENS={
  "monitor-battery-ru":"10f90e6386e1964410a1d7b8b070279311d05f5ed8bb5de252eb5a00b40ab218",
  "monitor-none-ru":"ceffad2cdc3761ef1be82fd3700d09573c84259f7f3837984746722f63fe36d8",
  "erased-ru":"e7c29a3284d9f84928ef5d38c4bace0b4a51fb28823324f5b4d83d1c406372ad",
+ "pwm-frequency-ru":"d4f5ecc9e5f79ef65d0e083f7d4d360bb7e71ff869e7bb98896c0d3088544282",
+ "pwm-pins-ru":"f299d0309adb5233f37cf7a0e4ff28a57e605519d9b947c6f4b8a0648eaba0d9",
+ "pwm-ru":"9e8db6b891ab348d4d957fc1123ce1f9fa8ee3f43febe8fc93476453302b8662",
+ "ir-pins-ru":"b5ad9d3f914fe3fd2706966cee44adcc8dc7b26c770af240dc2018f1afd89baf",
+ "ir-ru":"7e0009898fdc6c0b0d2e0dad7cfb5786dfb49b9ab379d9961301e89b56f81686",
+ "opto-start-ru":"9d64bba470fd5e14a8b1ab57f762c9ef5bf63642d602ee94b7ad145439b14d86",
+ "opto-ru":"8e9f80de6a1a6476a849c2b2319d6f3706f34a4cf407a75d56262ab0394995f1",
+ "opto-none-ru":"a6a281a6cf935f665a24a4ded106e78d4d80aa4c53d15d6defd40c0a414aab83",
  language:"d3bfa047c75c7656991f6c457602f154141fa8262d1bfdd2998fc17f60db96f7",
  "language-ru":"26e2972b12a797d973e5e4559ee6ce4e0be4f7a4f8ace11e6a3e7b9fb2d6ecdf",
  "menu-ru":"77919918c3b5c678828c303c64ed700762e149d29e148928f56078a93ddc14b4",
@@ -436,7 +452,7 @@ entry('TestKey',()=>{
  assert(Object.hasOwn(SCREENS,screen),"No expected hash for "+screen+", its screen has "+hash);
  assert.equal(hash,SCREENS[screen],fixtures+".pgm has changed");}
 });
-const TOOL=["monitor","adjust","language","esr-tool"].includes(mode); // from the menu
+const TOOL=["monitor","adjust","language","esr-tool","pwm","ir","opto"].includes(mode); // from the menu
 if(TOOL){
  let grid=[],x=1,y=1,keys=0,running=false,rounds=0;
  const row=n=>Array.from(grid[n]||[],c=>c||" ").join("").replace(/^ +| +$/g,"");
@@ -447,7 +463,8 @@ if(TOOL){
  entry('LCD_CharPos',()=>{pos();x=d[24];y=d[22]});
  entry('LCD_Char',()=>{char();(grid[y]??=[])[x++]=String.fromCharCode(d[24])});
  const rows=()=>[1,2,3,4,5,6,7,8].map(row).filter(Boolean);
- const item={adjust:ADJUST,monitor:TITLE,language:RUSSIAN?win("Язык"):"Language","esr-tool":"ESR"}[mode];
+ const item={adjust:ADJUST,monitor:TITLE,language:RUSSIAN?win("Язык"):"Language","esr-tool":"ESR",
+  pwm:RUSSIAN?win("ШИМ"):"PWM",ir:RUSSIAN?win("ИК-приёмник"):"IR detector",opto:RUSSIAN?win("Оптрон"):"Opto Coupler"}[mode];
  const markedItem=()=>[2,3,4,5,6,7,8].map(row).find(t=>t[0]==="*");
  // Builds with other tools have other items.
  const checkMenu=russian=>{if(sym.Monitor_RCL&&!sym.ESR_Tool)checkScreen("menu",russian)};
@@ -509,6 +526,84 @@ if(TOOL){
     if(chosen===2)return done=true;
    }
    choose();
+  });
+ }
+ const [portB,portC]=ports;
+ if(mode==="pwm"){
+  // Choose 1 kHz, then one short press, two long ones and two short ones.
+  let ratio=0;
+  const HERTZ=RUSSIAN?win("Гц"):"Hz";
+  const steps=[1,2,2,3],ratios=[50,55,50,45];
+  entry('PWM_Tool',()=>{running=true;assert.equal(d[24]|d[25]<<8,1000)});
+  entry('ShortedProbes',()=>skip(0));
+  entry('TestKey',()=>{
+   if(!menu)return result();
+   if(!running&&row(1)===item+":"){
+    const chosen=markedItem()==="*1000"+HERTZ;
+    if(chosen)checkScreen("pwm-frequency");
+    return skip(chosen?2:1);
+   }
+   if(choose())return;
+   if((d[24]|d[25]<<8)===5000){checkScreen("pwm-pins");return skip(0)}
+   assert.deepEqual([1,2].map(row),[item+" 1000"+HERTZ,ratios[ratio]+"%"]);
+   if(!ratio)checkScreen("pwm");
+   // The timer drives probe 2 through 680 ohms, 1 and 3 are ground.
+   const top=d[0x88]|d[0x89]<<8;
+   assert.equal(8e6/2/top,1000);assert.equal(d[0x8a]|d[0x8b]<<8,top*ratios[ratio]/100);
+   assert.deepEqual([d[0x24],d[0x27],d[0x28]],[4,5,0]);
+   if(ratio===3)done=true;
+   skip(steps[ratio++]);
+  });
+ }
+ if(mode==="opto"){
+  // An optocoupler with a transistor: LED from 1 to 2, emitter at 2, collector at 3.
+  // It conducts 3 us after the LED is on and stops 18 us after it's off.
+  let round=0;
+  const lit=()=>!!(d[0x25]&d[0x24]&1);
+  portC.setPin(2,true);
+  let light=false;
+  portB.addListener(()=>{
+   if(!running||lit()===light)return;
+   light=lit();const now=light;
+   cpu.addClockEvent(()=>portC.setPin(2,!now),now?24:144);
+  });
+  entry('OptoCoupler_Tool',()=>{running=true});
+  entry('Check_LED',()=>{
+   if(round===1&&d[24]===0&&d[22]===1){write('Diodes',0,1,...u16(1184),...u16(1010));d[sym.Check+5]=1}
+   skip()});
+  entry('ReadU_5ms',()=>{if(running)skip(lit()?180:4960)}); // at the collector
+  entry('ReadU',()=>{if(running)skip(d[24]===0?1240:d[24]===1?205:0)}); // LED and total current
+  entry('TestKey',()=>{
+   if(!menu)return result();
+   if(choose())return;
+   checkScreen(["opto-start","opto","opto-none"][round]);
+   if(round===2)done=true;
+   skip(round++<2?1:3);
+  });
+ }
+ if(mode==="ir"){
+  // A receiver is connected. It gets a code of the NEC protocol, 04:08, and the
+  // signal for a button that is still held. Then TEST ends the tool.
+  let waiting=true;
+  const DATA=2; // probe 3
+  const signal=[[1,50000],[0,9000],[1,4500]]; // level and microseconds
+  for(const byte of [0x04,0xfb,0x08,0xf7])for(let i=0;i<8;i++)signal.push([0,560],[1,byte>>i&1?1690:560]);
+  signal.push([0,560],[1,250000],[0,9000],[1,2250],[0,560],[1,250000]);
+  const send=i=>{
+   if(i===signal.length){checkScreen("ir");p.setPin(7,false);cpu.addClockEvent(()=>p.setPin(7,true),800000);return}
+   portC.setPin(DATA,!!signal[i][0]);cpu.addClockEvent(()=>send(i+1),signal[i][1]*8);
+  };
+  portC.setPin(DATA,false);
+  entry('IR_Detector',()=>{running=true});
+  entry('ShortedProbes',()=>skip(0));
+  entry('TestKey',()=>{
+   if(!menu)return result();
+   if(choose())return;
+   if(!waiting)return done=true; // back in the menu
+   assert.equal(d[24]|d[25]<<8,100); // it waits for the receiver
+   // 1 is ground, 2 is 5 V through 680 ohms, 3 has only the pull-down of 470 kOhm
+   assert.deepEqual([d[0x24],d[0x25],d[0x27],d[0x28]],[0x24,4,1,0]);
+   checkScreen("ir-pins");waiting=false;send(0);skip(0);
   });
  }
  if(mode==="adjust"){
@@ -585,6 +680,7 @@ assert.equal(d[0x2b]&64,0);}
 if(mode==="monitor"){assert(done);console.log("Monitor OK:",...MONITOR[fixtures])}
 if(mode==="defaults"){assert(defaults&&!loaded);console.log("Started with the default calibration")}
 if(mode==="language"){assert(done);console.log("Language OK")}
+if(["pwm","ir","opto"].includes(mode)){assert(done);console.log("Tool OK:",mode)}
 if(mode==="esr-tool"){assert(done);console.log("ESR tool OK")}
 if(mode==="adjust"){assert(done);console.log("Adjustment OK")}
 if(mode==="menu"){assert(menu&&runs===1);console.log("Menu OK")}
