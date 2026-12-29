@@ -14,7 +14,7 @@ The socket, its connections and the chip itself have a little resistance and cap
 
 Disconnect the programmer and take the part out of the socket.
 
-The pictures and names on this page are from the English firmware. The guide in Russian has the ones of the Russian firmware.
+The pictures and names on this page are from the English firmware. For Russian screen labels and screenshots, see the Russian guide.
 
 ## 1. Measure the capacitor
 
