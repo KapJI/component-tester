@@ -1,3 +1,7 @@
+---
+icon: lucide/cpu
+---
+
 # Check your board
 
 Testers sold as LCR-T4 look alike but don't all have the same parts. The wrong firmware doesn't work on them, and the original firmware may be impossible to get back. So check these points before you erase or write anything.

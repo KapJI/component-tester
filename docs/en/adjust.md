@@ -1,3 +1,7 @@
+---
+icon: lucide/sliders-horizontal
+---
+
 # Adjust the tester
 
 The socket, its connections and the chip itself have a little resistance and capacitance. **Adjustment** measures them so that the tester can subtract them from the readings. Do this after installing the firmware on a new tester, or if you have no calibration to restore.

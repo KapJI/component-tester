@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Ruslan Sayfutdinov
 
 [project]
-site_name = "ComponentTester+ for LCR-T4"
+site_name = "ComponentTester+"
 site_description = "How to use the ComponentTester+ firmware on the one-button LCR-T4 component tester"
 site_url = "https://component-tester.pages.dev/en/"
 repo_url = "https://github.com/KapJI/component-tester"
@@ -10,6 +10,7 @@ repo_name = "KapJI/component-tester"
 copyright = "Based on ComponentTester by Markus Reschke. Licensed under EUPL-1.2."
 docs_dir = "en"
 site_dir = "site/en"
+extra_css = ["guide.css"]
 nav = [
   { "Start here" = "index.md" },
   { "Check your board" = "board.md" },
@@ -24,6 +25,8 @@ nav = [
 
 [project.theme]
 language = "en"
+logo = "images/chip.svg"
+favicon = "images/chip.svg"
 font = false
 features = [
   "content.code.copy",

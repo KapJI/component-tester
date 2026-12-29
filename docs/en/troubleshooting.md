@@ -1,3 +1,7 @@
+---
+icon: lucide/circle-help
+---
+
 # Troubleshooting
 
 ## No component
