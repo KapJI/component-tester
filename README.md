@@ -17,12 +17,14 @@ next part. While probing, it shows the battery voltage and a rough charge level.
 The RCL monitor in the menu measures one resistor, inductor or capacitor
 continuously.
 
-[Read the guide](docs/en/index.md) ·
-[Check my board](docs/en/board.md) ·
+**[Read the guide](https://component-tester.pages.dev/en/)** ·
+[Check my board](https://component-tester.pages.dev/en/board/) ·
 [Build from source](Firmware/T4-Classic/README.md#build) ·
-[Install](docs/en/install.md) and
-[adjust](docs/en/adjust.md) ·
+[Install](https://component-tester.pages.dev/en/install/) and
+[adjust](https://component-tester.pages.dev/en/adjust/) ·
 [Run the simulator](Firmware/T4-Classic/README.md#simulate-the-lcd)
+
+The pages of the guide are also [here on GitHub](docs/en/index.md).
 
 There is no release to download yet, so you have to build the firmware
 yourself. The screens are in English. A Russian build is a
@@ -83,7 +85,7 @@ Back up and verify your EEPROM before erasing the chip. Erasing can clear
 saved calibration, and a read-protected factory image may be impossible to
 recover. The generated EEPROM file contains default settings. The RCL monitor
 changed the EEPROM layout, so an older backup has to be
-[converted](docs/en/move-calibration.md)
+[converted](https://component-tester.pages.dev/en/move-calibration/)
 before you restore it.
 
 ## License

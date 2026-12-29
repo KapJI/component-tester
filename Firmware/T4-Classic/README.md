@@ -11,7 +11,7 @@ This is a modified version, changed since 25 December 2026. The [commit history]
 
 At startup the tester shows a chip with the name ComponentTester+, and below it the board and the ComponentTester+ version. Both texts are in `splash()` in [T4.inc](T4.inc).
 
-The [guide](https://github.com/KapJI/component-tester/blob/master/docs/en/index.md) explains how to use it: [the TEST button](https://github.com/KapJI/component-tester/blob/master/docs/en/measure.md#the-test-button), [the labels on the screens](https://github.com/KapJI/component-tester/blob/master/docs/en/results.md) and the [RCL Monitor](https://github.com/KapJI/component-tester/blob/master/docs/en/rcl-monitor.md).
+The [guide](https://component-tester.pages.dev/en/) explains how to use it: [the TEST button](https://component-tester.pages.dev/en/measure/#the-test-button), [the labels on the screens](https://component-tester.pages.dev/en/results/) and the [RCL Monitor](https://component-tester.pages.dev/en/rcl-monitor/).
 
 Without battery monitoring (`BAT_NONE`), or if the battery is shown after probing (`UI_BATTERY_LASTLINE`), the probing screen leaves the battery out. With `SW_C_VLOSS`, capacitors also show Loss, the voltage lost by self-discharge.
 
@@ -77,7 +77,7 @@ GitHub Actions attaches the files as `release` to each run on `master` and for e
 
 ## Flash
 
-These are the steps with the source code. [Install the firmware](https://github.com/KapJI/component-tester/blob/master/docs/en/install.md) explains the connection, a full backup and how to do it without a compiler.
+These are the steps with the source code. [Install the firmware](https://component-tester.pages.dev/en/install/) explains the connection, a full backup and how to do it without a compiler.
 
 `make upload` writes the firmware and the default EEPROM image, so it **erases your calibration**.
 
@@ -92,7 +92,7 @@ The commands below use the default programmer of the [Makefile](Makefile), an AV
    ```
 
 2. Run `make upload`.
-3. If the backup comes from a build with the same EEPROM layout, restore it with the command below. If it's from a default build without the RCL monitor, in another language or with older Russian texts, [move the calibration](#move-the-calibration-to-another-layout) first. Otherwise [run Adjustment](https://github.com/KapJI/component-tester/blob/master/docs/en/adjust.md) and save it to profile 1.
+3. If the backup comes from a build with the same EEPROM layout, restore it with the command below. If it's from a default build without the RCL monitor, in another language or with older Russian texts, [move the calibration](#move-the-calibration-to-another-layout) first. Otherwise [run Adjustment](https://component-tester.pages.dev/en/adjust/) and save it to profile 1.
 
    ```sh
    avrdude -c avrispmkII -P usb -B 1.0 -p m328p -U eeprom:w:backup.bin:r
@@ -115,7 +115,7 @@ The adjustment profiles have the same format with and without the RCL monitor an
 | Both languages (`UI_ENGLISH_RUSSIAN`) with the monitor | 955 (0x3BB) | 22 |
 | Older one with both languages and the monitor | 984 (0x3D8) | 22 |
 
-[Move your calibration](https://github.com/KapJI/component-tester/blob/master/docs/en/move-calibration.md) explains it without a compiler, also for Windows. With the compiler, copy the profiles from the backup after building into a copy of the new EEPROM image. `skip` is the start in the backup and `seek` the one in the new image. Stop if a command shows an error. This moves them from the first Classic image to the English build with the monitor:
+[Move your calibration](https://component-tester.pages.dev/en/move-calibration/) explains it without a compiler, also for Windows. With the compiler, copy the profiles from the backup after building into a copy of the new EEPROM image. `skip` is the start in the backup and `seek` the one in the new image. Stop if a command shows an error. This moves them from the first Classic image to the English build with the monitor:
 
 ```sh
 avr-objcopy -Iihex -Obinary ComponentTester.eep moved.bin &&

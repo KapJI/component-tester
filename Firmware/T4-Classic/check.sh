@@ -330,6 +330,8 @@ package() {
     echo "back up its flash and EEPROM before you write them. These steps explain it:"
     echo "$source/docs/en/install.md"
     echo
+    echo "The guide for the newest version is on https://component-tester.pages.dev/en/"
+    echo
     echo "SHA-256:"
     (cd "$dir" && hashes ComponentTester.hex ComponentTester.eep)
   } > "$dir/NOTICE.txt"
