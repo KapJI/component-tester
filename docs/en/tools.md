@@ -68,9 +68,7 @@ The tester knows JVC, Kaseikyo (`Kas`), Matsushita (`Mat`), Motorola (`Mot`), NE
 
 **Opto Coupler** tests optocouplers with a transistor or triac at the output. An optocoupler has an LED on one side that switches the other side with its light.
 
-**Warning: this test can damage the tester.** To measure the CTR, it connects the output of the optocoupler to 5 V for about 3 ms without a resistor. The higher the CTR, the higher the current, up to about 100 mA. The absolute maximum for a pin of the ATmega328P is 40 mA. As a precaution, don't test optocouplers that can have a CTR above 300 % according to their data sheet, such as Darlington types, and don't repeat the test more often than you need. This limit is only calculated and hasn't been checked on a real tester.
-
-It has four connections but the tester only three pins, so you need three wires, for example with a breadboard. Connect the cathode of the LED with the emitter. This is a Sharp PC817, and others with the same four pins are connected in the same way. Only test a PC817 of grade A (CTR 80 to 160 %) or B (130 to 260 %). The letter is on the case. Don't test grades C and D or parts without a grade, because their CTR can be above 300 % ([data sheet](https://media.digikey.com/pdf/Data%20Sheets/Sharp%20PDFs/PC817X%20Series.pdf#page=5)).
+It has four connections but the tester only three pins, so you need three wires, for example with a breadboard. Connect the cathode of the LED with the emitter. This is a Sharp PC817, and others with the same four pins are connected in the same way. The letter on its case is the grade, for example A for a CTR of 80 to 160 % at 5 mA ([data sheet](https://media.digikey.com/pdf/Data%20Sheets/Sharp%20PDFs/PC817X%20Series.pdf#page=5)).
 
 ![Wiring: pin 1 of the optocoupler, the anode of the LED, to hole 1. Pins 2 and 3, the cathode and the emitter, together to hole 2. Pin 4, the collector, to hole 3](images/optocoupler.svg)
 
@@ -80,17 +78,19 @@ The dot on the case marks pin 1. Others have their pins in a different order, so
 2. Connect the wires and press TEST briefly. Press it again for the next part.
 3. Press TEST twice quickly to go back to the menu.
 
-![Opto Coupler screen: BJT, CTR 90 percent, If 5371 microamperes, t_on 3.5 microseconds, t_off 18.3 microseconds, Vf 1184 millivolts](images/lcd/optocoupler.png)
+![Opto Coupler screen: BJT, CTR 90 percent, If 5170 microamperes, t_on 3.5 microseconds, t_off 18.3 microseconds, Vf 1184 millivolts](images/lcd/optocoupler.png)
 
 | Label | Meaning |
 | --- | --- |
 | BJT or Triac | Type of the output. A triac shows only Vf below it |
 | CTR | Current transfer ratio: the current of the output as a percentage of the current through the LED |
-| If | Current through the LED during the test |
+| If | Current through the LED while the CTR was measured |
 | t_on, t_off | Time until the output switches on and off, up to about 0.2 ms. The tester doesn't show a longer time, and without t_on it doesn't show t_off either |
 | Vf | Forward voltage of the LED |
 
-The CTR depends on the current, so compare it with the data sheet at about 5 mA or with a new part of the same type. A solid-state relay with MOSFETs is shown as BJT, and its CTR means nothing.
+The CTR depends on the current through the LED. Up to about 90 %, the tester measures it with about 5 mA like many data sheets, so you can compare the values. With a higher CTR, it reduces the current to protect its pins, for example to 1.7 mA for 130 %. There, the CTR is usually lower than at 5 mA. Then compare it with a new part of the same type, or use the curve in the data sheet for the shown If.
+
+A solid-state relay with MOSFETs is shown as BJT, and its CTR means nothing.
 
 "None" means that the tester found no LED or that the output didn't switch. Check the wiring first, above all the connection between cathode and emitter. If a good part of the same type works with the same wires, the optocoupler is broken. The tester also shows "None" for good parts with two LEDs in opposite directions, with a logic output, or that need more than about 5 mA.
 

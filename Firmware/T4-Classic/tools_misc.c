@@ -1061,44 +1061,54 @@ void OptoCoupler_Tool(void)
 
 
       /*
-       *  measure CRT for BJT type
+       *  measure CTR for BJT type
+       *  - All currents flow through a Rl, which limits each to about 7mA.
+       *    Don't connect probe-2 to Gnd and probe-3 to Vcc directly at the
+       *    same time. With a high CTR that exceeds the limit of the MCU.
        */
 
       if (Test == DETECTED_BJT)         /* BJT type */
       {
-        /* change probes: probe-3 -- Vcc */
-        ADC_DDR = Probes.Pin_2 | Probes.Pin_3;    /* set probe-3 to output */
-        ADC_PORT = Probes.Pin_3;                  /* pull up probe-3 directly */
+        /* set probes: Gnd -- probe-2 / probe-1 -- Rl -- Vcc / probe-3 -- Rl -- Vcc */
+        R_DDR = Probes.Rl_1 | Probes.Rl_3;   /* select Rl for probe-1 & Rl for probe-3 */
+        R_PORT = Probes.Rl_1 | Probes.Rl_3;  /* turn on LED, pull up collector via Rl */
+        U2 = ReadU_5ms(Probes.Ch_3);         /* voltage at collector */
 
-        /* get voltages at current shunts */
-        Cfg.Samples = 10;               /* just a few samples for 1ms runtime */
-        R_PORT = Probes.Rl_1;           /* turn LED on */
-        wait1ms();                      /* time for propagation delay */
-        U1 = ReadU(Probes.Ch_1);        /* voltage at LED's anode (Rl) */
-        U2 = ReadU(Probes.Ch_2);        /* voltage at emitter (RiL) */
+        if (U2 < 1500)        /* saturated, CTR is higher than about 90% */
+        {
+          /*
+           *  Use the BJT as emitter follower. The voltage at Rl reduces the
+           *  current through the LED until the BJT isn't saturated anymore.
+           *  set probes: probe-2 -- Rl -- Gnd / probe-1 -- Rl -- Vcc / probe-3 -- Vcc
+           */
+
+          ADC_PORT = Probes.Pin_3;           /* pull up probe-3 directly */
+          ADC_DDR = Probes.Pin_3;            /* also releases probe-2 */
+          R_DDR = Probes.Rl_1 | Probes.Rl_2; /* select Rl for probe-1 & Rl for probe-2 */
+          U2 = ReadU_5ms(Probes.Ch_2);       /* voltage at emitter (I_e + If) */
+          U3 = Cfg.Vcc - ReadU(Probes.Ch_1); /* voltage across LED's Rl (If) */
+          /* a solid-state relay may be off or turn off its own LED */
+          if (U3 == 0) U3 = 1;               /* prevent division by zero */
+          if (U2 < U3) U2 = U3;              /* prevent underflow */
+          U2 -= U3;                          /* I_e */
+        }
+        else                  /* not saturated */
+        {
+          U3 = Cfg.Vcc - ReadU(Probes.Ch_1); /* voltage across LED's Rl (If) */
+          U2 = Cfg.Vcc - U2;                 /* voltage across collector's Rl (I_c) */
+        }
+
         R_PORT = 0;                     /* turn LED off */
-        Cfg.Samples = ADC_SAMPLES;      /* reset samples to default */
-
-        /* calculate LED's If */
-        /* If = (Vcc - U1) / (RiH + Rl) */
-        U3 = Cfg.Vcc - U1;              /* Vcc - U1 (mV) */
-        CTR = (uint32_t)U3;
-        CTR *= 10000;                   /* scale to 0.0001 mV */
-        U4 = NV.RiH + (R_LOW * 10);     /* RiH + Rl (0.1 Ohms) */
-        CTR /= U4;                      /* If = U/R in µA */
-        U3 = (uint16_t)CTR;             /* If in µA */
-
-        /* calculate BJT's Ie */
-        /* Ie = I_total - If = (U2 / RiL) - If */
-        CTR = (uint32_t)U2;             /* U2 (mV) */
-        CTR *= 10000;                   /* scale to 0.0001 mV */
-        CTR /= NV.RiL;                  /* /RiL in 0.1 Ohms -> I_total (µA) */ 
-        CTR -= U3;                      /* Ie = I_total - If (µA) */
 
         /* calculate CTR */
-        /* CTR = Ie / If */
-        CTR *= 100;                     /* scale up to % */
-        CTR /= U3;                      /* Ie / If (%) */
+        /* CTR = I_c / If, with the same resistance for both (RiH and RiL are about the same) */
+        CTR = (uint32_t)U2 * 100;       /* scale up to % */
+        CTR /= U3;
+
+        /* calculate LED's If */
+        /* If = U3 / (RiH + Rl) */
+        U4 = NV.RiH + (R_LOW * 10);     /* RiH + Rl (0.1 Ohms) */
+        U3 = ((uint32_t)U3 * 10000) / U4;    /* scale to 0.0001 mV, If in µA */
       }
 
 
