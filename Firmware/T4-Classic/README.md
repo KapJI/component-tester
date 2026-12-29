@@ -39,7 +39,7 @@ Run `./check.sh` with the default English configuration. It builds and tests the
 
 ## Check
 
-`./check.sh` works in a temporary folder and needs the compiler, Node.js, npm, Git, `zip` and `unzip`. GitHub Actions runs the same checks on every pull request and on `main`, with the Node.js version in [.node-version](.node-version). It does the following:
+`./check.sh` works in a temporary folder and needs the compiler, Node.js, npm, Git, `zip`, `unzip` and [uv](https://docs.astral.sh/uv/). uv builds the guide for the ZIPs and downloads its tools the first time. GitHub Actions runs the same checks on every pull request and on `main`, with the Node.js version in [.node-version](.node-version). It does the following:
 
 - Build the default configuration from scratch, and one that adds `R_MULTIOFFSET`, `CAP_MULTIOFFSET` and `SW_C_VLOSS` to it. Four are built without the RCL monitor: one with `R_MULTIOFFSET` and `CAP_MULTIOFFSET`, one with `SW_C_VLOSS`, one with `SW_R_E24_5_T` and one with the EEPROM layout of the first Classic image. Another one has `UI_COMMA`, and three have other battery settings: `BAT_NONE`, `UI_BATTERY` with `BAT_EXT_UNMONITORED`, and `UI_BATTERY_LASTLINE`. Four are in Russian: the default configuration, one with `UI_COMMA`, one with `SW_C_VLOSS` instead of the RCL monitor, and one with all three measurement options. The last three have both languages: the default configuration, one with the measurement options but without `UI_TERMINUS_VALUES`, and one with `SW_ESR_TOOL` and without `UI_CENTER_ALIGN`. Check that each fits the ATmega328P.
 - Run the simulator examples below and compare the readings.
@@ -65,7 +65,7 @@ The simulator compares every pixel with a SHA-256 in [sim.cjs](sim.cjs). Screens
 
 After all checks have passed, `check.sh` saves the images that it has tested in `release/VERSION`:
 
-- one ZIP for English and one for Russian, each with the matching `ComponentTester.hex` and `ComponentTester.eep`
+- one ZIP for English and one for Russian, each with the matching `ComponentTester.hex` and `ComponentTester.eep`, the [guide](https://github.com/KapJI/component-tester/blob/main/docs/README.md#pages-in-the-zips) of the same commit and a `README.html` that links to it
 - the source archive of `make dist`
 - `SHA256SUMS`
 
@@ -73,7 +73,7 @@ Each has a `NOTICE.txt` from [notice.sh](notice.sh) with the version, commit, so
 
 The version is a tag of the commit that starts with the version on the startup screen. A release such as `v0.1.0` comes before its prereleases, and of those the last one is used, such as `v0.1.0-rc.10` before `v0.1.0-rc.2`. Other commits get names such as `v0.1.0-dev-1a2b3c4`. If files in this folder have been changed, or if there are new ones that aren't in Git, `-modified` is added. The source archive here has only files that are in Git, but `make dist` also takes new `.c`, `.h` and `.S` files.
 
-GitHub Actions attaches the files as `release` to each run on `main` and for each tag that starts with `v`, after all tests have passed. The files in `untested-release` are the same ones before the tests, and are deleted after a day. It fails if the tag doesn't fit the version on the startup screen. They have only been tested in the simulator, so check them on the tester before publishing them.
+GitHub Actions attaches the files as `release` to each run on `main` and for each tag that starts with `v`, after all tests have passed. The files in `untested-release` are the same ones before the tests, and are deleted after a day. `simulator-inputs` has the images and symbols of all builds for the test jobs, not for a tester. The run fails if the tag doesn't fit the version on the startup screen. The files have only been tested in the simulator, so check them on the tester before publishing them.
 
 ## Flash
 

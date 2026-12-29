@@ -15,7 +15,7 @@ There's no release to download yet. Until then, [build the firmware](https://git
 - A tester that passes all points of [Check your board](board.md).
 - A **USBasp** programmer with 5 V. For an AVRISP mkII see [Another programmer](#another-programmer).
 - Wires from the programmer to the tester.
-- The ZIP with your language, `en` for English or `ru` for Russian. It has two files that belong together: `ComponentTester.hex` is the firmware, and `ComponentTester.eep` has its texts and default settings.
+- The ZIP with your language, `en` for English or `ru` for Russian, and `SHA256SUMS`. You don't need the other files of the release. The ZIP has two files that belong together: `ComponentTester.hex` is the firmware, and `ComponentTester.eep` has its texts and default settings.
 
 ## 1. Install AVRDUDE
 
@@ -43,7 +43,7 @@ sudo udevadm control --reload
 
 ## 2. Check the download
 
-Download `SHA256SUMS` too. Open a terminal in the folder with the ZIP and calculate its checksum:
+Open a terminal in the folder with the ZIP and calculate its checksum:
 
 | System | Command |
 | --- | --- |
@@ -53,7 +53,9 @@ Download `SHA256SUMS` too. Open a terminal in the folder with the ZIP and calcul
 
 It has to be the same as in `SHA256SUMS`. Capital and small letters don't matter. Otherwise download the ZIP again.
 
-Then extract the ZIP, and open the terminal in the folder with `ComponentTester.hex`. Run all commands below there. `NOTICE.txt` in the same folder says which board and language the files are for.
+Then extract the whole ZIP and open `README.html` in the new folder with your browser. It says which board and language the files are for, and links to these pages for reading without internet. If it doesn't open, open `guide/en/install.html` instead.
+
+Open the terminal in the folder with `ComponentTester.hex` and run all commands below there.
 
 ## 3. Connect the programmer
 
