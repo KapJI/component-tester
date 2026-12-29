@@ -58,6 +58,8 @@ toggle.name = "Switch to system preference"
 # No "Made with Zensical" in the footer. The pages come with its license.
 [project.extra]
 generator = false
+# One setting for all languages, so that changing the language keeps the theme.
+scope = "/"
 
 [[project.extra.alternate]]
 name = "English"

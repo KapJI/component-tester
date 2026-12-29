@@ -32,7 +32,7 @@ ComponentTester+ — изменённая версия **ComponentTester 1.57m**
 - [Схемы, платы и адаптеры](https://github.com/madires/Transistortester-Warehouse/tree/f179bb71ac35fdba88ae77c8d99fa48bf65704ab/Hardware) для сборки или доработки тестера
 - [Программы для Windows](https://github.com/madires/Transistortester-Warehouse/tree/f179bb71ac35fdba88ae77c8d99fa48bf65704ab/Software), которые работают с тестером
 
-Если архив недоступен, копия тех же файлов есть [в этом репозитории](https://github.com/KapJI/component-tester/tree/0dfb51b2785f32f935a8ab21ff4e4e2817b5ef21).
+Если архив недоступен, копия тех же файлов есть [в одной из прежних версий этого репозитория](https://github.com/KapJI/component-tester/tree/0dfb51b2785f32f935a8ab21ff4e4e2817b5ef21).
 
 ## Лицензии
 
