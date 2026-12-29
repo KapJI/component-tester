@@ -18,7 +18,7 @@ Then open <http://localhost:8000/en/> or <http://localhost:8000/ru/>. The build 
 
 ## Languages
 
-Each language has its own folder and `zensical.LANGUAGE.toml`. [_redirects](_redirects) sends `/` to English. The language of the guide is independent of the one on the tester. The selector at the top of the pages opens the same page in another language. Its entries are in each `zensical.LANGUAGE.toml`, and [languages.py](languages.py) links the same page in them.
+Each language has its own folder and `zensical.LANGUAGE.toml`. [_redirects](_redirects) sends `/` to English. The language of the guide is independent of the one on the tester. The selector at the top of the pages opens the same page in another language. Its entries are in each `zensical.LANGUAGE.toml`, and [languages.py](languages.py) links the same page in them. It also stops the script of the theme from looking for the languages, because that would ask for sitemaps that don't exist. If the build says that the script has changed after an update of Zensical, check how it finds the languages now. Test it in `docs` with `uv run --locked python -m unittest test_languages.py`.
 
 All languages have the same pages, and the build fails if one is missing. After changing a page, change it in the other languages too. If you can't translate it, say so in the pull request.
 
