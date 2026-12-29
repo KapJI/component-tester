@@ -68,9 +68,9 @@ The tester knows JVC, Kaseikyo (`Kas`), Matsushita (`Mat`), Motorola (`Mot`), NE
 
 **Opto Coupler** tests optocouplers with a transistor or triac at the output. An optocoupler has an LED on one side that switches the other side with its light.
 
-**Warning: this test can damage the tester.** To measure the CTR, it connects the output of the optocoupler to 5 V for about 3 ms without a resistor. The higher the CTR, the higher the current, up to about 100 mA. The absolute maximum for a pin of the ATmega328P is 40 mA. Don't test optocouplers that can have a CTR above about 300 % according to their data sheet, such as Darlington types, and don't repeat the test more often than you need.
+**Warning: this test can damage the tester.** To measure the CTR, it connects the output of the optocoupler to 5 V for about 3 ms without a resistor. The higher the CTR, the higher the current, up to about 100 mA. The absolute maximum for a pin of the ATmega328P is 40 mA. As a precaution, don't test optocouplers that can have a CTR above 300 % according to their data sheet, such as Darlington types, and don't repeat the test more often than you need. This limit is only calculated and hasn't been checked on a real tester.
 
-It has four connections but the tester only three pins, so you need three wires, for example with a breadboard. Connect the cathode of the LED with the emitter. This is a PC817 or another one with the same four pins:
+It has four connections but the tester only three pins, so you need three wires, for example with a breadboard. Connect the cathode of the LED with the emitter. This is a Sharp PC817, and others with the same four pins are connected in the same way. Only test a PC817 of grade A (CTR 80 to 160 %) or B (130 to 260 %). The letter is on the case. Don't test grades C and D or parts without a grade, because their CTR can be above 300 % ([data sheet](https://media.digikey.com/pdf/Data%20Sheets/Sharp%20PDFs/PC817X%20Series.pdf#page=5)).
 
 ![Wiring: pin 1 of the optocoupler, the anode of the LED, to hole 1. Pins 2 and 3, the cathode and the emitter, together to hole 2. Pin 4, the collector, to hole 3](images/optocoupler.svg)
 
