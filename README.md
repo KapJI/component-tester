@@ -5,6 +5,8 @@ Modified by Ruslan Sayfutdinov since 2026-12-25
 
 # ComponentTester+
 
+English · [Русский](README.ru.md)
+
 Open-source firmware for the yellow, one-button **LCR-T4 component and
 transistor tester**. Based on Markus Reschke's
 [ComponentTester 1.57m](#upstream-resources), it adds graphical pin diagrams,

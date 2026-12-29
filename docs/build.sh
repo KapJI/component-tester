@@ -40,6 +40,7 @@ if [ -z "$version" ]; then
   for config in zensical.*.toml; do
     build "$config"
   done
+  uv run --locked python languages.py site
   cp _redirects site/
   cp site/en/404.html site/
   exit
@@ -74,14 +75,5 @@ EOF
   rm "offline.$language.toml" # only this script needs it
   (cd "offline/$language" && rm -f 404.html search.json sitemap.xml)
 done
-# The theme's script finds the same page in the other language, but only on a site.
-uv run --locked python - << 'EOF'
-import re
-from pathlib import Path
-
-for page in Path("offline").glob("*/*.html"):
-    text = page.read_text(encoding="utf-8")
-    text = re.sub(r'href="(\.\./\w+/)" hreflang=', rf'href="\1{page.name}" hreflang=', text)
-    page.write_text(text, encoding="utf-8")
-EOF
+uv run --locked python languages.py offline
 uv run --locked python check_offline.py offline

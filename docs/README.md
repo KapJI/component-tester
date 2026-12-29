@@ -18,11 +18,11 @@ Then open <http://localhost:8000/en/> or <http://localhost:8000/ru/>. The build 
 
 ## Languages
 
-Each language has its own folder and `zensical.LANGUAGE.toml`. [_redirects](_redirects) sends `/` to English. The language of the guide is independent of the one on the tester. The selector at the top of the pages opens the same page in another language. Its entries are in each `zensical.LANGUAGE.toml`.
+Each language has its own folder and `zensical.LANGUAGE.toml`. [_redirects](_redirects) sends `/` to English. The language of the guide is independent of the one on the tester. The selector at the top of the pages opens the same page in another language. Its entries are in each `zensical.LANGUAGE.toml`, and [languages.py](languages.py) links the same page in them.
 
 All languages have the same pages, and the build fails if one is missing. After changing a page, change it in the other languages too. If you can't translate it, say so in the pull request.
 
-The Russian pages show the screens of the Russian firmware, with a table of the English texts in [index.md](ru/index.md). The English pages have no Russian texts. Links to sections use the Russian headings, in the form that GitHub uses too. `guide.css` and `chip.svg` are links to the English ones. Pictures have to be copied, because GitHub doesn't show pictures that are symbolic links.
+The Russian pages show the screens of the Russian firmware, with a table of the English texts in [index.md](ru/index.md). The English pages have no Russian texts. The front page of the repository has a short version in Russian, [README.ru.md](../README.ru.md). Links to sections use the Russian headings, in the form that GitHub uses too. `guide.css` and `chip.svg` are links to the English ones. Pictures have to be copied, because GitHub doesn't show pictures that are symbolic links.
 
 ## Pages in the ZIPs
 

@@ -591,7 +591,7 @@ if git -C "$src" ls-files --error-unmatch notice.sh > /dev/null 2>&1; then
   case $version in
     *-dev-*) ;;
     *) if git -C "$root" grep -n -e "no release to download yet" \
-         -e "для скачивания пока нет" HEAD -- README.md docs; then
+         -e "для скачивания пока нет" HEAD -- "README*.md" docs; then
          fail "these pages say that there's no release"
        fi ;;
   esac
