@@ -18,4 +18,10 @@ Only for LCR-T4 boards with an **ATmega328P** chip. Boards that look the same ca
 
 ## Language on the tester
 
-The tester's own texts are in **English**. The firmware can also be built in **Russian**, which is a preview. The language is fixed when the firmware is built and can't be changed in the menu. This guide uses the English texts.
+The tester's own texts are in **English**. The firmware can also be built in **Russian**, which is a preview. Each of these has only one language, so you can't change it in the menu. This guide uses the English texts.
+
+If you build the firmware yourself, it can also have [both languages](https://github.com/KapJI/component-tester/blob/master/Firmware/T4-Classic/README.md#build). Then you choose one in the menu under **Language**, or "Язык" in Russian.
+
+## Version of this guide
+
+This guide is for the newest version of the firmware. For the version in a ZIP, open the link to the installation steps in its `NOTICE.txt`.
