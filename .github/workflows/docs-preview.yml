@@ -1,0 +1,133 @@
+# SPDX-License-Identifier: EUPL-1.2
+# Copyright (c) 2026 Ruslan Sayfutdinov
+
+name: Guide preview
+
+# Publishes the guide of a pull request at https://pr-NUMBER.component-tester.pages.dev/
+# and links it there. This workflow is always the one of master, and it only uploads
+# the files that the Guide workflow built. It never runs code of the pull request,
+# because it can use the Cloudflare token.
+on:
+  workflow_run:
+    workflows: [Guide]
+    types: [completed]
+
+permissions: {}
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+
+jobs:
+  # This job has no concurrency group. In one, an older run that is started again
+  # could cancel a newer preview before it notices that it's outdated.
+  find:
+    name: Find the pull request
+    if: >-
+      github.repository == 'KapJI/component-tester' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    outputs:
+      number: ${{ steps.pr.outputs.number }}
+    steps:
+      # the open pull request that has this commit as its newest one
+      - id: pr
+        env:
+          HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          number=$(gh api --method GET "repos/$GH_REPO/pulls" -f state=open \
+            -f "head=${HEAD_REPO%%/*}:$HEAD_BRANCH" \
+            --jq '[.[] | select(.head.sha == env.HEAD_SHA and .head.repo.full_name == env.HEAD_REPO) | .number][0] // empty')
+          [ -n "$number" ] || echo "No open pull request for $HEAD_SHA"
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+
+  publish:
+    name: Publish preview
+    needs: find
+    if: needs.find.outputs.number
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: guide-preview-${{ needs.find.outputs.number }}
+      cancel-in-progress: false
+    # the secrets of the public site, but a preview isn't a deployment of it
+    environment:
+      name: docs
+      deployment: false
+    permissions:
+      actions: read
+      pull-requests: write
+      statuses: write
+    env:
+      PR: ${{ needs.find.outputs.number }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: guide
+          path: site
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      # Cloudflare would run this file or folder on its servers
+      - name: Allow only static files
+        run: |
+          if [ -e site/_worker.js ]; then
+            echo "::error::The guide contains _worker.js"
+            exit 1
+          fi
+      # the job may have waited for the preview of another commit
+      - name: Check that the commit is still the newest one
+        id: check
+        run: |
+          newest=$(gh api "repos/$GH_REPO/pulls/$PR" --jq 'select(.state == "open") | .head.sha')
+          if [ "$newest" = "$HEAD_SHA" ]; then
+            echo "newest=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Pull request $PR is closed or has a newer commit than $HEAD_SHA"
+          fi
+      - name: Deploy to Cloudflare Pages
+        if: steps.check.outputs.newest
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # the same version as in docs.yml
+          wranglerVersion: "4.177.0"
+          command: pages deploy site --project-name=component-tester --branch=pr-${{ needs.find.outputs.number }} --commit-dirty=true
+      - name: Link the preview
+        if: steps.check.outputs.newest
+        run: |
+          url="https://pr-$PR.component-tester.pages.dev/en/"
+          gh api "repos/$GH_REPO/statuses/$HEAD_SHA" --silent -f state=success \
+            -f context="Guide preview" -f description="Open the preview" -f target_url="$url"
+
+          # one comment, which later commits update
+          marker="<!-- guide-preview -->"
+          body=$(printf '%s\n**Preview of the guide:** %s\n\nBuilt from %s.' "$marker" "$url" "$HEAD_SHA")
+          comments=$(gh api "repos/$GH_REPO/issues/$PR/comments?per_page=100" --paginate \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- guide-preview -->"))) | .id')
+          read -r comment <<< "$comments"
+          if [ -n "$comment" ]; then
+            gh api --method PATCH "repos/$GH_REPO/issues/comments/$comment" --silent -f body="$body"
+          else
+            gh api "repos/$GH_REPO/issues/$PR/comments" --silent -f body="$body"
+          fi
+
+  report:
+    name: Report a failure
+    needs: [find, publish]
+    if: failure()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      statuses: write
+    steps:
+      - run: |
+          gh api "repos/$GH_REPO/statuses/$HEAD_SHA" --silent -f state=failure \
+            -f context="Guide preview" -f description="No preview" \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

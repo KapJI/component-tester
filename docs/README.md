@@ -25,6 +25,8 @@ Every change of the guide on `master` goes to <https://component-tester.pages.de
 - `CLOUDFLARE_API_TOKEN`: a token with only the permission **Account > Cloudflare Pages > Edit**
 - `CLOUDFLARE_ACCOUNT_ID`: the ID of the account with the Pages project `component-tester`
 
+Each pull request that changes the guide gets a preview at `https://pr-NUMBER.component-tester.pages.dev/en/`, with a link in a comment. A [workflow of its own](../.github/workflows/docs-preview.yml) uploads it with the same environment. GitHub always uses the version of this workflow on `master`, so a change to it only works after the merge.
+
 ## Pictures
 
 The screens come from the [simulator](../Firmware/T4-Classic/README.md#simulate-the-lcd). When a screen changes, prepare the simulator as described there and run these commands in `Firmware/T4-Classic`:
