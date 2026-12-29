@@ -29,4 +29,4 @@ If you build the firmware yourself, it can also have [both languages](https://gi
 
 ## Version of this guide
 
-The [site](https://component-tester.pages.dev/en/) is for the newest version of the firmware. Each ZIP has the guide for its own version in the folder `guide`, which also works without internet. Open `guide/en/index.html` in your browser.
+The [site](https://component-tester.pages.dev/en/) is for the newest version of the firmware. Each ZIP has the guide for its own version, which also works without internet. Extract the whole ZIP and open `README.html` in your browser. The guide is in the folder `guide`.

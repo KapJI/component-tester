@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: EUPL-1.2
+     Copyright (c) 2026 Ruslan Sayfutdinov -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ComponentTester+ $version for LCR-T4</title>
+<style>
+  /* the colors of guide.css */
+  :root {
+    color-scheme: light dark;
+    --header: #ffcf30; --header-text: #26221c; --chip: #201f19;
+    --background: #fcfaf4; --text: #26221c; --heading: #153d36;
+    --link: #00675e; --line: #d49c00; --warning: #ffcf3033;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --header: #22292a; --header-text: #e6ebe9; --chip: #ffcf30;
+      --background: #152321; --text: #d7dfdc; --heading: #aeedcf;
+      --link: #8de5c4; --line: #ccaa49; --warning: #ffcf301f;
+    }
+  }
+  body { margin: 0; background: var(--background); color: var(--text);
+    font: 1.05rem/1.55 system-ui, sans-serif; }
+  header { background: var(--header); color: var(--header-text); }
+  header div, main { max-width: 42rem; margin: auto; padding: .7rem 1.2rem; }
+  header div { display: flex; align-items: center; gap: .7rem; font-weight: 600; }
+  svg { width: 2rem; height: 2rem; }
+  svg rect { fill: none; }
+  svg path { fill: var(--chip); }
+  h1, h2 { color: var(--heading); font-family: Georgia, "Times New Roman", serif;
+    line-height: 1.25; }
+  h1 { font-size: 2.1rem; font-weight: 400; margin: 1.2rem 0; }
+  h2 { font-size: 1.35rem; margin: 0 0 .4rem; }
+  table { border-spacing: 0; }
+  th, td { text-align: left; vertical-align: top; padding: .2rem 1.5rem .2rem 0; }
+  td { overflow-wrap: anywhere; }
+  .warning { background: var(--warning); border-left: 4px solid var(--line);
+    padding: .9rem 1.1rem; margin: 1.5rem 0; }
+  .warning p { margin: .4rem 0 0; }
+  .guide { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem;
+    margin: .8rem 0; }
+  .guide span { min-width: 5rem; }
+  .guide a { border: 2px solid var(--link); border-radius: .3rem;
+    padding: .45rem 1rem; font-weight: 600; text-decoration: none; }
+  a { color: var(--link); }
+  .guide a:hover, .guide a:focus { background: var(--link); color: var(--background); }
+</style>
+</head>
+<body>
+<header><div>$chip ComponentTester+</div></header>
+<main>
+<h1>Firmware for the LCR-T4</h1>
+<table>
+<tr><th>Version</th><td>$version</td></tr>
+<tr><th>Board</th><td>$board</td></tr>
+<tr><th>Display language</th><td>$language</td></tr>
+</table>
+<p><code>ComponentTester.hex</code> and <code>ComponentTester.eep</code> belong together. Only use them with each other and on this board.</p>
+<div class="warning">
+<h2>Make a backup first</h2>
+<p>Writing the firmware erases the one on the tester, and <code>ComponentTester.eep</code> replaces your calibration with default values. The installation page shows how to check the board and back up its flash and EEPROM.</p>
+</div>
+<h2>Guide</h2>
+$guides
+<p>These pages work without internet. If a link doesn't open, extract the whole ZIP and open <code>README.html</code> in the new folder.</p>
+<p>The version, source and licenses are in <a href="NOTICE.txt">NOTICE.txt</a>.</p>
+<p>Online: <a href="https://component-tester.pages.dev/en/">guide for the newest version</a></p>
+</main>
+</body>
+</html>

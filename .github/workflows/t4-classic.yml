@@ -67,10 +67,10 @@ jobs:
       - name: Build
         run: Firmware/T4-Classic/check.sh --build "$RUNNER_TEMP/builds" HEAD^1
 
-      - name: Save the images for the tests
+      - name: Save the inputs of the simulator for the tests
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: images
+          name: simulator-inputs
           path: ${{ runner.temp }}/builds/images
           if-no-files-found: error
           retention-days: 1
@@ -103,10 +103,10 @@ jobs:
           node-version-file: Firmware/T4-Classic/.node-version
           package-manager-cache: false
 
-      - name: Get the images
+      - name: Get the inputs of the simulator
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: images
+          name: simulator-inputs
           path: ${{ runner.temp }}/builds/images
 
       - name: Test

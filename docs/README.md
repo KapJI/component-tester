@@ -20,7 +20,13 @@ Each language has its own folder and `zensical.LANGUAGE.toml`. So far there's on
 
 ## Pages in the ZIPs
 
-`docs/build.sh --offline VERSION` builds the same pages into `docs/offline` for reading without a web server or internet. They have no search, because browsers don't let local pages load its index. [check.sh](../Firmware/T4-Classic/README.md#files-for-a-release) puts the pages of the commit into the ZIPs.
+`docs/build.sh --offline VERSION` builds the same pages into `docs/offline` for reading without a web server or internet. They have no search, because browsers don't let local pages load its index. [check.sh](../Firmware/T4-Classic/README.md#files-for-a-release) puts the pages of the commit into the folder `guide` of both ZIPs.
+
+Owners extract the ZIP and open `README.html`. [readme.py](readme.py) writes it from [readme.html](readme.html), with the version, board and language of the firmware. It links all languages of the guide, whatever the language on the tester is. For a new language of the guide, add its names there.
+
+[check_offline.py](check_offline.py) checks the extracted ZIPs: nothing is loaded from other sites, and links within them lead to existing files and anchors, not to folders. Test it in `docs` with `uv run --locked python -m unittest test_offline.py`.
+
+The artifact `guide` of the [Guide workflow](../.github/workflows/docs.yml) is only for the site. Its links need a web server.
 
 ## Publishing
 

@@ -303,7 +303,10 @@ hashes() {
   fi
 }
 
+board="LCR-T4 with ATmega328P, 8 MHz crystal and ST7565R display with data on PD3"
+
 # Put the images of a build into a ZIP, with the guide, notice and licenses.
+# README.html is the first page to open.
 # The dates are those of the commit and the permissions are always the same, so the
 # same commit gives the same ZIP.
 # usage: package BUILD CODE LANGUAGE
@@ -314,21 +317,24 @@ package() {
   cp "$tmp/$1/ComponentTester.hex" "$tmp/$1/ComponentTester.eep" \
     "$src/EUPL-v1.2.txt" "$src/OFL-1.1.txt" "$dir"
   cp -R "$tmp/docs/offline" "$dir/guide"
+  (cd "$tmp/docs" && uv run -q --locked python readme.py "$dir" "$version" "$board" "$3") ||
+    fail "no README.html: $1"
   # the profiles are stored back to back, and the symbols are sorted by address
   profiles=$(sed -n 's/^0081\(....\) . NV_Adjust_[12]$/\1/p' "$images/$1/symbols" | head -n 1)
   [ -n "$profiles" ] || fail "no address of the calibration: $1"
   {
     cat "$tmp/default/NOTICE.txt"
     echo
-    echo "Board:    LCR-T4 with ATmega328P, 8 MHz crystal and ST7565R display with data on PD3"
+    echo "Board:    $board"
     echo "Language: $3"
     echo "EEPROM:   calibration at byte $(printf '%d (0x%X)' "0x$profiles" "0x$profiles")"
     echo "Compiler: $(avr-gcc --version | head -n 1)"
     echo
     echo "ComponentTester.hex and ComponentTester.eep belong together. The second one has"
     echo "the texts and replaces your calibration with default values. Check your board and"
-    echo "back up its flash and EEPROM before you write them. These steps explain it, open"
-    echo "them in your browser: guide/en/install.html"
+    echo "back up its flash and EEPROM before you write them. To see how, extract the whole"
+    echo "ZIP and open README.html in your browser. The steps are also directly in"
+    echo "guide/en/install.html."
     echo
     echo "The guide for the newest version is on https://component-tester.pages.dev/en/"
     echo
@@ -596,6 +602,8 @@ if git -C "$src" ls-files --error-unmatch notice.sh > /dev/null 2>&1; then
     cat "$tmp/docs.log"
     fail "the guide does not build"
   }
+  (cd "$tmp/docs" && uv run -q --locked python -m unittest test_offline.py) ||
+    fail "the checks of the offline pages don't work"
   package default en English
   package russian ru Russian
 fi
@@ -742,22 +750,35 @@ if [ -n "$version" ]; then
   echo "== Files for a release"
   cd "$packages"
   hashes ./*.zip ./*.tgz | sed 's@\./@@' > SHA256SUMS
-  mkdir "$tmp/unpacked"
+  unpacked="$tmp/unpacked files"
+  mkdir "$unpacked"
   for f in ./*.zip; do
-    unzip -q "$f" -d "$tmp/unpacked"
-    [ "$(unzip -Z1 "$f" | grep -vc /guide/)" = 5 ] || fail "wrong files in $f"
+    unzip -q "$f" -d "$unpacked"
     if unzip -Z "$f" | grep '^[-dl][-r][-w]' | grep -v '^-rw-r--r--'; then
       fail "wrong permissions in $f"
     fi
   done
   for f in ComponentTester.hex ComponentTester.eep; do
-    cmp "$tmp/unpacked"/*-en/$f "$tmp/$f" || fail "another $f in the English package"
-    cmp "$tmp/unpacked"/*-ru/$f "$tmp/russian/$f" || fail "another $f in the Russian package"
+    cmp "$unpacked"/*-en/$f "$tmp/$f" || fail "another $f in the English package"
+    cmp "$unpacked"/*-ru/$f "$tmp/russian/$f" || fail "another $f in the Russian package"
   done
-  for dir in "$tmp/unpacked"/*; do
-    page=$(sed -n 's/.*browser: //p' "$dir/NOTICE.txt")
-    [ -n "$page" ] && [ -s "$dir/$page" ] || fail "no installation page in $dir"
+  printf '%s\n' ComponentTester.eep ComponentTester.hex EUPL-v1.2.txt NOTICE.txt \
+    OFL-1.1.txt README.html guide > "$tmp/expected"
+  for code in en ru; do
+    dir=$unpacked/ComponentTester+-$version-LCR-T4-328P-8MHz-PD3-$code
+    language=English
+    [ $code = en ] || language=Russian
+    find "$dir" ! -path "$dir" -prune | sed 's@.*/@@' | LC_ALL=C sort |
+      diff "$tmp/expected" - || fail "wrong files in $dir"
+    for text in "Version:  $version" "Board:    $board" "Language: $language"; do
+      grep -qxF "$text" "$dir/NOTICE.txt" || fail "not in the notice: $text"
+    done
+    for text in "$version" "$board" "$language"; do
+      grep -qF "<td>$text</td>" "$dir/README.html" || fail "not in README.html: $text"
+    done
     diff -r "$tmp/docs/offline" "$dir/guide" || fail "another guide in $dir"
+    (cd "$tmp/docs" && uv run -q --locked python check_offline.py "$dir") ||
+      fail "wrong links in $dir"
   done
   cat SHA256SUMS
   mkdir "$result/untested-release" "$result/untested-release/$version"
