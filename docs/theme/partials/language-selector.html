@@ -1,0 +1,55 @@
+{#-
+  SPDX-License-Identifier: EUPL-1.2 AND MIT
+  Copyright (c) 2026 Ruslan Sayfutdinov
+  Copyright (c) 2025-2026 Zensical and contributors
+
+  The language selector in the header. It shows the language of the page, on narrow
+  screens only its code. See guide.css. Based on partials/alternate.html of
+  Zensical, whose license is in docs/theme/LICENSE-zensical.txt.
+-#}
+{% set current = config.extra.alternate | selectattr("lang", "equalto", config.theme.language) | first %}
+<div class="md-header__option">
+  <div class="md-select">
+    <button class="md-header__button md-icon guide-language" aria-label="{{ lang.t('select.language') }}: {{ current.name }}">
+      {% include ".icons/lucide/globe.svg" %}
+      <span class="guide-language__name">{{ current.name }}</span>
+      <span class="guide-language__code">{{ current.lang | upper }}</span>
+      {% include ".icons/lucide/chevron-down.svg" %}
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        {% for alt in config.extra.alternate %}
+          <li class="md-select__item">
+            <a href="{{ alt.link | url }}" hreflang="{{ alt.lang }}" lang="{{ alt.lang }}" class="md-select__link md-icon guide-language__link"{% if alt.lang == current.lang %} aria-current="true"{% endif %}>
+              {% include ".icons/lucide/check.svg" %}
+              {{ alt.name }}
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <script>
+    // The list opens with CSS. Escape closes it until the pointer and the focus
+    // have left, or until the button is pressed.
+    {
+      const select = document.currentScript.previousElementSibling
+      const button = select.querySelector("button")
+      const reset = () => select.classList.remove("guide-language--closed")
+      const leave = event => {
+        if (!select.contains(event.relatedTarget) && !select.matches(":hover, :focus-within"))
+          reset()
+      }
+      document.addEventListener("keydown", event => {
+        if (event.key !== "Escape" || !select.matches(":hover, :focus-within"))
+          return
+        if (select.contains(document.activeElement))
+          button.focus()
+        select.classList.add("guide-language--closed")
+      })
+      select.addEventListener("pointerleave", leave)
+      select.addEventListener("focusout", leave)
+      button.addEventListener("click", reset)
+    }
+  </script>
+</div>

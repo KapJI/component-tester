@@ -36,9 +36,97 @@ body[data-md-color-scheme="slate"][data-md-color-primary] {
   content: url("images/chip.svg#dark");
 }
 
-@media (max-width: 23em) {
+@media (max-width: 24em) {
+  .md-header__title {
+    margin-inline: 0.2rem;
+  }
+
+  .md-header__button {
+    margin-inline: 0;
+  }
+
   .md-header__topic:first-child {
     font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 21em) {
+  .md-header__topic:first-child {
+    font-size: 0.7rem;
+  }
+}
+
+/* The language selector, see theme/partials/language-selector.html */
+.md-header__button.guide-language {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.7rem;
+}
+
+.guide-language svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.guide-language__code {
+  display: none;
+}
+
+.md-select__link.guide-language__link {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding-inline: 0.5rem 0.9rem;
+}
+
+.guide-language__link svg {
+  width: 0.8rem;
+  height: 0.8rem;
+  visibility: hidden;
+}
+
+.guide-language--closed .md-select__inner {
+  visibility: hidden;
+}
+
+.guide-language__link[aria-current] {
+  font-weight: 600;
+}
+
+.guide-language__link[aria-current] svg {
+  visibility: inherit;
+}
+
+/* The theme moves the list by half its width when the window gets narrower. Until
+   then it would be wider than the page, so align it without moving it. */
+@media (max-width: 59.9844em) {
+  .md-select__inner {
+    right: 0;
+    left: auto;
+    transform: translate3d(0, 0.3rem, 0);
+  }
+
+  .md-select:focus-within .md-select__inner,
+  .md-select:hover .md-select__inner {
+    transform: none;
+  }
+}
+
+@media (max-width: 44.9844em) {
+  .md-header__button.guide-language {
+    gap: 0;
+    padding-inline: 0.2rem;
+    margin-inline: 0;
+  }
+
+  .guide-language svg:first-child,
+  .guide-language__name {
+    display: none;
+  }
+
+  .guide-language__code {
+    display: inline;
   }
 }
 
