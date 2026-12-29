@@ -44,8 +44,8 @@ Compared with ComponentTester 1.57m:
 - **[Bugs are fixed](https://github.com/KapJI/component-tester/pull/3)**, such as
   a wrong capacitance offset after adjustment, or readings that were lost when a
   part couldn't be discharged.
-- **EEPROM data are checked** at startup. The tester refuses them if they are
-  erased, damaged or from another build.
+- **EEPROM check** at startup. The tester rejects erased, damaged or incompatible
+  EEPROM data.
 - **Russian** menus, messages and results are available in a separate build.
 - **Automated tests** check every change in a simulator.
 
