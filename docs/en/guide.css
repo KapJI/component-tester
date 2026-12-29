@@ -36,17 +36,9 @@ body[data-md-color-scheme="slate"][data-md-color-primary] {
   content: url("images/chip.svg#dark");
 }
 
-@media (max-width: 30em) {
-  .md-header__topic:first-child .md-ellipsis {
-    align-self: center;
-    white-space: normal;
-    text-wrap: balance;
-    font-size: 0.75rem;
-    line-height: 1.2;
-  }
-
+@media (max-width: 23em) {
   .md-header__topic:first-child {
-    height: 100%;
+    font-size: 0.8rem;
   }
 }
 

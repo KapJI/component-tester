@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Ruslan Sayfutdinov
 
 [project]
-site_name = "ComponentTester+ for LCR-T4"
+site_name = "ComponentTester+"
 site_description = "How to use the ComponentTester+ firmware on the one-button LCR-T4 component tester"
 site_url = "https://component-tester.pages.dev/en/"
 repo_url = "https://github.com/KapJI/component-tester"
