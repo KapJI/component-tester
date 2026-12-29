@@ -53,6 +53,16 @@ scheme = "slate"
 toggle.icon = "lucide/moon"
 toggle.name = "Включить тему системы"
 
+[[project.extra.alternate]]
+name = "English"
+link = "../en/"
+lang = "en"
+
+[[project.extra.alternate]]
+name = "Русский"
+link = "../ru/"
+lang = "ru"
+
 [project.markdown_extensions.tables]
 [project.markdown_extensions.toc]
 permalink = true
