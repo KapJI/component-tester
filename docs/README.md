@@ -50,4 +50,6 @@ node sim.cjs cap monitor
 python3 ../../docs/screens.py . ../../docs/en/images
 ```
 
-Also check the text and the descriptions of the pictures in the pages.
+The pictures show the pixels on the glass of an LCD, with a faint grid and some space around them. [screens.py](screens.py) draws this and always gives the same files, so don't edit them. Also check the text and the descriptions of the pictures in the pages.
+
+Use PNG only for these screens, because [guide.css](en/guide.css) sets the size of all PNG files. Photos can be JPEG.
