@@ -1,3 +1,7 @@
+---
+icon: lucide/chart-no-axes-combined
+---
+
 # RCL Monitor
 
 The RCL Monitor measures one resistor, inductor or capacitor again and again and shows the value each time. Use it to compare parts, to watch a value while you warm a part up, or to turn a potentiometer to a value.

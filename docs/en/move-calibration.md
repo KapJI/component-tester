@@ -1,3 +1,7 @@
+---
+icon: lucide/arrow-right-left
+---
+
 # Move your calibration
 
 A new version can keep the calibration in another place of the EEPROM, so you can't write back the whole old backup. These steps copy only the calibration. They need the backup from [Install the firmware](install.md#4-back-up-the-tester), and only work if **ComponentTester+ or another build of this project** was on the tester when you made it. After the original firmware, [adjust the tester](adjust.md) instead.

@@ -1,3 +1,8 @@
+---
+title: LCR-T4 firmware
+icon: lucide/house
+---
+
 # ComponentTester+ for LCR-T4
 
 ComponentTester+ is open-source firmware for the yellow, one-button **LCR-T4** component tester. Put a resistor, capacitor, coil, diode or transistor into the socket and press TEST. The tester shows what it is, its values and which lead is in which numbered hole.

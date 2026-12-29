@@ -1,3 +1,7 @@
+---
+icon: lucide/activity
+---
+
 # Measure a part
 
 ## Before you connect a part
