@@ -7,7 +7,7 @@ icon: lucide/house
 
 ComponentTester+ is open-source firmware for the yellow, one-button **LCR-T4** component tester. Put a resistor, capacitor, coil, diode or transistor into the socket and press TEST. The tester shows what it is, its values and which lead is in which numbered hole.
 
-![Startup screen: a chip with the name ComponentTester+, below it LCR-T4 and v0.1.0](images/startup.png)
+![Startup screen: a chip with the name ComponentTester+, below it LCR-T4 and v0.1.0](images/lcd/startup.png)
 
 The screens in this guide come from the compiled firmware running in a simulator with example readings. They show the exact texts and symbols that you see on the tester.
 

@@ -36,12 +36,12 @@ The pictures and names on this page are from the English firmware. These are the
 1. Press TEST twice, quickly, to open the menu. Tap TEST to move to **Adjustment** and hold it to select.
 2. Wait until the tester shows "Create Short Circuit!". Then connect holes 1, 2 and 3 with the wire and close the lever.
 
-    ![Text screen: Create Short Circuit!](images/adjust-connect.png)
+    ![Text screen: Create Short Circuit!](images/lcd/adjust-connect.png)
 
 3. Don't press TEST while it measures, because skipped readings make the adjustment fail.
 4. When it shows "Remove Short Circuit!", take the wire out. Don't touch the socket until the tester has finished.
 
-    ![Text screen: Remove Short Circuit!](images/adjust-disconnect.png)
+    ![Text screen: Remove Short Circuit!](images/lcd/adjust-disconnect.png)
 
 If it shows "Error!", the old values are kept. The resistance between two holes has to be below 1.5 Ω and the capacitance at most 100 pF. Use a shorter wire with good contact and try again.
 
@@ -62,7 +62,7 @@ Turn the tester off and on again to see if it kept the values:
 
 The default values are 20.0 Ω, 22.0 Ω, 43 pF and 0.20 Ω. If the tester shows exactly these four, it doesn't use your adjustment. This is an example, yours are different:
 
-![Text screen: Ri- 20.2 ohms, Ri+ 24.3 ohms, C0 40 picofarads, R0 0.20 ohms, Vref 1101 millivolts, Vcc 5011 millivolts with a star, AComp 0 millivolts](images/adjust-values.png)
+![Text screen: Ri- 20.2 ohms, Ri+ 24.3 ohms, C0 40 picofarads, R0 0.20 ohms, Vref 1101 millivolts, Vcc 5011 millivolts with a star, AComp 0 millivolts](images/lcd/adjust-values.png)
 
 | Value | Meaning |
 | --- | --- |

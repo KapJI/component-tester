@@ -8,13 +8,13 @@ The title is the type of the part and the large number its main value. The diagr
 
 ## Two leads
 
-![Result screen: Capacitor, 12.11 microfarads, ESR 1.39 ohms, Leak 3.63 microamperes, between pins 1 and 3](images/capacitor.png)
+![Result screen: Capacitor, 12.11 microfarads, ESR 1.39 ohms, Leak 3.63 microamperes, between pins 1 and 3](images/lcd/capacitor.png)
 
 This capacitor is between 1 and 3. Pin 2 is unused, so its number has no box.
 
 The diagram doesn't show the polarity of an electrolytic capacitor. Read that from its case.
 
-![Result screen: Diode, Vf 668 millivolts, C 7 picofarads, the triangle of the diode points from pin 2 to pin 1](images/diode.png)
+![Result screen: Diode, Vf 668 millivolts, C 7 picofarads, the triangle of the diode points from pin 2 to pin 1](images/lcd/diode.png)
 
 The triangle of the diode points in the direction in which it conducts. Here the anode is at 2 and the cathode, the side with the line, at 1.
 
@@ -31,11 +31,11 @@ A Schottky or germanium diode also shows its forward voltage at a very small cur
 
 ## Three leads
 
-![Result screen: BJT NPN, hFE e 214, Vbe 663 millivolts, Cbe 19 picofarads, collector at pin 1, base at pin 2, emitter at pin 3](images/npn.png)
+![Result screen: BJT NPN, hFE e 214, Vbe 663 millivolts, Cbe 19 picofarads, collector at pin 1, base at pin 2, emitter at pin 3](images/lcd/npn.png)
 
 The letters next to the symbol are the leads, and the boxes the holes that they are in. This transistor has its collector (C) at 1, its base (B) at 2 and its emitter (E) at 3.
 
-![Result screen: MOSFET N-ch enh., Vth 3210 millivolts, Cgs 2100 picofarads, Rds 0.02 ohms, body diode from S to D with Vf 512 millivolts, drain at pin 2, gate at pin 1, source at pin 3](images/mosfet.png)
+![Result screen: MOSFET N-ch enh., Vth 3210 millivolts, Cgs 2100 picofarads, Rds 0.02 ohms, body diode from S to D with Vf 512 millivolts, drain at pin 2, gate at pin 1, source at pin 3](images/lcd/mosfet.png)
 
 This MOSFET has its gate (G) at 1, its drain (D) at 2 and its source (S) at 3. The last line is the diode inside it, which conducts from source to drain.
 
