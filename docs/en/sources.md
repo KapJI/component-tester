@@ -32,7 +32,7 @@ The warehouse also has [older versions and manuals of other boards](https://gith
 - [Circuits, boards and adapters](https://github.com/madires/Transistortester-Warehouse/tree/f179bb71ac35fdba88ae77c8d99fa48bf65704ab/Hardware) for building or extending a tester
 - [Programs for Windows](https://github.com/madires/Transistortester-Warehouse/tree/f179bb71ac35fdba88ae77c8d99fa48bf65704ab/Software) that work with a tester
 
-If the warehouse isn't available, [this repository](https://github.com/KapJI/component-tester/tree/0dfb51b2785f32f935a8ab21ff4e4e2817b5ef21) has a copy of the same files.
+If the warehouse isn't available, an [older version of this repository](https://github.com/KapJI/component-tester/tree/0dfb51b2785f32f935a8ab21ff4e4e2817b5ef21) has a copy of the same files.
 
 ## Licenses
 
