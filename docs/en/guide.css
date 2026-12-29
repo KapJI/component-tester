@@ -80,6 +80,21 @@ body[data-md-color-scheme="slate"][data-md-color-primary] {
   visibility: visible;
 }
 
+/* The theme moves the list by half its width when the window gets narrower. Until
+   then it would be wider than the page, so align it without moving it. */
+@media (max-width: 59.9844em) {
+  .md-select__inner {
+    right: 0;
+    left: auto;
+    transform: translate3d(0, 0.3rem, 0);
+  }
+
+  .md-select:focus-within .md-select__inner,
+  .md-select:hover .md-select__inner {
+    transform: none;
+  }
+}
+
 @media (max-width: 44.9844em) {
   .md-header__button.guide-language {
     gap: 0;
