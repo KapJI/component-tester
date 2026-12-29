@@ -224,7 +224,7 @@ const SCREENS={
  "ir-pins":"932113ec704ceb3a6bb1bf5a437e413a884021a856b1e8fec763202f02def056",
  ir:"448159f0b872b40c3b19dcd4657e00f7fa05650d5991d5e5a857f75e029cd871",
  "opto-start":"7c4904d4e8ed51bf83787ecc52bb7789e951ab248ca0e0159761021a9f977c58",
- opto:"1eaa9208af22913db362a4e8f238d06480e2dd7bc8402848e3f86f1ee16dd744",
+ opto:"3b0df7b7305dd8863d167a23b625a102a2905d897bb0f209e4f9b9f5f1bf6120",
  "opto-none":"b122fe2cc08ad16a305cd18bb5ab090ff9cceccca4004827a305e213207b4301",
  // screens with russian text
  "low-ru":"9a81d9149a7e9ea832933d2d3b8b1204556c5132f08358a2c12384a90b649b90",
@@ -270,7 +270,7 @@ const SCREENS={
  "ir-pins-ru":"b5ad9d3f914fe3fd2706966cee44adcc8dc7b26c770af240dc2018f1afd89baf",
  "ir-ru":"7e0009898fdc6c0b0d2e0dad7cfb5786dfb49b9ab379d9961301e89b56f81686",
  "opto-start-ru":"9d64bba470fd5e14a8b1ab57f762c9ef5bf63642d602ee94b7ad145439b14d86",
- "opto-ru":"09507fd276fd0a8547b791b57bca3ca0240eb7fd97ced658ee4f62d409db0588",
+ "opto-ru":"0dd1be657bf785aa1a7ac97af3909c6618df25cb9bd73aaf5a39ead8440170f0",
  "opto-none-ru":"a6a281a6cf935f665a24a4ded106e78d4d80aa4c53d15d6defd40c0a414aab83",
  language:"d3bfa047c75c7656991f6c457602f154141fa8262d1bfdd2998fc17f60db96f7",
  "language-ru":"26e2972b12a797d973e5e4559ee6ce4e0be4f7a4f8ace11e6a3e7b9fb2d6ecdf",
@@ -559,45 +559,106 @@ if(TOOL){
  }
  if(mode==="opto"){
   // Optocouplers with a transistor: LED from 1 to 2, emitter at 2, collector at 3.
-  // The delays in us until the output is on and off, and the times on the screen.
-  // Each loop run is 0.875 us, up to about 220 us. "leaky" still conducts when
-  // the times are measured, and the last one isn't connected.
-  const PARTS=[{on:3,off:18,times:["t_on 3.5","t_off 18.3"]},{on:400,off:18,times:[]},
-   {on:3,off:400,times:["t_on 3.5"]},{on:3,off:18,leaky:true,times:[]},null];
-  let round=-1,reads=0,light=false,change=null;
+  // ctr: current of the output / current of the LED, sat: lowest voltage of the output,
+  // on, off: delays in us until the output is on and off, times: those on the screen,
+  // If: expected current of the LED in uA. It's about 5 mA until the output is saturated,
+  // between a CTR of 96 and 97 %, and then gets lower, so that no current gets high.
+  // Each loop run is 0.875 us, up to about 220 us. "leaky" still conducts when the
+  // times are measured. With a low CTR the collector's voltage doesn't get low enough
+  // for a digital input, so there are no times. The two relays need 3 mA or stay on
+  // after their LED went dark. They have no valid CTR. The last one isn't connected.
+  const fast={ctr:0.9,If:5170,sat:0.2,on:3,off:18,times:["t_on 3.5","t_off 18.3"]};
+  const PARTS=[fast,{...fast,on:400,times:[]},{...fast,off:400,times:["t_on 3.5"]},
+   {...fast,leaky:true,times:[]},{...fast,ctr:0.4,If:5240,times:[]},
+   {...fast,ctr:0.96},{...fast,ctr:0.97,If:1840},{...fast,ctr:1.3,If:1655},{...fast,ctr:3,If:1090},
+   {...fast,ctr:6,If:685},{...fast,ctr:20,If:247,sat:1},
+   {...fast,ctr:1000,sat:0,min:3,relay:true},{...fast,ctr:1000,sat:0,stays:true,relay:true},null];
+  const VCC=sym.Cfg+8,BANDGAP=sym.Cfg+6; // see common.h
+  let round=-1,dark=0,light=false,on=false,stored=0,high=true,change=null,part;
+  const word=ad=>d[ad]|d[ad+1]<<8;
   const lit=()=>!!(d[0x25]&d[0x24]&1);
-  portC.setPin(2,true);
+  // Voltages at the probes and the highest current of a pin in mA, from the pins,
+  // their resistance, the 680 ohm resistors at PB0, PB2 and PB4 and the part.
+  const circuit=()=>{
+   const vcc=word(VCC)/1000,LED=1.184,pins=[];
+   const pin=(k,ddr,port,r)=>{if(ddr)pins.push([k,port?vcc:0,(r+(port?22:20))/1000])};
+   for(let k=0;k<3;k++){
+    pin(k,d[0x27]>>k&1,d[0x28]>>k&1,0);
+    pin(k,d[0x24]>>2*k&1,d[0x25]>>2*k&1,680);
+   }
+   const nodes=(led,out)=>[-led,led+out,-out].map((I,k)=>{
+    let g=1e-6;
+    for(const [n,u,r] of pins)if(n===k){g+=1/r;I+=u/r}
+    return I/g});
+   const solve=high=>{ // the highest current for which high() is true
+    let a=0,b=300;
+    for(let n=0;n<40;n++){const m=(a+b)/2;high(m)?a=m:b=m}
+    return a};
+   const output=led=>{
+    if(!on||lit()&&!part.stays&&led<(part.min||0))return 0;
+    const most=solve(I=>{const v=nodes(led,I);return v[2]-v[1]>part.sat});
+    return part.stays?most:Math.min(most,lit()?led*part.ctr:stored)}; // the charge keeps it on
+   const led=solve(I=>{const v=nodes(I,output(I));return v[0]-v[1]>LED});
+   const out=output(led),v=nodes(led,out);
+   return {v,led,out,worst:Math.max(0,...pins.map(([k,u,r])=>Math.abs(v[k]-u)/r))};
+  };
+  // Set the digital input at the collector: low below 2.0 V and high above 2.5 V, as
+  // in the firmware's comments. Two 680 ohm resistors limit the current of a pin,
+  // also while the pins change.
+  const update=()=>{
+   if(!running||!part)return;
+   const {v,out,worst}=circuit();
+   assert(worst<14.5,`${worst.toFixed(1)} mA through a pin, CTR ${part.ctr}`);
+   if(on&&lit())stored=out;
+   if(high?v[2]<2:v[2]>2.5){high=!high;portC.setPin(2,high)}
+  };
+  portC.setPin(2,high);
+  portC.addListener(update);
   portB.addListener(()=>{
-   if(!running||!PARTS[round]||lit()===light)return;
-   light=lit();
-   if(change)cpu.clearClockEvent(change);
-   const on=light;
-   change=cpu.addClockEvent(()=>{change=null;portC.setPin(2,!on)},PARTS[round][on?"on":"off"]*8);
+   if(running&&part&&lit()!==light){
+    light=lit();
+    if(change)cpu.clearClockEvent(change);
+    change=cpu.addClockEvent(()=>{change=null;on=light;update()},part[light?"on":"off"]*8);
+   }
+   update();
   });
   entry('OptoCoupler_Tool',()=>{running=true});
   entry('Check_LED',()=>{
-   if(PARTS[round]&&d[24]===0&&d[22]===1){write('Diodes',0,1,...u16(1184),...u16(1010));d[sym.Check+5]=1}
+   if(part&&d[24]===0&&d[22]===1){write('Diodes',0,1,...u16(1184),...u16(1010));d[sym.Check+5]=1}
    skip()});
-  entry('ReadU_5ms',()=>{ // at the collector, the fourth time before measuring the times
+  const read=()=>{ // with the steps of the 10-bit ADC and its two references
+   const v=circuit().v[d[24]]*1000,step=word(v<1000?BANDGAP:VCC)/1024;
+   return Math.floor(Math.floor(v/step)*step)};
+  entry('ReadU_5ms',()=>{
    if(!running)return;
-   reads++;skip(lit()?180:PARTS[round].leaky&&reads===4?3000:4960);
-   portC.setPin(2,!lit());
+   if(change)cpu.clearClockEvent(change);
+   change=null;on=lit();update(); // after 5 ms
+   if(!lit())dark++; // the third time before measuring the times
+   skip(part.leaky&&dark===3&&!lit()?3000:read());
   });
-  entry('ReadU',()=>{if(running)skip(d[24]===0?1240:d[24]===1?205:0)}); // LED and total current
+  entry('ReadU',()=>{if(running)skip(read())});
   entry('TestKey',()=>{
    if(!menu)return result();
    if(choose())return;
-   const part=PARTS[round];
    if(round<0)checkScreen("opto-start");
    else if(!part)checkScreen("opto-none");
    else{
     if(!round)checkScreen("opto");
+    if(process.env.SHOW)console.log(round,JSON.stringify(rows()));
     assert.deepEqual(rows().filter(t=>t.startsWith("t_")),part.times.map(t=>(COMMA?t.replace(".",","):t)+MICRO+"s"));
-    assert.equal(rows().length,5+part.times.length); // the other values are still there
+    assert.equal(rows().length,(part.relay?3:5)+part.times.length); // the other values are still there
+    const [ctr,led]=["CTR","If"].map(name=>rows().find(t=>t.startsWith(name+" "))?.match(/\d+/)[0]);
+    if(part.relay)assert.deepEqual([ctr,led],[undefined,undefined]);
+    else{
+     // the screen shows whole percents, a step of the ADC is 4.9 mV, and If flows through 702 ohm
+     const real=part.ctr*100;
+     assert(Math.abs(ctr-real)<1+real*(0.01+4.9/(led*0.702)),`CTR ${ctr} %, If ${led}`);
+     assert(Math.abs(led-part.If)<10,`CTR ${ctr} %, If ${led}`); // a step of the ADC is 7 uA
+    }
     assert(!lit(),"The LED is off");
    }
    if(!part&&round>=0)done=true;
-   round++;reads=0;skip(done?3:1);
+   part=PARTS[++round];dark=0;light=on=false;stored=0;skip(done?3:1);
   });
  }
  if(mode==="ir"){
