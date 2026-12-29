@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: EUPL-1.2
+# Copyright (c) 2026 Ruslan Sayfutdinov
+
+[project]
+site_name = "ComponentTester+"
+site_description = "Как пользоваться прошивкой ComponentTester+ на транзистор-тестере LCR-T4 с одной кнопкой"
+site_url = "https://component-tester.pages.dev/ru/"
+repo_url = "https://github.com/KapJI/component-tester"
+repo_name = "KapJI/component-tester"
+copyright = "На основе ComponentTester Маркуса Решке. Лицензия EUPL-1.2."
+docs_dir = "ru"
+site_dir = "site/ru"
+extra_css = ["guide.css"]
+nav = [
+  { "Обзор" = "index.md" },
+  { "Проверка платы" = "board.md" },
+  { "Установка прошивки" = "install.md" },
+  { "Перенос калибровки" = "move-calibration.md" },
+  { "Калибровка тестера" = "adjust.md" },
+  { "Измерение деталей" = "measure.md" },
+  { "Как читать результат" = "results.md" },
+  { "RCL-монитор" = "rcl-monitor.md" },
+  { "Решение проблем" = "troubleshooting.md" },
+  { "Сборка прошивки" = "build.md" },
+]
+
+[project.theme]
+language = "ru"
+logo = "images/chip.svg"
+favicon = "images/chip.svg"
+font = false
+features = [
+  "content.code.copy",
+  "navigation.footer",
+  "navigation.top",
+  "search.highlight",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme)"
+toggle.icon = "lucide/sun-moon"
+toggle.name = "Включить светлую тему"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "Включить тёмную тему"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "Включить тему системы"
+
+[project.markdown_extensions.tables]
+[project.markdown_extensions.toc]
+permalink = true
+# the anchors that GitHub uses, by default they have no Cyrillic letters
+slugify = { object = "pymdownx.slugs.slugify", kwds = { case = "lower" } }
+[project.markdown_extensions.pymdownx.superfences]
+[project.markdown_extensions.pymdownx.highlight]

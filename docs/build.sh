@@ -26,6 +26,15 @@ build() {
   uv run --locked zensical build --clean --strict --config-file "$1"
 }
 
+for config in zensical.*.toml; do
+  language=${config#zensical.}
+  language=${language%.toml}
+  if [ "$(cd en && echo *.md)" != "$(cd "$language" && echo *.md)" ]; then
+    echo "Error: docs/$language and docs/en have different pages" >&2
+    exit 1
+  fi
+done
+
 if [ -z "$version" ]; then
   rm -rf site
   for config in zensical.*.toml; do
