@@ -65,6 +65,11 @@ name = "Русский"
 link = "../ru/"
 lang = "ru"
 
+[[project.extra.social]]
+icon = "simple/github"
+link = "https://github.com/KapJI/component-tester"
+name = "GitHub repository"
+
 [project.markdown_extensions.tables]
 [project.markdown_extensions.toc]
 permalink = true

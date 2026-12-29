@@ -95,7 +95,7 @@ body[data-md-color-scheme="slate"][data-md-color-primary] {
 }
 
 .guide-language__link[aria-current] svg {
-  visibility: visible;
+  visibility: inherit;
 }
 
 /* The theme moves the list by half its width when the window gets narrower. Until
