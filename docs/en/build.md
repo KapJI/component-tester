@@ -112,7 +112,7 @@ The simulator runs the compiled firmware with example readings and saves the scr
 
 `sh ./check.sh` builds the firmware in 20 variants and [runs all tests](https://github.com/KapJI/component-tester/blob/main/Firmware/T4-Classic/README.md#check). It switches the options itself, so it only works with the default English configuration. Run it before you change any options.
 
-Both need [Node.js](https://nodejs.org/) 24, and `check.sh` also Git, `zip`, `unzip` and [uv](https://docs.astral.sh/uv/).
+Both need [Node.js](https://nodejs.org/) 24, and `check.sh` also Git, `zip`, `unzip`, [uv](https://docs.astral.sh/uv/) and [AVRDUDE](https://github.com/avrdudes/avrdude/releases) 7.3 or newer.
 
 Neither of them checks real measurements, so compare a few known parts on the tester afterwards.
 
