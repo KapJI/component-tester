@@ -93,6 +93,27 @@
 #ifndef FONT_SET
   #error <<< No font selected! >>>
 #endif
+/* T4.inc draws characters of 8x8 dots */
+#if defined (FONT_SET) && ((FONT_SIZE_X != 8) || (FONT_SIZE_Y != 8))
+  #error <<< Select a font of 8x8 dots, the screens of the LCR-T4 need it! >>>
+#endif
+/* With another encoding, letters of these languages would be missing or wrong.
+ * The two T4 fonts check their languages themselves. No font has all letters of
+ * UI_DANISH, and the texts of the other languages are ASCII. */
+#if defined (UI_RUSSIAN) || defined (UI_RUSSIAN_2) || defined (UI_ENGLISH_RUSSIAN)
+  #if ! defined (FONT_8X8_T4_BOLD) && ! defined (FONT_8X8_WIN1251_VF) && \
+      ! defined (FONT_8X8ALT_WIN1251_VF) && ! defined (FONT_8X8T_WIN1251_VF)
+    #error <<< Select FONT_8X8_T4_BOLD or an 8x8 WIN1251 font for Russian! >>>
+  #endif
+#elif defined (UI_CZECH_2) || defined (UI_POLISH_2)
+  #ifndef FONT_8X8_ISO8859_2_VF
+    #error <<< Select FONT_8X8_ISO8859_2_VF for this language! >>>
+  #endif
+#elif defined (UI_GERMAN)
+  #if ! defined (FONT_8X8_VF) && ! defined (FONT_8X8_ISO8859_2_VF)
+    #error <<< Select FONT_8X8_VF or FONT_8X8_ISO8859_2_VF for German! >>>
+  #endif
+#endif
 #ifdef SW_SYMBOLS
   #ifndef SYMBOL_SET
     #error <<< No symbols selected! >>>
