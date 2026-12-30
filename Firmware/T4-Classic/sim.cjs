@@ -494,7 +494,7 @@ for (let f of ['CheckProbes','MeasureCap'])entry(f,()=>{
  }
  skip()});
 let copied=""; // what UI_SERIAL_COPY sends
-if(sym.Display_Serial_On){
+if("Display_Serial_On" in sym){
  entry('Display_Serial_On',()=>{copied=""});
  entry('Serial_Char',()=>{copied+=String.fromCharCode(d[24])});
  entry('Serial_NewLine',()=>{copied+="\n"});
@@ -575,14 +575,17 @@ entry('TestKey',()=>{
  rows=["battery","residual"].includes(fixtures)||POT&&text?[]:rows.filter(Boolean);
  console.log(fixtures,rows,d[sym.cardShown],start/8e6);
  assert.deepEqual(rows,EXPECTED[fixtures].map(decimal));
- // the resistors for the remote commands: the two smaller ones of three
- if("Info" in sym&&(POT||fixtures==="r")){
+ if(POT||fixtures==="r"){
+  // the resistors it uses: the two smaller ones of three
   const all=POT?POT[0].map(([a,b,scale,value])=>value*10**scale):[0];
   const found=all.map((_,i)=>i).filter(i=>all.length<3||i!==all.indexOf(Math.max(...all)));
-  assert.equal(d[sym.Info],found.length);
-  assert.deepEqual([3,5].map(i=>d[sym.Info+i]|d[sym.Info+i+1]<<8),[0,1].map(i=>i in found?sym.Resistors+7*found[i]:0));
+  // UI_SERIAL_COMMANDS has pointers to them for the remote commands.
+  if("Info" in sym){
+   assert.equal(d[sym.Info],found.length);
+   assert.deepEqual([3,5].map(i=>d[sym.Info+i]|d[sym.Info+i+1]<<8),[0,1].map(i=>i in found?sym.Resistors+7*found[i]:0));
+  }
   // UI_SERIAL_COPY sends the pins and both readings in the order of these resistors.
-  if(POT?.[1]){
+  if("Display_Serial_On" in sym&&POT?.[1]){
    const [r1,r2]=found.map(i=>POT[0][i].slice(0,2)),pin=r1.find(p=>r2.includes(p));
    const [a,b]=[r1,r2].map(r=>r[0]+r[1]-pin),readings=rows.slice(1);
    if(a>b)readings.reverse();
