@@ -10,15 +10,15 @@
 # archive has no guide and needs no uv.
 # Works on temporary copies, uses all CPU cores and never starts a programmer.
 #
-#   ./check.sh [BASE]
+#   sh ./check.sh [BASE]
 #
 # BASE is a git revision, such as origin/main. It's built the same way to
 # report memory changes and to fail on new compiler warnings.
 #
 # The two stages can also run on their own, even on different computers:
 #
-#   ./check.sh --build FOLDER [BASE]
-#   ./check.sh --test FOLDER [PART/PARTS]
+#   sh ./check.sh --build FOLDER [BASE]
+#   sh ./check.sh --test FOLDER [PART/PARTS]
 #
 # --build does everything that needs the compiler and saves the images in FOLDER,
 # which must be new. --test runs the simulator and regression tests with them and
@@ -553,7 +553,7 @@ for tool in git zip unzip; do
 done
 
 node "$src/symbols.cjs" --check
-"$src/notice.sh" > "$tmp/NOTICE.txt"
+sh "$src/notice.sh" > "$tmp/NOTICE.txt"
 
 if [ -n "$base" ]; then
   git -C "$src" archive "$base" . > "$tmp/base.tar" || fail "no revision $base"
@@ -589,7 +589,7 @@ run
 version=
 mkdir "$packages"
 if git -C "$src" ls-files --error-unmatch notice.sh > /dev/null 2>&1; then
-  version=$("$tmp/default/notice.sh" --version)
+  version=$(sh "$tmp/default/notice.sh" --version)
   echo "== Packages: $version"
   command -v uv > /dev/null || fail "uv is missing"
   root=$(git -C "$src" rev-parse --show-toplevel)
@@ -684,7 +684,7 @@ done
 for f in .gitattributes .gitignore .node-version NOTICE.txt OFL-1.1.txt check.sh notice.sh sim.cjs symbols.cjs test.cjs; do
   [ -s "$f" ] || fail "$f is not in the archive"
 done
-./notice.sh | cmp - NOTICE.txt || fail "the archive doesn't keep its notice"
+sh ./notice.sh | cmp - NOTICE.txt || fail "the archive doesn't keep its notice"
 compile !UI_ENGLISH UI_RUSSIAN || {
   cat build.log
   fail "the archive does not build in Russian"
@@ -701,7 +701,7 @@ git_test() {
 }
 # usage: version EXPECTED LABEL
 version() {
-  [ "$(./notice.sh --version)" = "$1" ] || fail "version $(./notice.sh --version) instead of $1"
+  [ "$(sh ./notice.sh --version)" = "$1" ] || fail "version $(sh ./notice.sh --version) instead of $1"
   make build-version.inc
   grep -Fxq "#define T4_BUILD_LABEL \"$2\"" build-version.inc || fail "expected $2 on startup"
 }
@@ -726,7 +726,7 @@ done
 snapshot $commit
 version "$release-dev-0123456" "LCR-T4 0123456"
 for text in "Commit:   $commit " "/tree/$commit/" "/commits/$commit/"; do
-  ./notice.sh | grep -Fq "$text" || fail "no $text in the notice"
+  sh ./notice.sh | grep -Fq "$text" || fail "no $text in the notice"
 done
 # the notice of an archive comes first
 printf 'Version:  %s\nCommit:   fedcba9 with local changes\n' "$release-modified" > NOTICE.txt
@@ -776,7 +776,7 @@ git_test tag -d "$release" > /dev/null
 # usage: build_label FOLDER    build there and check the label
 build_label() {
   cd "$1/Firmware/T4-Classic"
-  [ "$(./notice.sh --splash)" = "$label" ] || fail "$(./notice.sh --splash) instead of $label"
+  [ "$(sh ./notice.sh --splash)" = "$label" ] || fail "$(sh ./notice.sh --splash) instead of $label"
   # a new file in the folder would count as a change
   make ComponentTester.hex ComponentTester.eep > "$tmp/zip.log" 2>&1 || {
     cat "$tmp/zip.log"
@@ -791,6 +791,8 @@ mv "$tmp/unzipped/component-tester-main" "$tmp/unzipped/renamed"
 # the tag has the same commit, so the ZIP doesn't show that it's a release
 cmp "$tmp/unzipped/renamed/Firmware/T4-Classic/notice.sh" \
   "$tmp/unzipped/tag/Firmware/T4-Classic/notice.sh" || fail "the ZIP of a tag has another commit"
+# some programs lose the permissions of the files in a ZIP
+find "$tmp/unzipped/renamed" -type f -exec chmod a-x {} +
 (
   # like a computer without Git
   mkdir "$tmp/no-git"
@@ -801,14 +803,14 @@ cmp "$tmp/unzipped/renamed/Firmware/T4-Classic/notice.sh" \
   for f in ComponentTester.hex ComponentTester.eep; do
     cmp "$f" "$tmp/checkout/Firmware/T4-Classic/$f" || fail "the ZIP builds another $f"
   done
-  ./notice.sh | grep -Fq "Commit:   $commit " || fail "not the full commit in the notice"
+  sh ./notice.sh | grep -Fq "Commit:   $commit " || fail "not the full commit in the notice"
   # the project's own archive made from it
-  ./notice.sh > "$tmp/zip-notice"
+  sh ./notice.sh > "$tmp/zip-notice"
   make dist > /dev/null
   mkdir "$tmp/zip-dist"
   tar -xzf ./*.tgz -C "$tmp/zip-dist"
   cmp "$tmp/zip-notice" "$tmp"/zip-dist/*/NOTICE.txt || fail "make dist writes another notice"
-  [ "$("$tmp"/zip-dist/*/notice.sh --splash)" = "$label" ] || fail "make dist changes the label"
+  [ "$(sh "$tmp"/zip-dist/*/notice.sh --splash)" = "$label" ] || fail "make dist changes the label"
 )
 echo "The ZIP builds the same images as the checkout, with $label"
 

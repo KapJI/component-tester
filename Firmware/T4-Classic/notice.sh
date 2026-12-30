@@ -4,7 +4,7 @@
 
 # Print the notice about modifications and licenses for published archives.
 #
-#   ./notice.sh [--version | --splash]
+#   sh ./notice.sh [--version | --splash]
 #
 # --version prefers the release tag to its latest prerelease. Other commits get
 # names such as v0.1.0-dev-1a2b3c4. Changes in this folder add "-modified".

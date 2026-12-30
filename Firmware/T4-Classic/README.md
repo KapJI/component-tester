@@ -9,7 +9,7 @@ Custom firmware for the yellow, one-button LCR-T4 with an ATmega328P, 8 MHz crys
 
 This is a modified version, changed since 25 December 2026. The [commit history](https://github.com/KapJI/component-tester/commits/main/Firmware/T4-Classic) has the date of each change. ComponentTester+ adds graphical startup, probing and result screens and an LCD simulator to ComponentTester 1.57m. It removes the blinking cursor from the graphical screens and enables the RCL monitor and auto-hold with a 60-second timeout.
 
-At startup the tester shows ComponentTester+ and the release tag, such as `v0.1.0`. Development builds show the first seven characters of the Git commit instead. A trailing `*` means there were local changes in this folder. To see the same line before flashing, run `./notice.sh --splash`. Our source archives use their `NOTICE.txt`. A source ZIP from GitHub shows its commit, even for a release, and can't tell if you have changed files. If none of this is there, the screen shows `unknown`.
+At startup the tester shows ComponentTester+ and the release tag, such as `v0.1.0`. Development builds show the first seven characters of the Git commit instead. A trailing `*` means there were local changes in this folder. To see the same line before flashing, run `sh ./notice.sh --splash`. Our source archives use their `NOTICE.txt`. A source ZIP from GitHub shows its commit, even for a release, and can't tell if you have changed files. If none of this is there, the screen shows `unknown`.
 
 The [guide](https://component-tester.pages.dev/en/) explains how to use it: [the TEST button](https://component-tester.pages.dev/en/measure/#the-test-button), [the labels on the screens](https://component-tester.pages.dev/en/results/) and the [RCL Monitor](https://component-tester.pages.dev/en/rcl-monitor/).
 
@@ -35,11 +35,11 @@ With Arduino's AVR GCC 7.3.0 as in GitHub Actions, the `v0.1.0` label gives an E
 
 **One firmware can have both languages.** Comment out `UI_ENGLISH` and uncomment `UI_ENGLISH_RUSSIAN` instead. It starts in English. To change it, choose `Language` in the menu. The tester keeps the language when it's off, and the calibration doesn't change. The texts are in [var_english_russian.h](var_english_russian.h), with each translation behind the English one. It leaves 270 bytes of flash and 46 bytes of EEPROM free, so there is little room for other tools. With all measurement options it only fits without `UI_TERMINUS_VALUES`. Then 20 bytes of flash and 29 bytes of EEPROM are free. It has only been tested in the simulator, too.
 
-Run `./check.sh` with the default English configuration. It builds and tests the English and the Russian firmware and the one with both languages.
+Run `sh ./check.sh` with the default English configuration. It builds and tests the English and the Russian firmware and the one with both languages.
 
 ## Check
 
-`./check.sh` works in a temporary folder and needs the compiler, Node.js, npm, Git, `zip`, `unzip` and [uv](https://docs.astral.sh/uv/). uv builds the guide for the ZIPs and downloads its tools the first time. GitHub Actions runs the same checks on every pull request and on `main`, with the Node.js version in [.node-version](.node-version). It does the following:
+`sh ./check.sh` works in a temporary folder and needs the compiler, Node.js, npm, Git, `zip`, `unzip` and [uv](https://docs.astral.sh/uv/). uv builds the guide for the ZIPs and downloads its tools the first time. GitHub Actions runs the same checks on every pull request and on `main`, with the Node.js version in [.node-version](.node-version). It does the following:
 
 - Build the default configuration from scratch, and one that adds `R_MULTIOFFSET`, `CAP_MULTIOFFSET` and `SW_C_VLOSS` to it. Four are built without the RCL monitor: one with `R_MULTIOFFSET` and `CAP_MULTIOFFSET`, one with `SW_C_VLOSS`, one with `SW_R_E24_5_T` and one with the EEPROM layout of the first Classic image. Another one has `UI_COMMA`, and three have other battery settings: `BAT_NONE`, `UI_BATTERY` with `BAT_EXT_UNMONITORED`, and `UI_BATTERY_LASTLINE`. The last two of these also have a `CYCLE_MAX` of 0 and 255. Four are in Russian: the default configuration, one with `UI_COMMA`, one with `SW_C_VLOSS` instead of the RCL monitor, and one with all three measurement options. The last three have both languages: the default configuration, one with the measurement options but without `UI_TERMINUS_VALUES`, and one with `SW_ESR_TOOL` and without `UI_CENTER_ALIGN`. Check that each fits the ATmega328P.
 - Run the simulator examples below and compare the readings.
@@ -48,13 +48,13 @@ Run `./check.sh` with the default English configuration. It builds and tests the
 - Build the source archive of `make dist` in English and in Russian and compare the images.
 - Save the [files for a release](#files-for-a-release) if everything passed.
 
-`./check.sh origin/main` also builds that revision, reports the change in memory use and fails on new compiler warnings.
+`sh ./check.sh origin/main` also builds that revision, reports the change in memory use and fails on new compiler warnings.
 
 The builds and the tests can also run separately, even on different computers:
 
 ```sh
-./check.sh --build /tmp/t4-builds origin/main
-./check.sh --test /tmp/t4-builds
+sh ./check.sh --build /tmp/t4-builds origin/main
+sh ./check.sh --test /tmp/t4-builds
 ```
 
 The first command does everything that needs the compiler and saves the images in a new folder. The revision to compare with is optional. The second one runs the simulator and the regression tests with these images and needs only Node.js and npm. Use the same commit for both. If you only changed a test or an expected screen, run just the second one again. With `1/3`, `2/3` or `3/3` behind the folder, it runs only that part of the tests. GitHub Actions does this in three parallel jobs. The files for a release stay in `untested-release` in that folder and aren't saved in `release`.
