@@ -189,10 +189,6 @@ const SCREENS={
  probing:"1133ee0d68525644209c2466ba26a550cc4a7ff6044250a2d0a95418cee32326",
  "probing-none":"4cce736095e36d9d609006eec2fc1a15fee49433add4c4faa6018ed665ebe467",
  "probing-cap-none":"bf9da33b6663ebe025891865d8ed051c7a95af49300c932e9bcd41d323e38354",
- "probing-voltage":"1133ee0d68525644209c2466ba26a550cc4a7ff6044250a2d0a95418cee32326",
- "probing-voltage-comma":"7aa15019dc2363a89d2eadbccd2db3d1c5d95c74ccc448dbf597eb243c8d887b",
- "probing-cap-voltage":"1c4f786eebe884bbe5fd2201963851ceecc8aa8adde77694ae117df77c5d1c41",
- "probing-cap-voltage-comma":"0e78b35e450e66a416d7a4081caebd05c284f3333103d1d297c3263487cfc715",
  "probing-external":"7d46f74714633b2e6b1fc943d7ec69c53e5b7a007d3ed6b14f4865e8ab47c00e",
  "probing-cap-external":"a40045828fddc0691889fb88890ce3c481beda7ae855b4fc8f21da50cab4e7a1",
  low:"c86786ca03390c972a3d0f7bdace21e6b1178bd86e339de74555a13930232493",
@@ -317,6 +313,10 @@ const SCREENS={
  "probing-cap-ru":"a7ae414891fde2ebe694857c96b660ac9df8dbd2cb5dcae96af9328376ab8dec",
  "probing-comma-ru":"f3e725320c592db95e866fd04d733dac8a52a6cdaeadc2ecbfef6f0ede5f12b9",
  "probing-cap-comma-ru":"7eef5c18b7fe334bdfd66340fd310b3064e02f93ed9dc0138476134396c4bd33",
+ "probing-none-ru":"eb8eda502bea6eb351aedc94ed2a11608e41f9d617fa9ecef9efd782b828c3c5",
+ "probing-cap-none-ru":"fe54b0f13eec3f6c618e5efc7ebdd1f04240a594c0b815b4000c783d91447100",
+ "probing-external-ru":"9945091322a461e04de6f748926247739b826fba619e2ac45173d1d83e21de4f",
+ "probing-cap-external-ru":"684d53ccbb1b757319d40059fca6784bc6e7d9deb47e993d4a2e66df074e64f7",
  "r-ru":"79341d2127417078cfcdea4532b5885559a395998f335a01d95bcfff6b61e9de",
  "r13-ru":"8a62341c44899e8d6a38a5b81e43342b133da50c1d89d92f7c19a4f9b7ecbe23",
  "r23-ru":"c0ef266e578cf697c4adf763c77881c1f77051fa20c4692b76f3c8f7e003bb7d",
@@ -792,7 +792,8 @@ function skip(value){cpu.pc=RET/2;if(value!==undefined){d[24]=value&255;d[25]=va
 for (let f of ['CheckProbes','MeasureCap'])entry(f,()=>{
  // the first run shows the battery, then a note while looking for capacitors
  if(LOW_BATTERY)return skip();
- const battery=probing||(LASTLINE?"-none":"");
+ // with the voltage it's the usual screen
+ const battery=probing==="-voltage"?"":probing||(LASTLINE?"-none":"");
  if(!runs)checkScreen("probing"+battery);else if(runs===1&&!start&&f==='MeasureCap'&&[0,10].includes(d[sym.Check])){
   checkScreen("probing-cap"+battery);
   if(probing){console.log("Probing screens OK:",mode);process.exit()}
@@ -932,7 +933,7 @@ if(TOOL){
    const plain=t=>{const n=t.split(" ")[1];return n==="150.0"?"15.00k":n.includes(".")?String(Math.round(n*100)):n};
    if(page[0]!==old)page=[old];
    page.push(values.map(plain).join(" "));
-   assert.deepEqual(lines,[...page,...Array(8-page.length).fill("")]);
+   assert.deepEqual(lines,[...page,...Array(8-page.length).fill("")].map(decimal));
    return;
   }
   const value=t=>{const [label,number,unit]=t.split(" ");return " "+label.padEnd(3)+number.padStart(6)+(unit||"")};
