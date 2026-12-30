@@ -81,7 +81,7 @@ RCL-монитор в меню непрерывно измеряет парам�
 - [Руководство](docs/README.md): как исправить или перевести страницы
 
 Эти описания на английском. Что-то работает не так?
-[Сообщите об ошибке](https://github.com/KapJI/component-tester/issues).
+[Сообщите об ошибке](https://github.com/KapJI/component-tester/issues/new/choose).
 
 ## Лицензия и благодарности
 

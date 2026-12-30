@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: EUPL-1.2
+# Copyright (c) 2026 Ruslan Sayfutdinov
+
+name: Report a problem
+description: Wrong readings, a failed installation or anything else that doesn't work
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The [guide](https://component-tester.pages.dev/en/troubleshooting/) explains common problems. You can write in English or Russian.
+
+        **Reports are public.** Don't post serial numbers or files with private data. Photos can store where you took them, so remove the location first.
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do?
+      description: For a wrong reading, also name the part and the value printed on it or measured with another meter.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you expect, and what happened instead?
+      description: Give readings with their units, and messages exactly as the tester or computer shows them.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Firmware version and language
+      description: ComponentTester+ shows its version when it starts, such as v0.1.0 or 1a2b3c4. If you don't see it, give the version of the files that you installed or tried to install.
+      placeholder: v0.1.0, English
+    validations:
+      required: true
+  - type: upload
+    id: photos
+    attributes:
+      label: Photos
+      description: Both sides of the board with readable chip markings, and the display if it shows the problem.
+  - type: textarea
+    id: installation
+    attributes:
+      label: Installation details
+      description: >-
+        Only if installing failed or the tester doesn't start properly afterwards: your operating system, programmer,
+        AVRDUDE version and chip signature, and the AVRDUDE command with its output. Remove your user name and the
+        programmer's serial number.
+      render: text

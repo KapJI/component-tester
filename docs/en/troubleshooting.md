@@ -63,4 +63,4 @@ An electrolytic capacitor that leaks a lot can look like one or two diodes. Disc
 
 ## Something else
 
-[Open an issue on GitHub](https://github.com/KapJI/component-tester/issues) with the text on the display, the part, and photos of both sides of your board.
+[Open an issue on GitHub](https://github.com/KapJI/component-tester/issues/new/choose) with the text on the display, the part, and photos of both sides of your board.

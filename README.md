@@ -80,7 +80,7 @@ simulator, in both languages.
   without a tester
 - [Guide](docs/README.md): change or translate its pages
 
-Found a bug? [Report it](https://github.com/KapJI/component-tester/issues).
+Found a bug? [Report it](https://github.com/KapJI/component-tester/issues/new/choose).
 
 ## License and credits
 <a name="upstream-resources"></a>
