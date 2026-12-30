@@ -39,7 +39,7 @@ Run `sh ./check.sh` with the default English configuration. It builds and tests 
 
 ## Check
 
-`sh ./check.sh` works in a temporary folder and needs the compiler, Node.js, npm, Git, `zip`, `unzip` and [uv](https://docs.astral.sh/uv/). uv builds the guide for the ZIPs and downloads its tools the first time. GitHub Actions runs the same checks on every pull request and on `main`, with the Node.js version in [.node-version](.node-version). It does the following:
+`sh ./check.sh` works in a temporary folder and needs the compiler, Node.js, npm, Git, `zip`, `unzip`, [uv](https://docs.astral.sh/uv/) and [AVRDUDE](https://github.com/avrdudes/avrdude/releases) 7.3 or newer. uv builds the guide for the ZIPs and downloads its tools the first time. AVRDUDE only writes to a chip that it simulates, never to a real one. Ubuntu 24.04 has version 7.1, which can't do that. GitHub Actions runs the same checks on every pull request and on `main`, with the Node.js version in [.node-version](.node-version). It does the following:
 
 - Build the default configuration from scratch, and one that adds `R_MULTIOFFSET`, `CAP_MULTIOFFSET` and `SW_C_VLOSS` to it. Four are built without the RCL monitor: one with `R_MULTIOFFSET` and `CAP_MULTIOFFSET`, one with `SW_C_VLOSS`, one with `SW_R_E24_5_T` and one with the EEPROM layout of the first Classic image. Another one has `UI_COMMA`, two have the digits of `UI_ROUNDED_VALUES` and `UI_COMPACT_VALUES`, one has `UI_SERIAL_COPY` and `UI_SERIAL_COMMANDS` without the IR detector and the optocoupler test, and three have other battery settings: `BAT_NONE`, `UI_BATTERY` with `BAT_EXT_UNMONITORED`, and `UI_BATTERY_LASTLINE`. The last two of these also have a `CYCLE_MAX` of 0 and 255. Four are in Russian: the default configuration, one with `UI_COMMA`, one with `SW_C_VLOSS` instead of the RCL monitor, and one with all three measurement options but without `UI_LIVE_DIVIDER`. The last three have both languages: one without `UI_CENTER_ALIGN`, one with the measurement options but without `UI_TERMINUS_VALUES` and `UI_LIVE_DIVIDER`, and one with `SW_ESR_TOOL` but without `UI_CENTER_ALIGN` and `UI_LIVE_DIVIDER`. Check that each fits the ATmega328P.
 - Run the simulator examples below and compare the readings.
@@ -47,6 +47,7 @@ Run `sh ./check.sh` with the default English configuration. It builds and tests 
 - Run the regression tests in [test.cjs](test.cjs). They call the compiled measurement and adjustment functions with simulated ADC and timer inputs.
 - Check that `make upload`, `make prog_fw` and `make prog_ee` don't start the programmer if an image is too large or missing, also when retrying, and that they replace damaged images.
 - Build the source archive of `make dist` in English and in Russian and compare the images.
+- Extract both ZIPs, write their files to a simulated ATmega328P with the AVRDUDE options of the [installation guide](https://component-tester.pages.dev/en/install/) and compare its flash and EEPROM with the images that the simulator tests.
 - Save the [files for a release](#files-for-a-release) if everything passed.
 
 `sh ./check.sh origin/main` also builds that revision, reports the change in memory use and fails on new compiler warnings.
