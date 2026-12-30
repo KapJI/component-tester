@@ -179,15 +179,22 @@ HEADERS += PCD8544.h PCF8814.h SH1106.h SSD1306.h
 HEADERS += ST7036.h ST7565R.h ST7735.h ST7920.h STE2007.h
 
 # objects
-OBJECTS_C = main.o user.o pause.o adjust.o ADC.o probes.o display.o
-OBJECTS_C += resistor.o cap.o semi.o inductor.o
-OBJECTS_C += tools_misc.o tools_signal.o tools_counter.o tools_LC_Meter.o
-OBJECTS_C += SPI.o I2C.o serial.o commands.o OneWire.o
-OBJECTS_C += IR_RX.o IR_TX.o DHTxx.o ADS7843.o MAX6675.o MAX31855.o
+# This is also the order in the firmware. A call to a function up to 4 kB away
+# takes two bytes less, so files that call each other are close together. That
+# saves about 600 bytes. Such a call is also one MCU cycle shorter, so cap.o has
+# to be at least 4 kB behind the wait functions, which are always at the start.
+# Otherwise the pulses for the ESR get another timing. test.cjs checks that.
+OBJECTS_C = IR_RX.o tools_misc.o tools_signal.o display.o main.o SPI.o
+OBJECTS_C += ST7565R.o user.o adjust.o pause.o cap.o probes.o ADC.o semi.o
+OBJECTS_C += resistor.o inductor.o
+# not used by the T4
+OBJECTS_C += tools_counter.o tools_LC_Meter.o
+OBJECTS_C += I2C.o serial.o commands.o OneWire.o
+OBJECTS_C += IR_TX.o DHTxx.o ADS7843.o MAX6675.o MAX31855.o
 OBJECTS_C += BH1750.o INA226.o
 OBJECTS_C += HD44780.o ILI9163.o ILI9341.o ILI9481.o ILI9486.o ILI9488.o
 OBJECTS_C += PCD8544.o PCF8814.o SH1106.o SSD1306.o
-OBJECTS_C += ST7036.o ST7565R.o ST7735.o Semi_ST7735.o ST7920.o
+OBJECTS_C += ST7036.o ST7735.o Semi_ST7735.o ST7920.o
 OBJECTS_C += STE2007.o VT100.o RD_Display.o
 OBJECTS_S = wait.o
 ifeq (${OPTIMIZE_VECTORS},yes)
