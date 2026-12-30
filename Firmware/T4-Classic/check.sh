@@ -464,12 +464,12 @@ run_tests() {
   fixtures no-battery battery-none
   fixtures battery-symbol battery-voltage battery-external low drained-r continuous-none
   fixtures battery-last none battery-none low drained-r continuous-none
-  fixtures comma r cap ecap adjust low
+  fixtures comma r cap ecap l monitor-l monitor-cap adjust low
   fixtures norm norm
   fixtures classic adjust selftest
   fixtures russian $examples erased damaged tap-none menu-none hold-none continuous-none
   fixtures russian-loss cap leak scr loss loss-only discharge battery adjust
-  fixtures russian-comma r cap ecap adjust low
+  fixtures russian-comma r cap ecap l monitor-l monitor-cap adjust low
   fixtures russian-combined scr loss loss-only \
     monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust
   # the same screens as with one language, only those with translated texts

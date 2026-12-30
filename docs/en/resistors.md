@@ -80,7 +80,7 @@ Measure each winding of a transformer on its own and leave the others open.
 
 **Inductance:** the current through a coil rises slowly after the voltage is switched on. The tester measures how long it takes to reach about 1.5 mA and calculates the inductance from this time and the resistance. If that's too fast and the part has less than 40 Ω, it repeats this without its 680 Ω resistor and waits for about 50 mA. This also happens with resistors below 40 Ω.
 
-The 50 mA are the point where the tester switches off, not a limit: the current can rise further until the pins are switched off. This usually takes about 0.1 ms or less. If the current doesn't reach that point, the tester only stops after about 0.26 s. The pulse also briefly exceeds what the pins of the microcontroller are designed for.
+About 50 mA is the threshold for ending the measurement. The current can rise further before the tester disconnects the pins. The pulse usually takes about 0.1 ms or less. If the current doesn't reach the threshold, the tester only stops after about 0.26 s. The pulse also briefly exceeds what the pins of the microcontroller are designed for.
 
 To compare several parts, use the [RCL Monitor](rcl-monitor.md). It shows the values again and again.
 
