@@ -665,7 +665,14 @@ void Show_Resistor(void)
     Info.Comp2 = (void *)R2;       /* link second resistor */
     #endif
 
+    #ifdef UI_SERIAL_COPY
+    /* a card on the display, and the text below with the pins for serial */
+    Cfg.OP_Control &= ~OP_OUT_SER;
+    if (T4_Divider(R1, R2, Rmax)) Cfg.OP_Control &= ~OP_OUT_LCD;
+    Cfg.OP_Control |= OP_OUT_SER;
+    #else
     if (T4_Divider(R1, R2, Rmax)) return;     /* show them on a card */
+    #endif
   }
 
 
@@ -844,6 +851,10 @@ void Show_Resistor(void)
     Show_ENormEIA96(R1->Value, R1->Scale);
     #endif
   }
+  #endif
+
+  #ifdef UI_SERIAL_COPY
+  Cfg.OP_Control |= OP_OUT_LCD;    /* enable display again */
   #endif
 }
 

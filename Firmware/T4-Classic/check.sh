@@ -575,8 +575,8 @@ build battery-symbol UI_BATTERY BAT_EXT_UNMONITORED CYCLE_MAX=0
 build battery-last UI_BATTERY_LASTLINE CYCLE_MAX=255
 build comma UI_COMMA UI_QUESTION_MARK    # also symbols that aren't packed
 build norm SW_R_E24_5_T !SW_MONITOR_RCL
-# the remote commands need the space of some tools
-build serial UI_SERIAL_COMMANDS SERIAL_BITBANG SERIAL_RW !SW_IR_RECEIVER !SW_OPTO_COUPLER
+# output and commands on the serial interface need the space of some tools
+build serial UI_SERIAL_COPY UI_SERIAL_COMMANDS SERIAL_BITBANG SERIAL_RW !SW_IR_RECEIVER !SW_OPTO_COUPLER
 build russian !UI_ENGLISH UI_RUSSIAN
 build russian-loss !UI_ENGLISH UI_RUSSIAN SW_C_VLOSS !SW_MONITOR_RCL
 build russian-comma !UI_ENGLISH UI_RUSSIAN UI_COMMA

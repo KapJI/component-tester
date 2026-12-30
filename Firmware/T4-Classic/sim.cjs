@@ -113,7 +113,7 @@ const POTS={
  pot3:[[[2,1,-2,2],[2,0,-1,99990],[1,0,-1,99990]],["9999","9999","0.02"],100],
  // wide values, the percentage is on the other side from here
  "pot-wide":[[[1,0,-1,123400000],[2,1,-1,27650000]],["15.11M","12.34M","2765k"],82],
- "pot-round":[[[1,0,-1,1000010],[2,1,-1,7000000]],["800.0k","100.0k","700.0k"],13], // just above 12.5 %
+ "pot-round":[[[1,0,-1,5000010],[2,1,-1,35000060]],["4000k","500.0k","3500k"],13], // just above 12.5 %
  "pot-low":[[[1,0,-2,152],[2,1,-2,345],[2,0,-2,498]],["4.97","1.52","3.45"],31],
  "pot-delta":[[[1,0,-1,66670],[2,0,-1,66670],[2,1,-1,66670]]], // three equal resistors
  "pot-twice":[[[1,0,-1,33120],[1,0,-1,67400]]],
@@ -214,8 +214,8 @@ const SCREENS={
  "pot3-comma":"50d73ac912182e3cbac5c6740fd2f364ff7c7843b7010e771a2e77b9a569a1a7",
  "pot-wide":"afc76716307e7f3858d15dcd7e26b068b65289e8f245dd6141bbc0d48435e9de",
  "pot-wide-comma":"601b385d3a7538a7714b99112ea5af3de8c86b62aac43c2ed222eefa9d09fef4",
- "pot-round":"edebd1f43508515c12de6592cfb991c65f058188f1d3e0ce4b648b6a60618563",
- "pot-round-comma":"e68c73e6304247955723b1f567191a58ec0faf33b6618aca68b769ebb9215f23",
+ "pot-round":"5b364b0bde1d46de454763c4a96e4fe7200a2ba57234ea14f7b84de6407b10b1",
+ "pot-round-comma":"8b06c15e4b979fc2bae3ee0e68714f9b76f0183f9540d8361200f31552ae3ffb",
  "pot-low":"ba2cb28ade9a2df3ceaf886d119721e98eef382c7d7d777d2735233e444fd475",
  "pot-low-comma":"514149e8540d65f5c255bfdfcea21abe24867f5c5383fc05dd1c79cd13edf25c",
  "pot-delta":"10d871e0df5e008d8f675a00ad53f5ca0e1241210c7811ed55152466106b9434",
@@ -314,8 +314,8 @@ const SCREENS={
  "pot3-comma-ru":"57bdea18d991d9873d05637d080e07d23e242e5e558b51829114aae5a22ec060",
  "pot-wide-ru":"eab00167a65396705b11140c10a9a2722bf70c5e6bf2b313770b8c9fb84da905",
  "pot-wide-comma-ru":"f10bfc998e1d9b61983515e17a9033b157c73efd37e6d82c493d2807611c9fab",
- "pot-round-ru":"07102333c3148fe64cd11c1b8970e62611dc1e3bd59ce8b87ac4d8651df72563",
- "pot-round-comma-ru":"548f7db4fa63be41f7019489b8dd63567d44bba05e59b219228170875fbc17b7",
+ "pot-round-ru":"0ea62ad3b26cf70bec96fa31cb6a9dcc017fdafdffb6cf506c7e20c95857a160",
+ "pot-round-comma-ru":"43a16faf0b8fe7612bef0a1a5690964fc88a3970fc306aae70a56962b902f18d",
  "pot-low-ru":"802a2965f8f34e1ccbaf8afc3fb785ce5fd4717b1799a255f25e74840af778b9",
  "pot-low-comma-ru":"e9d40c69e380f0e2def44298387a086f6a08724b0ddb110468c4ff5c8b7ee053",
  "none-ru":"9598867bb677fbaded227241c1fa1f0bdec9ce57514f4e61c7805f22d352c0db",
@@ -382,7 +382,7 @@ if(!TERMINUS)Object.assign(SCREENS,{
  pot1:"b568249272ff091afdef1a4f01a60d9394b9f9e4bf714d8f76e4d7f6df431ce9",
  pot3:"3aae1e045b604989f8e35b64760d48ac9d6a186070ec3eb99ed3b9a90695d368",
  "pot-wide":"07a9afe3e037545e7df2cf78ba60de24a9b4f8afb26686b5fc8c50d7cf135657",
- "pot-round":"bd431f6ac88ab4b7e589bf911d7f1f20ac85d832c1cfb7553729f6c6220dadf5",
+ "pot-round":"b349c8ee321cfa8c08662c0e0382108d7ce9c7d56195e12abab866f2548b1c16",
  "pot-low":"0330101da32cc27323743a896bda93381eff91f65a91d158a73a7852d8c7ea2b",
  esr:"5d4d6141d11a0a38fd96a3fa1a9a3ecfbecd6420cb81d702c762b7a3db0a4e1f",
  ecap:"c12dcd63e74231101381c2cf1adae57549722284e92107714b58b838e972077e",
@@ -426,7 +426,7 @@ if(!TERMINUS)Object.assign(SCREENS,{
  "pot1-ru":"17ca6780c0bb2ac03d07e666dd6b60bab5f6d812ffb570dc5c10a5b11bb93df0",
  "pot3-ru":"5871b53d3c7205c8771fd439bac72e6979455d2ae534e70cae880c1bc8338048",
  "pot-wide-ru":"585d9e479327316f2e230e466689338cbba75299f9737194510b5ed0db5620f8",
- "pot-round-ru":"440a5e746f2d3c8edde77ce6b6248f96529dd0c0908781bc3da278c6a7bb1cfb",
+ "pot-round-ru":"60ddb7652739eee6253161be3c4c64e8209eb7275ac3f8ca753c192d8df28450",
  "pot-low-ru":"b7c88fe4044561f57666f6c095febec00062d2b96736876afe01746495030c15",
  "esr-ru":"93c05ad57b2eb58a307747762774c0bd1479e0c32461e949c211a68e7272e7f3",
  "ecap-ru":"5570bda2551c562f9faa065d625736d0f2d83a14832d8a562ab5b821ed183e5e",
@@ -493,6 +493,12 @@ for (let f of ['CheckProbes','MeasureCap'])entry(f,()=>{
   if(probing){console.log("Probing screens OK:",mode);process.exit()}
  }
  skip()});
+let copied=""; // what UI_SERIAL_COPY sends
+if(sym.Display_Serial_On){
+ entry('Display_Serial_On',()=>{copied=""});
+ entry('Serial_Char',()=>{copied+=String.fromCharCode(d[24])});
+ entry('Serial_NewLine',()=>{copied+="\n"});
+}
 let drawn=null,menu=false; // text written after the result screen is chosen
 const failed=()=>write('Check',1,1,...d.slice(sym.Check+2,sym.Check+6),2,...u16(765)); // probe 3
 entry('DischargeProbes',()=>{if(fixtures==='battery'&&!runs){failed();runs++;drawn=""}skip()});
@@ -575,6 +581,13 @@ entry('TestKey',()=>{
   const found=all.map((_,i)=>i).filter(i=>all.length<3||i!==all.indexOf(Math.max(...all)));
   assert.equal(d[sym.Info],found.length);
   assert.deepEqual([3,5].map(i=>d[sym.Info+i]|d[sym.Info+i+1]<<8),[0,1].map(i=>i in found?sym.Resistors+7*found[i]:0));
+  // UI_SERIAL_COPY sends the pins and both readings in the order of these resistors.
+  if(POT?.[1]){
+   const [r1,r2]=found.map(i=>POT[0][i].slice(0,2)),pin=r1.find(p=>r2.includes(p));
+   const [a,b]=[r1,r2].map(r=>r[0]+r[1]-pin),readings=rows.slice(1);
+   if(a>b)readings.reverse();
+   assert.equal(copied,"\n"+[a,pin,b].map(p=>[P1,P2,P3][p]).join(RES)+"\n"+readings.join(" ")+"\n");
+  }
  }
  if(text){
    console.log(drawn);

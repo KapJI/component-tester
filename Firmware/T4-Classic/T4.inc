@@ -766,14 +766,20 @@ __attribute__((noinline)) static uint32_t scaled(const Resistor_Type *r)
   return RescaleValue(r->Value, r->Scale, sum.Scale);
 }
 
-/* A resistance in units of 0.5 % of the total */
-__attribute__((noinline)) static uint16_t portion(uint32_t part, uint32_t total)
+/* A resistance in percent of the total, rounded to the nearest one. Adding it up
+ * is exact, while 100 * part can be too large. */
+__attribute__((noinline)) static uint8_t percent(uint32_t part, uint32_t total)
 {
-  while ((uint8_t)(total >> 24)) {      /* the product would be too large */
-    total >>= 1;
-    part >>= 1;
-  }
-  return part * 200 / total;
+  uint8_t result = 0, i = 100;
+  uint32_t rest = total >> 1;
+  do {
+    rest += part;
+    if (rest >= total) {
+      rest -= total;
+      result++;
+    }
+  } while (--i);
+  return result;
 }
 
 /* Show two resistors that share a pin, such as a potentiometer. "Both" is the
@@ -791,7 +797,7 @@ uint8_t T4_Divider(const Resistor_Type *R1, const Resistor_Type *R2,
   if (a == b || !total) return 0;
   /* It's much less than the total if there are three resistors. */
   if (Both && ((uint8_t)(Both->A + Both->B - a - b) ||
-               portion(scaled(Both), total) < 175))
+               percent(scaled(Both), total) < 88))
     return 0;
 
   T4_Begin(a, b);
@@ -799,7 +805,7 @@ uint8_t T4_Divider(const Resistor_Type *R1, const Resistor_Type *R2,
   capture(&sum);
   capture(R1);
   capture(R2);
-  share = (uint8_t)(portion(left, total) + 1) >> 1;
+  share = percent(left, total);
   capturing = 0;
   title = TEXT_2_RESISTORS;
   show(CARD_DIVIDER);
