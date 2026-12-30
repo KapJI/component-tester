@@ -31,6 +31,8 @@ SCREENS = {
     "capacitor": "ecap",
     "capacitor-film": "cap",
     "diode": "diode",
+    "diode-schottky": "schottky",
+    "diode-zener": "dual",
     "eeprom": "erased",
     "inductor": "l",
     "ir": "ir",
