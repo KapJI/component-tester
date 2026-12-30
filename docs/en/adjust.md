@@ -74,7 +74,7 @@ The test leads add their own resistance and capacitance. The adjustment of the s
 
 ### Adjust with the test leads
 
-First adjust the tester without them and save that to **#1**, as described above. If you measured the film capacitor before that, you don't have to do it again for the test leads.
+First adjust the tester without them and save that to **#1**, as described above. If you measured the film capacitor before that, you don't have to do it again for the test leads. If you adjust the socket again later, repeat the adjustment with the test leads too, because #2 keeps the old values.
 
 1. Turn the tester on with a brief press, so that it loads #1.
 2. Put the test leads into holes 1, 2 and 3 and close the lever. Use three of the same kind and length, because the tester subtracts the same values for every pair of holes. Keep them short, because the limits for resistance and capacitance above apply to them too.
