@@ -335,7 +335,11 @@ size: ${NAME}
 # user.c such as CmpValue(), so only the one that doesn't change them is off there.
 main.o ST7565R.o: CFLAGS += -fno-gcse -fno-move-loop-invariants \
   -fno-tree-dominator-opts -fno-tree-loop-optimize -fno-tree-sink
-user.o: CFLAGS += -fno-tree-dominator-opts
+main.o: CFLAGS += -fno-tree-ter
+ST7565R.o: CFLAGS += -fira-algorithm=priority
+adjust.o: CFLAGS += -fno-gcse -fno-move-loop-invariants -fno-tree-sink
+display.o: CFLAGS += -fno-tree-loop-optimize -fno-reorder-blocks
+user.o IR_RX.o: CFLAGS += -fno-tree-dominator-opts
 
 # rule for all c-files
 ${OBJECTS_C}: %.o: %.c ${HEADERS} ${MAKEFILE_LIST}

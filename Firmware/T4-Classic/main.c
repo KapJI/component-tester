@@ -2272,7 +2272,7 @@ void PowerOff(void)
 
 /*
  *  display battery voltage
- *  - followed by the status (ok, weak, low) unless a symbol shows it
+ *  - followed by a warning if it's weak, unless a symbol shows it
  */
 
 void ShowBatteryVoltage(void)
@@ -2301,28 +2301,21 @@ void ShowBatteryVoltage(void)
     /* powered by battery */
   #endif
 
-    /* display battery voltage */
-    Display_Value(Cfg.Vbat / 10, -2, 'V');
+    /* display battery voltage, rounded to 0.1 V */
+    Display_Value((Cfg.Vbat + 50) / 100, -1, 'V');
 
     #ifndef UI_BATTERY
-    Display_Space();
-
-    /* display status (ok, weak)
+    /* display a warning
      * - low is in the title of T4_LowBattery()
-     * - Low_str stays in the EEPROM, so the calibration keeps its address */
-    if (Cfg.Vbat < BAT_WEAK)            /* warning level reached */
+     * - OK_str and Low_str stay in the EEPROM, so the calibration keeps its
+     *   address */
+    if ((Cfg.Vbat < BAT_WEAK) && (Cfg.Vbat >= BAT_LOW))
     {
+      Display_Space();
       #ifdef LCD_COLOR
       UI.PenColor = COLOR_BAT_WEAK;     /* set WEAK color */
       #endif
       Display_EEString(Weak_str);       /* display: weak */
-    }
-    else                                /* ok */
-    {
-      #ifdef LCD_COLOR
-      UI.PenColor = COLOR_BAT_OK;       /* set OK color */
-      #endif
-      Display_EEString(OK_str);         /* display: ok */
     }
     #endif
 
@@ -3300,9 +3293,12 @@ show_component:
   /* alternative display of battery status in last line */
   CheckBattery();                  /* check battery voltage */
                                    /* will power off on low battery */
-  Display_LastLine();              /* manage last line */
-  LCD_CharPos(1, UI.CharMax_Y);    /* move to start of last line */
-  ShowBattery();                   /* display battery status */
+  if (Check.Found != COMP_NONE)    /* there it shows how to open the menu */
+  {
+    Display_LastLine();            /* manage last line */
+    LCD_CharPos(1, UI.CharMax_Y);  /* move to start of last line */
+    ShowBattery();                 /* display battery status */
+  }
   #endif
 
   #ifdef UI_SERIAL_COMMANDS

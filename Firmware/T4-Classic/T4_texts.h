@@ -24,9 +24,11 @@ _Static_assert(sizeof "Я" == 2,
 /* 8x8 font, up to 16 characters */
 #define TEXT_PROBING      TEXT("Probing...", "Тестирование...")
 #define TEXT_BATTERY_LOW  TEXT("Battery low", "Низкий заряд")
-#define TEXT_CAP_TEST     TEXT("Capacitor test", "Тест ёмкости")
+#define TEXT_CAP_TEST     TEXT("Capacitance...", "Тест ёмкости...")
 #define TEXT_NONE         TEXT("No component", "Детали нет")
-#define TEXT_PRESS_TEST   TEXT("Press TEST", "Нажмите TEST")
+#define TEXT_PRESS_TEST   TEXT("Press TEST", "Нажмите ТЕСТ")   /* its last word is a button */
+#define TEXT_RETRY        TEXT("Auto retry", "Автоповтор")
+#define TEXT_MENU         TEXT("Twice for menu", "Дважды для меню")
 #define TEXT_RESISTOR     TEXT("Resistor", "Резистор")
 #define TEXT_CAPACITOR    TEXT("Capacitor", "Конденсатор")
 #define TEXT_INDUCTOR     TEXT("Inductor", "Катушка")

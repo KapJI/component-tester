@@ -21,15 +21,15 @@ Use a resistor with a known value, for example 10 kΩ. The numbers of the holes 
 
 The tester shows its name and then "Probing..." with the battery voltage.
 
-![Probing screen: a battery symbol with four bars, 9.00V ok, and the numbers 1, 2 and 3](images/lcd/probing.png)
+![Probing screen: an hourglass, below it a battery symbol with four bars and 9.0V](images/lcd/probing.png)
 
-If it shows "Capacitor test", it's looking for a capacitor, which takes longer for large ones. After a few seconds you see the result. The value should be close to the one on the resistor and within its tolerance, such as 9.5 to 10.5 kΩ for 10 kΩ ± 5 %. This example is another resistor:
+If it shows "Capacitance...", it's looking for a capacitor, which takes longer for large ones. After a few seconds you see the result. The value should be close to the one on the resistor and within its tolerance, such as 9.5 to 10.5 kΩ for 10 kΩ ± 5 %. This example is another resistor:
 
 ![Result screen: Resistor, 3833 ohms, with a resistor symbol between pins 1 and 2](images/lcd/resistor.png)
 
 You can use any two of the three numbers and either direction. Parts with three leads need all three numbers in any order, because the tester finds out which lead is which.
 
-If it shows "No component", check that the leads have contact and are in holes with different numbers. More about this in [Troubleshooting](troubleshooting.md#no-component).
+If it shows "No component", check that the leads have contact and are in holes with different numbers. To try again, press TEST. More about this in [Troubleshooting](troubleshooting.md#no-component).
 
 ## The TEST button
 
@@ -54,7 +54,7 @@ This doesn't apply to [continuous mode](#measure-many-parts). There the open men
 
 ## Measure many parts
 
-In continuous mode the tester measures again about 3 seconds after each result, so you only have to swap the parts. It turns itself off after finding nothing five times in a row, but not while the menu is open. This mode is only for one session. The next time, a brief press measures once again.
+In continuous mode the tester measures again about 3 seconds after each result, so you only have to swap the parts. If it finds nothing, it shows "Auto retry" instead of "Press TEST". It turns itself off after finding nothing five times in a row, but not while the menu is open. This mode is only for one session. The next time, a brief press measures once again.
 
 ## The menu
 
@@ -71,6 +71,6 @@ The list continues below the screen with Save, Load, Show Values and Exit. These
 
 ## Battery
 
-The probing screen shows the battery voltage with "ok" or, below 7.4 V, "weak". Below 6.4 V the tester shows "Battery low" and turns off.
+The probing screen shows the battery voltage, and "weak" if it's below 7.4 V. Below 6.4 V the tester shows "Battery low" and turns off.
 
 The battery symbol has up to five bars, one at 6.7 V and one more for each 0.6 V, up to 9.1 V. This is a rough estimate for a 9 V alkaline battery. NiMH batteries have a lower voltage and show fewer bars.
