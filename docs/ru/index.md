@@ -30,8 +30,12 @@ ComponentTester+ — открытая прошивка для жёлтого т�
 | По-русски | По-английски |
 | --- | --- |
 | Тестирование... | Probing... |
-| Тест ёмкости | Capacitor test |
+| Тест ёмкости... | Capacitance... |
+| слабая | weak |
 | Детали нет | No component |
+| Нажмите ТЕСТ | Press TEST |
+| Автоповтор | Auto retry |
+| Дважды для меню | Twice for menu |
 | Батарея? | Battery? |
 | Низкий заряд | Battery low |
 | До свидания! | Bye! |

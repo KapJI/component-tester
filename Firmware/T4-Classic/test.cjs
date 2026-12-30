@@ -926,20 +926,36 @@ test('the component symbols have the original bitmaps', () => {
   }
 });
 
+test('the battery voltage is rounded to 0.1 V and has a warning if it is weak', () => {
+  const symbol = /^#define UI_BATTERY\b/m.test(CONFIG);
+  const weak = symbol ? '' : ' ' + stored('Weak_str');
+  const shown = mV => {
+    const c = cpu(), d = c.data;
+    d.set(u16(mV), sym.Cfg + 10); // Cfg.Vbat
+    d[sym.capturing] = 1;
+    call(c, 'ShowBatteryVoltage');
+    return Buffer.from(d.slice(sym.lines, sym.lines + 17)).toString('latin1').split('\0')[0];
+  };
+  for (const [mV, text] of [[12340, '12.3V'], [9999, '10.0V'], [9000, '9.0V'], [8950, '9.0V'], [8949, '8.9V'],
+    [7400, '7.4V'], [7399, '7.4V' + weak], [7149, '7.1V' + weak], [6400, '6.4V' + weak],
+    [6399, '6.4V'], [4610, '4.6V']]) // the title of the screen says that it's low
+    assert.equal(shown(mV), text.replace('.', POINT));
+});
+
 test('the battery symbol shows the charge', () => {
   const bars = mV => {
     const c = cpu(), d = c.data;
     d.set(u16(mV), sym.Cfg + 10); // Cfg.Vbat
-    d.set(Buffer.from('8.88V ok'), sym.lines);
+    d.set(Buffer.from('8.9V'), sym.lines);
     d.set(u16(sym.lines + 16), 24); // no note
     const page = [];
     let row = 0;
     call(c, 'T4_Probing', {
       LCD_DotPos: () => { row = d[22]; },
-      LCD_Data: () => { if (row === 2) page.push(d[24]); }});
+      LCD_Data: () => { if (row === 6) page.push(d[24]); }});
     assert.equal(page.length, 128);
-    // bars are 3 pixels wide and 4 apart, the symbol starts at 17
-    return [0, 1, 2, 3, 4].map(i => (page[17 + 3 + 4 * i] & 0x20) / 0x20).join('');
+    // bars are 3 pixels wide and 4 apart, the symbol starts at 33
+    return [0, 1, 2, 3, 4].map(i => (page[33 + 3 + 4 * i] & 0x20) / 0x20).join('');
   };
   const shown = Object.fromEntries([0, 6000, 6400, 6699, 6700, 7300, 7900, 8500, 9099, 9100, 9600, 12000]
     .map(mV => [mV, bars(mV)]));

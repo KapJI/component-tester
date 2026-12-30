@@ -93,6 +93,13 @@ static void box(uint8_t x, uint8_t y, uint8_t w, uint8_t h)
       dot(x + w, y + i);
 }
 
+/* Draw a vertical strip of up to 16 pixels, low bit at top. */
+__attribute__((noinline)) static void strip(uint8_t x, uint8_t y, uint16_t bits)
+{
+  for (; bits; bits >>= 1, y++)
+    if (bits & 1) dot(x, y);
+}
+
 #ifdef UI_TERMINUS_VALUES
 /* Index of a character in the list of a font, 0xff if it isn't included. */
 __attribute__((noinline)) static uint8_t charIndex(uint8_t c, const char *list)
@@ -158,8 +165,9 @@ __attribute__((noinline)) static uint8_t fontColumn(uint8_t index, uint8_t x)
 #endif
 
 #ifdef UI_TERMINUS_VALUES
-/* The fonts store vertical strips of 8 or 16 pixels, low bit at top. */
-static void textAt(uint8_t x, uint8_t y, const char *s, uint8_t size)
+/* The fonts store vertical strips of 8 or 16 pixels, low bit at top. Return the
+ * position behind the text. */
+static uint8_t textAt(uint8_t x, uint8_t y, const char *s, uint8_t size)
 {
   uint8_t c;
   while ((c = *s++)) {
@@ -174,15 +182,15 @@ static void textAt(uint8_t x, uint8_t y, const char *s, uint8_t size)
       uint16_t bits = size == NORMAL ? fontColumn(id, i) :
                       size == BIG ? pgm_read_word(&BigFont[9 * id + i - 1]) :
                       pgm_read_byte(&SmallFont[5 * id + i]);
-      for (uint8_t j = y; bits; bits >>= 1, j++)
-        if (bits & 1) dot(left, j);
-      left++;
+      strip(left++, y, bits);
     }
   }
+  return x;
 }
 #else
-/* The fonts store vertical eight-pixel strips, low bit at top. */
-static void textAt(uint8_t x, uint8_t y, const char *s, uint8_t size)
+/* The fonts store vertical eight-pixel strips, low bit at top. Return the
+ * position behind the text. */
+static uint8_t textAt(uint8_t x, uint8_t y, const char *s, uint8_t size)
 {
   uint8_t dots = size == BIG ? 2 : 1, c;
   while ((c = *s++)) {
@@ -199,12 +207,13 @@ static void textAt(uint8_t x, uint8_t y, const char *s, uint8_t size)
     }
     x += advance(c, size);
   }
+  return x;
 }
 #endif
 
-static void centered(uint8_t y, const char *s)
+static uint8_t centered(uint8_t y, const char *s)
 {
-  textAt(65 - 4 * strlen(s), y, s, NORMAL);
+  return textAt(65 - 4 * strlen(s), y, s, NORMAL);
 }
 
 /* Draw the number of a pin, with a box if the pin is used. */
@@ -218,10 +227,10 @@ static void terminal(uint8_t x, uint8_t y, uint8_t pin, uint8_t used)
     textAt(x - 3, y + 1, s, SMALL);
 }
 
-static void terminals(uint8_t all)
+static void terminals(void)
 {
   for (uint8_t i = 0; i < 3; i++)
-    terminal(9 + 55 * i, 55, i, all || i == pinA || i == pinB);
+    terminal(9 + 55 * i, 55, i, i == pinA || i == pinB);
 }
 
 static void diode(uint8_t x, uint8_t y, uint8_t right)
@@ -273,18 +282,13 @@ static void splash(void)
     /* r */ 7, 7, 23, 9, 9, 5, 5,
     /* + */ 24, 24, 24, 25, 25, 24, 24, 24,
   };
-  if (top == 0) {
-    for (uint8_t i = 0; i < sizeof logo; i++) {
-      uint16_t col = pgm_read_word(patterns + pgm_read_byte(logo + i));
-      pixels[2][8 + i] ^= col;
-      pixels[3][8 + i] ^= col >> 8;
-    }
-  }
+  for (uint8_t i = 0; i < sizeof logo; i++)
+    strip(8 + i, 16, pgm_read_word(patterns + pgm_read_byte(logo + i)));
   centered(50, "LCR-T4  v0.1.0");
 }
 
 #ifndef BAT_NONE
-/* Show the battery with its voltage and status, such as "9.36V ok" or "4.61V" */
+/* Show the battery with its voltage and status, such as "9.4V" or "7.1V weak" */
 static void battery(uint8_t y, const char *s)
 {
   uint16_t charge = Cfg.Vbat;
@@ -302,18 +306,65 @@ static void battery(uint8_t y, const char *s)
 }
 #endif
 
-static void probing(void)
+#if CYCLE_MAX < 255
+extern uint8_t MissedParts;               /* in main.c */
+#endif
+
+/* Probing and "No component": a symbol and what the tester or the button does */
+static void status(void)
 {
-  #ifndef BAT_NONE
-  uint8_t y = kind == CARD_BATTERY ? 32 : 17;     /* a low one is in the middle */
-  #ifdef UI_BATTERY_LASTLINE
-  if (lines[0][0])                        /* otherwise it's shown later */
-  #endif
-    battery(y, lines[0]);
-  if (y == 32) return;
-  #endif
-  centered(36, value);
-  terminals(1);
+  /* The right halves of the symbols, from the inside to the outside. The left
+   * ones are the same. Each strip has 16 pixels, with the top one in the low
+   * bit. They are drawn on a box, so their pixels are inverted there. */
+  static const uint16_t hourglass[] PROGMEM = {
+    0x8b63, 0x8e33, 0x9c9b, 0xb9cf, 0xf3e7, 0x07f0, 0x0ff8, 0xffff,
+    0xffff,
+  };
+  static const uint16_t contacts[] PROGMEM = {
+    0xf18f, 0x0180, 0x0180, 0x1188, 0x318c, 0x6186, 0xc263, 0x8671,
+    0x07b0, 0x07b0, 0x07b0, 0x0670, 0x0260,
+  };
+  const uint16_t *strips = contacts;
+  const char *text = TEXT_NONE;
+  uint8_t n = sizeof contacts / 2, y = 2, line = 22;
+
+  if (kind == CARD_PROBING) {
+    strips = hourglass;
+    text = value;
+    n = sizeof hourglass / 2;
+    y = 15;
+    line = 42;
+    #ifndef BAT_NONE
+    #ifdef UI_BATTERY_LASTLINE
+    if (lines[0][0])                      /* otherwise it's shown later */
+    #endif
+    {
+      y = 6;
+      line = 31;
+      box(8, 44, 112, 1);
+      battery(49, lines[0]);
+    }
+    #endif
+    box(55, y - 2, 18, 20);
+  } else {
+    box(37, 9, 54, 2);                    /* wires */
+    if (Cfg.OP_Mode & OP_AUTOHOLD
+        #if CYCLE_MAX < 255
+        || MissedParts >= CYCLE_MAX       /* turns off instead of a retry */
+        #endif
+       )
+      box(centered(36, TEXT_PRESS_TEST) - 35, 34, 36, 11);  /* like a button */
+    else
+      centered(36, TEXT_RETRY);
+    box(36, 49, 56, 1);
+    centered(54, TEXT_MENU);
+  }
+  centered(line, text);
+  while (n--) {
+    uint16_t bits = pgm_read_word(strips + n);
+    strip(64 + n, y, bits);
+    strip(63 - n, y, bits);
+  }
 }
 
 /* Width of some of the other values with a gap of 8 dots behind each */
@@ -341,7 +392,7 @@ static void pair(void)
   uint8_t a = 9 + 55 * pinA, b = 9 + 55 * pinB;
   uint8_t l = a < b ? a : b, r = a < b ? b : a, mid = (l + r) / 2;
   uint8_t y = 47, w = width(label, SMALL);
-  terminals(0);
+  terminals();
 
   uint8_t x = 63 - (width(value, BIG) + w) / 2, valueRow = 12;
 
@@ -426,9 +477,7 @@ static void semi(void)
 {
   uint8_t id = Check.Symbol;
   for (uint8_t i = 0; i < SYMBOL_BYTES_N; i++) {
-    uint8_t bits = symbolByte(id, i);
-    for (uint8_t j = 24 + i / 24 * 8; bits; bits >>= 1, j++)
-      if (bits & 1) dot(11 + i % 24, j);
+    strip(11 + i % 24, 24 + i / 24 * 8, symbolByte(id, i));
   }
   /* The pins on the right side of the symbols are in different columns. */
   uint8_t y, x = id == 10 || id == 12 ? 23 : id == 11 ? 24 : 28;
@@ -469,17 +518,23 @@ static void semi(void)
 
 static void draw(void)
 {
-  if (kind == CARD_SPLASH) {
-    splash();
-    return;
+  switch (kind) {               /* screens without a title */
+    case CARD_SPLASH:
+      splash();
+      return;
+    case CARD_PROBING:
+    case COMP_NONE:
+      status();
+      return;
   }
   box(0, 0, 128, 10);
   centered(1, title);
   switch (kind) {
+    #ifndef BAT_NONE
     case CARD_BATTERY:
-    case CARD_PROBING:
-      probing();
+      battery(32, lines[0]);
       break;
+    #endif
     case CARD_DIODES:
       diodeRow(17, &Diodes[0], value);
       diodeRow(43, &Diodes[1], lines[2]);
@@ -487,10 +542,6 @@ static void draw(void)
     case COMP_ERROR:
       centered(22, lines[1]);
       centered(34, lines[2]);
-      break;
-    case COMP_NONE:
-      centered(28, value);
-      terminals(1);
       break;
     default:
       if (kind >= COMP_BJT && kind <= COMP_UJT)
@@ -520,21 +571,20 @@ void T4_Splash(void)
   show(CARD_SPLASH);
 }
 
-/* Show the captured battery voltage and status, if any, and a note. */
+/* Show the captured battery voltage and status, if any, and a note instead of
+ * "Probing...". */
 void T4_Probing(const char *note)
 {
   capturing = 0;
-  title = TEXT_PROBING;
-  value = note;
+  value = *note ? note : TEXT_PROBING;
   show(CARD_PROBING);
 }
 
 #ifndef BAT_NONE
-/* Show the captured voltage of a low battery, such as "4.61V", without status. */
+/* Show the captured voltage of a low battery, such as "4.6V". */
 void T4_LowBattery(void)
 {
   capturing = 0;
-  lines[0][5] = 0;
   title = TEXT_BATTERY_LOW;
   show(CARD_BATTERY);
 }
@@ -689,8 +739,6 @@ void T4_Finish(void)
   else if (lines[4][0])
     plain();            /* the diagrams have room for three lines of values */
   else if (type == COMP_NONE) {
-    title = TEXT_NONE;
-    value = Cfg.OP_Mode & OP_AUTOHOLD ? TEXT_PRESS_TEST : TEXT_PROBING;
     show(COMP_NONE);
   } else if (type == COMP_DIODE) {
     /* "Vf 302mV " or "Vf 302mV (140)": the voltage at the low test current is

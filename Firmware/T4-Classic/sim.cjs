@@ -153,16 +153,16 @@ function sample(){
 // SHA-256 of the 128 x 64 pixels. Look at the PGM file before changing one.
 const SCREENS={
  boot:"be2fa30d77e86d0d6299801be3774dca619d41ffdafa8c8fad8dafbaf4bcfcdc",
- probing:"44abecdbe49e72316ad7f07b9a7514ddb1299f615a0088ddad442e042fddbfce",
- "probing-none":"7dfe0b1b8a852456aa3b0991c2d55b20d6563077232f4abc2f41331a9937a076",
- "probing-cap-none":"2c2cf6a1689dd1eef5ba669c7f7f68d2fa5bf8521879c275c3d7af50342af2bf",
- "probing-voltage":"f20c613778ee30b2475f017d0d255c4c366781b322621744009d1d07d9d59dba",
- "probing-cap-voltage":"97bbc471c565f83fe5760125a2668ab2fe09084d3eefb119d76e0e871086c035",
- "probing-external":"2ab24b6791197920dd8aa5100ba35d021401dabb40cc1b6d1ea948b126a698c8",
- "probing-cap-external":"bfe61d4c8c1e2edefc408926931085938e35f40400836c3b713fba3a55a7fbb6",
- low:"34f4dfb33643c563a445969e67c0ec2a50b901a8e9f26f8d908f8b70dae434cb",
- "low-comma":"99dd7cf88903eb2620b6798054e4cad111adbcd3fcbf89d6a318e3876ccdfcc6",
- "probing-cap":"420a0a0b8a7472a6be0a05d1051a15e76b5355a60d5d3a82d63d9831f86d921d",
+ probing:"1133ee0d68525644209c2466ba26a550cc4a7ff6044250a2d0a95418cee32326",
+ "probing-none":"4cce736095e36d9d609006eec2fc1a15fee49433add4c4faa6018ed665ebe467",
+ "probing-cap-none":"bf9da33b6663ebe025891865d8ed051c7a95af49300c932e9bcd41d323e38354",
+ "probing-voltage":"1133ee0d68525644209c2466ba26a550cc4a7ff6044250a2d0a95418cee32326",
+ "probing-cap-voltage":"1c4f786eebe884bbe5fd2201963851ceecc8aa8adde77694ae117df77c5d1c41",
+ "probing-external":"7d46f74714633b2e6b1fc943d7ec69c53e5b7a007d3ed6b14f4865e8ab47c00e",
+ "probing-cap-external":"a40045828fddc0691889fb88890ce3c481beda7ae855b4fc8f21da50cab4e7a1",
+ low:"c86786ca03390c972a3d0f7bdace21e6b1178bd86e339de74555a13930232493",
+ "low-comma":"c66528e8d9c56e62a38b8fad566cf31079dcf1351bd63c5ed1b0dfeecdc39620",
+ "probing-cap":"1c4f786eebe884bbe5fd2201963851ceecc8aa8adde77694ae117df77c5d1c41",
  r:"8f07bd9ad9776f243ab07b7c0d2fda81753844f61ccda372ad90ba7df4e4fe1a",
  r13:"99859bb643bde005c54639fdeb06b68ecc6c807b3444233af81a5b8148152c8c",
  r23:"31d4351673d3ba94dfae6d15e4d13e866834fe2ea0548814d164d07c9d3d4840",
@@ -177,7 +177,8 @@ const SCREENS={
  pnp:"7aa648f7b3b8cf7c9756efa8139e5cf79da7d9792ad36b9f27d4384557d025b1",
  dual:"55d3ab59643474aabcecaabd8e65b2546d9ea5f1de2cc875aea38fbec687153a",
  l:"9d3df1e12df505d5950877df040211825bdb4ea31a8aa2b1a513d24e775f4320",
- none:"407be6451d1c97d5fea2b5c131fad3200082d83877fdac2bed079a4eb09c8b65",
+ none:"dd2f716e1574ccb023124cabd881dde4711856fb04c88f413ed8167386944c7b",
+ "none-continuous":"34471e04c1098e254fd274a74994d27ce2ef73eee30ecca80590779051f017fc",
  esr:"34fc37c16d552fd71f377dc854ae8c6d0b666e20851a2dea97a2ac29a01884ca",
  ecap:"145f0e7c3c8b7b4d019d7b9dfef1904d296a6c6c8a7f168a7cb522eb112576d3",
  npnd:"52720cf632675f1ba1e8527335e87829309548ffe18260016fbed9f4c8da8890",
@@ -205,8 +206,8 @@ const SCREENS={
  "monitor-cap":"befdf1e7487e1e860abdd6f854925f2a92e3796e4227f1fb01d4376e0f5be157",
  "monitor-battery":"eb0a70354fc9691a2d9fad690414c9bb012fadd4ef06ee89407262e5adb721d6",
  "monitor-none":"d6c379c72cf933a268a2846f8d6aeadf95c02551ba8909ea1c4ec68a4fe1d7a7",
- "probing-comma":"48a4abd3489444d99c19fa0d23ac95708907f927f79ef20f58183a05546d236c",
- "probing-cap-comma":"aab450caf53da68db16e64987697e939420627c20d39168fe4b9df912a68c57e",
+ "probing-comma":"7aa15019dc2363a89d2eadbccd2db3d1c5d95c74ccc448dbf597eb243c8d887b",
+ "probing-cap-comma":"0e78b35e450e66a416d7a4081caebd05c284f3333103d1d297c3263487cfc715",
  "cap-comma":"c38cd3b17756a79f74485e281751fb5a9ce716812074f90064c119735c27bc35",
  "ecap-comma":"91c23c271af614e5e03ab045976e8adf5b3cd8c419509e9e1e8a824e56bc2179",
  // the first menu
@@ -238,12 +239,12 @@ const SCREENS={
  opto:"3b0df7b7305dd8863d167a23b625a102a2905d897bb0f209e4f9b9f5f1bf6120",
  "opto-none":"b122fe2cc08ad16a305cd18bb5ab090ff9cceccca4004827a305e213207b4301",
  // screens with russian text
- "low-ru":"9a81d9149a7e9ea832933d2d3b8b1204556c5132f08358a2c12384a90b649b90",
- "low-comma-ru":"0127698920983f154b4b0ae2b31e0016417f80e37b1f2452ab27ff73b1e3c606",
- "probing-ru":"5553593a2ec0619b90022c401e84a1f746ec7946100bc494309f252d4c5fb226",
- "probing-cap-ru":"b2e311b5fd028efa25822d99f35aa48fbaeb43baf0965c1d5f4aca80e8679042",
- "probing-comma-ru":"ca4e17b4aa8150dd20a6854457296a44cc728c4a0797f220a8f2d41903e6c655",
- "probing-cap-comma-ru":"c1d233d029b7ed08e1fd144e4b56f191b2dd97ea51608ac9c58163d51aab4f03",
+ "low-ru":"cee6cdc072e32220a37c1f0922522010a0b5b681e2679605b14853d55052583c",
+ "low-comma-ru":"c7098d7cf1e57bcf0a706ff970f036972e84ac531a9a474637c9004ab0271078",
+ "probing-ru":"81cf085c297af3f3a2fc976eba5565b3ec2edbc8c4265143f5e810c4b1e12c69",
+ "probing-cap-ru":"a7ae414891fde2ebe694857c96b660ac9df8dbd2cb5dcae96af9328376ab8dec",
+ "probing-comma-ru":"f3e725320c592db95e866fd04d733dac8a52a6cdaeadc2ecbfef6f0ede5f12b9",
+ "probing-cap-comma-ru":"7eef5c18b7fe334bdfd66340fd310b3064e02f93ed9dc0138476134396c4bd33",
  "r-ru":"79341d2127417078cfcdea4532b5885559a395998f335a01d95bcfff6b61e9de",
  "r13-ru":"8a62341c44899e8d6a38a5b81e43342b133da50c1d89d92f7c19a4f9b7ecbe23",
  "r23-ru":"c0ef266e578cf697c4adf763c77881c1f77051fa20c4692b76f3c8f7e003bb7d",
@@ -257,7 +258,8 @@ const SCREENS={
  "reverse-ru":"eebc897d8c5c500d48fe4282f9914baefefc7c8dadc2b2e9b3c0d7abc2f6cfa3",
  "dual-ru":"2fc564308497d92fdf1c69832921198c2cb0b0e8a50e7ff85010d5319fca165c",
  "l-ru":"cf9557084a1b0a9bf5ce5a43373ec7f3edf70d070084e5e279da01e2c8018340",
- "none-ru":"59ba0fb842dd39d43fb978d885f3a35b938f492cd14fb00d39a4b6242ddde644",
+ "none-ru":"9598867bb677fbaded227241c1fa1f0bdec9ce57514f4e61c7805f22d352c0db",
+ "none-continuous-ru":"50c0f69d6a1a0bf14287b91f835a71019ded4567673a3077307c0ab9e8443e72",
  "esr-ru":"b59b88fb8fd2e30f7a90197a1e13efc0928e92861ae061b304bffe708c1d7871",
  "ecap-ru":"245e84b58c90327a6c4b8c92a084ae7e5a18def010996c188044ca9a43773c7d",
  "ecap-comma-ru":"85c855b749b0583d1934ae4c5c4196e1572acdfd946f0e5f297de096650ca90f",
@@ -396,8 +398,9 @@ function skip(value){cpu.pc=RET/2;if(value!==undefined){d[24]=value&255;d[25]=va
 for (let f of ['CheckProbes','MeasureCap'])entry(f,()=>{
  // the first run shows the battery, then a note while looking for capacitors
  if(LOW_BATTERY)return skip();
- if(!runs)checkScreen(comma("probing"+probing));else if(runs===1&&!start&&f==='MeasureCap'&&[0,10].includes(d[sym.Check])){
-  checkScreen(comma("probing-cap"+probing));
+ const battery=probing||(LASTLINE?"-none":"");
+ if(!runs)checkScreen(comma("probing"+battery));else if(runs===1&&!start&&f==='MeasureCap'&&[0,10].includes(d[sym.Check])){
+  checkScreen(comma("probing-cap"+battery));
   if(probing){console.log("Probing screens OK:",mode);process.exit()}
  }
  skip()});
@@ -413,6 +416,13 @@ entry('GetLeakageCurrent',()=>{d.set(fixtures==='wide'?[...u32(1234),-8]:[...u32
 entry('MeasureESR',()=>{if(fixtures==='discharge'){failed();skip(65535)}else skip({ecap:139,esr:1234}[fixtures]??37)});
 entry(TERMINUS?'charIndex':'smallIndex',()=>{const list=TERMINUS?d[22]|d[23]<<8:sym.SmallChars;
  assert(["glyph","unit"].includes(fixtures)||flash.subarray(list,flash.indexOf(0,list)).includes(d[24]),"No bitmap for character "+d[24])});
+// In continuous mode without a component, the tester turns off after CYCLE_MAX attempts.
+// It says so on the last one by asking for TEST. With 255 it never turns off.
+const setting=name=>+fs.readFileSync("config.h","latin1").match(RegExp("^#define "+name+" +(\\d+)","m"))[1];
+const CYCLE_MAX=setting("CYCLE_MAX"),CYCLES=fixtures==="none"&&mode==="continuous";
+const LAST=!CYCLES?1:CYCLE_MAX===255?7:Math.max(CYCLE_MAX,1); // it stops after one more
+const retry=()=>mode==="continuous"&&(CYCLE_MAX===255||runs<CYCLE_MAX);
+const noneScreen=()=>"none"+(retry()?"-continuous":"");
 let captured; // before it's prepared for the card
 entry('T4_Finish',()=>{if(runs)drawn??="";captured=Buffer.from(d.slice(sym.lines,sym.lines+8*17)).toString('latin1')});
 entry('LCD_CharPos',()=>{if(drawn!==null)drawn+="|"});
@@ -428,7 +438,15 @@ entry('TestKey',()=>{
  assert.equal(d[sym.cardShown],text?0:1);
  assert.equal(d[sym.Cfg]&1,["continuous","defaults"].includes(mode)?0:1);
  const ink=(x,y)=>!!(display[(y>>3)*132+x]&(1<<(y&7)));
- if(!text)assert.ok(display[0]===255&&display[127]===255);
+ if(!text)assert.equal(display[0]===255&&display[127]===255,fixtures!=="none"); // title bar
+ if(fixtures==="none"){ // symbol, text, button, line and how to open the menu
+   const columns=y=>Array.from({length:128},(_,x)=>x).filter(x=>ink(x,y));
+   const range=(from,to)=>Array.from({length:to-from+1},(_,i)=>from+i);
+   assert.deepEqual(columns(9).filter(x=>x<51||x>76),[...range(37,50),...range(77,90)]);
+   assert.deepEqual(columns(34),retry()?[]:RUSSIAN?range(78,113):range(70,105));
+   assert.deepEqual(columns(49),range(36,91));
+   assert(columns(58).length>0);
+ }
  if(!text)for(let y=10;y<64;y++)assert(!ink(127,y),"Line "+y+" is cut off");
  // rows between the main value, two lines of other values and the symbol
  for(const y of {schottky:[25,34,43],wide:[25,34,43],esr:[27,36,45]}[fixtures]??[])
@@ -459,9 +477,10 @@ entry('TestKey',()=>{
    for(const row of rows)assert(drawn.includes(row),row);
    if(!["loss","norm","prefix","label","vth"].includes(fixtures))for(const row of [BATTERY,P3+": 765mV"])assert(drawn.includes(row),row);
  }
- const screen=language(comma(fixtures+(LOSS&&["loss","discharge"].includes(fixtures)?"-vloss":"")));
+ const screen=language(CYCLES?noneScreen():comma(fixtures+(LOSS&&["loss","discharge"].includes(fixtures)?"-vloss":"")));
  assert(Object.hasOwn(SCREENS,screen),"No expected hash for "+screen+", its screen has "+hash);
- assert.equal(hash,SCREENS[screen],fixtures+".pgm has changed");}
+ assert.equal(hash,SCREENS[screen],fixtures+".pgm has changed");
+ }else if(CYCLES)checkScreen(noneScreen());
 });
 const TOOL=["monitor","adjust","language","esr-tool","pwm","ir","opto","selftest"].includes(mode); // from the menu
 if(TOOL){
@@ -851,9 +870,10 @@ entry("PowerOff",()=>off=cpu.cycles);
 // "damaged" and "defaults" hold TEST for more than 2 s
 const release={continuous:5600000,damaged:20000000,defaults:20000000}[mode]??800000;
 // The battery is checked about 10 s after the result.
-const end={timeout:560000000,drained:240000000}[mode]??80000000;
+// In continuous mode, CYCLE_DELAY in milliseconds is most of the time of an attempt.
+const end=mode==="continuous"?40000000+LAST*(8000*setting("CYCLE_DELAY")+8000000):{timeout:560000000,drained:240000000}[mode]??80000000;
 // This loop runs for every instruction, so the mode is only checked once.
-const MENU=mode==="menu",TAP=mode==="tap",REFUSED=["erased","damaged"].includes(mode),ONCE=["card","defaults"].includes(mode);
+const MENU=mode==="menu",TAP=mode==="tap",HOLD=mode==="hold",REFUSED=["erased","damaged"].includes(mode),ONCE=["card","defaults"].includes(mode);
 while(cpu.cycles<end){
  if(!released&&cpu.cycles>release){p.setPin(7,true);released=true}
  if(start&&(MENU||TOOL)&&!menu){ // two presses of 50 ms, 100 ms apart
@@ -861,12 +881,12 @@ while(cpu.cycles<end){
    p.setPin(7,!(ms>=0&&ms<50||ms>=150&&ms<200));
  }
  if(menu&&MENU||TOOL&&done)break;
- if(start&&TAP&&!pressed&&cpu.cycles>start+8000000){p.setPin(7,false);pressed=true}
- if(pressed&&!done&&cpu.cycles>start+8800000){p.setPin(7,true);done=true}
+ if(start&&(TAP||HOLD)&&!pressed&&cpu.cycles>start+8000000){p.setPin(7,false);pressed=true}
+ if(pressed&&!done&&cpu.cycles>start+(HOLD?12000000:8800000)){p.setPin(7,true);done=true}
  const hook=hooks[cpu.pc];
  if(hook)hook();
  if(REFUSED&&!off&&cpu.cycles>8e6&&!(d[0x2b]&64))off=cpu.cycles; // PD6 is low
- if(start&&ONCE||runs>1||off)break;
+ if(start&&ONCE||runs>LAST||off)break;
  a.avrInstruction(cpu);cpu.tick();
 }
 if(REFUSED){
@@ -878,11 +898,14 @@ if(LOW_BATTERY){
  console.log("Turned off with a low battery");process.exit();
 }
 assert(start>0);assert.deepEqual(cmd.slice(0,13),[64,160,192,162,47,248,0,39,129,11,172,0,175]);
+const checkPowerOff=()=>{ // PD6 goes low
+ while((d[0x2b]&64)&&cpu.cycles<off+24000000){a.avrInstruction(cpu);cpu.tick()}
+ assert.equal(d[0x2b]&64,0);
+};
 if(mode=='timeout'){const seconds=(off-start+16384*wakes)/8e6;
 console.log({runs,ticks,wakes,seconds});
 assert(off&&runs===1&&ticks===12000&&Math.abs(seconds-60)<2);
-while((d[0x2b]&64)&&cpu.cycles<off+24000000){a.avrInstruction(cpu);cpu.tick()}
-assert.equal(d[0x2b]&64,0);}
+checkPowerOff();}
 if(mode==="monitor"){assert(done);console.log("Monitor OK:",...MONITOR[fixtures])}
 if(mode==="defaults"){assert(defaults&&!loaded);console.log("Started with the default calibration")}
 if(mode==="language"){assert(done);console.log("Language OK")}
@@ -890,6 +913,11 @@ if(["pwm","ir","opto","selftest"].includes(mode)){assert(done);console.log("Tool
 if(mode==="esr-tool"){assert(done);console.log("ESR tool OK")}
 if(mode==="adjust"){assert(done);console.log("Adjustment OK")}
 if(mode==="menu"){assert(menu&&runs===1);console.log("Menu OK")}
-if(mode=='continuous'){console.log({runs});assert(runs>1)}
+if(mode=='continuous'){
+ console.log({runs,off});
+ if(CYCLES&&CYCLE_MAX<255){assert(off);assert.equal(runs,LAST);checkPowerOff()}
+ else assert(!off&&runs>LAST);
+}
 
 if(mode==="tap"){assert(pressed&&done&&runs===2);console.log("Manual re-test OK")}
+if(mode==="hold"){assert(pressed&&off&&runs===1);console.log("Turned off with TEST")}
