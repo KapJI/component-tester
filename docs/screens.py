@@ -36,6 +36,7 @@ SCREENS = {
     "eeprom": "erased",
     "inductor": "l",
     "ir": "ir",
+    "jfet": "jfet",
     "menu": "menu",
     "monitor": "monitor-cap",
     "mosfet": "nmos",
@@ -49,6 +50,7 @@ SCREENS = {
     "startup": "boot",
     "test-inputs": "selftest-t6",
     "test-resistors": "selftest-t2",
+    "triac": "triac",
 }
 
 

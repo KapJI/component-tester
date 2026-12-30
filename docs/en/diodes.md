@@ -88,7 +88,7 @@ Its leads are often too thick for the socket. Don't force them in, use test clip
 | A resistor | A short circuit, a very leaky diode, or another part that's still connected |
 | 2 Diodes for one diode | A [Zener diode](#zener-diodes) for a low voltage |
 | Two diodes with "NPN?" or "PNP?" and a resistor | A transistor with a built-in diode and a small resistor between base and emitter |
-| Diodes for a transistor or MOSFET | It may be broken, or it needs a higher voltage or current than the tester has |
+| Diodes for a [transistor or MOSFET](transistors.md#unexpected-results) | It may be broken, or it needs a higher voltage or current than the tester has |
 | A diode for a capacitor | An electrolytic capacitor [that leaks a lot](troubleshooting.md#a-capacitor-is-shown-as-a-diode) |
 
 ## How it measures

@@ -22,6 +22,7 @@ nav = [
   { "Резисторы и катушки" = "resistors.md" },
   { "Конденсаторы" = "capacitors.md" },
   { "Диоды" = "diodes.md" },
+  { "Транзисторы" = "transistors.md" },
   { "RCL-монитор" = "rcl-monitor.md" },
   { "Другие инструменты" = "tools.md" },
   { "Проверка тестера" = "self-test.md" },
