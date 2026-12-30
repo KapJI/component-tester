@@ -483,6 +483,9 @@ run_tests() {
   fixtures battery-last none battery-none low drained-r continuous-none
   fixtures comma r cap ecap l $pots monitor-l monitor-cap adjust low
   fixtures norm norm
+  values="r cap ecap esr l pot pot1 pot-wide diode dual nmos pmos monitor-l"
+  fixtures rounded $values
+  fixtures compact $values
   fixtures serial r $pots
   fixtures classic adjust selftest
   fixtures russian $examples erased damaged tap-none menu-none hold-none continuous-none
@@ -508,15 +511,18 @@ run_tests() {
   adjustments comma up
   adjustments combined up low
   adjustments russian down
+  adjustments both still
 
   # this one also compares the EEPROM data of all builds with each other
-  regressions default pairs classic combined loss battery-symbol battery-last no-battery norm comma \
+  regressions default pairs classic combined loss battery-symbol battery-last no-battery norm comma rounded compact \
     russian russian-loss russian-comma russian-combined both both-combined both-esr
   regressions pairs default classic
   regressions loss
   regressions combined default pairs
   regressions norm pairs default classic
   regressions comma pairs classic
+  regressions rounded combined
+  regressions compact combined
   regressions russian pairs default classic russian-combined both both-combined
   regressions russian-loss pairs default russian
   regressions russian-combined russian combined
@@ -599,6 +605,9 @@ build battery-symbol UI_BATTERY BAT_EXT_UNMONITORED CYCLE_MAX=0
 build battery-last UI_BATTERY_LASTLINE CYCLE_MAX=255
 build comma UI_COMMA UI_QUESTION_MARK    # also symbols that aren't packed
 build norm SW_R_E24_5_T !SW_MONITOR_RCL
+# the other digits for the large values
+build rounded !UI_TERMINUS_VALUES UI_ROUNDED_VALUES
+build compact !UI_TERMINUS_VALUES UI_COMPACT_VALUES
 # output and commands on the serial interface need the space of some tools
 build serial UI_SERIAL_COPY UI_SERIAL_COMMANDS SERIAL_BITBANG SERIAL_RW !SW_IR_RECEIVER !SW_OPTO_COUPLER
 build russian !UI_ENGLISH UI_RUSSIAN
@@ -606,8 +615,8 @@ build russian-loss !UI_ENGLISH UI_RUSSIAN SW_C_VLOSS !SW_MONITOR_RCL
 build russian-comma !UI_ENGLISH UI_RUSSIAN UI_COMMA
 # the largest build with one language, too large with the live adjustment
 build russian-combined !UI_ENGLISH UI_RUSSIAN R_MULTIOFFSET CAP_MULTIOFFSET SW_C_VLOSS !UI_LIVE_DIVIDER
-# too large with the live adjustment
-build both !UI_ENGLISH UI_ENGLISH_RUSSIAN !UI_LIVE_DIVIDER
+# too large with the live adjustment and centered texts
+build both !UI_ENGLISH UI_ENGLISH_RUSSIAN !UI_CENTER_ALIGN
 # too large with the font of the large values, so the tests cover the other one too
 build both-combined !UI_ENGLISH UI_ENGLISH_RUSSIAN R_MULTIOFFSET CAP_MULTIOFFSET SW_C_VLOSS !UI_TERMINUS_VALUES !UI_LIVE_DIVIDER
 # other settings that show texts it stores only once

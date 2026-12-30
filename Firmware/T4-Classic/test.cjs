@@ -797,6 +797,14 @@ test('the 6x8 font has the original bitmaps of labels and readings', () => {
   }
 });
 
+test('the 9x14 digits are complete', {skip: !sym.BigDigits && 'needs UI_ROUNDED_VALUES'}, () => {
+  const digits = Array.from({length: 10}, (_, digit) =>
+    Array.from({length: 9}, (_, x) => fw.flash.readUInt16LE(sym.BigDigits + 2 * (9 * digit + x))));
+  for (const [digit, columns] of digits.entries()) // from the first to the last of 14 rows
+    assert.equal(columns.reduce((all, bits) => all | bits), 0x3fff, 'rows of ' + digit);
+  assert.equal(new Set(digits.map(String)).size, 10);
+});
+
 const TERMINUS = {skip: !sym.BigFont && 'needs UI_TERMINUS_VALUES'};
 test('the 11x22 font has all characters of the large values', TERMINUS, () => {
   const chars = fw.flash.toString('latin1', sym.BigChars, fw.flash.indexOf(0, sym.BigChars));

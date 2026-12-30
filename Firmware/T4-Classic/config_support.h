@@ -701,6 +701,13 @@
 #endif
 
 
+/* large values: just one kind of digits */
+#if (defined (UI_ROUNDED_VALUES) && (defined (UI_COMPACT_VALUES) || defined (UI_TERMINUS_VALUES))) || \
+    (defined (UI_COMPACT_VALUES) && defined (UI_TERMINUS_VALUES))
+  #error <<< Select only one of UI_TERMINUS_VALUES, UI_ROUNDED_VALUES and UI_COMPACT_VALUES! >>>
+#endif
+
+
 /* options which require TTL serial RW */
 #ifndef SERIAL_RW
   #ifdef UI_SERIAL_COMMANDS

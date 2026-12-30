@@ -76,7 +76,7 @@ Open `config.h` in the same folder with a text editor and look for `UI_ENGLISH`.
 | Russian | `#define UI_RUSSIAN` |
 | Both, with **Language** in the menu | `#define UI_ENGLISH_RUSSIAN` |
 
-With both languages, also put `//` in front of `UI_LIVE_DIVIDER`, because the firmware is too large otherwise.
+With both languages, also put `//` in front of `UI_CENTER_ALIGN`, because the firmware is too large otherwise. Some messages then start at the left edge instead of the centre.
 
 Run `make ComponentTester.hex ComponentTester.eep` again after each change. The two builds with Russian have only been tested in the simulator so far. The other languages in the list come from ComponentTester 1.57m. They need another font, show the new screens in English and aren't tested.
 
@@ -93,6 +93,8 @@ Most options are in `config.h`, with an explanation above each one. Remove the `
 | `SW_ESR_TOOL` | An ESR tool in the menu | +170 bytes |
 | `SW_R_E24_5_T` | The nearest E24 values of a resistor, on a text screen | +1,060 bytes |
 | `UI_TERMINUS_VALUES` | Smooth large digits, on by default | −490 bytes without it |
+| `UI_ROUNDED_VALUES` | Rounded large digits with smaller units, instead of `UI_TERMINUS_VALUES` | −220 bytes |
+| `UI_COMPACT_VALUES` | Bolder large digits with smaller units, instead of `UI_TERMINUS_VALUES` | −310 bytes |
 | `UI_LIVE_DIVIDER` | The [live view of a potentiometer](resistors.md#turn-it-in-continuous-mode), on by default | −340 bytes without it |
 | `SW_MONITOR_RCL` | The [RCL Monitor](rcl-monitor.md), on by default | −470 bytes without it |
 | `SW_OPTO_COUPLER` | The optocoupler test, on by default | −830 bytes without it |
@@ -108,7 +110,7 @@ The settings of the board, such as the pins of the display, are in `config_328.h
 
 The simulator runs the compiled firmware with example readings and saves the screens as pictures. Use it to [test a customised build](https://github.com/KapJI/component-tester/blob/main/Firmware/T4-Classic/README.md#simulate-the-lcd). An example can also fail because your option changes its screen, so look at the picture then.
 
-`sh ./check.sh` builds the firmware in 18 variants and [runs all tests](https://github.com/KapJI/component-tester/blob/main/Firmware/T4-Classic/README.md#check). It switches the options itself, so it only works with the default English configuration. Run it before you change any options.
+`sh ./check.sh` builds the firmware in 20 variants and [runs all tests](https://github.com/KapJI/component-tester/blob/main/Firmware/T4-Classic/README.md#check). It switches the options itself, so it only works with the default English configuration. Run it before you change any options.
 
 Both need [Node.js](https://nodejs.org/) 24, and `check.sh` also Git, `zip`, `unzip` and [uv](https://docs.astral.sh/uv/).
 
