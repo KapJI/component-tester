@@ -694,8 +694,9 @@
 #endif
 
 
-/* serial output and commands need a new measurement for each result */
-#if defined (UI_SERIAL_COPY) || defined (UI_SERIAL_COMMANDS)
+/* serial output and commands need a new measurement for each result, and receiving
+ * can need the same timer */
+#if defined (UI_SERIAL_COPY) || defined (SERIAL_RW)
   #undef UI_LIVE_DIVIDER
 #endif
 

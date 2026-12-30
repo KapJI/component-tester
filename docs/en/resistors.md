@@ -41,7 +41,7 @@ Turn the potentiometer a little and press TEST again: the pointer moves, and the
 To see the pointer move, turn the tester on in [continuous mode](measure.md#measure-many-parts): hold TEST for about 0.7 seconds, up to 2 seconds. Once it has found the potentiometer, it updates the readings, the percentage and the pointer about four times per second, and about twice per second at the ends.
 
 - Start with the wiper away from both ends. At an end, the tester can mistake it for the pin of that end. It corrects this after you have turned it.
-- Turn it slowly. The two readings are taken one after the other, so the total can change a little while you turn.
+- Turn it slowly. The two readings are taken one after the other, so the total can change a little while you turn. If you turn it too fast, the screen keeps the last readings that fit together.
 - Press TEST to measure from the start, press it twice for the menu, or hold it to turn the tester off.
 - If the wiper loses contact, or you remove the potentiometer, the tester looks for a part again after about half a second. It can miss a shorter gap.
 

@@ -500,13 +500,14 @@ run_tests() {
   fixtures both-esr none esr-tool language
   fixtures both-esr-ru none esr-tool language
 
-  adjustments default up down end high low still removed open replaced charged error tap menu hold battery
+  adjustments default up down end high low still first third fast jump shake \
+    removed open replaced triangle charged error error-end tap menu hold \
+    tap-end tap-end-late menu-end menu-end-late menu-end-long hold-end battery
   adjustments no-battery still
   adjustments battery-last still battery
   adjustments comma up
   adjustments combined up low
   adjustments russian down
-  adjustments both still
 
   # this one also compares the EEPROM data of all builds with each other
   regressions default pairs classic combined loss battery-symbol battery-last no-battery norm comma \
@@ -605,7 +606,8 @@ build russian-loss !UI_ENGLISH UI_RUSSIAN SW_C_VLOSS !SW_MONITOR_RCL
 build russian-comma !UI_ENGLISH UI_RUSSIAN UI_COMMA
 # the largest build with one language, too large with the live adjustment
 build russian-combined !UI_ENGLISH UI_RUSSIAN R_MULTIOFFSET CAP_MULTIOFFSET SW_C_VLOSS !UI_LIVE_DIVIDER
-build both !UI_ENGLISH UI_ENGLISH_RUSSIAN
+# too large with the live adjustment
+build both !UI_ENGLISH UI_ENGLISH_RUSSIAN !UI_LIVE_DIVIDER
 # too large with the font of the large values, so the tests cover the other one too
 build both-combined !UI_ENGLISH UI_ENGLISH_RUSSIAN R_MULTIOFFSET CAP_MULTIOFFSET SW_C_VLOSS !UI_TERMINUS_VALUES !UI_LIVE_DIVIDER
 # other settings that show texts it stores only once

@@ -778,6 +778,11 @@ __attribute__((noinline)) static uint8_t percent(uint32_t part, uint32_t total)
       rest -= total;
       result++;
     }
+    #ifdef UI_LIVE_DIVIDER
+    /* The first four additions show if the part is larger than the total by at
+     * least 12.5 %. The result is small then. */
+    if (rest >= total && i > 96) break;
+    #endif
   } while (--i);
   return result;
 }
@@ -795,7 +800,8 @@ uint8_t T4_Divider(const Resistor_Type *R1, const Resistor_Type *R2,
   sum.Scale = (uint8_t)((R1->Value | R2->Value) >> 24) ? -1 : -2;
   uint32_t left = scaled(R1), total = left + scaled(R2);
   if (a == b || !total) return 0;
-  /* It's much less than the total if there are three resistors. */
+  /* It's much less than the total if there are three resistors. If a potentiometer
+   * is turned between the measurements, it can also be much larger. */
   if (Both && ((uint8_t)(Both->A + Both->B - a - b) ||
                percent(scaled(Both), total) < 88))
     return 0;
@@ -813,21 +819,65 @@ uint8_t T4_Divider(const Resistor_Type *R1, const Resistor_Type *R2,
 }
 
 #ifdef UI_LIVE_DIVIDER
+/* Bits of GPIOR0 for TEST: pressed now, pressed once, pressed again. Bit 0 is
+ * used in display.c. */
+#define TEST_DOWN        5
+#define TEST_ONCE        6
+#define TEST_AGAIN       7
+
+/* Check TEST each 33 ms, because a measurement of a small resistor needs about
+ * 270 ms. The contacts have stopped bouncing after that time. These instructions
+ * change neither the registers nor the flags. */
+ISR(TIMER0_COMPB_vect, ISR_NAKED)
+{
+  asm volatile (
+    "sbic %[pin], %[button]   \n\t"
+    "rjmp 1f                  \n\t"
+    "sbic %[state], %[down]   \n\t"
+    "reti                     \n\t"
+    "sbi  %[state], %[down]   \n\t"
+    "sbic %[state], %[once]   \n\t"
+    "sbi  %[state], %[again]  \n\t"
+    "sbi  %[state], %[once]   \n\t"
+    "reti                     \n"
+    "1: cbi %[state], %[down] \n\t"
+    "reti                     \n"
+    :: [pin] "I" (_SFR_IO_ADDR(BUTTON_PIN)), [button] "I" (TEST_BUTTON),
+       [state] "I" (_SFR_IO_ADDR(GPIOR0)), [down] "I" (TEST_DOWN),
+       [once] "I" (TEST_ONCE), [again] "I" (TEST_AGAIN)
+  );
+}
+
 /* Follow a potentiometer in continuous mode until it's gone or a key is pressed.
  * Return 0 if there's none.
  * Its pins stay the same, also with the wiper at an end, where the tester could
  * mistake it for one of the ends. */
 uint8_t T4_Track(void)
 {
-  uint8_t from = pinA, end = pinB, to = 3 - from - end, step = 3, misses = -1;
+  uint8_t from = pinA, end = pinB, to = 3 - from - end, step = 3;
+  int8_t misses = -2;
+  uint8_t key = KEY_SHORT;      /* start again */
   if (!cardShown || kind != CARD_DIVIDER || (Cfg.OP_Mode & OP_AUTOHOLD))
     return KEY_NONE;
   Check.Resistors = 0;          /* these can have another order */
-  for (;;) {
-    /* before each step, so that it doesn't miss a short press */
-    if (!(BUTTON_PIN & (1 << TEST_BUTTON))) {
-      uint8_t key = TestKey(30, CHECK_KEY_TWICE);
-      if (key) return key;
+  GPIOR0 &= ~(1 << TEST_DOWN | 1 << TEST_ONCE | 1 << TEST_AGAIN);
+  TCCR0A = 0;                   /* Timer0 counts to 255 */
+  TCCR0B = (1 << CS02) | (1 << CS00);       /* clock / 1024 */
+  TIMSK0 = (1 << OCIE0B);
+  #ifdef SAVE_POWER
+  uint8_t sleep = Cfg.SleepMode;
+  Cfg.SleepMode = SLEEP_MODE_IDLE;          /* the other mode stops Timer0 */
+  #endif
+
+  /* Without a discharge, the next attempt shows the error. */
+  while (Check.Found != COMP_ERROR) {
+    if (GPIOR0 & (1 << TEST_ONCE)) {
+      /* TEST may have been released and pressed again since then. */
+      uint8_t up = BUTTON_PIN & (1 << TEST_BUTTON);
+      key = TestKey(200, CHECK_KEY_TWICE);
+      if ((GPIOR0 & (1 << TEST_AGAIN)) || (up && key)) key = KEY_TWICE;
+      else if (!key) key = KEY_SHORT;
+      break;
     }
 
     if (step < 3) {
@@ -848,9 +898,11 @@ uint8_t T4_Track(void)
     }
 
     LCD_CharPos(1, 1);          /* for the captured lines */
-    if (Check.Resistors == 3 &&
-        T4_Divider(&Resistors[0], &Resistors[1], &Resistors[2])) misses = 0;
-    else if (++misses == 3) break;
+    /* It ends after three attempts without all resistors, or after six if they
+     * don't fit together, because it can be turned quickly for a moment. */
+    if (Check.Resistors != 3) misses++;
+    else if (T4_Divider(&Resistors[0], &Resistors[1], &Resistors[2])) misses = -1;
+    if (++misses >= 6) break;
     #ifndef BAT_NONE
     CheckBattery();             /* turns off on low battery */
     #endif
@@ -858,12 +910,18 @@ uint8_t T4_Track(void)
     Check.Resistors = Check.Found = step = 0;
     R_DDR = (1 << R_RH_1) | (1 << R_RH_2) | (1 << R_RH_3) |
             (1 << R_RL_1) | (1 << R_RL_2) | (1 << R_RL_3);
-    if (ReadU(TP1) > CAP_DISCHARGED || ReadU(TP2) > CAP_DISCHARGED ||
-        ReadU(TP3) > CAP_DISCHARGED)
-      DischargeProbes();
-    if (Check.Found == COMP_ERROR) break;       /* shown by the next attempt */
+    for (uint8_t probe = TP1; probe <= TP3; probe++)
+      if (ReadU(probe) > CAP_DISCHARGED) {
+        DischargeProbes();
+        break;
+      }
   }
-  return KEY_SHORT;             /* start again */
+  TIMSK0 = 0;
+  TCCR0B = 0;                   /* stop Timer0 */
+  #ifdef SAVE_POWER
+  Cfg.SleepMode = sleep;
+  #endif
+  return key;
 }
 #endif
 
