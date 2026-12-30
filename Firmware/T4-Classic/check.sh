@@ -6,9 +6,10 @@
 # fit the ATmega328P and run the simulator and regression tests. Then
 # check that broken builds are refused and that the source archive is complete.
 # At the end, save the tested images and the source archive for a release.
-# Needs AVR GCC, Node.js, npm, Git, zip, unzip and uv on PATH. An unpacked source
-# archive has no guide and needs no uv.
+# Needs AVR GCC, Node.js, npm, Git, zip, unzip, uv and AVRDUDE 7.3 or newer on PATH.
+# An unpacked source archive has no packages and needs neither uv nor AVRDUDE.
 # Works on temporary copies, uses all CPU cores and never starts a programmer.
+# AVRDUDE only writes to a chip that it simulates.
 #
 #   sh ./check.sh [BASE]
 #
@@ -354,6 +355,26 @@ package() {
   )
 }
 
+# Write a package with the options of the installation guide and compare the whole
+# chip with the images for the simulator. AVRDUDE only compares it with the files,
+# so it also accepts files with missing data. The programmer is always "dryrun",
+# which simulates the chip and opens no port. -N ignores the settings of the user.
+# usage: write_package FOLDER BUILD
+write_options='-p m328p -U flash:w:ComponentTester.hex:i -U eeprom:w:ComponentTester.eep:i'
+write_package() {
+  (cd "$1" && avrdude -N -c dryrun $write_options -A \
+    -U "flash:r:$tmp/flash.bin:r" -U "eeprom:r:$tmp/eeprom.bin:r") > "$tmp/avrdude.log" 2>&1 || {
+    cat "$tmp/avrdude.log"
+    fail "AVRDUDE can't write the package: $2"
+  }
+  for memory in "flash $FLASH_SIZE" "eeprom $EEPROM_SIZE"; do
+    size=${memory#* } memory=${memory% *}
+    # the rest of the chip is erased
+    { cat "$images/$2/$memory.bin"; head -c "$size" /dev/zero | LC_ALL=C tr '\0' '\377'; } |
+      head -c "$size" | cmp - "$tmp/$memory.bin" || fail "the package writes another $memory: $2"
+  done
+}
+
 # Language that sim.cjs and test.cjs expect. Without it, they use the one of the
 # firmware, and the russian checks would pass with an English build. "-ru" behind
 # the name of a build with both languages selects Russian.
@@ -634,6 +655,9 @@ if git -C "$src" ls-files --error-unmatch notice.sh > /dev/null 2>&1; then
   version=$(sh "$tmp/default/notice.sh" --version)
   echo "== Packages: $version"
   command -v uv > /dev/null || fail "uv is missing"
+  # older versions don't know -N and only show their options, without an error
+  avrdude -N -c dryrun -p m328p 2>&1 | grep -q "vrdude done" ||
+    fail "AVRDUDE 7.3 or newer is missing or doesn't work"
   root=$(git -C "$src" rev-parse --show-toplevel)
   case $version in
     *-dev-*) ;;
@@ -900,6 +924,23 @@ if [ -n "$version" ]; then
     cmp "$unpacked"/*-en/$f "$tmp/$f" || fail "another $f in the English package"
     cmp "$unpacked"/*-ru/$f "$tmp/russian/$f" || fail "another $f in the Russian package"
   done
+  for f in "$tmp"/docs/*/install.md; do
+    grep -qxF "avrdude -c usbasp -P usb -B 20 $write_options" "$f" ||
+      fail "other AVRDUDE options in ${f#"$tmp/"}"
+  done
+  write_package "$unpacked"/*-en default
+  write_package "$unpacked"/*-ru russian
+  mkdir "$tmp/damaged"
+  for f in "hex flash" "eep eeprom"; do
+    cp "$tmp/ComponentTester.hex" "$tmp/ComponentTester.eep" "$tmp/damaged"
+    sed 20d "$tmp/ComponentTester.${f% *}" > "$tmp/damaged/ComponentTester.${f% *}"
+    if (write_package "$tmp/damaged" default) > "$tmp/damaged.log" 2>&1 ||
+      ! grep -q "writes another ${f#* }" "$tmp/damaged.log"; then
+      cat "$tmp/damaged.log"
+      fail "a missing record in the ${f% *} file isn't found"
+    fi
+  done
+  echo "AVRDUDE writes both packages to a simulated chip, and damaged ones are refused"
   printf '%s\n' ComponentTester.eep ComponentTester.hex EUPL-v1.2.txt NOTICE.txt \
     OFL-1.1.txt README.html guide > "$tmp/expected"
   for code in en ru; do
