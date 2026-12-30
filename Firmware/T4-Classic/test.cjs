@@ -257,7 +257,7 @@ test('a failed discharge is kept after measuring a capacitance', () => {
     again(c, 'MeasureCap', [2, 0, 0], {
       DischargeProbes: skip, LargeCap: () => 2,
       SmallCap: d => {
-        d.set([1, 0, -9, ...u32(470), ...u32(470)], d[24] | d[25] << 8);
+        d.set([0, 2, -12, ...u32(470000), ...u32(470043)], d[24] | d[25] << 8);
         if (fails) undischarged(d);
         return 0;
       }});
@@ -343,7 +343,7 @@ for (const when of ['before', 'after'])
     const shown = monitor(3, {
       DischargeProbes: skip, CheckResistor: skip,
       MeasureCap: d => {
-        d.set([2, 0, -9, ...u32(470), ...u32(470)], sym.Caps);
+        d.set([0, 2, -12, ...u32(470000), ...u32(470043)], sym.Caps);
         d[sym.Check] = COMP.CAPACITOR;
       },
       MeasureESR: d => {
@@ -351,7 +351,7 @@ for (const when of ['before', 'after'])
         undischarged(d);
         return when === 'before' ? 65535 : 37;
       }});
-    const reading = `470nF 0${POINT}37${OHM}`;
+    const reading = `470${POINT}0nF 0${POINT}37${OHM}`;
     assert.deepEqual(shown, [reading, WARNING, reading]);
   });
 
@@ -975,8 +975,8 @@ test('a damaged label does not hide the main value', () => {
   const parts = [   // type, position of the main label, value, lines
     [30, 0, '214', 'hFE 214 e', 'Vbe 663mV', 'Cbe 19pF'],
     [31, 0, '3210mV', 'Vth 3210mV', 'Cgs 2100pF', 'Rds 0.02\x04', '\x01 Vf 512mV'],
-    [31, 1, '12.34mA', '\x01 Vf 590mV', 'Idss 12.34mA'],
-    [31, 2, '-2300mV', '\x01 Vf 590mV', 'Idss 12.34mA', 'V_GS(off) ', ' -2300mV'],
+    [31, 1, '6410\x05A', '\x01 Vf 590mV', 'Idss 6410\x05A'],
+    [31, 2, '-2300mV', '\x01 Vf 590mV', 'Idss 6410\x05A', 'V_GS(off) ', ' -2300mV'],
     [34, 0, '712mV', 'V_GT 712mV'],
     [35, 0, '634mV', 'VT 634mV', 'Vf 812mV'],
     [36, 0, '6810\x04', 'R_BB 6810\x04']];
@@ -1034,7 +1034,7 @@ test('ESR pulses have the original timing', () => {
   const c = cpu(), d = c.data, conversions = [];
   let busy = 0, ddr = 0;
   c.adc.channelValues.fill(1);
-  d.set([2, 0, -9, ...u32(470), ...u32(470)], sym.Caps);
+  d.set([2, 0, -12, ...u32(470000), ...u32(470043)], sym.Caps);
   d.set(u16(sym.Caps), 24);
   call(c, 'MeasureESR', {DischargeProbes: skip, DischargeCap: skip}, () => {
     if (d[0x7a] & 0x40 && !busy) conversions.push({start: c.cycles, edges: []});

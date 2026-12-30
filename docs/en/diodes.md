@@ -42,7 +42,7 @@ The forward voltage shows what kind of diode it probably is. These are rough val
 
 A Schottky or germanium diode also has a low voltage at 10 µA and usually some leakage:
 
-![Result screen: Diode, Vf 302 millivolts, 140 millivolts at 10 microamperes, Leak 1030 nanoamperes, C 7 picofarads, the triangle of the diode points from pin 2 to pin 1](images/lcd/diode-schottky.png)
+![Result screen: Diode, Vf 302 millivolts, 140 millivolts at 10 microamperes, Leak 51 nanoamperes, C 7 picofarads, the triangle of the diode points from pin 2 to pin 1](images/lcd/diode-schottky.png)
 
 ### Zener diodes
 

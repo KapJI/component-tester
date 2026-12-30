@@ -36,7 +36,7 @@ T2 and T3 show a value for each pair of holes:
 
 T5 and T6 show one for each hole:
 
-![Test screen: T6 Rh+, 1 5010 millivolts, 2 5008 millivolts, 3 5007 millivolts](images/lcd/test-inputs.png)
+![Test screen: T6 Rh+, 1 5006 millivolts, 2 5005 millivolts, 3 5002 millivolts](images/lcd/test-inputs.png)
 
 These are examples from the simulator. Small differences are normal, and other testers have other values. It helps to write yours down while the tester works well, so that you can compare them later.
 
