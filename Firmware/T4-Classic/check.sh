@@ -463,6 +463,7 @@ run_tests() {
   fixtures battery-last battery-none low drained-r
   fixtures comma r cap ecap adjust low
   fixtures norm norm
+  fixtures classic adjust selftest
   fixtures russian $examples erased damaged
   fixtures russian-loss cap leak scr loss loss-only discharge battery adjust
   fixtures russian-comma r cap ecap adjust low
@@ -560,7 +561,8 @@ build default
 build combined R_MULTIOFFSET CAP_MULTIOFFSET SW_C_VLOSS
 build pairs R_MULTIOFFSET CAP_MULTIOFFSET !SW_MONITOR_RCL
 build loss SW_C_VLOSS !SW_MONITOR_RCL
-build classic !SW_MONITOR_RCL    # EEPROM layout of the first Classic image
+# EEPROM layout of the first Classic image, which the other screens don't change
+build classic !SW_MONITOR_RCL UI_TEST_PAGEMODE
 build no-battery BAT_NONE !BAT_DIVIDER
 build battery-symbol UI_BATTERY BAT_EXT_UNMONITORED
 build battery-last UI_BATTERY_LASTLINE

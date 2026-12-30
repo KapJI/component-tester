@@ -49,7 +49,8 @@ const damageText=()=>{
 const LOSS="U_loss_str" in sym; // built with SW_C_VLOSS
 const SMALL=flash.toString('latin1',sym.SmallChars,flash.indexOf(0,sym.SmallChars));
 const LASTLINE=/^#define UI_BATTERY_LASTLINE\b/m.test(fs.readFileSync("config.h","latin1"));
-const COMMA=/^#define UI_COMMA\b/m.test(fs.readFileSync("config.h","latin1"));
+const CONFIG=fs.readFileSync("config.h","latin1");
+const COMMA=/^#define UI_COMMA\b/m.test(CONFIG),PAGES=/^#define UI_TEST_PAGEMODE\b/m.test(CONFIG);
 assert(SMALL.includes(COMMA?",":"."),"The font has the decimal character of config.h");
 const TERMINUS="BigFont" in sym; // built with UI_TERMINUS_VALUES
 const BOTH="NV_Language" in sym; // built with UI_ENGLISH_RUSSIAN, the language is in the EEPROM
@@ -212,15 +213,15 @@ const SCREENS={
  erased:"0cb05a6c12bb596414c327132f5539f7faa8e9ba4245bfb608bb7075fbdd6c86",
  menu:"9f2702e5e90b90a2691d8e04dbdc16336b6f94b101787854a898040df627024c",
  "selftest-t1":"a368b1327a38e4aaf1f3be38be71152b1f6324b76bba5dedcc83a4d3d1a4dc5c",
- "selftest-t2":"b7986c1a63fd5459076d59457aa5b371b91896b5f1a42a79b922d689f5e718f5",
- "selftest-t3":"c7132ea97b25cc2105f4e5dac6c1c3d54910b414c00714f75157254c365ee91f",
- "selftest-t5":"78d0853b9e1054482fc70e144580ecc8cd3abcbe082fa20cb196a0ac655882c6",
- "selftest-t6":"c3208bc189a092815fd80e229bcaf42ee54fdf2e79d971f626f2f0f6ffc825e6",
- "adjust-a2":"6369023d24b3152c4faf6fe403568c36fe41b593a9418e3691a852f8997db7db",
- "adjust-a4":"24ecd896e2aba1907470fcfba462edbaf16ce3d28b2a01c024bc2853df9b53de",
- "adjust-a5":"049493379fe271dccefa83a56f29e3050114c7ca86e6044f3624865e0937d69e",
- "adjust-a6":"63401294d78add9426d01fcf732825e58f2a73ea96e06c22629831c2633fd196",
- "adjust-a2-comma":"045c994000c981e19e99a63d8b1533c417e9cd32cf10dbc254ccf8da90f903c6",
+ "selftest-t2":"65315ee7d30081d386d7db700028f1d4c0a1cb4e94306299c38779564f3ec740",
+ "selftest-t3":"acd465545050f5feec3b08ef8abbaf6e793ba677b8ab21d135b79b02a0cf625e",
+ "selftest-t5":"dc7b10a9ee4a5db5df6e9b1bd7d22da474c8eec4a0a326ef3249e828a5d0103b",
+ "selftest-t6":"f675965de751306da9e5fb7d6a9cc37cbbae7f663a6efedb83239560e108ce7e",
+ "adjust-a2":"86fc36a2b3b72c8f365d8108584c24bfda977f9bbfcc174b27fbe15acf58095b",
+ "adjust-a4":"8b0d5205cbc07f2d69cff593227b315d70a2eadf1385cf83b43e87de04792218",
+ "adjust-a5":"ee50e193231ab032990b6acdfd844027c2f642d7f449934fa2633661cc23eb49",
+ "adjust-a6":"f35d9f461a43957426e42baeddcec8f96daf5adb53af1159ddfd77352579f623",
+ "adjust-a2-comma":"a5abbbfef21d07438bcff436dbf2e6456b00daac815c27c38fd7cf1c4de2a4ef",
  "adjust-disconnect-ru":"eee29381a2504aedea17525c83ed1c8fd9a3aac0788e37a026430adadb36e2b4",
  "adjust-connect-ru":"f3004b3fa9008cd4c3a4624f2e5ddeb287b864ab503ea4b3e17216a719eb8670",
  "adjust-values":"4c0cad99d103800ab1838cc6f986cb58dcf8847239522bc2b54413a40bdcf225",
@@ -474,10 +475,21 @@ if(TOOL){
  entry('LCD_Char',()=>{char();(grid[y]??=[])[x++]=String.fromCharCode(d[24])});
  const rows=()=>[1,2,3,4,5,6,7,8].map(row).filter(Boolean);
  // A title and three values with their positions: labels start in column 2 of the lines
- // 3, 5 and 7, the last digits are in column 9 and the units start in column 10.
+ // 3, 5 and 7, the last digits are in column 10 and the units start in column 11.
+ // With UI_TEST_PAGEMODE the old title is only shown once, and all measurements of a
+ // step stay below it, in millivolts, picofarads or hundredths of an ohm.
+ let page=[];
  const checkValues=(title,values)=>{
   const lines=[1,2,3,4,5,6,7,8].map(n=>Array.from(grid[n]||[],c=>c||" ").join("").slice(1).trimEnd());
-  const value=t=>{const [label,number,unit]=t.split(" ");return " "+label.padEnd(3)+number.padStart(5)+(unit||"")};
+  if(PAGES){
+   const old={T2:"T2 +Rl- 12 13 23",T3:"T3 +Rh- 12 13 23",A2:"A2 R0 12 13 23",A6:"A6 C0 12 13 23"}[title.slice(0,2)]||title;
+   const plain=t=>{const n=t.split(" ")[1];return n==="150.0"?"15.00k":n.includes(".")?String(Math.round(n*100)):n};
+   if(page[0]!==old)page=[old];
+   page.push(values.map(plain).join(" "));
+   assert.deepEqual(lines,[...page,...Array(8-page.length).fill("")]);
+   return;
+  }
+  const value=t=>{const [label,number,unit]=t.split(" ");return " "+label.padEnd(3)+number.padStart(6)+(unit||"")};
   assert.deepEqual(lines,[title,"",value(values[0]),"",value(values[1]),"",value(values[2]),""].map(t=>COMMA?t.replace(".",","):t));
  };
  const item={adjust:ADJUST,monitor:TITLE,language:RUSSIAN?win("Язык"):"Language","esr-tool":"ESR",
@@ -730,7 +742,15 @@ if(TOOL){
   const RUNS=[[],[[0,0],[0,0],[0,0],[0,0],[0,0],[T2,1],[T3,1],[T5,1],[T6,1]],[[0,1],[BAD,0],[T2,2]]]; // screens and keys
   entry('SelfTest',()=>{running=true;shorted=0;steps=RUNS[starts++]});
   entry('ShortedProbes',()=>skip(shorted));
-  entry('ReadU_20ms',()=>{if(running)skip(voltage(d[24]))});
+  entry('ReadU_20ms',()=>{
+   if(!running)return;
+   // A single probe is measured itself. A pair is measured at the third probe, which has
+   // no current and so no voltage across its contact.
+   const driven=[0,1,2].filter(k=>d[0x24]>>2*k&3);
+   assert.equal(driven.length,shorted?2:1);
+   assert.equal(d[24],shorted?3-driven[0]-driven[1]:driven[0],"ADC channel, driven probes: "+driven);
+   skip(voltage(d[24]));
+  });
   entry('TestKey',()=>{
    if(!menu)return result();
    const time=d[24]|d[25]<<8;
@@ -748,8 +768,12 @@ if(TOOL){
    assert.equal(time,1000);
    assert(steps.length,"The self-test goes on: "+rows());
    const [screen,key]=steps.shift();
-   if(screen)checkValues(screen[0],screen.slice(1));else assert.deepEqual(rows(),["T1 Vref","1101mV"]);
-   if(screen!==BAD)checkScreen("selftest-"+row(1).slice(0,2).toLowerCase());
+   if(screen)checkValues(screen[0],screen.slice(1));
+   else{
+    page=PAGES&&page[0]==="T1 Vref"?[...page,"1101mV"]:["T1 Vref","1101mV"];
+    assert.deepEqual(rows(),page);
+   }
+   if(screen!==BAD&&!PAGES)checkScreen("selftest-"+row(1).slice(0,2).toLowerCase());
    skip(key);
   });
  }
@@ -799,7 +823,7 @@ if(TOOL){
    }else if(time===1000){ // each measurement
     const step=row(1).slice(0,2),values=invalid()?INVALID[step]:EXPECTED[step];
     checkValues(values[0],values.slice(1));
-    if(values===EXPECTED[step])checkScreen(comma("adjust-"+step.toLowerCase()));
+    if(values===EXPECTED[step]&&!PAGES)checkScreen(comma("adjust-"+step.toLowerCase()));
     steps.add(step);
     if(++count===5)count=0;
    }

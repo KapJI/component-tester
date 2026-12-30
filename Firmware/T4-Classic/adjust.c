@@ -553,6 +553,46 @@ void ShowAdjustmentValues(void)
 #define NO_VALUE         INT16_MIN
 
 
+#ifdef UI_TEST_PAGEMODE
+
+/*
+ *  display the values of all probes or probe pairs in the next line, so that
+ *  all five measurements stay on the screen
+ *
+ *  requires:
+ *  - Val: array with the values for probes 1, 2 and 3 or 1-2, 1-3 and 2-3
+ *    (NO_VALUE: display "-")
+ *  - The other arguments are for the display without page mode.
+ */
+
+static void ShowProbeValues(int16_t *Val, uint8_t Pairs, int8_t Exponent, unsigned char Unit)
+{
+  uint8_t           n;                  /* counter */
+
+  Display_NextLine();
+
+  for (n = 0; n < 3; n++)
+  {
+    if (n) Display_Space();
+
+    if (Val[n] == NO_VALUE)
+    {
+      Display_Minus();
+    }
+    else
+    {
+      #ifdef UI_PREFIX
+      /* we need a 4-digit output for T6 Rh+ */
+      Display_SignedFullValue(Val[n], 0, 0);
+      #else
+      Display_SignedValue(Val[n], 0, 0);
+      #endif
+    }
+  }
+}
+
+#else
+
 /*
  *  display the values of all probes or probe pairs in lines 3, 5 and 7
  *  - The last digits are below each other, and so are the units.
@@ -574,9 +614,6 @@ static void ShowProbeValues(int16_t *Val, uint8_t Pairs, int8_t Exponent, unsign
   for (n = 0; n < 3; n++)
   {
     Line = 3 + 2 * n;
-    #ifdef UI_TEST_PAGEMODE
-    LCD_ClearLine(Line);                /* clear previous value */
-    #endif
     LCD_CharPos(2, Line);
 
     if (Pairs)
@@ -590,10 +627,10 @@ static void ShowProbeValues(int16_t *Val, uint8_t Pairs, int8_t Exponent, unsign
       Display_Char('1' + n);
     }
 
-    /* The last digit is at position 9. Up to four others, the decimal point
-       and the sign are to the left of it. */
+    /* The last digit is at position 10. Up to three others, the decimal point
+       and the sign are to the left of it, with a space after the label. */
     Value = Val[n];
-    Pos = 9;
+    Pos = 10;
 
     if (Value == NO_VALUE)
     {
@@ -614,7 +651,7 @@ static void ShowProbeValues(int16_t *Val, uint8_t Pairs, int8_t Exponent, unsign
       if (Value < 100) Value = 100;
     }
 
-    while ((Value >= 10) && (Pos > 5))  /* other digits */
+    while ((Value >= 10) && (Pos > 6))  /* other digits */
     {
       Value /= 10;
       Pos--;
@@ -624,6 +661,8 @@ static void ShowProbeValues(int16_t *Val, uint8_t Pairs, int8_t Exponent, unsign
     Display_SignedValue(Val[n], Exponent, Unit);
   }
 }
+
+#endif
 
 
 
@@ -793,6 +832,8 @@ uint8_t SelfAdjustment(void)
           #endif
           Display_EEString(ROffset_str);          /* display: R0 */
           #ifdef UI_TEST_PAGEMODE
+            Display_Space();
+            Display_EEString(ProbeComb_str);      /* display: 12 13 23 */
           }
           #endif
 
@@ -881,6 +922,8 @@ uint8_t SelfAdjustment(void)
           #endif
           Display_EEString(CapOffset_str);        /* display: C0 */
           #ifdef UI_TEST_PAGEMODE
+            Display_Space();
+            Display_EEString(ProbeComb_str);      /* display: 12 13 23 */
           }
           #endif
 
@@ -1172,11 +1215,14 @@ uint8_t SelfTest(void)
 
           #ifdef UI_TEST_PAGEMODE
           if (Flag == 1)                     /* first run */
-          #endif
           {
-            if (Test == 2) Display_Value(R_LOW, 0, LCD_CHAR_OMEGA);
-            else Display_Value(R_HIGH / 1000, 3, LCD_CHAR_OMEGA);
+            Display_EEString_Space((Test == 2) ? Rl_str : Rh_str);   /* display: +Rl- / +Rh- */
+            Display_EEString(ProbeComb_str);      /* display: 12 13 23 */
           }
+          #else
+          if (Test == 2) Display_Value(R_LOW, 0, LCD_CHAR_OMEGA);
+          else Display_Value(R_HIGH / 1000, 3, LCD_CHAR_OMEGA);
+          #endif
 
           for (n = 0; n < 3; n++)       /* probes 1-2, 1-3 and 2-3 */
           {

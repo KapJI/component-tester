@@ -29,7 +29,7 @@ avr-size -C --mcu=atmega328p ComponentTester
 shasum -a 256 ComponentTester.hex
 ```
 
-The current image uses 31,452 bytes of flash, leaving 1,316 bytes free. Its HEX file has SHA-256 `4368b104384ca4c2c85791869c670fe9c8e93bd7319a8f6064f9b28bdd0c95c5`, built with Arduino's AVR GCC 7.3.0 like in GitHub Actions. Ubuntu's AVR GCC 7.3.0 can give an image that differs by a few bytes.
+The current image uses 31,452 bytes of flash, leaving 1,316 bytes free. Its HEX file has SHA-256 `21197ee2f7ecced729d058423991d9c9191d06dded0809f1428947893cf3a8e2`, built with Arduino's AVR GCC 7.3.0 like in GitHub Actions. Ubuntu's AVR GCC 7.3.0 can give an image that differs by a few bytes.
 
 **Russian is a preview.** To try it in the simulator, comment out `UI_ENGLISH` and uncomment `UI_RUSSIAN` in [config.h](config.h). The menus, messages and result screens are in Russian. Units, symbols such as ESR and Vf, and types such as MOSFET N-ch are the same as in English. The texts are in [var_russian.h](var_russian.h) and [T4_texts.h](T4_texts.h). These files are UTF-8, and the [Makefile](Makefile) lets the compiler convert the texts to Windows-1251 for the font. It has only been tested in the simulator. It uses 31,988 bytes of flash, leaving 780 bytes free. The build with all measurement options has only 32 bytes free. The EEPROM has another layout than in English. The English and Russian builds refuse each other's EEPROM data, so a new language also needs its own `.eep` file. The calibration can be [moved](#move-the-calibration-to-another-layout).
 
