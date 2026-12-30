@@ -1,5 +1,5 @@
 ---
-icon: lucide/cpu
+icon: lucide/circuit-board
 ---
 
 # Проверка платы

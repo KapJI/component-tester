@@ -1,5 +1,5 @@
 ---
-icon: lucide/chart-no-axes-combined
+icon: lucide/refresh-cw
 ---
 
 # RCL-монитор

@@ -2,5 +2,5 @@
      Copyright (c) 2026 Ruslan Sayfutdinov -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
      stroke="currentColor" stroke-width="2" stroke-linecap="round">
-  <path d="M2 12h7m0-8v16M15 4v16m0-8h7"/>
+  <path d="M2 12H9 M9 4V20 M15 4V20 M15 12H22"/>
 </svg>

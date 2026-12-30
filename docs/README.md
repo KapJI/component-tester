@@ -24,6 +24,10 @@ All languages have the same pages, and the build fails if one is missing. After 
 
 The Russian pages show the screens of the Russian firmware, with a table of the English texts in [index.md](ru/index.md). The English pages have no Russian texts. The front page of the repository is in [English](../README.md) and [Russian](../README.ru.md). Both have the same sections, so change them together and keep them short: details belong in the guide. Links to sections use the Russian headings, in the form that GitHub uses too. `guide.css` and `chip.svg` are links to the English ones. Pictures have to be copied, because GitHub doesn't show pictures that are symbolic links.
 
+## Menu icons
+
+Use the same `icon` in each translation. For a component, use a symbol from [the circuit icons](theme/.icons/circuit), for example `icon: circuit/capacitor` in [capacitors.md](en/capacitors.md). The other symbols are `circuit/resistor-coil`, `circuit/diode` and `circuit/transistor`. They use the menu text colour in both themes.
+
 ## Pages in the ZIPs
 
 `docs/build.sh --offline VERSION` builds the same pages into `docs/offline` for reading without a web server or internet. They have no search, because browsers don't let local pages load its index. [check.sh](../Firmware/T4-Classic/README.md#files-for-a-release) puts the pages of the commit into the folder `guide` of both ZIPs.
