@@ -98,7 +98,6 @@ change is in the history:
 $repository/commits/$commit/$folder
 
 The firmware is licensed under the European Union Public Licence 1.2, see
-EUPL-v1.2.txt. The source code also has an optional font that is derived from
-Terminus Font, with the SIL Open Font License 1.1, see OFL-1.1.txt there. The
-default settings don't use it.
+EUPL-v1.2.txt. The font of the large values is derived from Terminus Font and
+has the SIL Open Font License 1.1, see OFL-1.1.txt.
 EOF

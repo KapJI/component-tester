@@ -49,7 +49,7 @@ static uint8_t share;             /* left resistor in % of both */
 /* Sizes of characters */
 #define SMALL            0        /* 6x8 */
 #define NORMAL           1        /* 8x8, the font of the menus */
-#define BIG              2        /* large values, see UI_ROUNDED_VALUES in config.h */
+#define BIG              2        /* large values, see UI_TERMINUS_VALUES in config.h */
 
 /* Large digits with units in the 8x8 font: distance to the next character */
 #if defined (UI_ROUNDED_VALUES)

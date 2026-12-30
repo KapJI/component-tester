@@ -219,8 +219,7 @@ copy() {
 
 # Build a copy, check the size and compare it with the base. The images and what
 # else the tests need are saved in a folder of their own.
-# The base has to build too, except for configurations that its check.sh doesn't have
-# or that didn't fit yet.
+# The base has to build too, except for configurations its check.sh doesn't have.
 # usage: check_build NAME [OPTION...]
 check_build() {
   name=$1
@@ -241,8 +240,6 @@ check_build() {
     tar -xf "$tmp/base.tar" -C "$tmp/$name-base"
     if (cd "$tmp/$name-base" && in_base=base && compile "$@"); then
       old=$tmp/$name-base/sizes
-    elif grep -q -e "overflowed by" -e "Error: flash" "$tmp/$name-base/build.log"; then
-      echo "Not compared: the base is too large with these options."
     elif [ "$name" = default ] ||
       grep -qs "^ *build $name\( \|\$\)" "$tmp/$name-base/check.sh"; then
       cat "$tmp/$name-base/build.log"
@@ -320,7 +317,7 @@ package() {
   dir=$packages/$name
   mkdir "$dir"
   cp "$tmp/$1/ComponentTester.hex" "$tmp/$1/ComponentTester.eep" \
-    "$src/EUPL-v1.2.txt" "$dir"
+    "$src/EUPL-v1.2.txt" "$src/OFL-1.1.txt" "$dir"
   cp -R "$tmp/docs/offline" "$dir/guide"
   (cd "$tmp/docs" && uv run -q --locked python readme.py "$dir" "$version" "$board" "$3") ||
     fail "no README.html: $1"
@@ -487,8 +484,8 @@ run_tests() {
   fixtures comma r cap ecap l $pots monitor-l monitor-cap adjust low
   fixtures norm norm
   values="r cap ecap esr l pot pot1 pot-wide diode dual nmos pmos monitor-l"
+  fixtures rounded $values
   fixtures compact $values
-  fixtures terminus $values
   fixtures serial r $pots
   fixtures classic adjust selftest
   fixtures russian $examples erased damaged tap-none menu-none hold-none continuous-none
@@ -517,15 +514,15 @@ run_tests() {
   adjustments both still
 
   # this one also compares the EEPROM data of all builds with each other
-  regressions default pairs classic combined loss battery-symbol battery-last no-battery norm comma compact terminus \
+  regressions default pairs classic combined loss battery-symbol battery-last no-battery norm comma rounded compact \
     russian russian-loss russian-comma russian-combined both both-combined both-esr
   regressions pairs default classic
   regressions loss
   regressions combined default pairs
   regressions norm pairs default classic
   regressions comma pairs classic
+  regressions rounded combined
   regressions compact combined
-  regressions terminus combined
   regressions russian pairs default classic russian-combined both both-combined
   regressions russian-loss pairs default russian
   regressions russian-combined russian combined
@@ -609,8 +606,8 @@ build battery-last UI_BATTERY_LASTLINE CYCLE_MAX=255
 build comma UI_COMMA UI_QUESTION_MARK    # also symbols that aren't packed
 build norm SW_R_E24_5_T !SW_MONITOR_RCL
 # the other digits for the large values
-build compact !UI_ROUNDED_VALUES UI_COMPACT_VALUES
-build terminus !UI_ROUNDED_VALUES UI_TERMINUS_VALUES
+build rounded !UI_TERMINUS_VALUES UI_ROUNDED_VALUES
+build compact !UI_TERMINUS_VALUES UI_COMPACT_VALUES
 # output and commands on the serial interface need the space of some tools
 build serial UI_SERIAL_COPY UI_SERIAL_COMMANDS SERIAL_BITBANG SERIAL_RW !SW_IR_RECEIVER !SW_OPTO_COUPLER
 build russian !UI_ENGLISH UI_RUSSIAN
@@ -618,12 +615,12 @@ build russian-loss !UI_ENGLISH UI_RUSSIAN SW_C_VLOSS !SW_MONITOR_RCL
 build russian-comma !UI_ENGLISH UI_RUSSIAN UI_COMMA
 # the largest build with one language, too large with the live adjustment
 build russian-combined !UI_ENGLISH UI_RUSSIAN R_MULTIOFFSET CAP_MULTIOFFSET SW_C_VLOSS !UI_LIVE_DIVIDER
-build both !UI_ENGLISH UI_ENGLISH_RUSSIAN
-# too large with the digits of the large values, so it doubles the dots of the small font
-build both-combined !UI_ENGLISH UI_ENGLISH_RUSSIAN R_MULTIOFFSET CAP_MULTIOFFSET SW_C_VLOSS !UI_ROUNDED_VALUES \
-  !UI_TERMINUS_VALUES !UI_LIVE_DIVIDER
+# too large with the live adjustment and centered texts
+build both !UI_ENGLISH UI_ENGLISH_RUSSIAN !UI_CENTER_ALIGN
+# too large with the font of the large values, so the tests cover the other one too
+build both-combined !UI_ENGLISH UI_ENGLISH_RUSSIAN R_MULTIOFFSET CAP_MULTIOFFSET SW_C_VLOSS !UI_TERMINUS_VALUES !UI_LIVE_DIVIDER
 # other settings that show texts it stores only once
-build both-esr !UI_ENGLISH UI_ENGLISH_RUSSIAN SW_ESR_TOOL !UI_CENTER_ALIGN
+build both-esr !UI_ENGLISH UI_ENGLISH_RUSSIAN SW_ESR_TOOL !UI_CENTER_ALIGN !UI_LIVE_DIVIDER
 run
 (cd "$tmp/default" && hashes ComponentTester.hex ComponentTester.eep)
 
@@ -901,7 +898,7 @@ if [ -n "$version" ]; then
     cmp "$unpacked"/*-ru/$f "$tmp/russian/$f" || fail "another $f in the Russian package"
   done
   printf '%s\n' ComponentTester.eep ComponentTester.hex EUPL-v1.2.txt NOTICE.txt \
-    README.html guide > "$tmp/expected"
+    OFL-1.1.txt README.html guide > "$tmp/expected"
   for code in en ru; do
     dir=$unpacked/ComponentTester+-$version-LCR-T4-328P-8MHz-PD3-$code
     language=English

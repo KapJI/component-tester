@@ -85,9 +85,8 @@ Found a bug? [Report it](https://github.com/KapJI/component-tester/issues).
 ## License and credits
 <a name="upstream-resources"></a>
 
-ComponentTester+ is licensed under the [EUPL-1.2](LICENSE). An optional font in
-the source code has the
-[SIL Open Font License 1.1](Firmware/T4-Classic/OFL-1.1.txt).
+ComponentTester+ is licensed under the [EUPL-1.2](LICENSE). The font of the large
+values has the [SIL Open Font License 1.1](Firmware/T4-Classic/OFL-1.1.txt).
 
 It's a modified version of ComponentTester 1.57m by Markus Reschke, changed since
 25 December 2026. The

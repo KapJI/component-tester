@@ -85,9 +85,8 @@ RCL-монитор в меню непрерывно измеряет парам�
 
 ## Лицензия и благодарности
 
-ComponentTester+ распространяется по [лицензии EUPL-1.2](LICENSE), дополнительный
-шрифт в исходном коде — по
-[SIL Open Font License 1.1](Firmware/T4-Classic/OFL-1.1.txt).
+ComponentTester+ распространяется по [лицензии EUPL-1.2](LICENSE), шрифт крупных
+цифр — по [SIL Open Font License 1.1](Firmware/T4-Classic/OFL-1.1.txt).
 
 Это изменённая версия ComponentTester 1.57m Маркуса Решке, изменения вносятся
 с 25 декабря 2026 года. Дата каждого из них есть

@@ -76,25 +76,27 @@ Open `config.h` in the same folder with a text editor and look for `UI_ENGLISH`.
 | Russian | `#define UI_RUSSIAN` |
 | Both, with **Language** in the menu | `#define UI_ENGLISH_RUSSIAN` |
 
+With both languages, also put `//` in front of `UI_CENTER_ALIGN`, because the firmware is too large otherwise. Some messages then start at the left edge instead of the centre.
+
 Run `make ComponentTester.hex ComponentTester.eep` again after each change. The two builds with Russian have only been tested in the simulator so far. The other languages in the list come from ComponentTester 1.57m. They need another font, show the new screens in English and aren't tested.
 
 ## 4. Change options
 
-Most options are in `config.h`, with an explanation above each one. Remove the `//` to switch one on, or add it to switch one off. The default build in English has about 1,200 bytes of flash left, and `make` stops with an error if a build is too large. So they don't all fit together. These are some useful ones, with their size in the English build:
+Most options are in `config.h`, with an explanation above each one. Remove the `//` to switch one on, or add it to switch one off. The default build in English has about 1,000 bytes of flash left, and `make` stops with an error if a build is too large. So they don't all fit together. These are some useful ones, with their size in the English build:
 
 | Option | What it does | Flash |
 | --- | --- | --- |
-| `UI_COMMA` | Decimal comma instead of a point | +10 bytes |
+| `UI_COMMA` | Decimal comma instead of a point | 0 |
 | `R_MULTIOFFSET` | A resistance offset for each pair of probes | +220 bytes |
 | `CAP_MULTIOFFSET` | A capacitance offset for each pair of probes | +170 bytes |
 | `SW_C_VLOSS` | Voltage loss of capacitors | +350 bytes |
 | `SW_ESR_TOOL` | An ESR tool in the menu | +170 bytes |
 | `SW_R_E24_5_T` | The nearest E24 values of a resistor, on a text screen | +1,060 bytes |
-| `UI_ROUNDED_VALUES` | Smooth large digits, on by default | −270 bytes without it |
-| `UI_COMPACT_VALUES` | Bolder large digits instead of `UI_ROUNDED_VALUES` | −90 bytes |
-| `UI_TERMINUS_VALUES` | Large digits and units in Terminus Bold instead of `UI_ROUNDED_VALUES` | +220 bytes |
+| `UI_TERMINUS_VALUES` | Smooth large digits, on by default | −490 bytes without it |
+| `UI_ROUNDED_VALUES` | Rounded large digits with smaller units, instead of `UI_TERMINUS_VALUES` | −220 bytes |
+| `UI_COMPACT_VALUES` | Bolder large digits with smaller units, instead of `UI_TERMINUS_VALUES` | −310 bytes |
 | `UI_LIVE_DIVIDER` | The [live view of a potentiometer](resistors.md#turn-it-in-continuous-mode), on by default | −340 bytes without it |
-| `SW_MONITOR_RCL` | The [RCL Monitor](rcl-monitor.md), on by default | −480 bytes without it |
+| `SW_MONITOR_RCL` | The [RCL Monitor](rcl-monitor.md), on by default | −470 bytes without it |
 | `SW_OPTO_COUPLER` | The optocoupler test, on by default | −830 bytes without it |
 | `SW_IR_RECEIVER` | The test of infrared remote controls, on by default | −2,170 bytes without it |
 

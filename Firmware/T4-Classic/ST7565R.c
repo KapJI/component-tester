@@ -62,7 +62,7 @@
 /* fonts and symbols */
 /* vertically aligned, vertical bit order flipped, bank-wise grouping */
 #include "font_6x8_vf.h"
-/* 8x8 for menus and titles, 6x8 for the cards, 9x14 or 11x22 for large values */
+/* 8x8 for menus and titles, 6x8 for the cards, 11x22 or 9x14 for large values */
 #include "font_8x8_t4.h"
 #include "font_8x8_t4_bold.h"
 #include "font_6x8_t4.h"

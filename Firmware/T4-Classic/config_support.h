@@ -704,7 +704,7 @@
 /* large values: just one kind of digits */
 #if (defined (UI_ROUNDED_VALUES) && (defined (UI_COMPACT_VALUES) || defined (UI_TERMINUS_VALUES))) || \
     (defined (UI_COMPACT_VALUES) && defined (UI_TERMINUS_VALUES))
-  #error <<< Select only one of UI_ROUNDED_VALUES, UI_COMPACT_VALUES and UI_TERMINUS_VALUES! >>>
+  #error <<< Select only one of UI_TERMINUS_VALUES, UI_ROUNDED_VALUES and UI_COMPACT_VALUES! >>>
 #endif
 
 
