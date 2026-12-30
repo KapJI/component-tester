@@ -453,7 +453,7 @@ run_tests() {
   copy "$tmp/sources"
   mkdir "$tmp/screens"
 
-  examples='r r13 r23 cap glyph unit ecap esr leak loss diode schottky wide prefix label reverse dual l none
+  examples='r r13 r23 cap glyph unit ecap esr leak loss diode schottky wide prefix label reverse dual l pot none
     npn pnp npnd clamp nmos pmos depl idss jfet symfet vth igbt scr triac put ujt discharge battery residual
     monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust pwm ir opto selftest low'
   fixtures default $examples drained-r drained-cap drained-none erased damaged defaults tap menu hold continuous timeout \

@@ -79,7 +79,7 @@ const EXPECTED={
  ecap:[P3+CAP+P1,"12.11"+MICRO+"F","ESR 1.39"+OHM,"I_l 3.63"+MICRO+"A"],
  esr:[P3+CAP+P1,"12.11"+MICRO+"F","ESR 12.34"+OHM,"I_l 3.63"+MICRO+"A"],
  discharge:[...CAPS.slice(0,2),"I_l 11nA",...LOSS?["V_l 1.2%"]:[]],
- battery:[],residual:[],none:[],
+ battery:[],residual:[],none:[],pot:[],
  diode:[P2+AK+P1,"Vf 668mV ","C 7pF"],reverse:[P1+AK+P3,"Vf 668mV ","C 7pF"],
  schottky:[P2+AK+P1,"Vf 302mV (140)","I_R 1030nA","C 7pF"],
  wide:[P2+AK+P1,"Vf 302mV (140)","I_R 12.34"+MICRO+"A","C 12.34nF"], // as wide as the display
@@ -134,6 +134,8 @@ function sample(){
  switch(fixtures){
  case 'r':case 'r23':case 'r13':case 'l':case 'norm':
  write('Check',10,0,0,0,1,0);write('Resistors',fixtures=='r23'?1:0,fixtures=='r23'||fixtures=='r13'?2:1,0,...u32({l:34,norm:3750}[fixtures]??3833));break;
+ case 'pot': // the third resistor is both of them in series
+ write('Check',10,0,0,0,3,0);write('Resistors',1,0,0,...u32(3312),2,0,1,...u32(10050),2,1,1,...u32(674));drawn="";break; // not on a card
  case 'cap':case 'loss-only':case 'unit':case 'glyph':case 'ecap':case 'esr':case 'leak':case 'loss':case 'discharge':
  write('Check',11,0,0,0,0,0);if(fixtures==='ecap'||fixtures==='esr'){write('Caps',2,0,-8,...u32(1211),...u32(1211),...u16(363),-8);break}
  write('Caps',2,0,-9,...u32(470),...u32(470),...u16(['cap','glyph','unit','loss-only'].includes(fixtures)?0:11),-9);
@@ -293,6 +295,7 @@ const SCREENS={
  label:"212fc56e6c17eb0829446a7b4d041a8c107bec313747885bc972cdde73349408",
  unit:"6709e72288edfb3b10b80b767e307f73f69ffc165886625fef5b938615826e3f",
  "loss-only":"26863bf3c88f62fd2f226d7caabef4c11ebf942f0b166c9a8eaef020d1a04ff5",
+ pot:"5a5f2feaa54c6b3a6582abfb97451fa60ccbc934a165ef3c06f20c6efb196cf0",
  norm:"fd528ceddf4fbc609381d48e752f8b867dd21c11a95a8677c939ba87a9c0985f",
  "loss-vloss":"2f2fbe3d5265a9644b4f8d8447e62e567714d9b773388a9f7d43554712b1386f",
  "discharge-vloss":"a61f3d972a3945722e1ba1571c1af9515d26b6a6997d5e4409bb163bee89cded",
@@ -443,7 +446,7 @@ entry('TestKey',()=>{
  if(LOW_BATTERY)return;
  if(!start){start=cpu.cycles;const hash=screenshot(fixtures);
  // more lines than fit on a card, and errors, are shown as text
- const text=["discharge","battery","residual","norm","prefix","label","vth"].includes(fixtures)||fixtures==="loss"&&LOSS;
+ const text=["discharge","battery","residual","norm","pot","prefix","label","vth"].includes(fixtures)||fixtures==="loss"&&LOSS;
  assert.equal(d[sym.cardShown],text?0:1);
  assert.equal(d[sym.Cfg]&1,["continuous","defaults"].includes(mode)?0:1);
  const ink=(x,y)=>!!(display[(y>>3)*132+x]&(1<<(y&7)));
@@ -477,14 +480,16 @@ entry('TestKey',()=>{
  }
  let rows=Array.from({length:8},(_,i)=>captured.slice(i*17,i*17+16)).map(s=>
   (fixtures==="norm"?s.replace(/^\0+(?=[^\0])/,s=>" ".repeat(s.length)):s).split('\0')[0]);
- // only the battery status of the probing screen is left if discharging fails
- rows=["battery","residual"].includes(fixtures)?[]:rows.filter(Boolean);
+ // only the battery status of the probing screen is left if discharging fails, or if
+ // a result such as two resistors doesn't use a card
+ rows=["battery","residual","pot"].includes(fixtures)?[]:rows.filter(Boolean);
  console.log(fixtures,rows,d[sym.cardShown],start/8e6);
  assert.deepEqual(rows,EXPECTED[fixtures].map(s=>COMMA?s.replace(".",","):s));
  if(text){
    console.log(drawn);
    for(const row of rows)assert(drawn.includes(row),row);
-   if(!["loss","norm","prefix","label","vth"].includes(fixtures))for(const row of [BATTERY,P3+": 765mV"])assert(drawn.includes(row),row);
+   if(fixtures==="pot")for(const row of [P1+RES+P2+RES+P3,"3312"+OHM+" 6.74k"+OHM])assert(drawn.includes(row),row);
+   if(!["loss","norm","pot","prefix","label","vth"].includes(fixtures))for(const row of [BATTERY,P3+": 765mV"])assert(drawn.includes(row),row);
  }
  const screen=language(CYCLES?noneScreen():comma(fixtures+(LOSS&&["loss","discharge"].includes(fixtures)?"-vloss":"")));
  assert(Object.hasOwn(SCREENS,screen),"No expected hash for "+screen+", its screen has "+hash);

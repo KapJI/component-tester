@@ -27,6 +27,8 @@ The triangle of the diode points in the direction in which it conducts. Here the
 | | Leak | Current in the reverse direction |
 | | C | Capacitance |
 
+[Resistors and coils](resistors.md) explains their values and limits.
+
 A Schottky or germanium diode also shows its forward voltage at a very small current, such as "140mV at 10µA".
 
 ## Three leads
@@ -58,4 +60,4 @@ These measurements use a small current and 5 V at most. A power MOSFET that need
 
 ## Results with only text
 
-Two or three resistors, diodes that share a pin or are in series, and some special transistors are shown as lines of text without a large diagram. The numbers in the boxes are still the holes of the socket.
+Two or three resistors, diodes that share a pin or are in series, and some special transistors are shown as lines of text without a large diagram. The numbers in the boxes are still the holes of the socket. [Potentiometers](resistors.md#potentiometers) are an example.
