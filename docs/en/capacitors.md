@@ -8,24 +8,32 @@ The tester shows the capacitance of a capacitor, its series resistance (ESR) and
 
 ## Connect the capacitor
 
-1. **Discharge the capacitor**, even if it's small. A charged capacitor can destroy the tester. Use a resistor, and check with a multimeter that no voltage is left.
-2. Take it out of its circuit. The tester can't measure it correctly while other parts are connected.
-3. Put the leads into holes with different numbers, for example 1 and 3. Polarity doesn't matter, because the tester uses 5 V at most and only for a short time.
-4. Press TEST briefly. Large capacitors can take several seconds.
+1. **Disconnect the circuit from all power**, including batteries.
+2. **Discharge the capacitor**, even if it's small. A charged capacitor can destroy the tester. Use a resistor, and check with a multimeter that no voltage is left.
+3. Take it out of its circuit. The tester can't measure it correctly while other parts are connected.
+4. Put the leads into holes with different numbers, for example 1 and 3. A capacitor without polarity works either way round. If it's polarised, as most electrolytic capacitors are, put the positive lead into the hole with the higher number, here 3. The tester measures the capacitance and leakage in that direction.
+5. Press TEST briefly. Large capacitors can take several seconds.
+
+**The tester also applies reverse voltage to a polarised capacitor, whichever way round it is.** To find the type of part, it briefly tries both directions with up to 5 V through 680 Ω. For the ESR it sends very short pulses in both directions. Manufacturers [warn against reverse voltage](https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-al_guide.pdf), so we can't promise that the test is harmless for every capacitor. If in doubt, don't test one that you can't replace.
 
 ## What you see
 
 ![Result screen: Capacitor, 12.11 microfarads, ESR 1.39 ohms, Leak 3.63 microamperes, between pins 1 and 3](images/lcd/capacitor.png)
 
-An electrolytic capacitor shows all three values. Smaller capacitors, such as this film capacitor, have no **Leak** value:
+This electrolytic capacitor shows all three values. The tester doesn't measure the leakage of smaller capacitors, such as this film capacitor:
 
 ![Result screen: Capacitor, 470 nanofarads, ESR 0.37 ohms, between pins 1 and 3](images/lcd/capacitor-film.png)
 
-| Value | Shown for | Meaning |
+| Value | Measured for | Meaning |
 | --- | --- | --- |
 | Large number | About 5 pF to 100 mF (100,000 µF) | Capacitance |
 | ESR | 10 nF and more | Resistance in series with the capacitor |
 | Leak | About 4.7 µF and more | Leakage, calculated from how fast the capacitor loses its charge |
+
+A larger capacitor can also have no ESR or **Leak** on the screen:
+
+- **ESR** is missing if the measurement failed, for example because the result wasn't above the resistance of the socket that the tester subtracts. Above 1,000 µF the tester shows 0.00 Ω in that case. This means that the ESR is too low to measure, not that there is none.
+- **Leak** is missing if the tester found no loss of voltage. The leakage is then too low to measure this way.
 
 1 µF is 1,000 nF, and 1 nF is 1,000 pF. A capacitor marked 104 has 100 nF: 10 and four zeros, in pF.
 
@@ -35,9 +43,9 @@ Look at all the values together. An old electrolytic capacitor can still have th
 
 - **Capacitance:** compare it with the printed value and its tolerance, which is often ± 20 % for electrolytic capacitors. If it's much lower, replace the capacitor. Too high a value can come from leakage, because charging then takes longer.
 - **ESR:** compare it with a new capacitor of the same type, capacitance and voltage in this tester. If it's several times higher, replace the capacitor. Data sheets often give the value at 100 kHz, so it can be different here.
-- **Leak:** compare it with the table. A much higher value is a sign of a bad capacitor.
+- **Leak:** compare it with a new capacitor of the same type too. The table helps if you don't have one. It has typical values from tests by the author of ComponentTester, not limits for good and bad. A much higher value is a reason to look closer.
 
-| Electrolytic capacitor | Typical leakage of a good one |
+| Good electrolytic capacitor | Typical leakage in those tests |
 | --- | --- |
 | 10 to 220 µF | 1 to 3 µA |
 | 330 to 470 µF | 4 to 5 µA |
@@ -60,7 +68,7 @@ The tester measures the leakage at only about 0.3 to 1.3 V. A capacitor can look
 | No component | The capacitor is below 5 pF, above 100 mF or open inside, or a lead has no contact |
 | A resistor | The capacitor has a short circuit or leaks a lot |
 | One or two diodes | An electrolytic capacitor [leaks a lot](troubleshooting.md#a-capacitor-is-shown-as-a-diode), or it's a capacitor for memory backup (supercapacitor), which the tester can't measure |
-| No ESR for 10 nF or more | The ESR isn't above the resistance of the socket that the tester subtracts. If this happens with ordinary capacitors, repeat the [adjustment](adjust.md) with a short solid wire |
+| No ESR for 10 nF or more, or 0.00 Ω above 1,000 µF | The ESR isn't above the resistance of the socket that the tester subtracts. If this happens with ordinary capacitors, repeat the [adjustment](adjust.md) with a short solid wire |
 | [Battery?](troubleshooting.md#battery) | The capacitor is still charged. Take it out and discharge it |
 | About 50 µF without a part | This can happen when a power adapter or voltage converter powers the tester. Use a 9 V battery |
 
@@ -80,4 +88,4 @@ To compare several capacitors, use the [RCL Monitor](rcl-monitor.md). It shows t
 
 ---
 
-This page is based on the firmware's source code and on sections 4.3 and 4.8 of the [ComponentTester 1.57m manual](https://github.com/madires/Transistortester-Warehouse/blob/f179bb71ac35fdba88ae77c8d99fa48bf65704ab/Documentation/English/ctester-1.57m.pdf) by Markus Reschke. The typical leakage values are from section 4.3. The value of 108 Ω was measured with an early build of ComponentTester+. The screens come from the simulator.
+This page is based on the firmware's source code and on sections 4.3 and 4.8 of the [ComponentTester 1.57m manual](https://github.com/madires/Transistortester-Warehouse/blob/f179bb71ac35fdba88ae77c8d99fa48bf65704ab/Documentation/English/ctester-1.57m.pdf) by Markus Reschke. The typical leakage values are from section 4.3. The advice about reverse voltage is in Nichicon's [guidelines for aluminum electrolytic capacitors](https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-al_guide.pdf), section 1(4). The value of 108 Ω was measured with an early build of ComponentTester+. The screens come from the simulator.
