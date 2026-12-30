@@ -11,7 +11,8 @@ The tester shows the resistance of a resistor or potentiometer. For a coil it sh
 1. **Disconnect the circuit from all power**, including batteries, and discharge its capacitors.
 2. Take the part out of its circuit. Other parts connected to it change the reading.
 3. Put the leads into holes with different numbers, for example 1 and 2. The direction doesn't matter. A [potentiometer](#potentiometers) needs all three.
-4. Press TEST briefly.
+4. Don't test sensitive parts with less than 40 Ω. They get a [short pulse](#how-it-measures) that can exceed 50 mA.
+5. Press TEST briefly.
 
 ## Resistors
 
@@ -27,7 +28,7 @@ Compare the reading with the printed value and its tolerance. A 10 kΩ resistor 
 
 Put the three pins into holes 1, 2 and 3. The tester shows two resistors:
 
-![Text screen: a resistor between pins 1 and 2 with 3312 ohms, and one between pins 2 and 3 with 6.74 kilohms](images/lcd/potentiometer.png)
+![Text screen: a resistor between pins 1 and 2 with 3312 ohms, and one between pins 2 and 3 with 6740 ohms](images/lcd/potentiometer.png)
 
 The number in the middle, here 2, is the hole with the wiper. The two values together are the total resistance, here about 10 kΩ. Turn the potentiometer a little and press TEST again: one value rises, the other one falls, and the total stays about the same. Don't turn it all the way to one end for this test.
 
@@ -37,15 +38,15 @@ To see whether the wiper has contact everywhere, put it into hole 1 and one of t
 
 ## Coils
 
-![Result screen: Inductor, 330 microhenries, R 34 ohms, with a coil symbol between pins 1 and 2](images/lcd/inductor.png)
+![Result screen: Inductor, 331.2 microhenries, R 34.0 ohms, with a coil symbol between pins 1 and 2](images/lcd/inductor.png)
 
 The large number is the inductance, and **R** is the resistance of the wire. 1 mH is 1,000 µH. How small an inductance the tester can recognise depends on this resistance:
 
 | Resistance of the wire | Smallest inductance, roughly |
 | --- | --- |
 | Less than 40 Ω | 10 µH |
-| 40 Ω to 2 kΩ | 2 to 4 mH |
-| More than 2 kΩ | Not measured |
+| From 40 Ω to just under 2 kΩ | 2 to 4 mH |
+| 2 kΩ or more | Not measured |
 
 A coil with less inductance is shown as a resistor.
 
@@ -69,18 +70,20 @@ Measure each winding of a transformer on its own and leave the others open.
 | No component | The part is open inside, has more than about 60 MΩ, or a lead has no contact. Very low resistances are sometimes missed too, so press TEST again |
 | Resistor for a coil | The inductance is too low for its wire resistance, see [the table](#coils) |
 | Inductor for a resistor | Wire-wound resistors are also small coils. With other resistors, press TEST again |
-| Two resistors with the same number at both ends, such as 1, 2 and 1 | The readings in the two directions differ by more than 5 %. Check the contacts and press TEST again. If it stays like that, it's probably not a simple resistor |
+| Two resistors with the same number at both ends, such as 1, 2 and 1 | The readings in the two directions differ too much. Check the contacts and press TEST again. If it stays like that, it's probably not a simple resistor |
 | About 0 Ω | A piece of wire, or a short circuit in the part or between its leads |
 | [Too much for a small resistance](troubleshooting.md#small-resistances-or-capacitances-are-too-high) | The contacts in the socket, or the tester isn't adjusted |
 
 ## How it measures
 
-**Resistance:** the tester connects the part in series with a resistor of its own and measures the voltages, in both directions. It uses 680 Ω up to about 20 kΩ and 470 kΩ above that. The part gets 5 V at most and no more than about 7 mA. Below 10 Ω it measures again and averages 100 readings on each side of the part.
+**Resistance:** the tester connects the part in series with a resistor of its own and measures the voltages, in both directions. It uses 680 Ω up to about 20 kΩ and 470 kΩ above that. With 680 Ω, up to about 7 mA flows through the part. Below 10 Ω it measures again and averages 100 readings on each side of the part.
 
-**Inductance:** the current through a coil rises slowly after the voltage is switched on. The tester measures how long it takes to reach about 1.5 mA and calculates the inductance from this time and the resistance. If that's too fast and the wire has less than 40 Ω, it repeats this without its 680 Ω resistor, up to about 50 mA. This current flows for less than 0.1 ms.
+**Inductance:** the current through a coil rises slowly after the voltage is switched on. The tester measures how long it takes to reach about 1.5 mA and calculates the inductance from this time and the resistance. If that's too fast and the part has less than 40 Ω, it repeats this without its 680 Ω resistor and waits for about 50 mA. This also happens with resistors below 40 Ω.
+
+The 50 mA are the point where the tester switches off, not a limit: the current can rise further until the pins are switched off. This usually takes about 0.1 ms or less. If the current doesn't reach that point, the tester only stops after about 0.26 s. The pulse also briefly exceeds what the pins of the microcontroller are designed for.
 
 To compare several parts, use the [RCL Monitor](rcl-monitor.md). It shows the values again and again.
 
 ---
 
-This page is based on the firmware's source code and on sections 4.2 and 4.4 of the [ComponentTester 1.57m manual](https://github.com/madires/Transistortester-Warehouse/blob/f179bb71ac35fdba88ae77c8d99fa48bf65704ab/Documentation/English/ctester-1.57m.pdf) by Markus Reschke. The smallest inductances are calculated from the source code and not measured. The 10 kΩ reading was taken with an early build of ComponentTester+. The screens come from the simulator.
+This page is based on the firmware's source code and on sections 4.2 and 4.4 of the [ComponentTester 1.57m manual](https://github.com/madires/Transistortester-Warehouse/blob/f179bb71ac35fdba88ae77c8d99fa48bf65704ab/Documentation/English/ctester-1.57m.pdf) by Markus Reschke. The smallest inductances and the usual length of the pulse are calculated from the source code and not measured. The 10 kΩ reading was taken with an early build of ComponentTester+. The screens come from the simulator.
