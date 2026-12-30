@@ -23,7 +23,7 @@ The tester shows the capacitance of a capacitor, its series resistance (ESR) and
 
 This electrolytic capacitor shows all three values. The tester doesn't measure the leakage of smaller capacitors, such as this film capacitor:
 
-![Result screen: Capacitor, 470 nanofarads, ESR 0.37 ohms, between pins 1 and 3](images/lcd/capacitor-film.png)
+![Result screen: Capacitor, 470.0 nanofarads, ESR 0.37 ohms, between pins 1 and 3](images/lcd/capacitor-film.png)
 
 | Value | Measured for | Meaning |
 | --- | --- | --- |

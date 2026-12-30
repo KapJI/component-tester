@@ -6,7 +6,7 @@ icon: lucide/refresh-cw
 
 The RCL Monitor measures one resistor, inductor or capacitor again and again and shows the value each time. Use it to compare parts, to watch a value while you warm a part up, or to turn a potentiometer to a value.
 
-![RCL Monitor screen: 470 nanofarads, ESR 0.37 ohms, a capacitor between pins 1 and 3](images/lcd/monitor.png)
+![RCL Monitor screen: 470.0 nanofarads, ESR 0.37 ohms, a capacitor between pins 1 and 3](images/lcd/monitor.png)
 
 1. Put the part into holes **1** and **3**. The monitor doesn't use 2. Discharge capacitors first.
 2. When the tester shows a result, press TEST twice quickly to open the menu.

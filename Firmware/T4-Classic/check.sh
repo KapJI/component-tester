@@ -471,7 +471,7 @@ run_tests() {
   pots='pot pot1 pot3 pot-wide pot-round pot-low pot-delta pot-twice pot-zero'
   examples="r r13 r23 cap glyph unit ecap esr leak loss diode schottky wide prefix label reverse dual l none
     $pots
-    npn pnp npnd clamp nmos pmos depl idss jfet symfet vth igbt scr triac put ujt discharge battery residual
+    npn pnp npnd clamp nmos pmos depl idss jfet jfet-diode vth igbt scr triac put ujt discharge battery residual
     monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust pwm ir opto selftest low"
   fixtures default $examples drained-r drained-cap drained-none erased damaged defaults tap menu hold continuous timeout \
     tap-none menu-none hold-none continuous-none
@@ -482,7 +482,7 @@ run_tests() {
   fixtures battery-symbol battery-voltage battery-external low drained-r continuous-none
   fixtures battery-last none battery-none low drained-r continuous-none
   # all screens with a decimal point, except those of other options
-  decimals="r cap glyph unit ecap esr leak loss wide l $pots nmos pmos depl idss vth
+  decimals="r cap glyph unit ecap esr leak loss discharge wide l $pots nmos pmos vth
     monitor-l monitor-cap adjust pwm opto low"
   fixtures comma $decimals
   fixtures norm norm
@@ -497,7 +497,7 @@ run_tests() {
   fixtures russian-combined scr loss loss-only \
     monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust
   # the same screens as with one language, only those with translated texts
-  translated="r l $pots cap leak diode schottky dual none symfet scr triac discharge battery
+  translated="r l $pots cap leak diode schottky dual none jfet scr triac discharge battery
     monitor-r monitor-none monitor-battery adjust low menu language"
   fixtures both $translated erased damaged
   fixtures both-ru $translated drained-r drained-cap drained-none damaged
