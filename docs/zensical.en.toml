@@ -22,6 +22,7 @@ nav = [
   { "Resistors and coils" = "resistors.md" },
   { "Capacitors" = "capacitors.md" },
   { "Diodes" = "diodes.md" },
+  { "Transistors" = "transistors.md" },
   { "RCL Monitor" = "rcl-monitor.md" },
   { "Other tools" = "tools.md" },
   { "Check the tester" = "self-test.md" },

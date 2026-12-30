@@ -56,7 +56,7 @@ This MOSFET has its gate (G) at 1, its drain (D) at 2 and its source (S) at 3. T
 | | D and S alike | The tester can't tell drain and source apart |
 | Triac, SCR | V_GT | Gate voltage that triggers it |
 
-These measurements use a small current and 5 V at most. A power MOSFET that needs 10 V at the gate therefore can't show the resistance from its data sheet.
+These measurements use a small current and 5 V at most. A power MOSFET that needs 10 V at the gate therefore can't show the resistance from its data sheet. [Transistors](transistors.md) explains the values, their limits and unexpected results.
 
 ## Results with only text
 
