@@ -12,9 +12,10 @@ The tester shows the capacitance of a capacitor, its series resistance (ESR) and
 2. **Discharge the capacitor**, even if it's small. A charged capacitor can destroy the tester. Use a resistor, and check with a multimeter that no voltage is left.
 3. Take it out of its circuit. The tester can't measure it correctly while other parts are connected.
 4. Put the leads into holes with different numbers, for example 1 and 3. A capacitor without polarity works either way round. If it's polarised, as most electrolytic capacitors are, put the positive lead into the hole with the higher number, here 3. The tester measures the capacitance and leakage in that direction.
-5. Press TEST briefly. Large capacitors can take several seconds.
 
-**The tester also applies reverse voltage to a polarised capacitor, whichever way round it is.** To find the type of part, it briefly tries both directions with up to 5 V through 680 Ω. For the ESR it sends very short pulses in both directions. Manufacturers [warn against reverse voltage](https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-al_guide.pdf), so we can't promise that the test is harmless for every capacitor. If in doubt, don't test one that you can't replace.
+    **The tester also applies reverse voltage to a polarised capacitor, whichever way round it is.** To find the type of part, it briefly tries both directions with up to 5 V through 680 Ω. For the ESR it sends very short pulses in both directions. Manufacturers [warn against reverse voltage](https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-al_guide.pdf), so we can't promise that the test is harmless for every capacitor. If in doubt, don't test one that you can't replace.
+
+5. Press TEST briefly. Large capacitors can take several seconds.
 
 ## What you see
 
