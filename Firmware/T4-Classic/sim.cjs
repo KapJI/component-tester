@@ -212,15 +212,20 @@ const SCREENS={
  erased:"0cb05a6c12bb596414c327132f5539f7faa8e9ba4245bfb608bb7075fbdd6c86",
  menu:"9f2702e5e90b90a2691d8e04dbdc16336b6f94b101787854a898040df627024c",
  "selftest-t1":"a368b1327a38e4aaf1f3be38be71152b1f6324b76bba5dedcc83a4d3d1a4dc5c",
- "selftest-t2":"c4ef870c7e0da44189d28cd7d881f28b0f39789fcb9194541c7582c719c9d826",
- "selftest-t3":"ee3becbc606b0c20520ff0f834bfc78f82764842c38c6cbd38bb940d3f41d3cb",
- "selftest-t5":"fdd06b2dafe121a19aa6bd32ac936243a91e2276f1ea25c4972ccb96a6bc853d",
- "selftest-t6":"122ca0f78210c15095badd439c6e1dbae139d77a94f10aff33e0af2d94f23529",
+ "selftest-t2":"b7986c1a63fd5459076d59457aa5b371b91896b5f1a42a79b922d689f5e718f5",
+ "selftest-t3":"c7132ea97b25cc2105f4e5dac6c1c3d54910b414c00714f75157254c365ee91f",
+ "selftest-t5":"78d0853b9e1054482fc70e144580ecc8cd3abcbe082fa20cb196a0ac655882c6",
+ "selftest-t6":"c3208bc189a092815fd80e229bcaf42ee54fdf2e79d971f626f2f0f6ffc825e6",
+ "adjust-a2":"6369023d24b3152c4faf6fe403568c36fe41b593a9418e3691a852f8997db7db",
+ "adjust-a4":"24ecd896e2aba1907470fcfba462edbaf16ce3d28b2a01c024bc2853df9b53de",
+ "adjust-a5":"049493379fe271dccefa83a56f29e3050114c7ca86e6044f3624865e0937d69e",
+ "adjust-a6":"63401294d78add9426d01fcf732825e58f2a73ea96e06c22629831c2633fd196",
+ "adjust-a2-comma":"045c994000c981e19e99a63d8b1533c417e9cd32cf10dbc254ccf8da90f903c6",
  "adjust-disconnect-ru":"eee29381a2504aedea17525c83ed1c8fd9a3aac0788e37a026430adadb36e2b4",
  "adjust-connect-ru":"f3004b3fa9008cd4c3a4624f2e5ddeb287b864ab503ea4b3e17216a719eb8670",
  "adjust-values":"4c0cad99d103800ab1838cc6f986cb58dcf8847239522bc2b54413a40bdcf225",
  "adjust-values-comma":"02a63a5978a4f75d111f0b20d2c23b1eec1707552f8a918153342cd876046b94",
- "adjust-values-pairs":"72a706547b4f2c68ce5991c049e9014207c8991209e1be644a063a34cd395e1e", // with offsets for each pair
+ "adjust-values-pairs":"2ab4f1c66adbd1ced37b1ab73a9468897010d841acd97d5e5adee4bd370d68db", // with offsets for each pair
  "adjust-disconnect":"8c83585e338af00eb3bb57709f44216bf1e0afb1fd5dde97e69279e7337192c6",
  "adjust-connect":"2541b36e29e6a18abfb1bf7442e6b93cb4ce6b08d39c8e6a8efbac15ab667342",
  "pwm-frequency":"8fda28e73ac7e0c4f6b44919ec8ec0ebab621be45af557d08e54cd04000a5ab9",
@@ -468,6 +473,13 @@ if(TOOL){
  entry('LCD_CharPos',()=>{pos();x=d[24];y=d[22]});
  entry('LCD_Char',()=>{char();(grid[y]??=[])[x++]=String.fromCharCode(d[24])});
  const rows=()=>[1,2,3,4,5,6,7,8].map(row).filter(Boolean);
+ // A title and three values with their positions: labels start in column 2 of the lines
+ // 3, 5 and 7, the last digits are in column 9 and the units start in column 10.
+ const checkValues=(title,values)=>{
+  const lines=[1,2,3,4,5,6,7,8].map(n=>Array.from(grid[n]||[],c=>c||" ").join("").slice(1).trimEnd());
+  const value=t=>{const [label,number,unit]=t.split(" ");return " "+label.padEnd(3)+number.padStart(5)+(unit||"")};
+  assert.deepEqual(lines,[title,"",value(values[0]),"",value(values[1]),"",value(values[2]),""].map(t=>COMMA?t.replace(".",","):t));
+ };
  const item={adjust:ADJUST,monitor:TITLE,language:RUSSIAN?win("Язык"):"Language","esr-tool":"ESR",
   pwm:RUSSIAN?win("ШИМ"):"PWM",ir:RUSSIAN?win("ИК-приёмник"):"IR detector",opto:RUSSIAN?win("Оптрон"):"Opto Coupler",
   selftest:RUSSIAN?win("Самопроверка"):"Test"}[mode];
@@ -695,7 +707,8 @@ if(TOOL){
  if(mode==="selftest"){
   // The first run is stopped before the probes are connected. The second one is
   // complete: five measurements in T1, then a short press goes on after each one.
-  // A long press stops the third one in T2.
+  // In the third one, the 680 ohm resistor of probe 1 has a bad contact at first.
+  // A long press stops it in T2.
   let shorted=0,starts=0,prompts=0,steps=[];
   const RL=[680,682,679],RH=[470,469,471.5]; // ohm and kOhm, different for each probe
   const VCC=sym.Cfg+8; // see common.h
@@ -706,14 +719,15 @@ if(TOOL){
    for(let k=0;k<3;k++){
     if(!shorted&&k!==probe)continue;
     if(d[0x27]>>k&1)add(20,d[0x28]>>k&1?vcc:0);
-    for(const [bit,r] of [[2*k,RL[k]],[2*k+1,RH[k]*1000]])
+    for(const [bit,r] of [[2*k,k===0&&starts===3&&steps.length===2?1e6:RL[k]],[2*k+1,RH[k]*1000]])
      if(d[0x24]>>bit&1){const high=d[0x25]>>bit&1;add(r+(high?22:20),high?vcc:0)}
-    add(1e9,2000); // a little leakage
+    add(shorted?1e9:1e9/(k+1),2000); // a little leakage
    }
    return Math.round(current/g)};
-  const [T1,T2,T3,T5,T6]=[["T1 Vref","1101mV"],["T2 +Rl- 12 13 23","4 -1 -4"],["T3 +Rh- 12 13 23","-3 4 7"],
-   ["T5 Rh-","1 1 1"],["T6 Rh+","5010 5010 5010"]];
-  const RUNS=[[],[...Array(5).fill([T1,0]),[T2,1],[T3,1],[T5,1],[T6,1]],[[T1,1],[T2,2]]]; // screens and keys
+  const T2=["T2 680"+OHM,"1-2 4 mV","1-3 -1 mV","2-3 -4 mV"],T3=["T3 470k"+OHM,"1-2 -3 mV","1-3 4 mV","2-3 7 mV"];
+  const T5=["T5 Rh-","1 1 mV","2 2 mV","3 3 mV"],T6=["T6 Rh+","1 5010 mV","2 5008 mV","3 5007 mV"];
+  const BAD=["T2 680"+OHM,"1-2 -2497 mV","1-3 -2497 mV","2-3 -4 mV"];
+  const RUNS=[[],[[0,0],[0,0],[0,0],[0,0],[0,0],[T2,1],[T3,1],[T5,1],[T6,1]],[[0,1],[BAD,0],[T2,2]]]; // screens and keys
   entry('SelfTest',()=>{running=true;shorted=0;steps=RUNS[starts++]});
   entry('ShortedProbes',()=>skip(shorted));
   entry('ReadU_20ms',()=>{if(running)skip(voltage(d[24]))});
@@ -734,20 +748,44 @@ if(TOOL){
    assert.equal(time,1000);
    assert(steps.length,"The self-test goes on: "+rows());
    const [screen,key]=steps.shift();
-   assert.deepEqual(rows(),screen);
-   checkScreen("selftest-"+screen[0].slice(0,2).toLowerCase());
+   if(screen)checkValues(screen[0],screen.slice(1));else assert.deepEqual(rows(),["T1 Vref","1101mV"]);
+   if(screen!==BAD)checkScreen("selftest-"+row(1).slice(0,2).toLowerCase());
    skip(key);
   });
  }
  if(mode==="adjust"){
-  let shorted=0,asked=0; // result of ShortedProbes, number of prompts
+  // The first run has invalid values, so it fails. The second one is fine.
+  let shorted=0,asked=0,starts=0,count=0; // result of ShortedProbes, prompts, runs, measurements
+  // Values of the probes or pairs, whose average is 0.2 ohm, 40 pF, 140 mV and 168 mV
+  const EXPECTED={A2:["A2 R0","1-2 0.19 "+OHM,"1-3 0.20 "+OHM,"2-3 0.21 "+OHM],A4:["A4 Ri-","1 139 mV","2 140 mV","3 141 mV"],
+   A5:["A5 Ri+","1 167 mV","2 168 mV","3 169 mV"],A6:["A6 C0","1-2 39 pF","1-3 40 pF","2-3 41 pF"]};
+  // the first measurement of A2 and the second one of A6
+  const INVALID={A2:["A2 R0","1-2 -","1-3 2.34 "+OHM,"2-3 150.0 "+OHM],A6:["A6 C0","1-2 39 pF","1-3 -","2-3 -"]};
+  const invalid=()=>starts===1&&count==={A2:0,A6:1}[row(1).slice(0,2)];
+  const COMP_ERROR=1; // see common.h
   const steps=new Set();
-  entry('SelfAdjustment',()=>{running=true});
+  entry('SelfAdjustment',()=>{running=true;starts++;shorted=asked=0});
   entry('ShortedProbes',()=>skip(shorted));
-  entry('SmallResistor',()=>{if(running)skip(20)}); // 0.2 Ohm
-  entry('ReadU_5ms',()=>{if(running)skip(row(1).startsWith("A4")?140:5000-157)});
+  // -1 for the probes 1 and 2, 0 for 1 and 3, 1 for 2 and 3, in any order
+  const pair=(a,b)=>{assert(a!==b);return a+b-2};
+  entry('SmallResistor',()=>{
+   if(!running)return;
+   const n=pair(d[sym.Probes],d[sym.Probes+1]);
+   if(!invalid())return skip(20+n); // 0.2 ohm
+   d[sym.Check]=n<0?COMP_ERROR:0;skip([0,234,15000][n+1]);
+  });
+  entry('ReadU_5ms',()=>{
+   if(!running)return;
+   const k=d[24],low=row(1).startsWith("A4"); // the pin of the probe and its 680 ohm resistor
+   assert.deepEqual([d[0x27],d[0x28]&7,d[0x24],d[0x25]&63],low?[1<<k,0,1<<2*k,1<<2*k]:[1<<k,1<<k,1<<2*k,0]);
+   skip(low?139+k:d[sym.Cfg+8]+256*d[sym.Cfg+9]-167-k);
+  });
   entry('MeasureCap',()=>{
-   if(running)d.set([d[24],d[22],-12,...u32(40),...u32(40)],sym.Caps+d[20]*(LOSS?16:14));
+   if(running){
+    const n=pair(d[24],d[22]),c=u32(invalid()&&n===0?101:40+n); // more than 100 pF
+    if(invalid()&&n===1)d[sym.Check]=COMP_ERROR;
+    d.set([d[24],d[22],-12,...c,...c],sym.Caps+d[20]*(LOSS?16:14));
+   }
    skip()});
   entry('TestKey',()=>{
    if(!menu)return result();
@@ -757,7 +795,18 @@ if(TOOL){
     assert(asked<2);assert.deepEqual(rows(),[SHORT[asked],SHORT[2]]);
     checkScreen(["adjust-connect","adjust-disconnect"][asked++]);
     shorted=shorted?0:3;
-   }else if(time===1000)steps.add(row(1).slice(0,2)); // each measurement
+    count=0;
+   }else if(time===1000){ // each measurement
+    const step=row(1).slice(0,2),values=invalid()?INVALID[step]:EXPECTED[step];
+    checkValues(values[0],values.slice(1));
+    if(values===EXPECTED[step])checkScreen(comma("adjust-"+step.toLowerCase()));
+    steps.add(step);
+    if(++count===5)count=0;
+   }
+   else if(starts===1){
+    assert.deepEqual(rows(),[RUSSIAN?win("Ошибка!"):"Error!"]);
+    running=false;keys=0;steps.clear();
+   }
    else{ // the new values
     assert.deepEqual([...steps],["A2","A4","A5","A6"]);assert.equal(asked,2);
     const pairs=Math.abs(sym.NV_Adjust_1-sym.NV_Adjust_2)===17; // an offset for each pair

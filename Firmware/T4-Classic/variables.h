@@ -250,6 +250,8 @@
   const unsigned char RhHigh_str[] MEM_TYPE = "Rh+";
   const unsigned char RiLow_str[] MEM_TYPE = "Ri-";
   const unsigned char RiHigh_str[] MEM_TYPE = "Ri+";
+  /* These three texts are only here to keep the addresses of the EEPROM data,
+     so that backups stay valid. RhLow_str can be the end of the second one. */
   const unsigned char Rl_str[] MEM_TYPE = "+Rl-";
   const unsigned char Rh_str[] MEM_TYPE = "+Rh-";
   const unsigned char ProbeComb_str[] MEM_TYPE = "12 13 23";

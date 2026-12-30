@@ -544,6 +544,89 @@ void ShowAdjustmentValues(void)
 
 
 
+/* IDs of the probes of a pair, for 1-2, 1-3 and 2-3 */
+#define PAIR_1(n)        ((n) >> 1)
+#define PAIR_2(n)        ((n) ? PROBE_3 : PROBE_2)
+
+
+/* there is no valid value for a probe or probe pair */
+#define NO_VALUE         INT16_MIN
+
+
+/*
+ *  display the values of all probes or probe pairs in lines 3, 5 and 7
+ *  - The last digits are below each other, and so are the units.
+ *
+ *  requires:
+ *  - Val: array with the values for probes 1, 2 and 3 or 1-2, 1-3 and 2-3
+ *    (NO_VALUE: display "-")
+ *  - Pairs: 0 for single probes, 1 for probe pairs
+ *  - exponent (-2 or a multiple of 3) and unit character, see Display_Value()
+ */
+
+static void ShowProbeValues(int16_t *Val, uint8_t Pairs, int8_t Exponent, unsigned char Unit)
+{
+  uint8_t           n;                  /* counter */
+  uint8_t           Line;               /* line number */
+  uint8_t           Pos;                /* position of the value */
+  int16_t           Value;              /* value */
+
+  for (n = 0; n < 3; n++)
+  {
+    Line = 3 + 2 * n;
+    #ifdef UI_TEST_PAGEMODE
+    LCD_ClearLine(Line);                /* clear previous value */
+    #endif
+    LCD_CharPos(2, Line);
+
+    if (Pairs)
+    {
+      Display_Char('1' + PAIR_1(n));
+      Display_Minus();
+      Display_Char('1' + PAIR_2(n));
+    }
+    else
+    {
+      Display_Char('1' + n);
+    }
+
+    /* The last digit is at position 9. Up to four others, the decimal point
+       and the sign are to the left of it. */
+    Value = Val[n];
+    Pos = 9;
+
+    if (Value == NO_VALUE)
+    {
+      LCD_CharPos(Pos, Line);
+      Display_Minus();
+      continue;
+    }
+
+    if (Value < 0)                      /* sign */
+    {
+      Value = -Value;
+      Pos--;
+    }
+
+    if (Exponent == -2)                 /* at least 0.00 */
+    {
+      Pos--;
+      if (Value < 100) Value = 100;
+    }
+
+    while ((Value >= 10) && (Pos > 5))  /* other digits */
+    {
+      Value /= 10;
+      Pos--;
+    }
+
+    LCD_CharPos(Pos, Line);
+    Display_SignedValue(Val[n], Exponent, Unit);
+  }
+}
+
+
+
 /*
  *  check if a capacitance measurement is valid for the zero offset
  *  - Both probe IDs are the same if the measurement was skipped or failed.
@@ -582,15 +665,12 @@ uint8_t SelfAdjustment(void)
   uint8_t           Flag = 0;           /* return value & loop couner */
   uint8_t           Step;               /* step counter */
   uint8_t           DisplayFlag;        /* display flag */
-  uint16_t          Val1 = 0;           /* voltage/value #1 */
-  uint16_t          Val2 = 0;           /* voltage/value #2 */
-  uint16_t          Val3 = 0;           /* voltage/value #3 */
+  uint8_t           n;                  /* probe counter */
+  int16_t           Val[3];             /* voltages/values */
   uint8_t           CapCounter = 0;     /* number of C_Zero measurements */
 
   #ifdef CAP_MULTIOFFSET
-  uint16_t          CapSum1 = 0;        /* sum of C_Zero values for probes 12 */
-  uint16_t          CapSum2 = 0;        /* sum of C_Zero values for probes 13 */
-  uint16_t          CapSum3 = 0;        /* sum of C_Zero values for probes 23 */
+  uint16_t          CapSum[3] = {0, 0, 0};     /* sums of C_Zero values for probes 12, 13 and 23 */
   #else
   uint16_t          CapSum = 0;         /* sum of C_Zero values */
   #endif
@@ -598,9 +678,7 @@ uint8_t SelfAdjustment(void)
   uint8_t           RCounter = 0;       /* number of R_Zero measurements */
 
   #ifdef R_MULTIOFFSET
-  uint16_t          RSum1 = 0;          /* sum of R_Zero values for probes 12 */
-  uint16_t          RSum2 = 0;          /* sum of R_Zero values for probes 13 */
-  uint16_t          RSum3 = 0;          /* sum of R_Zero values for probes 23 */
+  uint16_t          RSum[3] = {0, 0, 0};     /* sums of R_Zero values for probes 12, 13 and 23 */
   #else
   uint16_t          RSum = 0;           /* sum of R_Zero values */
   #endif
@@ -609,6 +687,9 @@ uint8_t SelfAdjustment(void)
   uint16_t          U_RiL = 0;          /* sum of U_RiL values */
   uint8_t           RiH_Counter = 0;    /* number of U_RiH measurements */
   uint16_t          U_RiH = 0;          /* sum of U_RiL values */
+  uint16_t          U_Rl;               /* voltage across Rl */
+  int8_t            Exponent;           /* exponent for display */
+  unsigned char     Unit;               /* unit for display */
   uint32_t          Val0;               /* temp. value */
 
   #ifdef HW_ADJUST_CAP
@@ -710,8 +791,7 @@ uint8_t SelfAdjustment(void)
           if (Flag == 1)                     /* first run */
           {
           #endif
-          Display_EEString_Space(ROffset_str);    /* display: R0 */
-          Display_EEString(ProbeComb_str);        /* display: 12 13 23 */          
+          Display_EEString(ROffset_str);          /* display: R0 */
           #ifdef UI_TEST_PAGEMODE
           }
           #endif
@@ -721,49 +801,26 @@ uint8_t SelfAdjustment(void)
            *  lower than 1.50 Ohms, i.e. 0.75 Ohms for a single probe.
            */
 
-          /* probe pair 1-2 */
-          UpdateProbes2(PROBE_2, PROBE_1);   /* update probes (#2 and #1) */
-          Val1 = SmallResistor(0);           /* get R in 0.01 Ohm */
-          /* within limit (< 1.5 Ohm) and probes discharged */
-          if ((Val1 < 150) && (Check.Found != COMP_ERROR))
+          for (n = 0; n < 3; n++)            /* probes 1-2, 1-3 and 2-3 */
           {
-            #ifdef R_MULTIOFFSET
-            RSum1 += Val1;                   /* add R to probe pair sum */
-            #else
-            RSum += Val1;                    /* add R to total sum */
-            #endif
+            UpdateProbes2(PAIR_2(n), PAIR_1(n));
+            Val[n] = SmallResistor(0);       /* get R in 0.01 Ohm */
 
-            RCounter++;                      /* valid measurement */
-          }
+            /* within limit (< 1.5 Ohm) and probes discharged */
+            if (Check.Found == COMP_ERROR)
+            {
+              Val[n] = NO_VALUE;
+            }
+            else if ((uint16_t)Val[n] < 150)
+            {
+              #ifdef R_MULTIOFFSET
+              RSum[n] += Val[n];             /* add R to probe pair sum */
+              #else
+              RSum += Val[n];                /* add R to total sum */
+              #endif
 
-          /* probe pair 1-3 */
-          UpdateProbes2(PROBE_3, PROBE_1);   /* update probes (#3 and #1) */
-          Val2 = SmallResistor(0);           /* get R in 0.01 Ohm */
-          /* within limit (< 1.5 Ohm) and probes discharged */
-          if ((Val2 < 150) && (Check.Found != COMP_ERROR))
-          {
-            #ifdef R_MULTIOFFSET
-            RSum2 += Val2;                   /* add R to probe pair sum */
-            #else
-            RSum += Val2;                    /* add R to total sum */
-            #endif
-
-            RCounter++;                      /* valid measurement */
-          }
-
-          /* probe pair 2-3 */
-          UpdateProbes2(PROBE_3, PROBE_2);   /* update probes (#3 and #2) */
-          Val3 = SmallResistor(0);           /* get R in 0.01 Ohm */
-          /* within limit (< 1.5 Ohm) and probes discharged */
-          if ((Val3 < 150) && (Check.Found != COMP_ERROR))
-          {
-            #ifdef R_MULTIOFFSET
-            RSum3 += Val3;                   /* add R to probe pair sum */
-            #else
-            RSum += Val3;                    /* add R to total sum */
-            #endif
-
-            RCounter++;                      /* valid measurement */
+              RCounter++;                    /* valid measurement */
+            }
           }
 
           break;
@@ -775,65 +832,46 @@ uint8_t SelfAdjustment(void)
           break;
 
         case 4:     /* internal resistance of MCU pin in pull-down mode */
-          #ifdef UI_TEST_PAGEMODE
-          if (Flag == 1)                     /* first run */
-          #endif
-          Display_EEString(RiLow_str);  /* display: Ri- */
-
-          /* TP1:  Gnd -- RiL -- probe-1 -- Rl -- RiH -- Vcc */
-          ADC_PORT = 0;
-          ADC_DDR = (1 << TP1);
-          R_PORT = (1 << R_RL_1);
-          R_DDR = (1 << R_RL_1);
-          Val1 = ReadU_5ms(TP1);             /* U across RiL */
-          U_RiL += Val1;                     /* add U to total sum */
-
-          /* TP2: Gnd -- RiL -- probe-2 -- Rl -- RiH -- Vcc */
-          ADC_DDR = (1 << TP2);
-          R_PORT =  (1 << R_RL_2);
-          R_DDR = (1 << R_RL_2);
-          Val2 = ReadU_5ms(TP2);             /* U across RiL */
-          U_RiL += Val2;                     /* add U to total sum */
-
-          /* TP3: Gnd -- RiL -- probe-3 -- Rl -- RiH -- Vcc */
-          ADC_DDR = (1 << TP3);
-          R_PORT =  (1 << R_RL_3);
-          R_DDR = (1 << R_RL_3);
-          Val3 = ReadU_5ms(TP3);             /* U across RiL */
-          U_RiL += Val3;                     /* add U to total sum */
-
-          RiL_Counter += 3;
-          break;
-
         case 5:     /* internal resistance of MCU pin in pull-up mode */
           #ifdef UI_TEST_PAGEMODE
           if (Flag == 1)                     /* first run */
           #endif
-          Display_EEString(RiHigh_str);      /* display: Ri+ */
+          Display_EEString((Step == 4) ? RiLow_str : RiHigh_str);   /* display: Ri- / Ri+ */
 
-          /* TP1: Gnd -- RiL -- Rl -- probe-1 -- RiH -- Vcc */
-          R_PORT = 0;
-          ADC_PORT = (1 << TP1);
-          ADC_DDR = (1 << TP1);
-          R_DDR = (1 << R_RL_1);
-          Val1 = Cfg.Vcc - ReadU_5ms(TP1);   /* U across RiH */
-          U_RiH += Val1;                     /* add U to total sum */
+          for (n = 0; n < 3; n++)            /* probes 1, 2 and 3 */
+          {
+            UpdateProbes(n, n, n);
 
-          /* TP2: Gnd -- RiL -- Rl -- probe-2 -- RiH -- Vcc */
-          ADC_PORT = (1 << TP2);
-          ADC_DDR = (1 << TP2);
-          R_DDR = (1 << R_RL_2);
-          Val2 = Cfg.Vcc - ReadU_5ms(TP2);   /* U across RiH */
-          U_RiH += Val2;                     /* add U to total sum */
+            if (Step == 4)
+            {
+              /* Gnd -- RiL -- probe -- Rl -- RiH -- Vcc */
+              ADC_PORT = 0;
+              R_PORT = Probes.Rl_1;
+            }
+            else
+            {
+              /* Gnd -- RiL -- Rl -- probe -- RiH -- Vcc */
+              R_PORT = 0;
+              ADC_PORT = Probes.Pin_1;
+            }
 
-          /* TP3: Gnd -- RiL -- Rl -- probe-3 -- RiH -- Vcc */
-          ADC_PORT = (1 << TP3);
-          ADC_DDR = (1 << TP3);
-          R_DDR = (1 << R_RL_3);
-          Val3 = Cfg.Vcc - ReadU_5ms(TP3);   /* U across RiH */
-          U_RiH += Val3;                     /* add U to total sum */
+            ADC_DDR = Probes.Pin_1;
+            R_DDR = Probes.Rl_1;
+            Val[n] = ReadU_5ms(Probes.Ch_1);
 
-          RiH_Counter += 3;
+            if (Step == 4)
+            {
+              U_RiL += Val[n];               /* add U across RiL to total sum */
+              RiL_Counter++;
+            }
+            else
+            {
+              Val[n] = Cfg.Vcc - Val[n];
+              U_RiH += Val[n];               /* add U across RiH to total sum */
+              RiH_Counter++;
+            }
+          }
+
           break;
 
         case 6:     /* capacitance offset (PCB and probe leads) */
@@ -841,8 +879,7 @@ uint8_t SelfAdjustment(void)
           if (Flag == 1)                     /* first run */
           {
           #endif
-          Display_EEString_Space(CapOffset_str);  /* display: C0 */
-          Display_EEString(ProbeComb_str);        /* display: 12 13 23 */
+          Display_EEString(CapOffset_str);        /* display: C0 */
           #ifdef UI_TEST_PAGEMODE
           }
           #endif
@@ -853,52 +890,27 @@ uint8_t SelfAdjustment(void)
            *  - we expect a value less than 100pF
            */
 
-          /* probe pair 1-2 */
-          MeasureCap(PROBE_2, PROBE_1, 0);   /* measure C */
-          /* limit offset to 100pF */
-          if (ValidCapZero(&Caps[0]))
+          for (n = 0; n < 3; n++)            /* probes 1-2, 1-3 and 2-3 */
           {
-            Val1 = (uint16_t)Caps[0].Raw;    /* get C (in pF) */
+            MeasureCap(PAIR_2(n), PAIR_1(n), n);  /* measure C */
 
-            #ifdef CAP_MULTIOFFSET
-            CapSum1 += Val1;                 /* add C to probe pair sum */
-            #else
-            CapSum += Val1;                  /* add C to total sum */
-            #endif
+            /* limit offset to 100pF */
+            if (ValidCapZero(&Caps[n]))
+            {
+              Val[n] = (uint16_t)Caps[n].Raw;     /* get C (in pF) */
 
-            CapCounter++;                    /* valid measurement */
-          }
+              #ifdef CAP_MULTIOFFSET
+              CapSum[n] += Val[n];           /* add C to probe pair sum */
+              #else
+              CapSum += Val[n];              /* add C to total sum */
+              #endif
 
-          /* probe pair 1-3 */
-          MeasureCap(PROBE_3, PROBE_1, 1);   /* measure C */
-          /* limit offset to 100pF */
-          if (ValidCapZero(&Caps[1]))
-          {
-            Val2 = (uint16_t)Caps[1].Raw;    /* get C (in pF) */
-
-            #ifdef CAP_MULTIOFFSET
-            CapSum2 += Val2;                 /* add C to probe pair sum */
-            #else
-            CapSum += Val2;                  /* add C to total sum */
-            #endif
-
-            CapCounter++;                    /* valid measurement */
-          }
-
-          /* probe pair 2-3 */
-          MeasureCap(PROBE_3, PROBE_2, 2);   /* measure C */
-          /* limit offset to 100pF */
-          if (ValidCapZero(&Caps[2]))
-          {
-            Val3 = (uint16_t)Caps[2].Raw;    /* get C (in pF) */
-
-            #ifdef CAP_MULTIOFFSET
-            CapSum3 += Val3;                 /* add C to probe pair sum */
-            #else
-            CapSum += Val3;                  /* add C to total sum */
-            #endif
-
-            CapCounter++;                    /* valid measurement */
+              CapCounter++;                  /* valid measurement */
+            }
+            else
+            {
+              Val[n] = NO_VALUE;             /* don't show the previous one */
+            }
           }
 
           break;
@@ -913,12 +925,20 @@ uint8_t SelfAdjustment(void)
       /* display values */
       if (DisplayFlag)                  /* display requested */
       {
-        Display_NextLine();             /* move to line #2 */
-        Display_Value2(Val1);           /* display value probe-1 */
-        Display_Space();
-        Display_Value2(Val2);           /* display value probe-2 */
-        Display_Space();
-        Display_Value2(Val3);           /* display value probe-3 */
+        /* R0 in 0.01 Ohm, C0 in pF or voltage in mV */
+        Exponent = -3;
+        Unit = 'V';
+        if (Step == 2)
+        {
+          Exponent = -2;
+          Unit = LCD_CHAR_OMEGA;
+        }
+        if (Step == 6)
+        {
+          Exponent = -12;
+          Unit = 'F';
+        }
+        ShowProbeValues(Val, (Unit != 'V'), Exponent, Unit);
       }
 
       /* wait and check test push button */
@@ -953,9 +973,9 @@ uint8_t SelfAdjustment(void)
   {
     #ifdef CAP_MULTIOFFSET
     /* separately for each probe pair (in pF) */
-    NV.CapZero[0] = CapSum1 / 5;        /* probes 1-2 */
-    NV.CapZero[1] = CapSum2 / 5;        /* probes 1-3 */
-    NV.CapZero[2] = CapSum3 / 5;        /* probes 2-3 */
+    NV.CapZero[0] = CapSum[0] / 5;        /* probes 1-2 */
+    NV.CapZero[1] = CapSum[1] / 5;        /* probes 1-3 */
+    NV.CapZero[2] = CapSum[2] / 5;        /* probes 2-3 */
     #else
     /* for all probe pairs (in pF) */
     NV.CapZero = CapSum / CapCounter;
@@ -969,9 +989,9 @@ uint8_t SelfAdjustment(void)
   { 
     #ifdef R_MULTIOFFSET
     /* separately for each probe pair (in 0.01 Ohms) */
-    NV.RZero[0] = RSum1 / 5;            /* probes 1-2 */
-    NV.RZero[1] = RSum2 / 5;            /* probes 1-3 */
-    NV.RZero[2] = RSum3 / 5;            /* probes 2-3 */
+    NV.RZero[0] = RSum[0] / 5;            /* probes 1-2 */
+    NV.RZero[1] = RSum[1] / 5;            /* probes 1-3 */
+    NV.RZero[2] = RSum[2] / 5;            /* probes 2-3 */
     #else
     /* for all probe pairs (in 0.01 Ohms) */
     NV.RZero = RSum / RCounter;
@@ -992,10 +1012,10 @@ uint8_t SelfAdjustment(void)
     /* use values multiplied by 3 to increase accuracy */    
     U_RiL /= 5;                         /* average sum of 3 U_RiL */
     U_RiH /= 5;                         /* average sum of 3 U_RiH */
-    Val1 = (Cfg.Vcc * 3) - U_RiL - U_RiH;    /* U_Rl * 3 */
+    U_Rl = (Cfg.Vcc * 3) - U_RiL - U_RiH;    /* U_Rl * 3 */
 
     /* RiL */
-    Val0 = ((uint32_t)R_LOW * 100 * U_RiL) / Val1;     /* Rl * U_Ri / U_Rl in 0.01 Ohm */
+    Val0 = ((uint32_t)R_LOW * 100 * U_RiL) / U_Rl;     /* Rl * U_Ri / U_Rl in 0.01 Ohm */
     Val0 += 5;                                         /* for automagic rounding */
     Val0 /= 10;                                        /* scale down to 0.1 Ohm */
     if (Val0 < 250UL)         /* < 25 Ohms */
@@ -1005,7 +1025,7 @@ uint8_t SelfAdjustment(void)
     }
 
     /* RiH */
-    Val0 = ((uint32_t)R_LOW * 100 * U_RiH) / Val1;     /* Rl * U_Ri / U_Rl in 0.01 Ohm */
+    Val0 = ((uint32_t)R_LOW * 100 * U_RiH) / U_Rl;     /* Rl * U_Ri / U_Rl in 0.01 Ohm */
     Val0 += 5;                                         /* for automagic rounding */
     Val0 /= 10;                                        /* scale down to 0.1 Ohm */
     if (Val0 < 280UL)         /* < 29 Ohms */
@@ -1063,7 +1083,9 @@ uint8_t SelfTest(void)
   uint8_t           Test = 1;           /* test counter */
   uint8_t           DisplayFlag;        /* display flag */
   uint16_t          Val0;               /* voltage/value */
-  int16_t           Val1 = 0, Val2 = 0, Val3 = 0;   /* voltages/values */
+  int16_t           Val[3];             /* voltages/values */
+  uint8_t           n;                  /* probe counter */
+  uint8_t           Pull, Both;         /* bitmasks of resistors */
   int16_t           Temp;               /* value */
 
   /* make sure all probes are shorted */
@@ -1133,74 +1155,45 @@ uint8_t SelfTest(void)
           break;
 
         case 2:     /* compare Rl resistors (probes still shorted) */
-          #ifdef UI_TEST_PAGEMODE
-          if (Flag == 1)                     /* first run */
-          {
-          #endif
-          Display_EEString_Space(Rl_str);    /* display: +Rl- */
-          Display_EEString(ProbeComb_str);   /* display: 12 13 23 */
-          #ifdef UI_TEST_PAGEMODE
-          }
-          #endif
-
-          /* set up a voltage divider using two Rl */
-          /* get offset by subtracting theoretical voltage of voltage divider */
-
-          /* voltage of voltage divider (in mV) */
-          Temp = ((int32_t)Cfg.Vcc * (R_MCU_LOW/10 + R_LOW)) / (R_MCU_LOW/10 + R_LOW + R_LOW + R_MCU_HIGH/10);
-
-          /* TP3: Gnd -- Rl -- probe-2 -- probe-1 -- Rl -- Vcc */
-          R_PORT = (1 << R_RL_1);
-          R_DDR = (1 << R_RL_1) | (1 << R_RL_2);
-          Val1 = ReadU_20ms(TP3);
-          Val1 -= Temp;
-
-          /* TP2: Gnd -- Rl -- probe-3 -- probe-1 -- Rl -- Vcc */
-          R_DDR = (1 << R_RL_1) | (1 << R_RL_3);
-          Val2 = ReadU_20ms(TP2);
-          Val2 -= Temp;
-
-          /* TP1: Gnd -- Rl -- probe-3 -- probe-2 -- Rl -- Vcc */
-          R_PORT = (1 << R_RL_2);
-          R_DDR = (1 << R_RL_2) | (1 << R_RL_3);
-          Val3 = ReadU_20ms(TP1);
-          Val3 -= Temp;
-
-          break;
-
         case 3:     /* compare Rh resistors (probes still shorted) */
+          /*
+           *  set up a voltage divider using two Rl or Rh and get the offset
+           *  by subtracting the theoretical voltage of the voltage divider
+           */
+
+          if (Test == 2)
+          {
+            Temp = ((int32_t)Cfg.Vcc * (R_MCU_LOW/10 + R_LOW)) / (R_MCU_LOW/10 + R_LOW + R_LOW + R_MCU_HIGH/10);
+          }
+          else                          /* ignore RiL and RiH */
+          {
+            Temp = Cfg.Vcc / 2;
+          }
+
           #ifdef UI_TEST_PAGEMODE
           if (Flag == 1)                     /* first run */
+          #endif
           {
-          #endif
-          Display_EEString_Space(Rh_str);    /* display: +Rh- */
-          Display_EEString(ProbeComb_str);   /* display: 12 13 23 */
-          #ifdef UI_TEST_PAGEMODE
+            if (Test == 2) Display_Value(R_LOW, 0, LCD_CHAR_OMEGA);
+            else Display_Value(R_HIGH / 1000, 3, LCD_CHAR_OMEGA);
           }
-          #endif
 
-          /* set up a voltage divider using two Rh */
-          /* get offset by subtracting theoretical voltage of voltage divider */
+          for (n = 0; n < 3; n++)       /* probes 1-2, 1-3 and 2-3 */
+          {
+            /* third probe: Gnd -- R -- probe-2 -- probe-1 -- R -- Vcc */
+            UpdateProbes2(PAIR_1(n), PAIR_2(n));
 
-          /* voltage of voltage divider (ignore RiL and RiH) */
-          Temp = Cfg.Vcc / 2;
-
-          /* TP3: Gnd -- Rh -- probe-2 -- probe-1 -- Rh -- Vcc */
-          R_PORT = (1 << R_RH_1);
-          R_DDR = (1 << R_RH_1) | (1 << R_RH_2);
-          Val1 = ReadU_20ms(TP3);
-          Val1 -= Temp;
-
-          /* TP2: Gnd -- Rh -- probe-3 -- probe-1 -- Rh -- Vcc */
-          R_DDR = (1 << R_RH_1) | (1 << R_RH_3);
-          Val2 = ReadU_20ms(TP2);
-          Val2 -= Temp;
-
-          /* TP1: Gnd -- Rh -- probe-3 -- probe-2 -- Rh -- Vcc */
-          R_PORT = (1 << R_RH_2);
-          R_DDR = (1 << R_RH_2) | (1 << R_RH_3);
-          Val3 = ReadU_20ms(TP1);
-          Val3 -= Temp;
+            Pull = Probes.Rl_1;
+            Both = Pull | Probes.Rl_2;
+            if (Test == 3)
+            {
+              Pull = Probes.Rh_1;
+              Both = Pull | Probes.Rh_2;
+            }
+            R_PORT = Pull;
+            R_DDR = Both;
+            Val[n] = ReadU_20ms(Probes.Ch_3) - Temp;
+          }
 
           break;
 
@@ -1210,53 +1203,21 @@ uint8_t SelfTest(void)
           DisplayFlag = 0;         /* don't display any result */
           break;
 
-        case 5:     /* leakage check: probes pulled down */
+        case 5:     /* leakage check: probes pulled down, expected near zero */
+        case 6:     /* leakage check: probes pulled up, expected near Vcc */
           #ifdef UI_TEST_PAGEMODE
           if (Flag == 1)                     /* first run */
           #endif
-          Display_EEString(RhLow_str);       /* display: Rh- */
+          Display_EEString((Test == 5) ? RhLow_str : RhHigh_str);   /* display: Rh- / Rh+ */
 
-          /* pull down probe via Rh and get voltage */
-          /* voltage expected to be near zero */
-
-          /* TP1: Gnd -- Rh -- probe-1 */
-          R_PORT = 0;
-          R_DDR = (1 << R_RH_1);
-          Val1 = ReadU_20ms(TP1);
-
-          /* TP2: Gnd -- Rh -- probe-2 */
-          R_DDR = (1 << R_RH_2);
-          Val2 = ReadU_20ms(TP2);
-
-          /* TP3: Gnd -- Rh -- probe-3 */
-          R_DDR = (1 << R_RH_3);
-          Val3 = ReadU_20ms(TP3);
-
-          break;
-
-        case 6:     /* leakage check: probes pulled up */
-          #ifdef UI_TEST_PAGEMODE
-          if (Flag == 1)                     /* first run */
-          #endif
-          Display_EEString(RhHigh_str);      /* display: Rh+ */
-
-          /* pull up probe via Rh and get voltage */
-          /* voltage expected to be near Vcc */
-
-          /* TP1: probe-1 -- Rh -- Vcc */
-          R_PORT = (1 << R_RH_1);
-          R_DDR = (1 << R_RH_1);
-          Val1 = ReadU_20ms(TP1);
-
-          /* TP2: probe-2 -- Rh -- Vcc */
-          R_PORT = (1 << R_RH_2);
-          R_DDR = (1 << R_RH_2);
-          Val2 = ReadU_20ms(TP2);
-
-          /* TP3: probe-3 -- Rh -- Vcc */
-          R_PORT = (1 << R_RH_3);
-          R_DDR = (1 << R_RH_3);
-          Val3 = ReadU_20ms(TP3);
+          for (n = 0; n < 3; n++)       /* probes 1, 2 and 3 */
+          {
+            /* Gnd or Vcc -- Rh -- probe */
+            UpdateProbes(n, n, n);
+            R_PORT = (Test == 5) ? 0 : Probes.Rh_1;
+            R_DDR = Probes.Rh_1;
+            Val[n] = ReadU_20ms(Probes.Ch_1);
+          }
 
           break;
       }
@@ -1268,24 +1229,8 @@ uint8_t SelfTest(void)
       /* display voltages/values of all probes */
       if (DisplayFlag)                       /* display requested */
       {
-        Display_NextLine();                  /* move to line #2 */
-
-        #ifndef UI_PREFIX
-        Display_SignedValue(Val1, 0, 0);     /* display value probe-1 */
-        Display_Space();
-        Display_SignedValue(Val2, 0, 0);     /* display value probe-2 */
-        Display_Space();
-        Display_SignedValue(Val3, 0, 0);     /* display value probe-3 */
-        #endif
-
-        #ifdef UI_PREFIX
-        /* we need a 4-digit output for T6 Rh+ */
-        Display_SignedFullValue(Val1, 0, 0);      /* display value probe-1 */
-        Display_Space();
-        Display_SignedFullValue(Val2, 0, 0);      /* display value probe-2 */
-        Display_Space();
-        Display_SignedFullValue(Val3, 0, 0);      /* display value probe-3 */
-        #endif
+        /* pairs of probes in T2 and T3, single probes in T5 and T6 */
+        ShowProbeValues(Val, (Test < 4), -3, 'V');
       }
 
       /* wait and check test push button */
