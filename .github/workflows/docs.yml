@@ -31,6 +31,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2 # the base to compare with
       - name: Install uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
@@ -38,10 +39,34 @@ jobs:
           python-version: "3.12"
       - name: Build
         run: docs/build.sh
+
+      # The preview of a pull request marks what it changes. This works on a copy,
+      # because a comparison that fails may have marked only some of the pages.
+      # HEAD^1 is the base of the pull request.
+      - name: Build the base
+        id: base
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        run: |
+          cp -r docs/site "$RUNNER_TEMP/marked"
+          git worktree add --detach "$RUNNER_TEMP/base" HEAD^1
+          "$RUNNER_TEMP/base/docs/build.sh"
+      - name: Mark the changes
+        id: compare
+        if: steps.base.outcome == 'success'
+        continue-on-error: true
+        uses: KapJI/docs-preview/compare@a9b04471e0b0d27a75e456e52355be959e4307a7 # v0.1.1
+        with:
+          old: ${{ runner.temp }}/base/docs/site
+          new: ${{ runner.temp }}/marked
+      - name: Warn about missing marks
+        if: github.event_name == 'pull_request' && steps.compare.outcome != 'success'
+        run: echo "::warning title=Guide preview::The preview doesn't mark the changes, because building the base or comparing with it failed."
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: guide-site
-          path: docs/site
+          path: ${{ steps.compare.outcome == 'success' && format('{0}/marked', runner.temp) || 'docs/site' }}
           if-no-files-found: error
 
   deploy:

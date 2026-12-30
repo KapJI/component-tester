@@ -47,6 +47,8 @@ Every change of the guide on `main` goes to <https://component-tester.pages.dev/
 
 Each pull request that changes the guide gets a preview at `https://pr-NUMBER.component-tester.pages.dev/en/`, with a link in a comment. A [workflow of its own](../.github/workflows/docs-preview.yml) uploads it with the same environment. GitHub always uses the version of this workflow on `main`, so a change to it only works after the merge.
 
+If the pull request changes the text of a page or adds one, the header of the preview lists these pages in all languages and has a switch. Added text is green and removed text is red, but new pages have no marks. Turn the switch off to see the pages as they will be published. A preview without the list changes only other things, such as a style, a picture with the same file name or a removed page. It can also mean that the comparison failed, and then the run of the Guide workflow shows a warning. The marks come from [docs-preview](https://github.com/KapJI/docs-preview).
+
 ## Pictures
 
 The screens come from the [simulator](../Firmware/T4-Classic/README.md#simulate-the-lcd). When a screen changes, prepare the simulator as described there and run these commands in `Firmware/T4-Classic`:
