@@ -1,0 +1,7 @@
+<!-- SPDX-License-Identifier: EUPL-1.2
+     Copyright (c) 2026 Ruslan Sayfutdinov -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path fill="none" d="M2 12H7 M7 5V19 M7 10L19 4V2 M7 14L19 20V22"/>
+  <path fill="currentColor" stroke="none" d="M19 20L11 20 14 14Z"/>
+</svg>
