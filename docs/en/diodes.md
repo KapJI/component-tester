@@ -77,7 +77,7 @@ Put three leads into holes 1, 2 and 3. Two diodes that share a lead, or that are
 | Minus (−) and both AC leads (~) | Two diodes that point away from minus |
 | Plus and minus | One diode with about 1.1 to 1.5 V, which points from minus to plus |
 
-Its leads are often too thick for the socket. Don't force them in, use test clips or short wires.
+Its leads are often too thick for the socket. Don't force them in, use [test clips](adjust.md#test-leads-and-clips) or short wires.
 
 ## Unexpected results
 
