@@ -257,7 +257,7 @@ test('a failed discharge is kept after measuring a capacitance', () => {
     again(c, 'MeasureCap', [2, 0, 0], {
       DischargeProbes: skip, LargeCap: () => 2,
       SmallCap: d => {
-        d.set([1, 0, -12, ...u32(470000), ...u32(470043)], d[24] | d[25] << 8);
+        d.set([0, 2, -12, ...u32(470000), ...u32(470043)], d[24] | d[25] << 8);
         if (fails) undischarged(d);
         return 0;
       }});
@@ -343,7 +343,7 @@ for (const when of ['before', 'after'])
     const shown = monitor(3, {
       DischargeProbes: skip, CheckResistor: skip,
       MeasureCap: d => {
-        d.set([2, 0, -12, ...u32(470000), ...u32(470043)], sym.Caps);
+        d.set([0, 2, -12, ...u32(470000), ...u32(470043)], sym.Caps);
         d[sym.Check] = COMP.CAPACITOR;
       },
       MeasureESR: d => {

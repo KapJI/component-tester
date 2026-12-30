@@ -40,7 +40,7 @@ if(mode==="low")adc.channelValues[5]=LOW_VOLTAGE;
 // After the check at startup, which would refuse it.
 const damageText=()=>{
  if(fixtures==="glyph")mem.memory[sym.Prefix_table+2]=0x80; // damaged "n", there is no bitmap for 0x80
- // Damaged EEPROM: a space as prefix ("470 F", "302 V"), a space in "Vth", or no end of "Vf"
+ // Damaged EEPROM: a space as prefix ("470.0 F", "302 V"), a space in "Vth", or no end of "Vf"
  if(fixtures==="unit")mem.memory[sym.Prefix_table+2]=0x20;
  if(fixtures==="prefix")mem.memory[sym.Prefix_table+4]=0x20;
  if(fixtures==="vth")mem.memory[sym.Vth_str+1]=0x20;
@@ -147,7 +147,7 @@ const u16=n=>[n&255,n>>8&255],u32=n=>[...u16(n),...u16(n>>16)];
 const write=(name,...v)=>d.set(v,sym[name]);
 const LOW=["schottky","wide","prefix","label"].includes(fixtures); // low forward voltage
 const NPN=fixtures==="npn",rev=fixtures==="reverse",double=fixtures==="dual";
-function sample(){
+function sample(monitor){ // the RCL Monitor measures pins 1 and 3
  if(fixtures in SEMIS){
   const [found,type,symbol,volts,hfe,current,pF,diode]=SEMIS[fixtures];
   write('Check',found,type,0,0,0,diode?3:0,0,0,0,symbol);
@@ -167,7 +167,7 @@ function sample(){
  switch(fixtures){
  // like resistor.c, in 0.1 Ohm from 10 Ohm
  case 'r':case 'r23':case 'r13':case 'l':case 'norm':
- write('Check',10,0,0,0,1,0);write('Resistors',fixtures=='r23'||fixtures=='r13'?2:1,fixtures=='r23'?1:0,-1,...u32({l:340,norm:37500}[fixtures]??38330));break;
+ write('Check',10,0,0,0,1,0);write('Resistors',monitor||fixtures=='r23'||fixtures=='r13'?2:1,fixtures=='r23'?1:0,-1,...u32({l:340,norm:37500}[fixtures]??38330));break;
  case 'cap':case 'loss-only':case 'unit':case 'glyph':case 'ecap':case 'esr':case 'leak':case 'loss':case 'discharge':
  write('Check',11,0,0,0,0,0);if(fixtures==='ecap'||fixtures==='esr'){write('Caps',0,2,-9,...u32(12109),...u32(12594),...u16(363),-8);break}
  // like cap.c: in pF without a leakage below about 4.7 uF, otherwise in nF
@@ -279,7 +279,7 @@ const SCREENS={
  "selftest-t2":"366d815421e5c684526773f858e5a017fdcfd4d7155e3390c2b661ef8b697b93",
  "selftest-t3":"a52d12b6a4e7594e71b667276689aa62cf261d503c2622c6f5e4f54692a949d4",
  "selftest-t5":"dc7b10a9ee4a5db5df6e9b1bd7d22da474c8eec4a0a326ef3249e828a5d0103b",
- "selftest-t6":"f675965de751306da9e5fb7d6a9cc37cbbae7f663a6efedb83239560e108ce7e",
+ "selftest-t6":"8013e50c874aab31847b1cdd8c6e8cc2e1e767c924649c82651a99520f71e242",
  "adjust-a2":"86fc36a2b3b72c8f365d8108584c24bfda977f9bbfcc174b27fbe15acf58095b",
  "adjust-a4":"8b0d5205cbc07f2d69cff593227b315d70a2eadf1385cf83b43e87de04792218",
  "adjust-a5":"ee50e193231ab032990b6acdfd844027c2f642d7f449934fa2633661cc23eb49",
@@ -948,7 +948,7 @@ if(TOOL){
   skip(marked.slice(1).trim()===item?2:1);
   return true;
  };
- entry('CheckResistor',()=>{if(running&&fixtures!=="cap")sample();skip()});
+ entry('CheckResistor',()=>{if(running&&fixtures!=="cap")sample(true);skip()});
  entry('MeasureCap',()=>{
   if(running&&fixtures==="cap")sample();
   if(running&&fixtures==="battery"&&rounds<2)failed(); // the battery is removed later
@@ -1174,11 +1174,11 @@ if(TOOL){
     if(d[0x27]>>k&1)add(20,d[0x28]>>k&1?vcc:0);
     for(const [bit,r] of [[2*k,k===0&&starts===3&&steps.length===2?1e6:RL[k]],[2*k+1,RH[k]*1000]])
      if(d[0x24]>>bit&1){const high=d[0x25]>>bit&1;add(r+(high?22:20),high?vcc:0)}
-    add(shorted?1e9:1e9/(k+1),2000); // a little leakage
+    add(shorted?1e9:6e8/(k+1),shorted?2000:1250); // a little leakage
    }
-   return Math.round(current/g)};
+   return Math.min(Math.round(current/g),Math.floor(1023*vcc/1024))}; // the highest reading of the 10-bit ADC
   const T2=["T2 680"+OHM,"1-2 3 mV","1-3 0 mV","2-3 -2 mV"],T3=["T3 470k"+OHM,"1-2 -1 mV","1-3 2 mV","2-3 3 mV"];
-  const T5=["T5 Rh-","1 1 mV","2 2 mV","3 3 mV"],T6=["T6 Rh+","1 5010 mV","2 5008 mV","3 5007 mV"];
+  const T5=["T5 Rh-","1 1 mV","2 2 mV","3 3 mV"],T6=["T6 Rh+","1 5006 mV","2 5005 mV","3 5002 mV"];
   const BAD=["T2 680"+OHM,"1-2 -2497 mV","1-3 -2497 mV","2-3 -2 mV"];
   const RUNS=[[],[[0,0],[0,0],[0,0],[0,0],[0,0],[T2,1],[T3,1],[T5,1],[T6,1]],[[0,1],[BAD,0],[T2,2]]]; // screens and keys
   entry('SelfTest',()=>{running=true;shorted=0;steps=RUNS[starts++]});
