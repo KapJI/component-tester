@@ -4,13 +4,13 @@ icon: circuit/transistor
 
 # Transistors
 
-The tester finds out what kind of transistor it is, which lead is which, and its most important values. It also knows thyristors and triacs. It uses 5 V and about 7 mA at most, so it can't check the rated voltage or current, and some power transistors need more than that to switch on.
+The tester finds out what kind of transistor it is, which lead is which, and its most important values. It also knows thyristors and triacs. It measures transistors with up to 5 V and about 7 mA, so it can't check the rated voltage or current, and some power transistors need more than that to switch on. A transistor with a short circuit looks like a small resistance, so it can also get a [short pulse of more than 50 mA](resistors.md#how-it-measures).
 
 ## Connect the transistor
 
 1. **Disconnect the circuit from all power**, including batteries, and discharge its capacitors.
 2. Take the transistor out of its circuit. Other parts connected to it change the result.
-3. Discharge yourself before you touch a MOSFET or IGBT, for example on an earthed metal part. Static electricity can destroy its gate.
+3. Ground yourself before handling a MOSFET or IGBT, for example by touching an earthed metal part. Static electricity can destroy its gate.
 4. Put the three leads into holes 1, 2 and 3, in any order.
 5. Press TEST briefly.
 
@@ -31,7 +31,7 @@ The title shows NPN or PNP. The letters are the leads: base (B), collector (C) a
 
 The gain depends on the current. The tester measures small transistors at a few mA, so compare the value with the data sheet at a similar current. A power transistor can have a very different gain at 1 A.
 
-**Vbe** shows the material. These are rough values:
+**Vbe** can help identify the transistor type. These are rough values:
 
 | Vbe | Usual type |
 | --- | --- |
@@ -49,7 +49,7 @@ The gain depends on the current. The tester measures small transistors at a few 
 | --- | --- |
 | Large number, **Vth** | Gate voltage at which the transistor starts to conduct. It's negative for a P-channel MOSFET |
 | Cgs | Capacitance between gate and source, or gate and emitter of an IGBT |
-| Rds | Resistance between drain and source with 5 V at the gate |
+| Rds | Resistance between drain and source when the gate is at about +5 V (N-channel) or −5 V (P-channel) relative to the source |
 | Diode and Vf | The diode inside the transistor and its forward voltage |
 
 **Vth isn't the voltage to use in a circuit.** The MOSFET only starts to conduct there and needs more to switch on fully. Data sheets often give Vth at less than 1 mA, so the tester can show a slightly higher value.
@@ -74,7 +74,7 @@ A MOSFET that conducts without a gate voltage has the same two values.
 
 "SCR" is a thyristor, with anode (A), cathode (C) and gate (G). The main terminals of a triac are marked "I" for MT1 and "II" for MT2. **V_GT** is the gate voltage that triggers the part.
 
-The tester only finds parts that about 6 mA can trigger and keep conducting. Many larger thyristors and triacs need more, so they aren't recognised even if they're good. For some triacs MT1 and MT2 can be swapped, because they need more current in one direction. Compare the leads with the data sheet.
+The tester only finds parts that about 6 mA can trigger and keep conducting. Many larger thyristors and triacs need more, so they aren't recognised even if they're good. For some triacs G and MT1 can be swapped on the screen. The tester tries both ways, but the current that a gate needs depends on its direction, so a triac may only react with the two leads swapped. Compare the leads with the data sheet.
 
 ## Is the transistor still good?
 
@@ -90,9 +90,9 @@ A transistor can look good here and still fail at a higher voltage or current.
 
 | The tester shows | Possible reason |
 | --- | --- |
-| A diode for a MOSFET or IGBT | It needs more than 5 V at the gate to switch on, so the tester only finds the diode inside it. It can also be broken |
-| A capacitor with some nF for an IGBT | It needs more than 5 V at the gate and has no diode inside |
-| An IGBT for a MOSFET | The MOSFET doesn't switch on fully with 5 V |
+| A diode for a MOSFET or IGBT | It needs more than 5 V between gate and source or emitter to switch on, so the tester only finds the diode inside it. It can also be broken |
+| A capacitor with some nF for an IGBT | It needs more than 5 V between gate and emitter and has no diode inside |
+| An IGBT for a MOSFET | The MOSFET doesn't switch on fully with 5 V between gate and source |
 | A resistor between B and E, as text | The transistor has this resistor inside. Then hFE, Vbe and Cbe are wrong |
 | Two diodes with "NPN?" or "PNP?" and a resistor | A transistor with a built-in diode and a small resistor between base and emitter |
 | "NPN+" or "PNP+", as text | A built-in diode on the same chip forms a second transistor. It can also be a triac that needs more current |
@@ -104,13 +104,13 @@ A transistor can look good here and still fail at a higher voltage or current.
 
 **hFE:** the tester uses two circuits and shows the higher gain. In the common emitter circuit, marked with **e**, about 9 µA flow into the base through 470 kΩ, and the tester measures the current of the collector through 680 Ω. In the common collector circuit, marked with **c**, it uses 680 Ω at the emitter and, at first, also at the base. It also tries collector and emitter the other way round and keeps the leads with the higher gain.
 
-**Vbe:** it takes the forward voltage of the diode between base and emitter at about 6 mA. For an hFE from 100, it calculates the voltage at a smaller current from the values at 6 mA and 10 µA, because such transistors need less base current.
+**Vbe:** it takes the forward voltage of the diode between base and emitter at about 6 mA. For an hFE from 100, it calculates the voltage at a smaller current from the values at 6 mA and 10 µA, because such transistors need less base current. Darlington transistors with resistors inside are an exception: if the voltage is above 1 V at 6 mA, but below 0.7 V at 10 µA, it shows the value at 6 mA.
 
 **Iceo:** it applies 5 V to collector and emitter with the base open and measures the current.
 
 **Vth:** it charges the gate slowly through 470 kΩ and reads its voltage when a few mA flow through the transistor. It shows the average of ten measurements.
 
-**Rds:** it switches the MOSFET on with 5 V, measures the voltage across it at about 7 mA and subtracts the resistance of the leads. If the voltage is 0.25 V or more, it takes the part for an IGBT.
+**Rds:** it switches the MOSFET on with about +5 V (N-channel) or −5 V (P-channel) at the gate relative to the source, measures the voltage across it at about 7 mA and subtracts the resistance of the leads. If the voltage is 0.25 V or more, it takes the part for an IGBT.
 
 **V_GS(off):** a 470 kΩ resistor at the source lets only a few µA flow. The voltage between gate and source is then almost the one that switches the transistor off.
 
