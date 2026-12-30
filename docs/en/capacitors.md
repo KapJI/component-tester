@@ -1,5 +1,5 @@
 ---
-icon: lucide/equal
+icon: circuit/capacitor
 ---
 
 # Capacitors
