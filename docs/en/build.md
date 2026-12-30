@@ -8,7 +8,7 @@ Build the firmware yourself if you want both languages in one image, other optio
 
 ## 1. Install the tools
 
-You need Git, GNU Make and the AVR compiler of Arduino, version 7.3.0-atmel3.6.1-arduino7. It gives the same files as ours, byte for byte. [Arduino CLI](https://docs.arduino.cc/arduino-cli/installation) installs this compiler. You don't need the Arduino IDE.
+You need GNU Make and the AVR compiler of Arduino, version 7.3.0-atmel3.6.1-arduino7. It gives the same files as ours, byte for byte. [Arduino CLI](https://docs.arduino.cc/arduino-cli/installation) installs this compiler. You don't need the Arduino IDE. Git is optional for building, but the [full test suite](#5-test-your-build) needs it.
 
 **Ubuntu and Debian:**
 
@@ -48,6 +48,8 @@ make ComponentTester.hex ComponentTester.eep
 avr-size -C --mcu=atmega328p ComponentTester
 ```
 
+Without Git, open the [repository](https://github.com/KapJI/component-tester), choose **Code > Download ZIP** and extract it. Open a terminal in its folder `Firmware/T4-Classic` and run the last two commands there.
+
 The last command shows how much memory it uses. The files are in the same folder:
 
 | File | What it is |
@@ -58,7 +60,11 @@ The last command shows how much memory it uses. The files are in the same folder
 
 `ComponentTester.hex` and `ComponentTester.eep` belong together, so always write both from the same build.
 
-To check your compiler, calculate the checksum with `sha256sum ComponentTester.hex`, or `shasum -a 256 ComponentTester.hex` on macOS. Without changes it's the one in the [firmware README](https://github.com/KapJI/component-tester/blob/main/Firmware/T4-Classic/README.md#build).
+Run `sh ./notice.sh --splash` to see the version line before flashing. A release shows its tag. Other builds show the first seven characters of the Git commit, with a `*` if you changed files in the firmware folder.
+
+A build from the ZIP shows the commit that you downloaded, also if it's a release. Without Git it can't detect your changes, so there's no `*`.
+
+The version is part of the firmware, so the checksum changes with it. To check a build, run `sha256sum ComponentTester.hex` or, on macOS, `shasum -a 256 ComponentTester.hex`. Compare the result with `NOTICE.txt` in the ZIP for the same version and language, using the same compiler and settings.
 
 ## 3. Choose the language
 
@@ -99,9 +105,9 @@ The settings of the board, such as the pins of the display, are in `config_328.h
 
 The simulator runs the compiled firmware with example readings and saves the screens as pictures. Use it to [test a customised build](https://github.com/KapJI/component-tester/blob/main/Firmware/T4-Classic/README.md#simulate-the-lcd). An example can also fail because your option changes its screen, so look at the picture then.
 
-`check.sh` builds the firmware in 17 variants and [runs all tests](https://github.com/KapJI/component-tester/blob/main/Firmware/T4-Classic/README.md#check). It switches the options itself, so it only works with the default English configuration. Run it before you change any options.
+`sh ./check.sh` builds the firmware in 17 variants and [runs all tests](https://github.com/KapJI/component-tester/blob/main/Firmware/T4-Classic/README.md#check). It switches the options itself, so it only works with the default English configuration. Run it before you change any options.
 
-Both need [Node.js](https://nodejs.org/) 24, and `check.sh` also `zip`, `unzip` and [uv](https://docs.astral.sh/uv/).
+Both need [Node.js](https://nodejs.org/) 24, and `check.sh` also Git, `zip`, `unzip` and [uv](https://docs.astral.sh/uv/).
 
 Neither of them checks real measurements, so compare a few known parts on the tester afterwards.
 

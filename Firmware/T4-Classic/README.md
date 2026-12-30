@@ -9,7 +9,7 @@ Custom firmware for the yellow, one-button LCR-T4 with an ATmega328P, 8 MHz crys
 
 This is a modified version, changed since 25 December 2026. The [commit history](https://github.com/KapJI/component-tester/commits/main/Firmware/T4-Classic) has the date of each change. ComponentTester+ adds graphical startup, probing and result screens and an LCD simulator to ComponentTester 1.57m. It removes the blinking cursor from the graphical screens and enables the RCL monitor and auto-hold with a 60-second timeout.
 
-At startup the tester shows a chip with the name ComponentTester+, and below it the board and the ComponentTester+ version. Both texts are in `splash()` in [T4.inc](T4.inc).
+At startup the tester shows ComponentTester+ and the release tag, such as `v0.1.0`. Development builds show the first seven characters of the Git commit instead. A trailing `*` means there were local changes in this folder. To see the same line before flashing, run `sh ./notice.sh --splash`. Our source archives use their `NOTICE.txt`. A source ZIP from GitHub shows its commit, even for a release, and can't tell if you have changed files. If none of this is there, the screen shows `unknown`.
 
 The [guide](https://component-tester.pages.dev/en/) explains how to use it: [the TEST button](https://component-tester.pages.dev/en/measure/#the-test-button), [the labels on the screens](https://component-tester.pages.dev/en/results/) and the [RCL Monitor](https://component-tester.pages.dev/en/rcl-monitor/).
 
@@ -29,17 +29,17 @@ avr-size -C --mcu=atmega328p ComponentTester
 shasum -a 256 ComponentTester.hex
 ```
 
-The current image uses 31,456 bytes of flash, leaving 1,312 bytes free. Its HEX file has SHA-256 `f6a012770a056795428087dcd9a138237f09601660fec548ebeafbf250e3fb8c`, built with Arduino's AVR GCC 7.3.0 like in GitHub Actions. Ubuntu's AVR GCC 7.3.0 can give an image that differs by a few bytes.
+With Arduino's AVR GCC 7.3.0 as in GitHub Actions, the `v0.1.0` label gives an English image of 31,456 bytes, leaving 1,312 bytes free. The sizes here use that label. A longer one can take two more bytes of flash and SRAM. For the SHA-256 checksums, see `NOTICE.txt` in the ZIP for the same build and language. Ubuntu's AVR GCC 7.3.0 can give an image that differs by a few bytes.
 
 **Russian is a preview.** To try it in the simulator, comment out `UI_ENGLISH` and uncomment `UI_RUSSIAN` in [config.h](config.h). The menus, messages and result screens are in Russian. Units, symbols such as ESR and Vf, and types such as MOSFET N-ch are the same as in English. The texts are in [var_russian.h](var_russian.h) and [T4_texts.h](T4_texts.h). These files are UTF-8, and the [Makefile](Makefile) lets the compiler convert the texts to Windows-1251 for the font. It has only been tested in the simulator. It uses 31,980 bytes of flash, leaving 788 bytes free. The build with all measurement options has only 84 bytes free. The EEPROM has another layout than in English. The English and Russian builds refuse each other's EEPROM data, so a new language also needs its own `.eep` file. The calibration can be [moved](#move-the-calibration-to-another-layout).
 
 **One firmware can have both languages.** Comment out `UI_ENGLISH` and uncomment `UI_ENGLISH_RUSSIAN` instead. It starts in English. To change it, choose `Language` in the menu. The tester keeps the language when it's off, and the calibration doesn't change. The texts are in [var_english_russian.h](var_english_russian.h), with each translation behind the English one. It leaves 270 bytes of flash and 46 bytes of EEPROM free, so there is little room for other tools. With all measurement options it only fits without `UI_TERMINUS_VALUES`. Then 20 bytes of flash and 29 bytes of EEPROM are free. It has only been tested in the simulator, too.
 
-Run `./check.sh` with the default English configuration. It builds and tests the English and the Russian firmware and the one with both languages.
+Run `sh ./check.sh` with the default English configuration. It builds and tests the English and the Russian firmware and the one with both languages.
 
 ## Check
 
-`./check.sh` works in a temporary folder and needs the compiler, Node.js, npm, Git, `zip`, `unzip` and [uv](https://docs.astral.sh/uv/). uv builds the guide for the ZIPs and downloads its tools the first time. GitHub Actions runs the same checks on every pull request and on `main`, with the Node.js version in [.node-version](.node-version). It does the following:
+`sh ./check.sh` works in a temporary folder and needs the compiler, Node.js, npm, Git, `zip`, `unzip` and [uv](https://docs.astral.sh/uv/). uv builds the guide for the ZIPs and downloads its tools the first time. GitHub Actions runs the same checks on every pull request and on `main`, with the Node.js version in [.node-version](.node-version). It does the following:
 
 - Build the default configuration from scratch, and one that adds `R_MULTIOFFSET`, `CAP_MULTIOFFSET` and `SW_C_VLOSS` to it. Four are built without the RCL monitor: one with `R_MULTIOFFSET` and `CAP_MULTIOFFSET`, one with `SW_C_VLOSS`, one with `SW_R_E24_5_T` and one with the EEPROM layout of the first Classic image. Another one has `UI_COMMA`, and three have other battery settings: `BAT_NONE`, `UI_BATTERY` with `BAT_EXT_UNMONITORED`, and `UI_BATTERY_LASTLINE`. The last two of these also have a `CYCLE_MAX` of 0 and 255. Four are in Russian: the default configuration, one with `UI_COMMA`, one with `SW_C_VLOSS` instead of the RCL monitor, and one with all three measurement options. The last three have both languages: the default configuration, one with the measurement options but without `UI_TERMINUS_VALUES`, and one with `SW_ESR_TOOL` and without `UI_CENTER_ALIGN`. Check that each fits the ATmega328P.
 - Run the simulator examples below and compare the readings.
@@ -48,13 +48,13 @@ Run `./check.sh` with the default English configuration. It builds and tests the
 - Build the source archive of `make dist` in English and in Russian and compare the images.
 - Save the [files for a release](#files-for-a-release) if everything passed.
 
-`./check.sh origin/main` also builds that revision, reports the change in memory use and fails on new compiler warnings.
+`sh ./check.sh origin/main` also builds that revision, reports the change in memory use and fails on new compiler warnings.
 
 The builds and the tests can also run separately, even on different computers:
 
 ```sh
-./check.sh --build /tmp/t4-builds origin/main
-./check.sh --test /tmp/t4-builds
+sh ./check.sh --build /tmp/t4-builds origin/main
+sh ./check.sh --test /tmp/t4-builds
 ```
 
 The first command does everything that needs the compiler and saves the images in a new folder. The revision to compare with is optional. The second one runs the simulator and the regression tests with these images and needs only Node.js and npm. Use the same commit for both. If you only changed a test or an expected screen, run just the second one again. With `1/3`, `2/3` or `3/3` behind the folder, it runs only that part of the tests. GitHub Actions does this in three parallel jobs. The files for a release stay in `untested-release` in that folder and aren't saved in `release`.
@@ -69,11 +69,11 @@ After all checks have passed, `check.sh` saves the images that it has tested in 
 - the source archive of `make dist`
 - `SHA256SUMS`
 
-Each has a `NOTICE.txt` from [notice.sh](notice.sh) with the version, commit, source and licenses. In the ZIPs it also has the board, the language, the address of the calibration and the checksums of both images. An unpacked source archive keeps its notice.
+Each has a `NOTICE.txt` from [notice.sh](notice.sh) with the version, commit, source and licenses. In the ZIPs it also has the board, the language, the address of the calibration and the checksums of both images. An unpacked source archive keeps its notice. In a source ZIP from GitHub, Git has written the commit into `notice.sh`, because [.gitattributes](.gitattributes) asks for it. Such a notice has no date and says that later changes are unknown.
 
-The version is a tag of the commit that starts with the version on the startup screen. A release such as `v0.1.0` comes before its prereleases, and of those the last one is used, such as `v0.1.0-rc.10` before `v0.1.0-rc.2`. Other commits get names such as `v0.1.0-dev-1a2b3c4`. If files in this folder have been changed, or if there are new ones that aren't in Git, `-modified` is added. The source archive here has only files that are in Git, but `make dist` also takes new `.c`, `.h` and `.S` files.
+Set `release` in [notice.sh](notice.sh) before tagging a release. A matching tag such as `v0.1.0` takes precedence over prereleases on the same commit. Otherwise the latest matching prerelease wins, for example `v0.1.0-rc.10` over `v0.1.0-rc.2`. Tags longer than nine characters use the whole line without the board name. The display fits at most 16 characters. Other commits get names such as `v0.1.0-dev-1a2b3c4`. If files in this folder have been changed, or if there are new ones that aren't in Git, `-modified` is added. The source archive here has only files that are in Git, but `make dist` also takes new `.c`, `.h` and `.S` files.
 
-GitHub Actions attaches the files as `release` to each run on `main` and for each tag that starts with `v`, after all tests have passed. The files in `untested-release` are the same ones before the tests, and are deleted after a day. `simulator-inputs` has the images and symbols of all builds for the test jobs, not for a tester. The run fails if the tag doesn't fit the version on the startup screen. The files have only been tested in the simulator, so check them on the tester before publishing them.
+GitHub Actions attaches the files as `release` to each run on `main` and for each tag that starts with `v`, after all tests have passed. The files in `untested-release` are the same ones before the tests, and are deleted after a day. `simulator-inputs` has the images and symbols of all builds for the test jobs, not for a tester. The run fails if the tag differs from the version selected by `notice.sh`. The files have only been tested in the simulator, so check them on the tester before publishing them.
 
 ## Flash
 

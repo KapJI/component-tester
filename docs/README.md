@@ -63,6 +63,6 @@ python3 ../../docs/screens.py . ../../docs/en/images/lcd
 
 For `docs/ru/images/lcd`, build the firmware with `UI_RUSSIAN` instead of `UI_ENGLISH` and run the same commands with that folder at the end.
 
-The pictures show the pixels on the glass of an LCD, with a faint grid and some space around them. [screens.py](screens.py) draws this and always gives the same files, so don't edit them. Also check the text and the descriptions of the pictures in the pages.
+The pictures show the pixels on the glass of an LCD, with a faint grid and some space around them. [screens.py](screens.py) draws this and always gives the same files, so don't edit them. The startup picture shows the release `v0.1.0`. Other builds show their commit there, so restore `startup.png` unless that screen has changed. Also check the text and the descriptions of the pictures in the pages.
 
 Keep only these screens in `images/lcd`, because [guide.css](en/guide.css) sets the size of all pictures there and dims them in dark mode. Other pictures belong in `images`.

@@ -2,6 +2,9 @@
 # Copyright (c) 2026 Ruslan Sayfutdinov
 
 /ComponentTester
+/ComponentTester.map
+/build-version.inc
+/build-version.inc.new
 /dep/
 *.o
 *.hex

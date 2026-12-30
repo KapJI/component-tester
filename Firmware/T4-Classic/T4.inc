@@ -14,6 +14,7 @@ void Show_Error(void);
  * characters. The other values and the circuit are below them. */
 #include <string.h>
 #include "T4_texts.h"
+#include "build-version.inc"
 
 /* A card is drawn twice, first for the upper and then for the lower half of
  * the display, since a buffer for all of it needs too much memory. */
@@ -284,7 +285,7 @@ static void splash(void)
   };
   for (uint8_t i = 0; i < sizeof logo; i++)
     strip(8 + i, 16, pgm_read_word(patterns + pgm_read_byte(logo + i)));
-  centered(50, "LCR-T4  v0.1.0");
+  centered(50, T4_BUILD_LABEL);
 }
 
 #ifndef BAT_NONE
