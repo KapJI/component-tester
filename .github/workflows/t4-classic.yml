@@ -29,6 +29,9 @@ jobs:
       TOOLCHAIN: avr-gcc-7.3.0-atmel3.6.1-arduino7-x86_64-pc-linux-gnu.tar.bz2
       # From https://downloads.arduino.cc/packages/package_index.json
       TOOLCHAIN_SHA256: bd8c37f6952a2130ac9ee32c53f6a660feb79bee8353c8e289eb60fdcefed91e
+      # From https://github.com/avrdudes/avrdude/releases/tag/v8.3, because the one of Ubuntu is too old
+      AVRDUDE: v8.3/avrdude_v8.3_Linux_64bit.tar.gz
+      AVRDUDE_SHA256: ef7461a5e09d666dcbeedb9bcb451cb21d0f1ce1c885a6700462bb6c9518fb46
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -55,6 +58,16 @@ jobs:
           mkdir toolchain
           tar -xjf "$TOOLCHAIN" -C toolchain --strip-components=1
           echo "$RUNNER_TEMP/toolchain/bin" >> "$GITHUB_PATH"
+
+      # writes the ZIPs to a simulated chip
+      - name: Install AVRDUDE
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o avrdude.tar.gz "https://github.com/avrdudes/avrdude/releases/download/$AVRDUDE"
+          echo "$AVRDUDE_SHA256  avrdude.tar.gz" | sha256sum -c -
+          mkdir avrdude
+          tar -xzf avrdude.tar.gz -C avrdude --strip-components=1
+          echo "$RUNNER_TEMP/avrdude/bin" >> "$GITHUB_PATH"
 
       # builds the guide for the ZIPs
       - name: Install uv

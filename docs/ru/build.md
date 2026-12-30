@@ -112,7 +112,7 @@ avr-size -C --mcu=atmega328p ComponentTester
 
 `sh ./check.sh` собирает 20 вариантов прошивки и [запускает все тесты](https://github.com/KapJI/component-tester/blob/main/Firmware/T4-Classic/README.md#check). Он сам переключает настройки, поэтому работает только с английской конфигурацией по умолчанию. Запускайте его до изменения настроек.
 
-Для обоих нужен [Node.js](https://nodejs.org/) 24, а для `check.sh` ещё Git, `zip`, `unzip` и [uv](https://docs.astral.sh/uv/).
+Для обоих нужен [Node.js](https://nodejs.org/) 24, а для `check.sh` ещё Git, `zip`, `unzip`, [uv](https://docs.astral.sh/uv/) и [AVRDUDE](https://github.com/avrdudes/avrdude/releases) 7.3 или новее.
 
 Настоящие измерения они не проверяют, поэтому потом сравните на тестере несколько деталей с известными номиналами.
 
