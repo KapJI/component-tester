@@ -42,6 +42,8 @@ SCREENS = {
     "pwm": "pwm",
     "resistor": "r",
     "startup": "boot",
+    "test-inputs": "selftest-t6",
+    "test-resistors": "selftest-t2",
 }
 
 
