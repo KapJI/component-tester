@@ -64,6 +64,7 @@ The list continues below the screen with Save, Load, Show Values and Exit. These
 
 - **RCL Monitor** measures one part [again and again](rcl-monitor.md).
 - **PWM**, **IR detector** and **Opto Coupler** are [other tools](tools.md) for signals, remote controls and optocouplers.
+- **Test** [checks the tester itself](self-test.md).
 - **Adjustment** measures the tester's own resistance and capacitance, to [correct the readings](adjust.md). Use **Save** afterwards to keep the values.
 - **Show Values** shows the values that are in use.
 - **Contrast** changes the contrast of the display.

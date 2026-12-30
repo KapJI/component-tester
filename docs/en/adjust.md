@@ -32,7 +32,7 @@ The pictures and names on this page are from the English firmware. For Russian s
 
     ![Text screen: Remove Short Circuit!](images/lcd/adjust-disconnect.png)
 
-If it shows "Error!", the old values are kept. The resistance between two holes has to be below 1.5 Ω and the capacitance at most 100 pF. Use a shorter wire with good contact and try again.
+If it shows "Error!", the old values are kept. A `-` instead of a value means that this measurement failed. The resistance between two holes has to be below 1.5 Ω and the capacitance at most 100 pF. Use a shorter wire with good contact and try again.
 
 ## 3. Save the values
 

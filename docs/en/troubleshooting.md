@@ -21,7 +21,7 @@ The tester found nothing between the three pins. Press TEST once to measure agai
 
 There's a voltage at the pin shown, here 0.765 V at pin 3, and the tester can't discharge it. This is about the part in the socket, not the battery of the tester. It's usually a charged capacitor. If there are other values above this message, they were measured before the problem appeared, so don't rely on them.
 
-Take the part out, discharge it with a resistor, check it with a multimeter and measure again. If the message also appears with an empty socket, the tester may be damaged.
+Take the part out, discharge it with a resistor, check it with a multimeter and measure again. If the message also appears with an empty socket, the tester may be damaged. After a charged capacitor, [check the tester](self-test.md).
 
 ## The display stays empty
 
@@ -47,6 +47,7 @@ The firmware and the data in the EEPROM belong to different builds, for example 
 
 - If you held TEST for more than 2 seconds when turning it on, the tester uses default values instead of your calibration. Hold TEST for about 0.3 seconds on the result screen to turn it off, and then turn it on with a brief press.
 - After flashing, the calibration may be back at the default values. **Show Values** in the menu shows them. Restore the full backup only if it comes from a build with the same EEPROM layout, because other data can cause an EEPROM mismatch or wrong readings. From another layout, [move only the calibration](move-calibration.md). If you have no backup or don't know which build it's from, [adjust the tester](adjust.md) again.
+- If neither applies, [check the tester itself](self-test.md).
 
 ## Small resistances or capacitances are too high
 

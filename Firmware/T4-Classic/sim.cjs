@@ -214,8 +214,8 @@ const SCREENS={
  erased:"0cb05a6c12bb596414c327132f5539f7faa8e9ba4245bfb608bb7075fbdd6c86",
  menu:"9f2702e5e90b90a2691d8e04dbdc16336b6f94b101787854a898040df627024c",
  "selftest-t1":"a368b1327a38e4aaf1f3be38be71152b1f6324b76bba5dedcc83a4d3d1a4dc5c",
- "selftest-t2":"65315ee7d30081d386d7db700028f1d4c0a1cb4e94306299c38779564f3ec740",
- "selftest-t3":"acd465545050f5feec3b08ef8abbaf6e793ba677b8ab21d135b79b02a0cf625e",
+ "selftest-t2":"366d815421e5c684526773f858e5a017fdcfd4d7155e3390c2b661ef8b697b93",
+ "selftest-t3":"a52d12b6a4e7594e71b667276689aa62cf261d503c2622c6f5e4f54692a949d4",
  "selftest-t5":"dc7b10a9ee4a5db5df6e9b1bd7d22da474c8eec4a0a326ef3249e828a5d0103b",
  "selftest-t6":"f675965de751306da9e5fb7d6a9cc37cbbae7f663a6efedb83239560e108ce7e",
  "adjust-a2":"86fc36a2b3b72c8f365d8108584c24bfda977f9bbfcc174b27fbe15acf58095b",
@@ -733,7 +733,7 @@ if(TOOL){
   // In the third one, the 680 ohm resistor of probe 1 has a bad contact at first.
   // A long press stops it in T2.
   let shorted=0,starts=0,prompts=0,steps=[];
-  const RL=[680,682,679],RH=[470,469,471.5]; // ohm and kOhm, different for each probe
+  const RL=[680,681,679.5],RH=[470,469.6,470.8]; // ohm and kOhm, different for each probe
   const VCC=sym.Cfg+8; // see common.h
   // Voltage of a probe in mV, from the pins, their resistors and the connected probes
   const voltage=probe=>{
@@ -747,9 +747,9 @@ if(TOOL){
     add(shorted?1e9:1e9/(k+1),2000); // a little leakage
    }
    return Math.round(current/g)};
-  const T2=["T2 680"+OHM,"1-2 4 mV","1-3 -1 mV","2-3 -4 mV"],T3=["T3 470k"+OHM,"1-2 -3 mV","1-3 4 mV","2-3 7 mV"];
+  const T2=["T2 680"+OHM,"1-2 3 mV","1-3 0 mV","2-3 -2 mV"],T3=["T3 470k"+OHM,"1-2 -1 mV","1-3 2 mV","2-3 3 mV"];
   const T5=["T5 Rh-","1 1 mV","2 2 mV","3 3 mV"],T6=["T6 Rh+","1 5010 mV","2 5008 mV","3 5007 mV"];
-  const BAD=["T2 680"+OHM,"1-2 -2497 mV","1-3 -2497 mV","2-3 -4 mV"];
+  const BAD=["T2 680"+OHM,"1-2 -2497 mV","1-3 -2497 mV","2-3 -2 mV"];
   const RUNS=[[],[[0,0],[0,0],[0,0],[0,0],[0,0],[T2,1],[T3,1],[T5,1],[T6,1]],[[0,1],[BAD,0],[T2,2]]]; // screens and keys
   entry('SelfTest',()=>{running=true;shorted=0;steps=RUNS[starts++]});
   entry('ShortedProbes',()=>skip(shorted));
