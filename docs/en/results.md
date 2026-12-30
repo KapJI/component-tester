@@ -12,7 +12,7 @@ The title is the type of the part and the large number its main value. The diagr
 
 This capacitor is between 1 and 3. Pin 2 is unused, so its number has no box.
 
-The diagram doesn't show the polarity of an electrolytic capacitor. Read that from its case.
+The diagram doesn't show the polarity of an electrolytic capacitor. Read that from its case. [Capacitors](capacitors.md) explains the values and how to find a bad one.
 
 ![Result screen: Diode, Vf 668 millivolts, C 7 picofarads, the triangle of the diode points from pin 2 to pin 1](images/lcd/diode.png)
 

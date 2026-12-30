@@ -48,7 +48,7 @@ Each pull request that changes the guide gets a preview at `https://pr-NUMBER.co
 The screens come from the [simulator](../Firmware/T4-Classic/README.md#simulate-the-lcd). When a screen changes, prepare the simulator as described there and run these commands in `Firmware/T4-Classic`:
 
 ```sh
-for f in r ecap diode npn nmos none discharge; do node sim.cjs "$f"; done
+for f in r cap ecap diode npn nmos none discharge; do node sim.cjs "$f"; done
 node sim.cjs r menu
 node sim.cjs r erased
 node sim.cjs r adjust

@@ -59,7 +59,7 @@ The previous values are kept. Usually the connection between the pins wasn't goo
 
 ## A capacitor is shown as a diode
 
-An electrolytic capacitor that leaks a lot can look like one or two diodes. Discharge it and measure it again, also the other way round. If a good capacitor of the same size is recognised, replace the first one.
+An electrolytic capacitor that leaks a lot can look like one or two diodes. Discharge it and measure it again, with the positive lead [in the hole with the higher number](capacitors.md#connect-the-capacitor). If a good capacitor of the same size is recognised, replace the first one.
 
 ## Something else
 
