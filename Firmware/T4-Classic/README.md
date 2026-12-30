@@ -45,7 +45,7 @@ Run `sh ./check.sh` with the default English configuration. It builds and tests 
 - Run the simulator examples below and compare the readings.
 - Turn a simulated potentiometer in continuous mode with [live.cjs](live.cjs). It checks the readings and the number of updates per second, also when it's turned quickly, and what happens when the potentiometer is removed, loses contact, holds a charge or TEST is pressed.
 - Run the regression tests in [test.cjs](test.cjs). They call the compiled measurement and adjustment functions with simulated ADC and timer inputs.
-- Check that the build refuses menu fonts that aren't 8×8 or have the wrong letters for the selected language.
+- Check that the build refuses menu fonts that aren't 8×8, and those with the wrong encoding for Russian, German, `UI_CZECH_2` and `UI_POLISH_2`. Danish still builds, with missing or wrong letters.
 - Check that `make upload`, `make prog_fw` and `make prog_ee` don't start the programmer if an image is too large or missing, also when retrying, and that they replace damaged images.
 - Build the source archive of `make dist` in English and in Russian and compare the images.
 - Extract both ZIPs, write their files to a simulated ATmega328P with the AVRDUDE options of the [installation guide](https://component-tester.pages.dev/en/install/) and compare its flash and EEPROM with the images that the simulator tests.
