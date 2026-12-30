@@ -1300,7 +1300,7 @@
 /*
  *  Follow a potentiometer in continuous mode
  *  - updates its screen about four times per second while you turn it
- *  - needs about 320 bytes of flash
+ *  - needs about 340 bytes of flash
  *  - not available with UI_SERIAL_COPY and SERIAL_RW
  *  - comment out if the firmware gets too large
  */

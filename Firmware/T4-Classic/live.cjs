@@ -149,7 +149,11 @@ entry('SmallResistor', () => { if (now() >= 1 && small === Infinity) small = now
 const frames = [], events = [];    // drawn dividers, everything else that happens
 const event = name => () => { if (first) events.push({t: now(), name}); };
 entry('T4_Track', () => { if (!first) first = cpu.cycles; else event('result')(); });
-entry('CheckVoltageRefs', event('start'));
+entry('CheckVoltageRefs', () => {
+  event('start')();
+  // the measurements need Timer0 without its interrupt
+  if (first) assert.deepEqual([d[0x6e], d[0x45] & 7], [0, 0], 'Timer0 is still running');
+});
 entry('LCD_Clear', event('clear'));
 entry('MainMenu', event('MainMenu'));
 entry('PowerOff', event('PowerOff'));
@@ -161,6 +165,29 @@ entry('show', () => {
   frames.push({t: now(), total, left, right, percent: d[sym.share], pins: [d[sym.pinA], d[sym.pinB]], live: events.length === 0});
 });
 
+// Sleep until the next interrupt, which avr8js doesn't simulate. In power-save mode,
+// Timer0 stops and the oscillator needs 16384 cycles to start again. Timer2 goes on.
+const SMCR = 0x53, TCCR0B = 0x45, SLEEP = 0x9588;
+let sleeping = null;
+const laterSleep = [];            // if it's power-save, after following
+function sleep() {
+  const powerSave = (d[SMCR] >> 1 & 7) === 3;
+  sleeping = {pc: cpu.pc, powerSave, timer0: d[TCCR0B]};
+  if (powerSave) cpu.writeData(TCCR0B, 0);
+  if (events.some(e => e.name === 'start')) laterSleep.push(powerSave);
+}
+function waitForInterrupt() {
+  assert(cpu.nextClockEvent && cpu.interruptsEnabled, 'nothing wakes it up');
+  if (cpu.nextInterrupt < 0) cpu.cycles = Math.max(cpu.cycles + 1, cpu.nextClockEvent.cycles);
+  cpu.tick();
+  if (cpu.pc === sleeping.pc) return;
+  if (sleeping.powerSave) {
+    cpu.cycles += 16384;
+    cpu.writeData(TCCR0B, sleeping.timer0);
+  }
+  sleeping = null;
+}
+
 // Holding TEST while switching on starts continuous mode.
 portD.setPin(7, false);
 const stop = () => S.end && events.some(e => e.name === S.end);
@@ -170,10 +197,16 @@ while (cpu.cycles < 300e6 && now() < S.time && !stop()) {
   portD.setPin(7, cpu.cycles > 5.6e6 && !(first && S.press?.some(([from, to]) => t - press >= from && t - press < to)));
   if (S.battery && first) adc.channelValues[5] = S.battery(t);
   if (frames.length > screens.length + 1) screens.push(Buffer.from(display));
+  if (sleeping) {
+    waitForInterrupt();
+    continue;
+  }
   const hook = hooks[cpu.pc];
   if (hook) hook();
+  const asleep = prog[cpu.pc] === SLEEP && d[SMCR] & 1;
   a.avrInstruction(cpu);
-  cpu.tick();
+  if (asleep) sleep();
+  else cpu.tick();
 }
 assert(first, 'the potentiometer was not found');
 const live = frames.filter(f => f.live && f.t > 0);
@@ -205,6 +238,7 @@ if (S.next || S.end) {
 
 const fast = (from, to) => assert(span(from, to) >= 4, span(from, to) + ' updates per second');
 const names = events.map(e => e.name), again = frames.filter(f => !f.live);
+assert(laterSleep.every(Boolean), 'it stays in idle mode');
 if (S.end) assert.equal(names.at(-1), S.end, names.join());
 switch (S.next || S.end || scenario) {
   case 'up': case 'down': {

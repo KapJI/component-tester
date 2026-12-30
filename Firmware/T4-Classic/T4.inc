@@ -864,6 +864,10 @@ uint8_t T4_Track(void)
   TCCR0A = 0;                   /* Timer0 counts to 255 */
   TCCR0B = (1 << CS02) | (1 << CS00);       /* clock / 1024 */
   TIMSK0 = (1 << OCIE0B);
+  #ifdef SAVE_POWER
+  uint8_t sleep = Cfg.SleepMode;
+  Cfg.SleepMode = SLEEP_MODE_IDLE;          /* the other mode stops Timer0 */
+  #endif
 
   /* Without a discharge, the next attempt shows the error. */
   while (Check.Found != COMP_ERROR) {
@@ -913,6 +917,10 @@ uint8_t T4_Track(void)
       }
   }
   TIMSK0 = 0;
+  TCCR0B = 0;                   /* stop Timer0 */
+  #ifdef SAVE_POWER
+  Cfg.SleepMode = sleep;
+  #endif
   return key;
 }
 #endif
