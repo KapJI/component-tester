@@ -481,7 +481,10 @@ run_tests() {
   fixtures no-battery battery-none
   fixtures battery-symbol battery-voltage battery-external low drained-r continuous-none
   fixtures battery-last none battery-none low drained-r continuous-none
-  fixtures comma r cap ecap l $pots monitor-l monitor-cap adjust low
+  # all screens with a decimal point, except those of other options
+  decimals="r cap glyph unit ecap esr leak loss wide l $pots nmos pmos depl idss vth
+    monitor-l monitor-cap adjust pwm opto low"
+  fixtures comma $decimals
   fixtures norm norm
   values="r cap ecap esr l pot pot1 pot-wide diode dual nmos pmos monitor-l"
   fixtures rounded $values
@@ -490,7 +493,7 @@ run_tests() {
   fixtures classic adjust selftest
   fixtures russian $examples erased damaged tap-none menu-none hold-none continuous-none
   fixtures russian-loss cap leak scr loss loss-only discharge battery adjust
-  fixtures russian-comma r cap ecap l $pots monitor-l monitor-cap adjust low
+  fixtures russian-comma $decimals
   fixtures russian-combined scr loss loss-only \
     monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust
   # the same screens as with one language, only those with translated texts
