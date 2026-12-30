@@ -89,7 +89,7 @@ const EXPECTED={
  diode:[P2+AK+P1,"Vf 668mV ","C 7pF"],reverse:[P1+AK+P3,"Vf 668mV ","C 7pF"],
  schottky:[P2+AK+P1,"Vf 302mV (140)","I_R 1030nA","C 7pF"],
  wide:[P2+AK+P1,"Vf 302mV (140)","I_R 12.34"+MICRO+"A","C 12.34nF"], // as wide as the display
- dual:[P1+KA+P2+KA+P1,"Vf 3390mV ","788mV"],
+ dual:[P2+KA+P1+KA+P2,"Vf 788mV ","3390mV"], // a Zener diode, in the order of CheckProbes()
  npn:["BJT NPN",P1+P2+P3+"=CBE","hFE 214 e","Vbe 663mV","Cbe 19pF"],
  pnp:["BJT PNP",P1+P2+P3+"=CBE","hFE 132 e","Vbe 663mV","Iceo 24nA","Cbe 19pF"],
  npnd:["BJT NPN",PINS+"BCE E\x01C","hFE 1234 e","Vbe 554mV","Iceo 350nA","Cbe 180pF"],
@@ -171,7 +171,8 @@ function sample(){
  write('Caps',2,0,-9,...u32(470),...u32(470),...u16(['cap','glyph','unit','loss-only'].includes(fixtures)?0:11),-9);
  if(LOSS)d.set(u16(["loss","loss-only","discharge"].includes(fixtures)?12:0),sym.Caps+14);break;
  case 'dual':case 'diode':case 'reverse':case 'schottky':case 'wide':case 'prefix':case 'label':
- write('Check',20,0,0,0,0,double?2:1);write('Diodes',rev?0:1,rev?2:0,...u16(double?3390:LOW?302:668),...u16(LOW?140:435),0,1,...u16(788),...u16(517));
+ write('Check',20,0,0,0,0,double?2:1);write('Diodes',...double?[0,1,...u16(788),...u16(517),1,0,...u16(3390),...u16(2210)]:
+  [rev?0:1,rev?2:0,...u16(LOW?302:668),...u16(LOW?140:435)]);
  write('Caps',0,1,...fixtures==='wide'?[-11,...u32(1234)]:[-12,...u32(7)]); break;
  case 'npn':case 'pnp':
  write('Check',30,NPN?1:2,0,0,0,2,0,0,0,NPN?0:1);
@@ -212,7 +213,7 @@ const SCREENS={
  reverse:"fed08a027196afeef342735faac7e52777e600afa091433fbf530e25c3522bd1",
  npn:"1bc3df4881f986b8b000e6c6c610dd6dc2003e9378aff2b1f7e8e6ac70aace5f",
  pnp:"7aa648f7b3b8cf7c9756efa8139e5cf79da7d9792ad36b9f27d4384557d025b1",
- dual:"55d3ab59643474aabcecaabd8e65b2546d9ea5f1de2cc875aea38fbec687153a",
+ dual:"bd8e310ab4509ee32df02a5824a9d629de94cd229a221633c5731af2003cd5ab",
  l:"7f248010c962dd2279ebb699f6d5c548603670f480c9f5e701e47ac25b5b2879",
  "l-comma":"e8d6b0e1ecf625b5c9909bfd58882baf443df2af23689f32208284d02dc6d972",
  pot:"f28301f354aa51355b9699c7c768d96ce17b2d0a84b6c85bc0e6db8ffc8e8aec",
@@ -330,7 +331,7 @@ const SCREENS={
  "wide-ru":"6362d933541dd79306be5a9bbdea90dce044b643385b92838b3739c615747440",
  "wide-comma-ru":"b61a71cca021e96f4b43f6221467d2ea9f031979581afbae10012e29b483ca48",
  "reverse-ru":"eebc897d8c5c500d48fe4282f9914baefefc7c8dadc2b2e9b3c0d7abc2f6cfa3",
- "dual-ru":"2fc564308497d92fdf1c69832921198c2cb0b0e8a50e7ff85010d5319fca165c",
+ "dual-ru":"0b68567f674323f2a31e37f62d205381d8f99f263f5ddb6491dace944fcc5bfc",
  "l-ru":"19fe0aed4e7a6b532bd1e809808cc898daf25d2e32a462e886610b29460c5250",
  "l-comma-ru":"f2298d59ef46472d2089213544d561755949c6eda28a6199c6d7c94abcdcd0a3",
  "pot-ru":"6d597464558f40adea88edf10a5819d155da1cd3ae964bee7f171c04dfb3ebe8",
@@ -418,7 +419,7 @@ rounded:{
  reverse:"1562c400ce3201b4313c703ab324f651dcad0750118f14dfc4c1fd8980335f5d",
  npn:"f9ad9a6b29622adbdb13318851a536041003814fc127ff6002f4c636697dd38c",
  pnp:"75435b52a55e48122f8afb9b70967853ef62bcd4bcaaedf9c3592f32f2742215",
- dual:"623286b5744a56615e2217670ae79f5510829efced4dec7eb6524748dca7f1e4",
+ dual:"3160c509ab916703c48dadb6ada2213cc2ec1833e7a92869886482a36021d797",
  l:"cc6847191e4942e55b386c3e974cd992d5160d92647bb226d4a74d8c6108246b",
  "l-comma":"4db3ce9c1be3f2264b5717794a89bf626f5c0e737628b039428522abe68b5142",
  pot:"925fe7ca9bff8e983caac58e0dc295b4aa0ab9a4525fbb5ec9650e26a0eec35e",
@@ -477,7 +478,7 @@ rounded:{
  "wide-ru":"d61b38eaff614b91207ffcc84b6e6855b194beb492862c951ebe5ebf7a5eff9d",
  "wide-comma-ru":"f728a8e658be977e182992613bd7b765f6e002e78c94c0bd467edf56b039a904",
  "reverse-ru":"e8b3276a31f77d9065588f257f3f4b0d315fe2be8b58813023794574f872cbe4",
- "dual-ru":"ed4fa7d6a015d4faab367cb9550a370c138c0b49bb9262ef9e444a3c3150d3b0",
+ "dual-ru":"d42dac3151c1817352ed18172283035218b35b164e2fae166b26758f375a6261",
  "l-ru":"d91dde687b5e9924880aa735ab5d230235e8a095acea40b03e900225e1b5d985",
  "l-comma-ru":"ad571eb32153e278f26196c10c6e962ff7c04c2092b421379e5fba49f614c0a1",
  "pot-ru":"c83c8d0725a97a4928a764fdcc4ac8d9cc45311f4e999a0adfbf4a8b81643022",
@@ -533,7 +534,7 @@ compact:{
  reverse:"8d155e0100d841f2d8ebeb7de6677ec683285f9a6dfd588b92bdc11be328769c",
  npn:"2fa8d1b352c69fc3680cf8b741d1a6e1b263986bf7440c96f53ed89b39db97ec",
  pnp:"d778530a3f2add1dbb503a467e947154b2eb1c5a26a423860471d973904722a2",
- dual:"694af4115b17dab156788deebb6f1f719a9d8e94d9278fbb5f360b9f3d96f580",
+ dual:"aa6d002fcb396c296e4b1fe2f9d6357195fea3b4ef3af1836a57a72b47460f25",
  l:"03cedf19032bf3ed6dd666c9d588a4ab82e4f2e2ee379fea39c70497c99497ce",
  "l-comma":"8489815decbef5594b073d131c64179b81323c577fa906cb1881f100d6281762",
  pot:"7b4f55ad62bf671926203b37d4e178717380a6e98ab66ae2e49299b38f4ae5b8",
@@ -592,7 +593,7 @@ compact:{
  "wide-ru":"18dc690d15e19c7d29aef0451ea8b929d0f7f36dce98800b1828824ec865abdb",
  "wide-comma-ru":"0b170c9a51f3e09dd98a88dee962a4559b0d3f443d846fb45a7dab7d86d64b15",
  "reverse-ru":"ad65bfbf8279268dc70c6216ae889d225d02d0176c824cb9bbbaf961eae3e568",
- "dual-ru":"fd3563315253a3806d1b3f65b43831f2701561a6df23d5d8189bfe36dcd06f70",
+ "dual-ru":"7d404bc6c61ddb2bf36cc1ba8ba3f71fbc808f3155bb936ab5f0f5a433f3a7f2",
  "l-ru":"627b1265adb226cc97d06b77a0355cbde2253ba214888b60efe40c1ea75182b7",
  "l-comma-ru":"3378ceb89dfef0faf65a159f4095de66d8ded9acfa53dad5a315e619af8852ff",
  "pot-ru":"e4451602c47524b0657275109b6d158714fa5c88bb2c2f63930c806ea06fd101",
@@ -648,7 +649,7 @@ doubled:{
  reverse:"203c79a3c654e0d0c6fc179a33c0208b2b1f3bf5d4ba3939104ddaac4d131bb0",
  npn:"0c9be340cc82a1474cccc1f070e054e0191c6c483cff1c83c183ec5809104fbc",
  pnp:"3f74608e1b0b71f66813f0d0db708fba039c5af732b851fa1cd17e6b46e07bd8",
- dual:"b8a1bbe4af0a12e95975de893d9b019074cb93c9366f44d1492fecf1d36edcad",
+ dual:"99e95d3277d100a2c8fd1469e1c4bd9f51f98e78a5e08812bc51e82191e881f7",
  l:"4a2e94f9ab1b9a22b5ec0e7a2e03489677d015ecc9fea34acb0a2210cb0faeac",
  "l-comma":"560c624a9635714c185f69cce1135889a59929fa64b3b83420c804f4a01ef2b1",
  pot:"8acdf77c947c50c7631bae1f5b0ff179ac1e2f77f234665211fd29cffb787c48",
@@ -707,7 +708,7 @@ doubled:{
  "wide-ru":"387ed85133b60f6cd4bb2760daf36abfc87dd487ad1479d65c9aa8117527080b",
  "wide-comma-ru":"469daa6ddbc2dbb5146df54536e4217850930a33bb453485ede1c8b3032b62bf",
  "reverse-ru":"fc5b99d2300a32042822ae6bef12d7511f1b277d4c7f9df0b24a335c59c8a366",
- "dual-ru":"f3c789aa583218726369a53c7c3ea2c7bd34ebf0ec6a625a05450433854d542c",
+ "dual-ru":"a3fc72fcd2a229673e995e43363f962683d113382f11db3fd3431c90a573934f",
  "l-ru":"4c63d5e2b0082911723c27915295ba43d087ef8b731f57397aa7024f804d0dbb",
  "l-comma-ru":"ea5f1cef5bf8f5181e2bc4dff5f2aebd8cfbebe2d1725eb02009008a3f5afc2b",
  "pot-ru":"d032e84ce3241a897d7bc3591a443c267def49bf0996ded18e2ead4372899550",
