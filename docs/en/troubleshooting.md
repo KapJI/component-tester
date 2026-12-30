@@ -6,9 +6,9 @@ icon: lucide/circle-help
 
 ## No component
 
-![Screen: No component, Press TEST](images/lcd/none.png)
+![Screen: two open contacts, No component, Press TEST, and below a line Twice for menu](images/lcd/none.png)
 
-The tester found nothing between the three pins.
+The tester found nothing between the three pins. Press TEST once to measure again, or twice quickly to open the [menu](measure.md#the-menu).
 
 - Check that the lever is closed and that the leads are clean and in holes with **different numbers**.
 - The part may be broken. Try one that you know is good.

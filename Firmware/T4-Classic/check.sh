@@ -172,7 +172,7 @@ run() {
 }
 
 # Build the sources in the current folder with some options of config.h enabled,
-# or disabled if they start with "!".
+# or disabled if they start with "!". NAME=VALUE changes the value of an option.
 # usage: compile [OPTION...]
 in_base=
 compile() {
@@ -180,6 +180,7 @@ compile() {
   for option in "$@"; do
     case $option in
       !*) option=${option#!} line="//#define $option" ;;
+      *=*) line="#define ${option%%=*} ${option#*=}" option="${option%%=*}[[:space:]]*[0-9]*" ;;
       *) line="#define $option" ;;
     esac
     LC_ALL=C sed "s@^/*#define $option\([[:space:]]\)@$line\1@" config.h > config.new
@@ -403,8 +404,8 @@ fixture() {
 # the probing screens, "adjust" the adjustment, "low" the message about a low
 # battery and "erased" only the one about the EEPROM data. "damaged" does it
 # with one wrong bit and TEST held, and "defaults" holds TEST with the right
-# data. "tap", "menu", "continuous" and "timeout" are ways to go on after a
-# result. "language" changes the language in the menu. "pwm", "ir", "opto",
+# data. "tap", "menu", "hold", "continuous" and "timeout" are ways to go on
+# after a result, also as "tap-NAME" for the result of a fixture. "language" changes the language in the menu. "pwm", "ir", "opto",
 # "selftest" and "esr-tool" start these tools.
 # usage: fixtures BUILD FIXTURE...
 fixtures() {
@@ -414,8 +415,8 @@ fixtures() {
   for f in "$@"; do
     case $f in
       monitor-*) queue_test fixture "$name" "${f#monitor-}" monitor ;;
-      drained-*) queue_test fixture "$name" "${f#drained-}" drained ;;
-      battery-* | adjust | low | erased | damaged | defaults | tap | menu | continuous | timeout | language | esr-tool | pwm | ir | opto | selftest)
+      drained-* | tap-* | menu-* | hold-* | continuous-*) queue_test fixture "$name" "${f#*-}" "${f%%-*}" ;;
+      battery-* | adjust | low | erased | damaged | defaults | tap | menu | hold | continuous | timeout | language | esr-tool | pwm | ir | opto | selftest)
         queue_test fixture "$name" r "$f" ;;
       *) queue_test fixture "$name" "$f" ;;
     esac
@@ -454,17 +455,18 @@ run_tests() {
   examples='r r13 r23 cap glyph unit ecap esr leak loss diode schottky wide prefix label reverse dual l none
     npn pnp npnd clamp nmos pmos depl idss jfet symfet vth igbt scr triac put ujt discharge battery residual
     monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust pwm ir opto selftest low'
-  fixtures default $examples drained-r drained-cap drained-none erased damaged defaults tap menu continuous timeout
+  fixtures default $examples drained-r drained-cap drained-none erased damaged defaults tap menu hold continuous timeout \
+    tap-none menu-none hold-none continuous-none
   fixtures loss cap leak scr loss loss-only discharge battery adjust
   fixtures combined scr loss loss-only \
     monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust
   fixtures no-battery battery-none
-  fixtures battery-symbol battery-voltage battery-external low drained-r
-  fixtures battery-last battery-none low drained-r
+  fixtures battery-symbol battery-voltage battery-external low drained-r continuous-none
+  fixtures battery-last none battery-none low drained-r continuous-none
   fixtures comma r cap ecap adjust low
   fixtures norm norm
   fixtures classic adjust selftest
-  fixtures russian $examples erased damaged
+  fixtures russian $examples erased damaged tap-none menu-none hold-none continuous-none
   fixtures russian-loss cap leak scr loss loss-only discharge battery adjust
   fixtures russian-comma r cap ecap adjust low
   fixtures russian-combined scr loss loss-only \
@@ -474,8 +476,8 @@ run_tests() {
     monitor-r monitor-none monitor-battery adjust low menu language'
   fixtures both $translated erased damaged
   fixtures both-ru $translated drained-r drained-cap drained-none damaged
-  fixtures both-combined $translated loss-only
-  fixtures both-combined-ru $examples loss-only language
+  fixtures both-combined $translated loss-only continuous-none
+  fixtures both-combined-ru $examples loss-only language continuous-none
   fixtures both-esr none esr-tool language
   fixtures both-esr-ru none esr-tool language
 
@@ -564,8 +566,8 @@ build loss SW_C_VLOSS !SW_MONITOR_RCL
 # EEPROM layout of the first Classic image, which the other screens don't change
 build classic !SW_MONITOR_RCL UI_TEST_PAGEMODE
 build no-battery BAT_NONE !BAT_DIVIDER
-build battery-symbol UI_BATTERY BAT_EXT_UNMONITORED
-build battery-last UI_BATTERY_LASTLINE
+build battery-symbol UI_BATTERY BAT_EXT_UNMONITORED CYCLE_MAX=0
+build battery-last UI_BATTERY_LASTLINE CYCLE_MAX=255
 build comma UI_COMMA UI_QUESTION_MARK    # also symbols that aren't packed
 build norm SW_R_E24_5_T !SW_MONITOR_RCL
 build russian !UI_ENGLISH UI_RUSSIAN
