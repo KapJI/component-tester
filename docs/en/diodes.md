@@ -9,7 +9,7 @@ The tester shows which way round a diode is, its forward voltage, its leakage an
 ## Connect the diode
 
 1. **Disconnect the circuit from all power**, including batteries, and discharge its capacitors.
-2. Take the diode out of its circuit, or at least disconnect one of its leads. Other parts connected to it change the reading.
+2. Disconnect the diode from its circuit, because other parts connected to it change the reading. For a diode with two leads, it's enough to disconnect one of them. Take a bridge rectifier or a case with several diodes out of the circuit completely.
 3. Put the leads into holes with different numbers, for example 1 and 2. The direction doesn't matter.
 4. Press TEST briefly. An LED can flash during the test.
 
@@ -46,15 +46,15 @@ A Schottky or germanium diode also has a low voltage at 10 µA and usually some 
 
 ### Zener diodes
 
-A Zener diode for less than about 4.5 V conducts in both directions, so it looks like two diodes:
+If the Zener voltage is below about 4 V at the tester's small current, the tester finds a diode in both directions:
 
-![Result screen: 2 Diodes. The first one points from pin 2 to pin 1 with 3390 millivolts, the second one from pin 1 to pin 2 with 788 millivolts](images/lcd/diode-zener.png)
+![Result screen: 2 Diodes. The first one points from pin 1 to pin 2 with 788 millivolts, the second one from pin 2 to pin 1 with 3390 millivolts](images/lcd/diode-zener.png)
 
-The lower voltage, here 788 mV, is the forward voltage. The higher one, here 3390 mV, is the Zener voltage at about 2 mA. It can be lower than the printed value, because that's often for 5 mA.
+The lower voltage, here 788 mV, is the forward voltage. The higher one, here 3390 mV, is the Zener voltage at about 2 mA. It can be lower than the printed value, because that's often for 5 mA. So a Zener diode marked with a little more than 4 V can also look like two diodes.
 
-**A Zener diode for a higher voltage looks like an ordinary silicon diode.** The tester can't measure its Zener voltage. One for about 5 V can also show a high **Leak**.
+**A Zener diode for a higher voltage looks like an ordinary silicon diode.** The tester can't measure its Zener voltage. One for about 4 to 5 V can also show a high **Leak**.
 
-Two LEDs connected in opposite directions, as in some two-colour LEDs with two leads, have the same screen. Then both voltages are those of LEDs. For two diodes in opposite directions the tester doesn't show **Leak** and **C**.
+Two antiparallel LEDs, which are connected in parallel but in opposite directions, have the same kind of screen. Some two-colour LEDs with two leads are made like that. Then both voltages are those of LEDs. For two antiparallel diodes the tester doesn't show **Leak** and **C**.
 
 ## Is the diode still good?
 
@@ -84,7 +84,7 @@ Its leads are often too thick for the socket. Don't force them in, use test clip
 | The tester shows | Possible reason |
 | --- | --- |
 | No component | The diode is open inside, or a lead has no contact |
-| No component, or a capacitor with some pF | The diode needs more than about 4.6 V, such as an LED with several chips in series or a diode for high voltage |
+| No component, or a capacitor with some pF | The diode needs more than about 4 V, such as an LED with several chips in series or a diode for high voltage |
 | A resistor | A short circuit, a very leaky diode, or another part that's still connected |
 | 2 Diodes for one diode | A [Zener diode](#zener-diodes) for a low voltage |
 | Two diodes with "NPN?" or "PNP?" and a resistor | A transistor with a built-in diode and a small resistor between base and emitter |
@@ -93,7 +93,7 @@ Its leads are often too thick for the socket. Don't force them in, use test clip
 
 ## How it measures
 
-**Forward voltage:** the tester puts 5 V across the diode and a resistor of its own in series, and measures the voltage across the diode. It does this with 680 Ω and with 470 kΩ. With 680 Ω, the current is about 6 mA for a silicon diode and about 3 mA for a blue LED. With 470 kΩ, it's about 10 µA. A part counts as a diode if it has between 0.15 and 4.64 V at the larger current and doesn't behave like a resistor or capacitor.
+**Forward voltage:** the tester puts 5 V across the diode and a resistor of its own in series, and measures the voltage across the diode. It does this with 680 Ω and with 470 kΩ. With 680 Ω, the current is about 6 mA for a silicon diode and about 3 mA for a blue LED. With 470 kΩ, it's about 10 µA. The tester only looks for a diode if about 1.4 mA or more flow through the part and the 680 Ω. That leaves about 4 V for the diode, so it doesn't find one that needs more. The diode must also have more than 0.15 V at the larger current and not behave like a resistor or capacitor.
 
 **Leakage:** the tester applies 5 V in the reverse direction through the same resistors and calculates the current from the voltage across them. If more than about 2 mA flows, it measures again without a resistor of its own.
 
