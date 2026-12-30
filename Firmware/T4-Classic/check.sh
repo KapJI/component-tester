@@ -575,10 +575,10 @@ build norm SW_R_E24_5_T !SW_MONITOR_RCL
 build russian !UI_ENGLISH UI_RUSSIAN
 build russian-loss !UI_ENGLISH UI_RUSSIAN SW_C_VLOSS !SW_MONITOR_RCL
 build russian-comma !UI_ENGLISH UI_RUSSIAN UI_COMMA
-# the largest build
+# the largest build with one language
 build russian-combined !UI_ENGLISH UI_RUSSIAN R_MULTIOFFSET CAP_MULTIOFFSET SW_C_VLOSS
 build both !UI_ENGLISH UI_ENGLISH_RUSSIAN
-# too large with the font of the large values
+# without the font of the large values, so that the tests cover the other one too
 build both-combined !UI_ENGLISH UI_ENGLISH_RUSSIAN R_MULTIOFFSET CAP_MULTIOFFSET SW_C_VLOSS !UI_TERMINUS_VALUES
 # other settings that show texts it stores only once
 build both-esr !UI_ENGLISH UI_ENGLISH_RUSSIAN SW_ESR_TOOL !UI_CENTER_ALIGN
