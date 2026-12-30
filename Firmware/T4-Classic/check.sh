@@ -453,7 +453,8 @@ run_tests() {
   copy "$tmp/sources"
   mkdir "$tmp/screens"
 
-  examples='r r13 r23 cap glyph unit ecap esr leak loss diode schottky wide prefix label reverse dual l pot none
+  examples='r r13 r23 cap glyph unit ecap esr leak loss diode schottky wide prefix label reverse dual l none
+    pot pot1 pot3 pot-wide pot-low pot-delta pot-twice pot-zero
     npn pnp npnd clamp nmos pmos depl idss jfet symfet vth igbt scr triac put ujt discharge battery residual
     monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust pwm ir opto selftest low'
   fixtures default $examples drained-r drained-cap drained-none erased damaged defaults tap menu hold continuous timeout \
@@ -464,16 +465,16 @@ run_tests() {
   fixtures no-battery battery-none
   fixtures battery-symbol battery-voltage battery-external low drained-r continuous-none
   fixtures battery-last none battery-none low drained-r continuous-none
-  fixtures comma r cap ecap l monitor-l monitor-cap adjust low
+  fixtures comma r cap ecap l pot monitor-l monitor-cap adjust low
   fixtures norm norm
   fixtures classic adjust selftest
   fixtures russian $examples erased damaged tap-none menu-none hold-none continuous-none
   fixtures russian-loss cap leak scr loss loss-only discharge battery adjust
-  fixtures russian-comma r cap ecap l monitor-l monitor-cap adjust low
+  fixtures russian-comma r cap ecap l pot monitor-l monitor-cap adjust low
   fixtures russian-combined scr loss loss-only \
     monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust
   # the same screens as with one language, only those with translated texts
-  translated='r l cap leak diode schottky dual none symfet scr triac discharge battery
+  translated='r l pot cap leak diode schottky dual none symfet scr triac discharge battery
     monitor-r monitor-none monitor-battery adjust low menu language'
   fixtures both $translated erased damaged
   fixtures both-ru $translated drained-r drained-cap drained-none damaged
@@ -578,7 +579,7 @@ build russian-comma !UI_ENGLISH UI_RUSSIAN UI_COMMA
 # the largest build with one language
 build russian-combined !UI_ENGLISH UI_RUSSIAN R_MULTIOFFSET CAP_MULTIOFFSET SW_C_VLOSS
 build both !UI_ENGLISH UI_ENGLISH_RUSSIAN
-# without the font of the large values, so that the tests cover the other one too
+# too large with the font of the large values, so the tests cover the other one too
 build both-combined !UI_ENGLISH UI_ENGLISH_RUSSIAN R_MULTIOFFSET CAP_MULTIOFFSET SW_C_VLOSS !UI_TERMINUS_VALUES
 # other settings that show texts it stores only once
 build both-esr !UI_ENGLISH UI_ENGLISH_RUSSIAN SW_ESR_TOOL !UI_CENTER_ALIGN

@@ -33,6 +33,8 @@
 #include "colors.h"           /* color definitions */
 
 void T4_Begin(uint8_t a, uint8_t b);
+uint8_t T4_Divider(const Resistor_Type *R1, const Resistor_Type *R2,
+                   const Resistor_Type *Both);
 void T4_Finish(void);
 void T4_LowBattery(void);
 #include "T4_texts.h"
@@ -597,6 +599,7 @@ void Show_Resistor(void)
 {
   Resistor_Type     *R1;           /* pointer to resistor #1 */
   Resistor_Type     *R2;           /* pointer to resistor #2 */
+  Resistor_Type     *Rmax = NULL;  /* pointer to largest resistor */
   uint8_t           Pin;           /* ID of common pin */
 
   R1 = &Resistors[0];              /* pointer to first resistor */
@@ -618,8 +621,6 @@ void Show_Resistor(void)
 
     if (Check.Resistors == 3)      /* three resistors */
     {
-      Resistor_Type     *Rmax;     /* pointer to largest resistor */    
-
       /*
        *  3 resistors mean 2 single resistors and both resistors in series.
        *  So we have to single out that series resistor by finding the
@@ -653,6 +654,8 @@ void Show_Resistor(void)
     {
       Pin = R1->B;            /* pin B */
     }
+
+    if (T4_Divider(R1, R2, Rmax)) return;     /* show them on a card */
   }
 
   #ifdef UI_SERIAL_COMMANDS
@@ -671,14 +674,7 @@ void Show_Resistor(void)
   #endif
 
   /* first resistor */
-  if (R1->A != Pin)           /* A is not common pin */
-  {
-    Display_ProbeNumber(R1->A);    /* display pin A */
-  }
-  else                        /* single resistor or A is common pin */
-  {
-    Display_ProbeNumber(R1->B);    /* display pin B */
-  }
+  Display_ProbeNumber(R1->A + R1->B - Pin);     /* the other pin */
 
   Display_EEString(Resistor_str);
   Display_ProbeNumber(Pin);       /* display common pin */
@@ -687,14 +683,7 @@ void Show_Resistor(void)
   {
     Display_EEString(Resistor_str);
 
-    if (R2->A != Pin)         /* A is not common pin */
-    {
-      Display_ProbeNumber(R2->A);  /* display pin A */
-    }
-    else                      /* A is common pin */
-    {
-      Display_ProbeNumber(R2->B);  /* display pin B */
-    }
+    Display_ProbeNumber(R2->A + R2->B - Pin);   /* the other pin */
   }
 
   #ifdef UI_COLORED_TITLES

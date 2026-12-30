@@ -60,4 +60,4 @@ These measurements use a small current and 5 V at most. A power MOSFET that need
 
 ## Results with only text
 
-Two or three resistors, diodes that share a pin or are in series, and some special transistors are shown as lines of text without a large diagram. The numbers in the boxes are still the holes of the socket. [Potentiometers](resistors.md#potentiometers) are an example.
+Three resistors in a triangle, diodes that share a pin or are in series, and some special transistors are shown as lines of text without a large diagram. The numbers in the boxes are still the holes of the socket.

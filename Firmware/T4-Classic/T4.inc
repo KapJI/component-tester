@@ -29,10 +29,12 @@ static uint8_t kind;              /* COMP_... or one of these */
 #define CARD_EMPTY       202      /* RCL monitor without a component */
 #define CARD_DIODES      203      /* two anti-parallel diodes */
 #define CARD_BATTERY     204      /* low battery */
+#define CARD_DIVIDER     205      /* two resistors that share a pin */
 static const char *title, *label, *value;
 static const char *mode;          /* circuit used for h_FE */
 static const char *items[7];      /* other values */
 static uint8_t itemCount;
+static uint8_t share;             /* left resistor in % of both */
 
 /* Optional E series norm values below the measured value */
 #if defined (SW_R_EXX) || defined (SW_E6) || defined (SW_E12)
@@ -442,6 +444,34 @@ static void pair(void)
   }
 }
 
+/* Two resistors with their total. The bar shows how they share it, and the pin
+ * that they have in common is below the pointer, like the wiper of a
+ * potentiometer. */
+static void divider(void)
+{
+  const char *s = lines[0];
+  uint8_t x = 42 - width(s, BIG) / 2;
+  textAt(x, 16, TEXT_TOTAL, NORMAL);
+  textAt(x + 43, 12, s, BIG);
+  textAt(4, 32, lines[1], NORMAL);
+  s = lines[2];
+  textAt(126 - width(s, NORMAL), 32, s, NORMAL);
+  terminal(9, 41, pinA, 1);
+  terminal(119, 41, pinB, 1);
+  x = 19 + (share * 233 >> 8);            /* 0-100 % are 91 dots */
+  box(17, 42, 95, 7);
+  box(18, 43, 93, 5);
+  box(19, 44, x - 19, 3);
+  box(x, 43, 1, 5);
+  for (uint8_t i = 0; i < 4; i++)
+    box(x - i, 50 + i, 2 * i + 1, 1);
+  terminal(x, 55, 3 - pinA - pinB, 1);
+  utoa(share, OutBuffer, 10);
+  if (x < 94) x += 11;
+  else x -= 17 + width(OutBuffer, NORMAL);      /* no space on the right */
+  textAt(textAt(x, 56, OutBuffer, NORMAL), 56, "%", NORMAL);
+}
+
 static void diodeRow(uint8_t y, Diode_Type *d, const char *s)
 {
   terminal(6, y, d->A, 1);
@@ -536,6 +566,9 @@ static void draw(void)
       battery(32, lines[0]);
       break;
     #endif
+    case CARD_DIVIDER:
+      divider();
+      break;
     case CARD_DIODES:
       diodeRow(17, &Diodes[0], value);
       diodeRow(43, &Diodes[1], lines[2]);
@@ -716,6 +749,61 @@ static void semiValues(void)
   }
   plain();
   #endif
+}
+
+/* Capture a resistance and start the next line. */
+static void capture(const Resistor_Type *r)
+{
+  Display_Value(r->Value, r->Scale, LCD_CHAR_OMEGA);
+  Display_NextLine();
+}
+
+static Resistor_Type sum;         /* both resistors in series */
+
+/* A resistance with the scale of the sum */
+__attribute__((noinline)) static uint32_t scaled(const Resistor_Type *r)
+{
+  return RescaleValue(r->Value, r->Scale, sum.Scale);
+}
+
+/* A resistance in units of 0.5 % of the total */
+__attribute__((noinline)) static uint16_t portion(uint32_t part, uint32_t total)
+{
+  if ((uint8_t)(total >> 24)) {         /* the product would be too large */
+    total >>= 8;
+    part >>= 8;
+  }
+  return part * 200 / total;
+}
+
+/* Show two resistors that share a pin, such as a potentiometer. "Both" is the
+ * resistance between the other pins, if the tester could measure it. Return 0
+ * if it's something else. */
+uint8_t T4_Divider(const Resistor_Type *R1, const Resistor_Type *R2,
+                   const Resistor_Type *Both)
+{
+  uint8_t b = 3 - R1->A - R1->B, a = 3 - R2->A - R2->B;    /* pins at the ends */
+  if (a > b) return T4_Divider(R2, R1, Both);              /* left and right */
+
+  /* 0.01 ohms, or 0.1 ohms from 1.6 Mohm, since a sum of 0.01 ohms can be too large */
+  sum.Scale = (uint8_t)((R1->Value | R2->Value) >> 24) ? -1 : -2;
+  uint32_t left = scaled(R1), total = left + scaled(R2);
+  if (a == b || !total) return 0;
+  /* It's much less than the total if there are three resistors. */
+  if (Both && ((uint8_t)(Both->A + Both->B - a - b) ||
+               portion(scaled(Both), total) < 175))
+    return 0;
+
+  T4_Begin(a, b);
+  sum.Value = total;
+  capture(&sum);
+  capture(R1);
+  capture(R2);
+  share = (uint8_t)(portion(left, total) + 1) >> 1;
+  capturing = 0;
+  title = TEXT_2_RESISTORS;
+  show(CARD_DIVIDER);
+  return 1;
 }
 
 void T4_Finish(void)

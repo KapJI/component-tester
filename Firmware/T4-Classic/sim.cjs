@@ -81,7 +81,7 @@ const EXPECTED={
  ecap:[P3+CAP+P1,"12.11"+MICRO+"F","ESR 1.39"+OHM,"I_l 3.63"+MICRO+"A"],
  esr:[P3+CAP+P1,"12.11"+MICRO+"F","ESR 12.34"+OHM,"I_l 3.63"+MICRO+"A"],
  discharge:[...CAPS.slice(0,2),"I_l 11nA",...LOSS?["V_l 1.2%"]:[]],
- battery:[],residual:[],none:[],pot:[],
+ battery:[],residual:[],none:[],
  diode:[P2+AK+P1,"Vf 668mV ","C 7pF"],reverse:[P1+AK+P3,"Vf 668mV ","C 7pF"],
  schottky:[P2+AK+P1,"Vf 302mV (140)","I_R 1030nA","C 7pF"],
  wide:[P2+AK+P1,"Vf 302mV (140)","I_R 12.34"+MICRO+"A","C 12.34nF"], // as wide as the display
@@ -102,6 +102,24 @@ const EXPECTED={
  triac:[RUSSIAN?win("Симистор"):"Triac",PINS+"G21","V_GT 865mV"],
  put:["PUT",PINS+"GAC","VT 634mV","Vf 812mV"],ujt:["UJT",PINS+"E21","R_BB 6810"+OHM],
 };
+// Two or three resistors as pin A, pin B, scale and value, like resistor.c finds
+// them. A third one is the other two in series. Then the total, the readings of the
+// left and of the right one, and the position of the pointer in percent. Without
+// these, it's shown as text.
+const POTS={
+ pot:[[[1,0,-1,33120],[2,0,-1,100520],[2,1,-1,67400]],["10.05k","3312","6740"],33],
+ // the pins at the ends in the other order, from the first pin, below 10 ohms on the left
+ pot1:[[[2,0,-1,47000],[1,0,-2,950]],["4710","9.50","4700"],0],
+ pot3:[[[2,1,-2,2],[2,0,-1,99990],[1,0,-1,99990]],["9999","9999","0.02"],100],
+ // wide values, the percentage is on the other side from here
+ "pot-wide":[[[1,0,-1,123400000],[2,1,-1,27650000]],["15.11M","12.34M","2765k"],82],
+ "pot-low":[[[1,0,-2,152],[2,1,-2,345],[2,0,-2,498]],["4.97","1.52","3.45"],31],
+ "pot-delta":[[[1,0,-1,66670],[2,0,-1,66670],[2,1,-1,66670]]], // three equal resistors
+ "pot-twice":[[[1,0,-1,33120],[1,0,-1,67400]]],
+ "pot-zero":[[[1,0,-2,0],[2,1,-2,0]]],
+};
+const POT=POTS[fixtures];
+if(POT)EXPECTED[fixtures]=(POT[1]||[]).map(v=>v+OHM);
 // Components with three pins: type, subtype and symbol, three voltages, h_FE,
 // current, capacitance in pF, and the anode, cathode and voltage of a diode
 const SEMIS={
@@ -133,12 +151,16 @@ function sample(){
   write('Diodes',0,2,...u16(663),...u16(500),...diode?[...diode.slice(0,2),...u16(diode[2]),...u16(400)]:[]);
   return;
  }
+ if(POT){
+  write('Check',10,0,0,0,POT[0].length,0);
+  write('Resistors',...POT[0].flatMap(([a,b,scale,value])=>[a,b,scale,...u32(value)]));
+  if(!POT[1])drawn="";
+  return;
+ }
  switch(fixtures){
  // like resistor.c, in 0.1 Ohm from 10 Ohm
  case 'r':case 'r23':case 'r13':case 'l':case 'norm':
  write('Check',10,0,0,0,1,0);write('Resistors',fixtures=='r23'?1:0,fixtures=='r23'||fixtures=='r13'?2:1,-1,...u32({l:340,norm:37500}[fixtures]??38330));break;
- case 'pot': // the third resistor is both of them in series
- write('Check',10,0,0,0,3,0);write('Resistors',1,0,-1,...u32(33120),2,0,-1,...u32(100520),2,1,-1,...u32(67400));drawn="";break; // not on a card
  case 'cap':case 'loss-only':case 'unit':case 'glyph':case 'ecap':case 'esr':case 'leak':case 'loss':case 'discharge':
  write('Check',11,0,0,0,0,0);if(fixtures==='ecap'||fixtures==='esr'){write('Caps',2,0,-8,...u32(1211),...u32(1211),...u16(363),-8);break}
  write('Caps',2,0,-9,...u32(470),...u32(470),...u16(['cap','glyph','unit','loss-only'].includes(fixtures)?0:11),-9);
@@ -183,6 +205,15 @@ const SCREENS={
  dual:"55d3ab59643474aabcecaabd8e65b2546d9ea5f1de2cc875aea38fbec687153a",
  l:"7f248010c962dd2279ebb699f6d5c548603670f480c9f5e701e47ac25b5b2879",
  "l-comma":"e8d6b0e1ecf625b5c9909bfd58882baf443df2af23689f32208284d02dc6d972",
+ pot:"f28301f354aa51355b9699c7c768d96ce17b2d0a84b6c85bc0e6db8ffc8e8aec",
+ "pot-comma":"e571580ecf4c5d1b4b0e3471ff8487552352b0bce604a7a55a43bc2496a2ee6a",
+ pot1:"107f968c9030094d4376d165f149367223e1ef288cc6b3d1fc5a60e97c2eb5f3",
+ pot3:"d9fd69a742c560ecd05c20e005d1e1a16e04b7adb8b2d935619ca6edf78c468c",
+ "pot-wide":"afc76716307e7f3858d15dcd7e26b068b65289e8f245dd6141bbc0d48435e9de",
+ "pot-low":"ba2cb28ade9a2df3ceaf886d119721e98eef382c7d7d777d2735233e444fd475",
+ "pot-delta":"10d871e0df5e008d8f675a00ad53f5ca0e1241210c7811ed55152466106b9434",
+ "pot-twice":"bc2fe9d090efa896ba4f1bb5791637ffec0ab86ad8218e23f7a969d3b2385c7e",
+ "pot-zero":"e59a0b584b4546e889e23e13ac931de0aa6af947c54d9d1c1f9b46e4695cc6a6",
  none:"dd2f716e1574ccb023124cabd881dde4711856fb04c88f413ed8167386944c7b",
  "none-continuous":"34471e04c1098e254fd274a74994d27ce2ef73eee30ecca80590779051f017fc",
  esr:"34fc37c16d552fd71f377dc854ae8c6d0b666e20851a2dea97a2ac29a01884ca",
@@ -267,6 +298,12 @@ const SCREENS={
  "dual-ru":"2fc564308497d92fdf1c69832921198c2cb0b0e8a50e7ff85010d5319fca165c",
  "l-ru":"19fe0aed4e7a6b532bd1e809808cc898daf25d2e32a462e886610b29460c5250",
  "l-comma-ru":"f2298d59ef46472d2089213544d561755949c6eda28a6199c6d7c94abcdcd0a3",
+ "pot-ru":"6d597464558f40adea88edf10a5819d155da1cd3ae964bee7f171c04dfb3ebe8",
+ "pot-comma-ru":"c252c583beacbd1d61a65098862bb952316ba242a14026a1ebebebcda9e985ad",
+ "pot1-ru":"3a52d9c4ed160475d864225c2bdbf71f388f0d4211a5acb1448643e4cb983d8d",
+ "pot3-ru":"a5d693036f842214a1cc34c1652e18c1e31d3c8a50701b13f358b773bf812827",
+ "pot-wide-ru":"eab00167a65396705b11140c10a9a2722bf70c5e6bf2b313770b8c9fb84da905",
+ "pot-low-ru":"802a2965f8f34e1ccbaf8afc3fb785ce5fd4717b1799a255f25e74840af778b9",
  "none-ru":"9598867bb677fbaded227241c1fa1f0bdec9ce57514f4e61c7805f22d352c0db",
  "none-continuous-ru":"50c0f69d6a1a0bf14287b91f835a71019ded4567673a3077307c0ab9e8443e72",
  "esr-ru":"b59b88fb8fd2e30f7a90197a1e13efc0928e92861ae061b304bffe708c1d7871",
@@ -304,7 +341,6 @@ const SCREENS={
  label:"212fc56e6c17eb0829446a7b4d041a8c107bec313747885bc972cdde73349408",
  unit:"6709e72288edfb3b10b80b767e307f73f69ffc165886625fef5b938615826e3f",
  "loss-only":"26863bf3c88f62fd2f226d7caabef4c11ebf942f0b166c9a8eaef020d1a04ff5",
- pot:"0baec8185fced114aeac748b1d03ac825fa2c0167bdb01955b42ff2082af6df0",
  norm:"fd528ceddf4fbc609381d48e752f8b867dd21c11a95a8677c939ba87a9c0985f",
  "loss-vloss":"2f2fbe3d5265a9644b4f8d8447e62e567714d9b773388a9f7d43554712b1386f",
  "discharge-vloss":"a61f3d972a3945722e1ba1571c1af9515d26b6a6997d5e4409bb163bee89cded",
@@ -328,6 +364,7 @@ if(!TERMINUS)Object.assign(SCREENS,{
  dual:"b8a1bbe4af0a12e95975de893d9b019074cb93c9366f44d1492fecf1d36edcad",
  l:"4a2e94f9ab1b9a22b5ec0e7a2e03489677d015ecc9fea34acb0a2210cb0faeac",
  "l-comma":"560c624a9635714c185f69cce1135889a59929fa64b3b83420c804f4a01ef2b1",
+ pot:"8acdf77c947c50c7631bae1f5b0ff179ac1e2f77f234665211fd29cffb787c48",
  esr:"5d4d6141d11a0a38fd96a3fa1a9a3ecfbecd6420cb81d702c762b7a3db0a4e1f",
  ecap:"c12dcd63e74231101381c2cf1adae57549722284e92107714b58b838e972077e",
  npnd:"7a23fd5315c98d751ad5e245d8f34f1b8f5c85769f61c851e9f0618938fac688",
@@ -366,6 +403,11 @@ if(!TERMINUS)Object.assign(SCREENS,{
  "dual-ru":"f3c789aa583218726369a53c7c3ea2c7bd34ebf0ec6a625a05450433854d542c",
  "l-ru":"4c63d5e2b0082911723c27915295ba43d087ef8b731f57397aa7024f804d0dbb",
  "l-comma-ru":"ea5f1cef5bf8f5181e2bc4dff5f2aebd8cfbebe2d1725eb02009008a3f5afc2b",
+ "pot-ru":"d032e84ce3241a897d7bc3591a443c267def49bf0996ded18e2ead4372899550",
+ "pot1-ru":"17ca6780c0bb2ac03d07e666dd6b60bab5f6d812ffb570dc5c10a5b11bb93df0",
+ "pot3-ru":"5871b53d3c7205c8771fd439bac72e6979455d2ae534e70cae880c1bc8338048",
+ "pot-wide-ru":"585d9e479327316f2e230e466689338cbba75299f9737194510b5ed0db5620f8",
+ "pot-low-ru":"b7c88fe4044561f57666f6c095febec00062d2b96736876afe01746495030c15",
  "esr-ru":"93c05ad57b2eb58a307747762774c0bd1479e0c32461e949c211a68e7272e7f3",
  "ecap-ru":"5570bda2551c562f9faa065d625736d0f2d83a14832d8a562ab5b821ed183e5e",
  "ecap-comma-ru":"3a4ec92561eaa2c2ecff46e80b77f8cd45f500efa7145041a016e58fff60173d",
@@ -461,7 +503,7 @@ entry('TestKey',()=>{
  if(LOW_BATTERY)return;
  if(!start){start=cpu.cycles;const hash=screenshot(fixtures);
  // more lines than fit on a card, and errors, are shown as text
- const text=["discharge","battery","residual","norm","pot","prefix","label","vth"].includes(fixtures)||fixtures==="loss"&&LOSS;
+ const text=["discharge","battery","residual","norm","prefix","label","vth"].includes(fixtures)||fixtures==="loss"&&LOSS||POT&&!POT[1];
  assert.equal(d[sym.cardShown],text?0:1);
  assert.equal(d[sym.Cfg]&1,["continuous","defaults"].includes(mode)?0:1);
  const ink=(x,y)=>!!(display[(y>>3)*132+x]&(1<<(y&7)));
@@ -478,6 +520,13 @@ entry('TestKey',()=>{
  // rows between the main value, two lines of other values and the symbol
  for(const y of {schottky:[25,34,43],wide:[25,34,43],esr:[27,36,45]}[fixtures]??[])
    for(let x=0;x<128;x++)assert(!ink(x,y),"No gap in line "+y);
+ if(POT&&!text){ // a pointer below the end of the filled part of the bar
+   const x=19+(POT[2]*233>>8);
+   for(let i=17;i<=111;i++){
+     assert.equal(ink(i,50),i===x);
+     assert.equal(ink(i,45),i===17||i===111||i>18&&i<=x);
+   }
+ }
  // boxes around the used pins only, connected to the component
  if(["r","r13","r23","cap","ecap","esr","leak","diode","reverse","l"].includes(fixtures)){
    const left=fixtures==="r23"?1:0,right=["r","l","diode"].includes(fixtures)?1:2;
@@ -496,15 +545,16 @@ entry('TestKey',()=>{
  let rows=Array.from({length:8},(_,i)=>captured.slice(i*17,i*17+16)).map(s=>
   (fixtures==="norm"?s.replace(/^\0+(?=[^\0])/,s=>" ".repeat(s.length)):s).split('\0')[0]);
  // only the battery status of the probing screen is left if discharging fails, or if
- // a result such as two resistors doesn't use a card
- rows=["battery","residual","pot"].includes(fixtures)?[]:rows.filter(Boolean);
+ // a result such as three resistors doesn't use a card
+ rows=["battery","residual"].includes(fixtures)||POT&&text?[]:rows.filter(Boolean);
  console.log(fixtures,rows,d[sym.cardShown],start/8e6);
  assert.deepEqual(rows,EXPECTED[fixtures].map(decimal));
  if(text){
    console.log(drawn);
    for(const row of rows)assert(drawn.includes(row),row);
-   if(fixtures==="pot")for(const row of [P1+RES+P2+RES+P3,"3312"+OHM+" 6740"+OHM])assert(drawn.includes(row),row);
-   if(!["loss","norm","pot","prefix","label","vth"].includes(fixtures))for(const row of [BATTERY,P3+": 765mV"])assert(drawn.includes(row),row);
+   if(POT)for(const row of {"pot-delta":[P1+RES+P3+RES+P2,"6667"+OHM+" 6667"+OHM],
+     "pot-twice":[P1+RES+P2+RES+P1,"3312"+OHM+" 6740"+OHM],"pot-zero":["0.00"+OHM+" 0.00"+OHM]}[fixtures])assert(drawn.includes(row),row);
+   else if(!["loss","norm","prefix","label","vth"].includes(fixtures))for(const row of [BATTERY,P3+": 765mV"])assert(drawn.includes(row),row);
  }
  const screen=language(CYCLES?noneScreen():comma(fixtures+(LOSS&&["loss","discharge"].includes(fixtures)?"-vloss":"")));
  assert(Object.hasOwn(SCREENS,screen),"No expected hash for "+screen+", its screen has "+hash);

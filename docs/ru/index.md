@@ -42,6 +42,7 @@ ComponentTester+ — открытая прошивка для жёлтого т�
 | Ошибка EEPROM | EEPROM mismatch |
 | Контр.сумма Ошибка! | Checksum error! |
 | Утечка, Iобр | Leak |
+| Общее | Total |
 | D и S равны | D and S alike |
 
 Это пункты меню и сообщения, которые появляются при работе с ним:
