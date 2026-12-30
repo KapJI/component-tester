@@ -308,6 +308,12 @@ $(NAME): ${OBJECTS}
 .PHONY: FORCE
 FORCE:
 
+# A new commit or tag can change the label without changing a source file.
+ST7565R.o: build-version.inc
+build-version.inc: FORCE notice.sh
+	@label=$$(./notice.sh --splash) && printf '#define T4_BUILD_LABEL "%s"\n' "$$label" > $@.new
+	@if cmp -s $@.new $@; then rm $@.new; else mv $@.new $@; fi
+
 # create hex file of firmware
 %.hex: ${NAME} FORCE
 	avr-objcopy -O ihex ${HEX_FLASH_FLAGS} $< $@
@@ -417,6 +423,7 @@ dist: clean
 	  ${DIST}/T4.inc ${DIST}/README.md ${DIST}/sim.cjs ${DIST}/test.cjs \
 	  ${DIST}/symbols.cjs \
 	  ${DIST}/check.sh ${DIST}/.node-version \
+	  ${DIST}/.gitattributes ${DIST}/.gitignore \
 	  ${DIST}/notice.sh ${DIST}/NOTICE.txt \
 	  ${DIST}/preview.png ${DIST}/preview.png.license
 
@@ -424,7 +431,7 @@ dist: clean
 clean:
 	-rm -rf ${OBJECTS} ${NAME} dep/* *.tgz
 	-rm -rf ${NAME}.hex ${NAME}.eep ${NAME}.lss ${NAME}.map
-	-rm -rf gcrt1.inc
+	-rm -rf gcrt1.inc build-version.inc build-version.inc.new
 
 
 #

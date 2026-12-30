@@ -4,46 +4,49 @@
 
 # Print the notice about modifications and licenses for published archives.
 #
-#   ./notice.sh [--version]
+#   ./notice.sh [--version | --splash]
 #
-# --version prints only the version. If the commit has the tag of the version on
-# the startup screen, such as v0.1.0, it's that one. Otherwise it's the last of
-# its prereleases, such as v0.1.0-rc.10 before v0.1.0-rc.2. Commits without such
-# a tag get names such as v0.1.0-dev-1a2b3c4. "-modified" is added if files in this
-# folder have been changed, or if there are new ones that aren't in Git.
+# --version prefers the release tag to its latest prerelease. Other commits get
+# names such as v0.1.0-dev-1a2b3c4. Changes in this folder add "-modified".
 #
+# --splash prints the second line of the startup screen.
 # The version comes from Git. An unpacked source archive has no Git data, so its
-# own NOTICE.txt is printed again. Without that the commit is unknown.
+# own NOTICE.txt is printed again. A source ZIP from GitHub has neither, but Git
+# writes the commit into this script, see "snapshot" below. It can't tell if the
+# commit is a release or if files have been changed since the download. Without
+# any of these the commit is unknown.
 
 set -eu
 cd "$(dirname "$0")"
 
 repository=https://github.com/KapJI/component-tester
 folder=Firmware/T4-Classic
+release=v0.1.0
+# "git archive", which GitHub uses too, replaces this with the full hash of the
+# commit. .gitattributes turns this on.
+snapshot='$Format:%H$'
+case $snapshot in
+  *[!0-9a-f]*) snapshot= ;;
+esac
+[ ${#snapshot} = 40 ] || snapshot=
 
 in_git=yes
-git ls-files --error-unmatch notice.sh > /dev/null 2>&1 || in_git=no
+{ git ls-files --error-unmatch notice.sh && git rev-parse --verify HEAD; } \
+  > /dev/null 2>&1 || in_git=no
 if [ $in_git = no ] && [ -s NOTICE.txt ]; then
-  if [ "${1:-}" = --version ]; then
-    sed -n 's/^Version: *//p' NOTICE.txt
-  else
-    cat NOTICE.txt
-  fi
-  exit
-fi
-
-screen=$(sed -n 's/.*centered(.*"LCR-T4 *\(v[0-9.]*\)".*/\1/p' T4.inc)
-[ -n "$screen" ] || {
-  echo "Error: no version in T4.inc" >&2
-  exit 1
-}
-if [ $in_git = yes ]; then
+  case ${1:-} in
+    --version | --splash)
+      version=$(sed -n 's/^Version: *//p' NOTICE.txt)
+      commit=$(sed -n 's/^Commit: *\([^ ]*\).*/\1/p' NOTICE.txt) ;;
+    *) cat NOTICE.txt; exit ;;
+  esac
+elif [ $in_git = yes ]; then
   commit=$(git rev-parse HEAD)
   date=$(git log -1 --format=%cd --date=short)
-  version=$screen-dev-$(echo "$commit" | cut -c1-7)
+  version=$release-dev-$(echo "$commit" | cut -c1-7)
   # in ascending order, and the release is behind its prereleases
-  for tag in $(git tag --points-at HEAD --sort=version:refname --list "$screen-*") \
-    $(git tag --points-at HEAD --list "$screen"); do
+  for tag in $(git tag --points-at HEAD --sort=version:refname --list "$release-*") \
+    $(git tag --points-at HEAD --list "$release"); do
     version=$tag
   done
   modified=
@@ -53,14 +56,33 @@ if [ $in_git = yes ]; then
     version=$version-modified
     modified=' with local changes'
   fi
+elif [ -n "$snapshot" ]; then
+  commit=$snapshot date=unknown modified=' (changes after the download are unknown)'
+  version=$release-dev-$(echo "$commit" | cut -c1-7)
 else
-  commit=main date=unknown version=$screen-dev-unknown modified=' or older'
+  commit=main date=unknown version=$release-dev-unknown modified=' or older'
 fi
 
-if [ "${1:-}" = --version ]; then
-  echo "$version"
-  exit
-fi
+case ${1:-} in
+  --version) echo "$version"; exit ;;
+  --splash)
+    case $version in
+      *-modified) label="$(echo "$commit" | cut -c1-7)*" ;;
+      *-dev-*) label=${version##*-dev-} ;;
+      *) label=$version ;;
+    esac
+    # The label goes into a C string and has to fit on one LCD line.
+    case $label in
+      '' | *[!a-zA-Z0-9.*-]*) echo "Invalid startup label: $label" >&2; exit 1 ;;
+    esac
+    [ "${#label}" -le 16 ] || { echo "Startup label too long: $label" >&2; exit 1; }
+    if [ "${#label}" -le 9 ]; then
+      printf 'LCR-T4 %7s\n' "$label"
+    else
+      echo "$label"
+    fi
+    exit ;;
+esac
 
 cat << EOF
 ComponentTester+ for LCR-T4

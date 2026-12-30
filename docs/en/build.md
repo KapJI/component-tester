@@ -58,7 +58,11 @@ The last command shows how much memory it uses. The files are in the same folder
 
 `ComponentTester.hex` and `ComponentTester.eep` belong together, so always write both from the same build.
 
-To check your compiler, calculate the checksum with `sha256sum ComponentTester.hex`, or `shasum -a 256 ComponentTester.hex` on macOS. Without changes it's the one in the [firmware README](https://github.com/KapJI/component-tester/blob/main/Firmware/T4-Classic/README.md#build).
+Run `./notice.sh --splash` to see the version line before flashing. A release shows its tag. Other builds show the first seven characters of the Git commit, with a `*` if you changed files in the firmware folder.
+
+You can also build from GitHub's **Download ZIP** instead of using Git. The tester then shows the commit that you downloaded, also if it's a release. Without Git it can't detect your changes, so there's no `*`.
+
+The version is part of the firmware, so the checksum changes with it. To check a build, run `sha256sum ComponentTester.hex` or, on macOS, `shasum -a 256 ComponentTester.hex`. Compare the result with `NOTICE.txt` in the ZIP for the same version and language, using the same compiler and settings.
 
 ## 3. Choose the language
 

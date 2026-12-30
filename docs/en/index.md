@@ -9,7 +9,7 @@ ComponentTester+ is open-source firmware for the yellow, one-button **LCR-T4** c
 
 ![Startup screen: a chip with the name ComponentTester+, below it LCR-T4 and v0.1.0](images/lcd/startup.png)
 
-The screens in this guide come from the compiled firmware running in a simulator with example readings. They show the exact texts and symbols that you see on the tester.
+The screens in this guide come from the compiled firmware running in a simulator with example readings. The startup screen shows an example release. A development build shows its Git commit in place of `v0.1.0`.
 
 ## Which tester is it for?
 

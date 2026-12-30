@@ -152,7 +152,7 @@ function sample(){
 }
 // SHA-256 of the 128 x 64 pixels. Look at the PGM file before changing one.
 const SCREENS={
- boot:"be2fa30d77e86d0d6299801be3774dca619d41ffdafa8c8fad8dafbaf4bcfcdc",
+ boot:"b6ea9a57703248e638f6495cc788c3c514788e70ab521168863a56ce749ae1a2",
  probing:"1133ee0d68525644209c2466ba26a550cc4a7ff6044250a2d0a95418cee32326",
  "probing-none":"4cce736095e36d9d609006eec2fc1a15fee49433add4c4faa6018ed665ebe467",
  "probing-cap-none":"bf9da33b6663ebe025891865d8ed051c7a95af49300c932e9bcd41d323e38354",
@@ -374,9 +374,18 @@ const DRAINED=mode==="drained",LOW_BATTERY=DRAINED||mode==="low";
 function screenshot(name){
  let pic=Buffer.alloc(128*64);
  for(let y=0;y<64;y++)for(let x=0;x<128;x++)pic[y*128+x]=display[(y>>3)*132+x]&(1<<(y%8))?0:255;
- const hash=crypto.createHash('sha256').update(pic).digest('hex');
  fs.writeFileSync(name+'.pgm',Buffer.concat([Buffer.from('P5\n128 64\n255\n'),pic]));
- return hash;
+ // Remove the expected label pixel by pixel. Any difference still changes the hash.
+ if(name==="boot"){
+  const label=fs.readFileSync("build-version.inc","ascii").match(/"([^"]+)"/)[1];
+  assert(label.length<=16);
+  const font=sym.FontData+(/^#define UI_BATTERY\b/m.test(CONFIG)?16:12)*8;
+  for(let i=0;i<label.length;i++)for(let x=0;x<7;x++){
+   const bits=flash[font+(label.charCodeAt(i)-32)*7+x];
+   for(let y=0;y<8;y++)if(bits&(1<<y))pic[(50+y)*128+65-4*label.length+8*i+x]^=255;
+  }
+ }
+ return crypto.createHash('sha256').update(pic).digest('hex');
 }
 // Adjustment, started from the menu in "adjust" mode, and what it asks for
 const ADJUST=RUSSIAN?win("Корректировка"):"Adjustment";

@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: EUPL-1.2
+# Copyright (c) 2026 Ruslan Sayfutdinov
+
+# writes the commit into source ZIPs from GitHub
+/notice.sh export-subst

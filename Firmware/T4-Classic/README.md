@@ -9,7 +9,7 @@ Custom firmware for the yellow, one-button LCR-T4 with an ATmega328P, 8 MHz crys
 
 This is a modified version, changed since 25 December 2026. The [commit history](https://github.com/KapJI/component-tester/commits/main/Firmware/T4-Classic) has the date of each change. ComponentTester+ adds graphical startup, probing and result screens and an LCD simulator to ComponentTester 1.57m. It removes the blinking cursor from the graphical screens and enables the RCL monitor and auto-hold with a 60-second timeout.
 
-At startup the tester shows a chip with the name ComponentTester+, and below it the board and the ComponentTester+ version. Both texts are in `splash()` in [T4.inc](T4.inc).
+At startup the tester shows ComponentTester+ and the release tag, such as `v0.1.0`. Development builds show the first seven characters of the Git commit instead. A trailing `*` means there were local changes in this folder. To see the same line before flashing, run `./notice.sh --splash`. Our source archives use their `NOTICE.txt`. A source ZIP from GitHub shows its commit, even for a release, and can't tell if you have changed files. If none of this is there, the screen shows `unknown`.
 
 The [guide](https://component-tester.pages.dev/en/) explains how to use it: [the TEST button](https://component-tester.pages.dev/en/measure/#the-test-button), [the labels on the screens](https://component-tester.pages.dev/en/results/) and the [RCL Monitor](https://component-tester.pages.dev/en/rcl-monitor/).
 
@@ -29,7 +29,7 @@ avr-size -C --mcu=atmega328p ComponentTester
 shasum -a 256 ComponentTester.hex
 ```
 
-The current image uses 31,456 bytes of flash, leaving 1,312 bytes free. Its HEX file has SHA-256 `f6a012770a056795428087dcd9a138237f09601660fec548ebeafbf250e3fb8c`, built with Arduino's AVR GCC 7.3.0 like in GitHub Actions. Ubuntu's AVR GCC 7.3.0 can give an image that differs by a few bytes.
+With Arduino's AVR GCC 7.3.0 as in GitHub Actions, the `v0.1.0` label gives an English image of 31,456 bytes, leaving 1,312 bytes free. The sizes here use that label. A longer one can take two more bytes of flash and SRAM. For the SHA-256 checksums, see `NOTICE.txt` in the ZIP for the same build and language. Ubuntu's AVR GCC 7.3.0 can give an image that differs by a few bytes.
 
 **Russian is a preview.** To try it in the simulator, comment out `UI_ENGLISH` and uncomment `UI_RUSSIAN` in [config.h](config.h). The menus, messages and result screens are in Russian. Units, symbols such as ESR and Vf, and types such as MOSFET N-ch are the same as in English. The texts are in [var_russian.h](var_russian.h) and [T4_texts.h](T4_texts.h). These files are UTF-8, and the [Makefile](Makefile) lets the compiler convert the texts to Windows-1251 for the font. It has only been tested in the simulator. It uses 31,980 bytes of flash, leaving 788 bytes free. The build with all measurement options has only 84 bytes free. The EEPROM has another layout than in English. The English and Russian builds refuse each other's EEPROM data, so a new language also needs its own `.eep` file. The calibration can be [moved](#move-the-calibration-to-another-layout).
 
@@ -69,11 +69,11 @@ After all checks have passed, `check.sh` saves the images that it has tested in 
 - the source archive of `make dist`
 - `SHA256SUMS`
 
-Each has a `NOTICE.txt` from [notice.sh](notice.sh) with the version, commit, source and licenses. In the ZIPs it also has the board, the language, the address of the calibration and the checksums of both images. An unpacked source archive keeps its notice.
+Each has a `NOTICE.txt` from [notice.sh](notice.sh) with the version, commit, source and licenses. In the ZIPs it also has the board, the language, the address of the calibration and the checksums of both images. An unpacked source archive keeps its notice. In a source ZIP from GitHub, Git has written the commit into `notice.sh`, because [.gitattributes](.gitattributes) asks for it. Such a notice has no date and says that later changes are unknown.
 
-The version is a tag of the commit that starts with the version on the startup screen. A release such as `v0.1.0` comes before its prereleases, and of those the last one is used, such as `v0.1.0-rc.10` before `v0.1.0-rc.2`. Other commits get names such as `v0.1.0-dev-1a2b3c4`. If files in this folder have been changed, or if there are new ones that aren't in Git, `-modified` is added. The source archive here has only files that are in Git, but `make dist` also takes new `.c`, `.h` and `.S` files.
+Set `release` in [notice.sh](notice.sh) before tagging a release. A matching tag such as `v0.1.0` takes precedence over prereleases on the same commit. Otherwise the latest matching prerelease wins, for example `v0.1.0-rc.10` over `v0.1.0-rc.2`. Tags longer than nine characters use the whole line without the board name. The display fits at most 16 characters. Other commits get names such as `v0.1.0-dev-1a2b3c4`. If files in this folder have been changed, or if there are new ones that aren't in Git, `-modified` is added. The source archive here has only files that are in Git, but `make dist` also takes new `.c`, `.h` and `.S` files.
 
-GitHub Actions attaches the files as `release` to each run on `main` and for each tag that starts with `v`, after all tests have passed. The files in `untested-release` are the same ones before the tests, and are deleted after a day. `simulator-inputs` has the images and symbols of all builds for the test jobs, not for a tester. The run fails if the tag doesn't fit the version on the startup screen. The files have only been tested in the simulator, so check them on the tester before publishing them.
+GitHub Actions attaches the files as `release` to each run on `main` and for each tag that starts with `v`, after all tests have passed. The files in `untested-release` are the same ones before the tests, and are deleted after a day. `simulator-inputs` has the images and symbols of all builds for the test jobs, not for a tester. The run fails if the tag differs from the version selected by `notice.sh`. The files have only been tested in the simulator, so check them on the tester before publishing them.
 
 ## Flash
 
