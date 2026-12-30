@@ -27,7 +27,7 @@ The triangle of the diode points in the direction in which it conducts. Here the
 | | Leak | Current in the reverse direction |
 | | C | Capacitance |
 
-[Resistors and coils](resistors.md) explains their values and limits.
+[Resistors and coils](resistors.md) and [Diodes](diodes.md) explain their values and limits.
 
 A Schottky or germanium diode also shows its forward voltage at a very small current, such as "140mV at 10µA".
 
