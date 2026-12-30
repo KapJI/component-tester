@@ -581,7 +581,7 @@ static void ShowProbeValues(int16_t *Val, uint8_t Pairs, int8_t Exponent, unsign
     }
     else
     {
-      #ifdef UI_PREFIX
+      #if defined(UI_PREFIX) && defined(SW_SELFTEST)
       /* we need a 4-digit output for T6 Rh+ */
       Display_SignedFullValue(Val[n], 0, 0);
       #else
