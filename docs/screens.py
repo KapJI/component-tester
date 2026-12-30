@@ -29,6 +29,7 @@ SCREENS = {
     "adjust-values": "adjust-values",
     "battery": "discharge",
     "capacitor": "ecap",
+    "capacitor-film": "cap",
     "diode": "diode",
     "eeprom": "erased",
     "ir": "ir",

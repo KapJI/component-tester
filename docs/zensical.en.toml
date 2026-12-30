@@ -19,6 +19,7 @@ nav = [
   { "Adjust the tester" = "adjust.md" },
   { "Measure a part" = "measure.md" },
   { "Read the result" = "results.md" },
+  { "Capacitors" = "capacitors.md" },
   { "RCL Monitor" = "rcl-monitor.md" },
   { "Other tools" = "tools.md" },
   { "Check the tester" = "self-test.md" },
