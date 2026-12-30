@@ -453,10 +453,11 @@ run_tests() {
   copy "$tmp/sources"
   mkdir "$tmp/screens"
 
-  examples='r r13 r23 cap glyph unit ecap esr leak loss diode schottky wide prefix label reverse dual l none
-    pot pot1 pot3 pot-wide pot-low pot-delta pot-twice pot-zero
+  pots='pot pot1 pot3 pot-wide pot-round pot-low pot-delta pot-twice pot-zero'
+  examples="r r13 r23 cap glyph unit ecap esr leak loss diode schottky wide prefix label reverse dual l none
+    $pots
     npn pnp npnd clamp nmos pmos depl idss jfet symfet vth igbt scr triac put ujt discharge battery residual
-    monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust pwm ir opto selftest low'
+    monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust pwm ir opto selftest low"
   fixtures default $examples drained-r drained-cap drained-none erased damaged defaults tap menu hold continuous timeout \
     tap-none menu-none hold-none continuous-none
   fixtures loss cap leak scr loss loss-only discharge battery adjust
@@ -465,17 +466,18 @@ run_tests() {
   fixtures no-battery battery-none
   fixtures battery-symbol battery-voltage battery-external low drained-r continuous-none
   fixtures battery-last none battery-none low drained-r continuous-none
-  fixtures comma r cap ecap l pot monitor-l monitor-cap adjust low
+  fixtures comma r cap ecap l $pots monitor-l monitor-cap adjust low
   fixtures norm norm
+  fixtures serial r $pots
   fixtures classic adjust selftest
   fixtures russian $examples erased damaged tap-none menu-none hold-none continuous-none
   fixtures russian-loss cap leak scr loss loss-only discharge battery adjust
-  fixtures russian-comma r cap ecap l pot monitor-l monitor-cap adjust low
+  fixtures russian-comma r cap ecap l $pots monitor-l monitor-cap adjust low
   fixtures russian-combined scr loss loss-only \
     monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust
   # the same screens as with one language, only those with translated texts
-  translated='r l pot cap leak diode schottky dual none symfet scr triac discharge battery
-    monitor-r monitor-none monitor-battery adjust low menu language'
+  translated="r l $pots cap leak diode schottky dual none symfet scr triac discharge battery
+    monitor-r monitor-none monitor-battery adjust low menu language"
   fixtures both $translated erased damaged
   fixtures both-ru $translated drained-r drained-cap drained-none damaged
   fixtures both-combined $translated loss-only continuous-none
@@ -573,6 +575,8 @@ build battery-symbol UI_BATTERY BAT_EXT_UNMONITORED CYCLE_MAX=0
 build battery-last UI_BATTERY_LASTLINE CYCLE_MAX=255
 build comma UI_COMMA UI_QUESTION_MARK    # also symbols that aren't packed
 build norm SW_R_E24_5_T !SW_MONITOR_RCL
+# the remote commands need the space of some tools
+build serial UI_SERIAL_COMMANDS SERIAL_BITBANG SERIAL_RW !SW_IR_RECEIVER !SW_OPTO_COUPLER
 build russian !UI_ENGLISH UI_RUSSIAN
 build russian-loss !UI_ENGLISH UI_RUSSIAN SW_C_VLOSS !SW_MONITOR_RCL
 build russian-comma !UI_ENGLISH UI_RUSSIAN UI_COMMA

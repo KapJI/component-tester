@@ -32,9 +32,11 @@ Put the three pins into holes 1, 2 and 3. The tester shows two resistors:
 
 The large number is the total resistance. The bar goes from one end of the potentiometer to the other, with the numbers of their holes. Above it is the resistance between each end and the wiper. The pointer shows the hole with the wiper, here 2, and its position from the left end in percent of the resistance.
 
+The percentage only compares resistances. With a logarithmic potentiometer, which is common for volume controls, it can be quite different from how far the shaft is turned.
+
 Turn the potentiometer a little and press TEST again: the pointer moves, and the total stays about the same. Don't turn it all the way to one end for this test.
 
-Two separate resistors that share a hole look the same.
+Two separate resistors that share a hole look the same, and so do [some triangles of three](results.md#results-with-only-text).
 
 To see whether the wiper has contact everywhere, put it into hole 1 and one of the other pins into hole 3. Start the [RCL Monitor](rcl-monitor.md) and turn the potentiometer slowly. The value should change without jumps or gaps. The monitor needs a moment for each reading, so it can miss a short one.
 

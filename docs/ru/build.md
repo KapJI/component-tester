@@ -105,7 +105,7 @@ avr-size -C --mcu=atmega328p ComponentTester
 
 Симулятор запускает собранную прошивку с готовыми показаниями и сохраняет экраны как картинки. Им можно [проверить сборку со своими настройками](https://github.com/KapJI/component-tester/blob/main/Firmware/T4-Classic/README.md#simulate-the-lcd). Пример может закончиться ошибкой и потому, что ваша настройка меняет экран, тогда посмотрите на картинку.
 
-`sh ./check.sh` собирает 17 вариантов прошивки и [запускает все тесты](https://github.com/KapJI/component-tester/blob/main/Firmware/T4-Classic/README.md#check). Он сам переключает настройки, поэтому работает только с английской конфигурацией по умолчанию. Запускайте его до изменения настроек.
+`sh ./check.sh` собирает 18 вариантов прошивки и [запускает все тесты](https://github.com/KapJI/component-tester/blob/main/Firmware/T4-Classic/README.md#check). Он сам переключает настройки, поэтому работает только с английской конфигурацией по умолчанию. Запускайте его до изменения настроек.
 
 Для обоих нужен [Node.js](https://nodejs.org/) 24, а для `check.sh` ещё Git, `zip`, `unzip` и [uv](https://docs.astral.sh/uv/).
 

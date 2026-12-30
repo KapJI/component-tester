@@ -769,9 +769,9 @@ __attribute__((noinline)) static uint32_t scaled(const Resistor_Type *r)
 /* A resistance in units of 0.5 % of the total */
 __attribute__((noinline)) static uint16_t portion(uint32_t part, uint32_t total)
 {
-  if ((uint8_t)(total >> 24)) {         /* the product would be too large */
-    total >>= 8;
-    part >>= 8;
+  while ((uint8_t)(total >> 24)) {      /* the product would be too large */
+    total >>= 1;
+    part >>= 1;
   }
   return part * 200 / total;
 }

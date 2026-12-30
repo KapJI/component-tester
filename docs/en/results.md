@@ -60,4 +60,6 @@ These measurements use a small current and 5 V at most. A power MOSFET that need
 
 ## Results with only text
 
-Three resistors in a triangle, diodes that share a pin or are in series, and some special transistors are shown as lines of text without a large diagram. The numbers in the boxes are still the holes of the socket.
+Diodes that share a pin or are in series, some special transistors, and three resistors of similar size in a triangle are shown as lines of text without a large diagram. The numbers in the boxes are still the holes of the socket.
+
+If one resistor in a triangle is much larger than the other two, such as 10 kΩ with two of 1 kΩ, the tester can't tell it from two resistors in series. It then shows the same screen as for a [potentiometer](resistors.md#potentiometers).

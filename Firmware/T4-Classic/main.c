@@ -609,6 +609,10 @@ void Show_Resistor(void)
     T4_Begin(R1->A, R1->B);
     R2 = NULL;                     /* disable second resistor */
     Pin = R1->A;                   /* make A the first pin */
+    #ifdef UI_SERIAL_COMMANDS
+    /* set data for remote commands */
+    Info.Comp1 = (void *)R1;       /* link resistor */
+    #endif
   }
   else                             /* multiple resistors */
   {
@@ -655,14 +659,14 @@ void Show_Resistor(void)
       Pin = R1->B;            /* pin B */
     }
 
+    #ifdef UI_SERIAL_COMMANDS
+    /* set data for remote commands */
+    Info.Comp1 = (void *)R1;       /* link first resistor */
+    Info.Comp2 = (void *)R2;       /* link second resistor */
+    #endif
+
     if (T4_Divider(R1, R2, Rmax)) return;     /* show them on a card */
   }
-
-  #ifdef UI_SERIAL_COMMANDS
-  /* set data for remote commands */
-  Info.Comp1 = (void *)R1;         /* link first resistor */
-  Info.Comp2 = (void *)R2;         /* link second resistor */
-  #endif
 
 
   /*

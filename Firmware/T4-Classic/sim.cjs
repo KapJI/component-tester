@@ -113,6 +113,7 @@ const POTS={
  pot3:[[[2,1,-2,2],[2,0,-1,99990],[1,0,-1,99990]],["9999","9999","0.02"],100],
  // wide values, the percentage is on the other side from here
  "pot-wide":[[[1,0,-1,123400000],[2,1,-1,27650000]],["15.11M","12.34M","2765k"],82],
+ "pot-round":[[[1,0,-1,1000010],[2,1,-1,7000000]],["800.0k","100.0k","700.0k"],13], // just above 12.5 %
  "pot-low":[[[1,0,-2,152],[2,1,-2,345],[2,0,-2,498]],["4.97","1.52","3.45"],31],
  "pot-delta":[[[1,0,-1,66670],[2,0,-1,66670],[2,1,-1,66670]]], // three equal resistors
  "pot-twice":[[[1,0,-1,33120],[1,0,-1,67400]]],
@@ -208,12 +209,19 @@ const SCREENS={
  pot:"f28301f354aa51355b9699c7c768d96ce17b2d0a84b6c85bc0e6db8ffc8e8aec",
  "pot-comma":"e571580ecf4c5d1b4b0e3471ff8487552352b0bce604a7a55a43bc2496a2ee6a",
  pot1:"107f968c9030094d4376d165f149367223e1ef288cc6b3d1fc5a60e97c2eb5f3",
+ "pot1-comma":"923fa2cbd98d1dec0009e83bc9bf57d48ca9dd8c33e17727b7b079b345e6ad66",
  pot3:"d9fd69a742c560ecd05c20e005d1e1a16e04b7adb8b2d935619ca6edf78c468c",
+ "pot3-comma":"50d73ac912182e3cbac5c6740fd2f364ff7c7843b7010e771a2e77b9a569a1a7",
  "pot-wide":"afc76716307e7f3858d15dcd7e26b068b65289e8f245dd6141bbc0d48435e9de",
+ "pot-wide-comma":"601b385d3a7538a7714b99112ea5af3de8c86b62aac43c2ed222eefa9d09fef4",
+ "pot-round":"edebd1f43508515c12de6592cfb991c65f058188f1d3e0ce4b648b6a60618563",
+ "pot-round-comma":"e68c73e6304247955723b1f567191a58ec0faf33b6618aca68b769ebb9215f23",
  "pot-low":"ba2cb28ade9a2df3ceaf886d119721e98eef382c7d7d777d2735233e444fd475",
+ "pot-low-comma":"514149e8540d65f5c255bfdfcea21abe24867f5c5383fc05dd1c79cd13edf25c",
  "pot-delta":"10d871e0df5e008d8f675a00ad53f5ca0e1241210c7811ed55152466106b9434",
  "pot-twice":"bc2fe9d090efa896ba4f1bb5791637ffec0ab86ad8218e23f7a969d3b2385c7e",
  "pot-zero":"e59a0b584b4546e889e23e13ac931de0aa6af947c54d9d1c1f9b46e4695cc6a6",
+ "pot-zero-comma":"ceacb9b2230e907784db0074f1605479b530f2f8b8db488e59af4f41430444d1",
  none:"dd2f716e1574ccb023124cabd881dde4711856fb04c88f413ed8167386944c7b",
  "none-continuous":"34471e04c1098e254fd274a74994d27ce2ef73eee30ecca80590779051f017fc",
  esr:"34fc37c16d552fd71f377dc854ae8c6d0b666e20851a2dea97a2ac29a01884ca",
@@ -301,9 +309,15 @@ const SCREENS={
  "pot-ru":"6d597464558f40adea88edf10a5819d155da1cd3ae964bee7f171c04dfb3ebe8",
  "pot-comma-ru":"c252c583beacbd1d61a65098862bb952316ba242a14026a1ebebebcda9e985ad",
  "pot1-ru":"3a52d9c4ed160475d864225c2bdbf71f388f0d4211a5acb1448643e4cb983d8d",
+ "pot1-comma-ru":"265de208d89c0659c8ee30932dc0e4b5c150163083a559a29733d628ca07236f",
  "pot3-ru":"a5d693036f842214a1cc34c1652e18c1e31d3c8a50701b13f358b773bf812827",
+ "pot3-comma-ru":"57bdea18d991d9873d05637d080e07d23e242e5e558b51829114aae5a22ec060",
  "pot-wide-ru":"eab00167a65396705b11140c10a9a2722bf70c5e6bf2b313770b8c9fb84da905",
+ "pot-wide-comma-ru":"f10bfc998e1d9b61983515e17a9033b157c73efd37e6d82c493d2807611c9fab",
+ "pot-round-ru":"07102333c3148fe64cd11c1b8970e62611dc1e3bd59ce8b87ac4d8651df72563",
+ "pot-round-comma-ru":"548f7db4fa63be41f7019489b8dd63567d44bba05e59b219228170875fbc17b7",
  "pot-low-ru":"802a2965f8f34e1ccbaf8afc3fb785ce5fd4717b1799a255f25e74840af778b9",
+ "pot-low-comma-ru":"e9d40c69e380f0e2def44298387a086f6a08724b0ddb110468c4ff5c8b7ee053",
  "none-ru":"9598867bb677fbaded227241c1fa1f0bdec9ce57514f4e61c7805f22d352c0db",
  "none-continuous-ru":"50c0f69d6a1a0bf14287b91f835a71019ded4567673a3077307c0ab9e8443e72",
  "esr-ru":"b59b88fb8fd2e30f7a90197a1e13efc0928e92861ae061b304bffe708c1d7871",
@@ -365,6 +379,11 @@ if(!TERMINUS)Object.assign(SCREENS,{
  l:"4a2e94f9ab1b9a22b5ec0e7a2e03489677d015ecc9fea34acb0a2210cb0faeac",
  "l-comma":"560c624a9635714c185f69cce1135889a59929fa64b3b83420c804f4a01ef2b1",
  pot:"8acdf77c947c50c7631bae1f5b0ff179ac1e2f77f234665211fd29cffb787c48",
+ pot1:"b568249272ff091afdef1a4f01a60d9394b9f9e4bf714d8f76e4d7f6df431ce9",
+ pot3:"3aae1e045b604989f8e35b64760d48ac9d6a186070ec3eb99ed3b9a90695d368",
+ "pot-wide":"07a9afe3e037545e7df2cf78ba60de24a9b4f8afb26686b5fc8c50d7cf135657",
+ "pot-round":"bd431f6ac88ab4b7e589bf911d7f1f20ac85d832c1cfb7553729f6c6220dadf5",
+ "pot-low":"0330101da32cc27323743a896bda93381eff91f65a91d158a73a7852d8c7ea2b",
  esr:"5d4d6141d11a0a38fd96a3fa1a9a3ecfbecd6420cb81d702c762b7a3db0a4e1f",
  ecap:"c12dcd63e74231101381c2cf1adae57549722284e92107714b58b838e972077e",
  npnd:"7a23fd5315c98d751ad5e245d8f34f1b8f5c85769f61c851e9f0618938fac688",
@@ -407,6 +426,7 @@ if(!TERMINUS)Object.assign(SCREENS,{
  "pot1-ru":"17ca6780c0bb2ac03d07e666dd6b60bab5f6d812ffb570dc5c10a5b11bb93df0",
  "pot3-ru":"5871b53d3c7205c8771fd439bac72e6979455d2ae534e70cae880c1bc8338048",
  "pot-wide-ru":"585d9e479327316f2e230e466689338cbba75299f9737194510b5ed0db5620f8",
+ "pot-round-ru":"440a5e746f2d3c8edde77ce6b6248f96529dd0c0908781bc3da278c6a7bb1cfb",
  "pot-low-ru":"b7c88fe4044561f57666f6c095febec00062d2b96736876afe01746495030c15",
  "esr-ru":"93c05ad57b2eb58a307747762774c0bd1479e0c32461e949c211a68e7272e7f3",
  "ecap-ru":"5570bda2551c562f9faa065d625736d0f2d83a14832d8a562ab5b821ed183e5e",
@@ -549,11 +569,18 @@ entry('TestKey',()=>{
  rows=["battery","residual"].includes(fixtures)||POT&&text?[]:rows.filter(Boolean);
  console.log(fixtures,rows,d[sym.cardShown],start/8e6);
  assert.deepEqual(rows,EXPECTED[fixtures].map(decimal));
+ // the resistors for the remote commands: the two smaller ones of three
+ if("Info" in sym&&(POT||fixtures==="r")){
+  const all=POT?POT[0].map(([a,b,scale,value])=>value*10**scale):[0];
+  const found=all.map((_,i)=>i).filter(i=>all.length<3||i!==all.indexOf(Math.max(...all)));
+  assert.equal(d[sym.Info],found.length);
+  assert.deepEqual([3,5].map(i=>d[sym.Info+i]|d[sym.Info+i+1]<<8),[0,1].map(i=>i in found?sym.Resistors+7*found[i]:0));
+ }
  if(text){
    console.log(drawn);
    for(const row of rows)assert(drawn.includes(row),row);
    if(POT)for(const row of {"pot-delta":[P1+RES+P3+RES+P2,"6667"+OHM+" 6667"+OHM],
-     "pot-twice":[P1+RES+P2+RES+P1,"3312"+OHM+" 6740"+OHM],"pot-zero":["0.00"+OHM+" 0.00"+OHM]}[fixtures])assert(drawn.includes(row),row);
+     "pot-twice":[P1+RES+P2+RES+P1,"3312"+OHM+" 6740"+OHM],"pot-zero":["0.00"+OHM+" 0.00"+OHM]}[fixtures].map(decimal))assert(drawn.includes(row),row);
    else if(!["loss","norm","prefix","label","vth"].includes(fixtures))for(const row of [BATTERY,P3+": 765mV"])assert(drawn.includes(row),row);
  }
  const screen=language(CYCLES?noneScreen():comma(fixtures+(LOSS&&["loss","discharge"].includes(fixtures)?"-vloss":"")));
@@ -953,7 +980,10 @@ const release={continuous:5600000,damaged:20000000,defaults:20000000}[mode]??800
 const end=mode==="continuous"?40000000+LAST*(8000*setting("CYCLE_DELAY")+8000000):{timeout:560000000,drained:240000000}[mode]??80000000;
 // This loop runs for every instruction, so the mode is only checked once.
 const MENU=mode==="menu",TAP=mode==="tap",HOLD=mode==="hold",REFUSED=["erased","damaged"].includes(mode),ONCE=["card","defaults"].includes(mode);
+// With remote commands, it waits for TEST or a command before it starts probing.
+const COMMANDS="Info" in sym;
 while(cpu.cycles<end){
+ if(COMMANDS&&released)p.setPin(7,cpu.cycles<24e6||cpu.cycles>24.8e6);
  if(!released&&cpu.cycles>release){p.setPin(7,true);released=true}
  if(start&&(MENU||TOOL)&&!menu){ // two presses of 50 ms, 100 ms apart
    const ms=(cpu.cycles-start)/8000-1000;
