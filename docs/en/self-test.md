@@ -11,11 +11,11 @@ You need a good battery and a short piece of solid wire that connects holes 1, 2
 ## Run the test
 
 1. Disconnect the programmer and take the part out of the socket.
-2. Press TEST twice, quickly, to open the menu. Tap TEST to move to **Test** and hold it to select.
+2. Turn on the tester and wait for "No component". Press TEST twice quickly to open the menu. Tap TEST to move to **Test** and hold it to select.
 3. When the tester shows "Create Short Circuit!", connect the three holes with the wire and close the lever. T1, T2 and T3 follow.
 4. When it shows "Remove Short Circuit!", take the wire out and don't touch the socket. T5 and T6 follow, and then the menu is back.
 
-The tester measures five times in each step, about once a second. Press TEST briefly to go on to the next step, or hold it to end the test. A press while the tester waits for the wire also ends it.
+The tester measures five times in each step, about once a second. Press TEST briefly to go on to the next step, or hold it to end the test. You can also cancel it with a button press while the tester waits for you to connect the wire. At T4, you must remove the wire to continue.
 
 ## Read the values
 
@@ -56,4 +56,4 @@ Don't rely on measurements until the values are good again. Good values don't pr
 
 ---
 
-This page is based on the source code of the firmware and the section "Self Test" of the [ComponentTester 1.57m manual](https://github.com/madires/Transistortester-Warehouse/blob/f179bb71ac35fdba88ae77c8d99fa48bf65704ab/Documentation/English/ctester-1.57m.pdf) by Markus Reschke. The usual values are from this manual.
+This page is based on the source code of the firmware, the section "Self Test" of the [ComponentTester 1.57m README](https://github.com/KapJI/component-tester/blob/0a205359829fd0bc168152c38482dc045f0497da/Firmware/T4-Classic/README#L2324-L2354) and section 3.1.33 of the [ComponentTester 1.57m manual](https://github.com/madires/Transistortester-Warehouse/blob/f179bb71ac35fdba88ae77c8d99fa48bf65704ab/Documentation/English/ctester-1.57m.pdf) by Markus Reschke. The usual ranges are from the README. The limit of 5 mV between the pairs is in both.
