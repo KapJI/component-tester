@@ -216,8 +216,8 @@ console.log(scenario, live.length, 'updates', events.slice(0, 6).map(e => e.t.to
 // While it follows the potentiometer, the pins stay and the readings belong together.
 for (const f of live) {
   if (S.part(f.t).charge) continue;
-  // It accepts measurements that differ by up to 12 %, and shows the sum of two of them.
-  const {r} = S.part(Math.max(0, f.t - 0.5)), limit = ['fast', 'jump', 'shake'].includes(scenario) ? 0.14 : 0.03;
+  // It shows the sum of two measurements, if the third one is 87.5 to 112.5 % of it.
+  const {r} = S.part(Math.max(0, f.t - 0.5)), limit = ['fast', 'jump', 'shake'].includes(scenario) ? 0.145 : 0.03;
   const near = (x, y) => Math.abs(x - y) <= limit * r + 2;
   if (scenario === 'end') break;
   assert.deepEqual(f.pins, S.atEnd || scenario === 'error-end' ? [0, 1] : ENDS);

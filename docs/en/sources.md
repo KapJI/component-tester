@@ -36,4 +36,4 @@ If the warehouse isn't available, an [older version of this repository](https://
 
 ## Licenses
 
-ComponentTester+ is licensed under the [EUPL-1.2](https://github.com/KapJI/component-tester/blob/main/LICENSE), like ComponentTester. The font of the large values comes from [Terminus Font](https://terminus-font.sourceforge.net/) and has the [SIL Open Font License 1.1](https://github.com/KapJI/component-tester/blob/main/Firmware/T4-Classic/OFL-1.1.txt). The other projects and archives have their own terms.
+ComponentTester+ is licensed under the [EUPL-1.2](https://github.com/KapJI/component-tester/blob/main/LICENSE), like ComponentTester. The optional font of `UI_TERMINUS_VALUES` comes from [Terminus Font](https://terminus-font.sourceforge.net/) and has the [SIL Open Font License 1.1](https://github.com/KapJI/component-tester/blob/main/Firmware/T4-Classic/OFL-1.1.txt). The other projects and archives have their own terms.

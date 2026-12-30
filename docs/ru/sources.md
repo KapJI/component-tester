@@ -36,4 +36,4 @@ ComponentTester+ — изменённая версия **ComponentTester 1.57m**
 
 ## Лицензии
 
-ComponentTester+ распространяется по [лицензии EUPL-1.2](https://github.com/KapJI/component-tester/blob/main/LICENSE), как и ComponentTester. Шрифт крупных цифр сделан на основе [Terminus Font](https://terminus-font.sourceforge.net/) и распространяется по [SIL Open Font License 1.1](https://github.com/KapJI/component-tester/blob/main/Firmware/T4-Classic/OFL-1.1.txt). У остальных проектов и архивов свои условия.
+ComponentTester+ распространяется по [лицензии EUPL-1.2](https://github.com/KapJI/component-tester/blob/main/LICENSE), как и ComponentTester. Дополнительный шрифт для `UI_TERMINUS_VALUES` сделан на основе [Terminus Font](https://terminus-font.sourceforge.net/) и распространяется по [SIL Open Font License 1.1](https://github.com/KapJI/component-tester/blob/main/Firmware/T4-Classic/OFL-1.1.txt). У остальных проектов и архивов свои условия.

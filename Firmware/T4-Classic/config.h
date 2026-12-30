@@ -1288,13 +1288,19 @@
 
 
 /*
- *  Large values of the LCR-T4 cards in Terminus Bold (11x22).
- *  - needs about 500 bytes of flash
- *  - without it they are the 6x8 characters with doubled dots
- *  - comment out if the firmware gets too large
+ *  Digits of the large values on the LCR-T4 cards. Enable one of them at most:
+ *  - UI_ROUNDED_VALUES: rounded digits, 9x14 dots
+ *  - UI_COMPACT_VALUES: smoothed digits of the menu font, 12x14 dots, needs
+ *    about 90 bytes of flash less
+ *  - UI_TERMINUS_VALUES: Terminus Bold (11x22), also for the units, needs about
+ *    220 bytes more
+ *  - without any of them: small characters with doubled dots, needs about
+ *    270 bytes less
  */
 
-#define UI_TERMINUS_VALUES
+#define UI_ROUNDED_VALUES
+//#define UI_COMPACT_VALUES
+//#define UI_TERMINUS_VALUES
 
 
 /*

@@ -49,7 +49,17 @@ static uint8_t share;             /* left resistor in % of both */
 /* Sizes of characters */
 #define SMALL            0        /* 6x8 */
 #define NORMAL           1        /* 8x8, the font of the menus */
-#define BIG              2        /* 11x22, or 6x8 with doubled dots */
+#define BIG              2        /* large values, see UI_ROUNDED_VALUES in config.h */
+
+/* Large digits with units in the 8x8 font: distance to the next character */
+#if defined (UI_ROUNDED_VALUES)
+  #define DIGIT_WIDTH    11
+#elif defined (UI_COMPACT_VALUES)
+  #define DIGIT_WIDTH    13
+  #ifndef FONT_8X8_T4_BOLD
+    #error <<< UI_COMPACT_VALUES needs the digits of FONT_8X8_T4_BOLD! >>>
+  #endif
+#endif
 
 /* Capture the lines of a single component. The caller selects the endpoints
  * before the standard Show_* code writes the existing, unit-scaled results.
@@ -134,7 +144,12 @@ __attribute__((noinline)) static uint8_t smallIndex(uint8_t c)
 static uint8_t advance(uint8_t c, uint8_t size)
 {
   if (size == NORMAL) return 8;
+  #ifdef DIGIT_WIDTH
+  if (size == BIG) return (uint8_t)(c - '0') < 10 ? DIGIT_WIDTH : 8;
+  return c == DECIMAL_POINT[0] ? 3 : 6;
+  #else
   return (c == DECIMAL_POINT[0] ? 3 : 6) << (size == BIG);
+  #endif
 }
 #endif
 
@@ -187,6 +202,58 @@ static uint8_t textAt(uint8_t x, uint8_t y, const char *s, uint8_t size)
                       pgm_read_byte(&SmallFont[5 * id + i]);
       strip(left++, y, bits);
     }
+  }
+  return x;
+}
+#elif defined (DIGIT_WIDTH)
+/* The fonts store vertical strips of eight or 16 pixels, low bit at top. Return
+ * the position behind the text. Large values are 14 rows high, with their units
+ * at the bottom. Each dot is drawn once, because a second time would clear it. */
+static uint8_t textAt(uint8_t x, uint8_t y, const char *s, uint8_t size)
+{
+  uint8_t c;
+  while ((c = *s++)) {
+    uint8_t digit = c - '0';
+    if (size == BIG && c == '-') {
+      box(x, y + 6, 6, 2);
+    } else if (size == BIG && c == DECIMAL_POINT[0]) {
+      box(x + 2, y + 11, 3, 3);
+      #ifdef UI_COMMA
+      box(x + 2, y + 14, 2, 1);
+      #endif
+    } else if (size == BIG && digit < 10) {
+      #ifdef UI_ROUNDED_VALUES
+      for (uint8_t i = 0; i < 9; i++)
+        strip(x + i, y, pgm_read_word(&BigDigits[9 * digit + i]));
+      #else
+      /* Rounded Bold with doubled dots. The columns between two others connect
+       * their dots, also the diagonal ones, so the steps are smaller. */
+      uint8_t last = 0, left = x, id = fontIndex(c);
+      for (uint8_t i = 0; i < 6; i++) {     /* the other two are empty */
+        uint8_t bits = fontColumn(id, i), both = last & bits;
+        uint8_t cross = ((last >> 1) & bits) | ((bits >> 1) & last);
+        uint8_t even = both | (cross << 1), odd = both | cross;
+        last = bits;
+        for (uint8_t side = 0; side < 2; side++) {
+          for (uint8_t j = y; even | odd; even >>= 1, odd >>= 1, j += 2) {
+            if (even & 1) dot(left, j);
+            if (odd & 1) dot(left, j + 1);
+          }
+          left++;
+          even = odd = bits;
+        }
+      }
+      #endif
+    } else {
+      uint8_t small = size == SMALL;
+      uint8_t id = small ? smallIndex(c) : fontIndex(c);
+      uint8_t left = x, row = size == BIG ? y + 7 : y;
+      if (small && c != DECIMAL_POINT[0]) left++;
+      if (id != 0xff)         /* leave a gap if there is no bitmap */
+        for (uint8_t i = 0; i < (small ? 5 : 8); i++)
+          strip(left++, row, small ? pgm_read_byte(&SmallFont[5 * id + i]) : fontColumn(id, i));
+    }
+    x += advance(c, size);
   }
   return x;
 }
