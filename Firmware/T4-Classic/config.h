@@ -1298,6 +1298,17 @@
 
 
 /*
+ *  Follow a potentiometer in continuous mode
+ *  - updates its screen about four times per second while you turn it
+ *  - needs about 250 bytes of flash
+ *  - not available with UI_SERIAL_COPY and UI_SERIAL_COMMANDS
+ *  - comment out if the firmware gets too large
+ */
+
+#define UI_LIVE_DIVIDER
+
+
+/*
  *  confirmation beep when probing is done
  *  - requires buzzer (HW_BUZZER)
  *  - uncomment to enable

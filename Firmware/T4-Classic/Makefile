@@ -432,7 +432,7 @@ dist: clean
 	  ${DIST}/Makefile ${DIST}/README ${DIST}/CHANGES \
 	  ${DIST}/README.de ${DIST}/CHANGES.de ${DIST}/Clones \
 	  ${DIST}/EUPL-v1.2.txt ${DIST}/OFL-1.1.txt ${DIST}/dep ${DIST}/gcrt1.inc-builder \
-	  ${DIST}/T4.inc ${DIST}/README.md ${DIST}/sim.cjs ${DIST}/test.cjs \
+	  ${DIST}/T4.inc ${DIST}/README.md ${DIST}/live.cjs ${DIST}/sim.cjs ${DIST}/test.cjs \
 	  ${DIST}/symbols.cjs \
 	  ${DIST}/check.sh ${DIST}/.node-version \
 	  ${DIST}/.gitattributes ${DIST}/.gitignore \

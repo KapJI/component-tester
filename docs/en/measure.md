@@ -56,6 +56,8 @@ This doesn't apply to [continuous mode](#measure-many-parts). There the open men
 
 In continuous mode the tester measures again about 3 seconds after each result, so you only have to swap the parts. If it finds nothing, it shows "Auto retry" instead of "Press TEST". After finding nothing five times in a row, it shows "Press TEST" and turns itself off about 3 seconds later, but not while the menu is open. This mode is only for one session. The next time, a brief press measures once again.
 
+With a potentiometer, the screen [follows the wiper](resistors.md#turn-it-in-continuous-mode) while you turn it. The next measurement starts when you remove the potentiometer.
+
 ## The menu
 
 ![Menu screen: Select, with PWM marked by an asterisk, RCL Monitor, IR detector, Opto Coupler, Test, Adjustment and Contrast](images/lcd/menu.png)

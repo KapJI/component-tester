@@ -429,6 +429,21 @@ install() {
   npm install --ignore-scripts --no-save --no-audit --no-fund --prefix "$tmp" avr8js@0.21.1
 }
 
+# Turn a potentiometer in the simulator, or do something else with it.
+# usage: adjustment BUILD SCENARIO
+adjustment() {
+  echo "== Live adjustment: $1, $2"
+  node "$tmp/sources/live.cjs" "$images/$1" "$2" || fail "live adjustment: $1, $2"
+}
+
+# usage: adjustments BUILD SCENARIO...
+adjustments() {
+  name=$1
+  shift
+  needs "$name"
+  for f in "$@"; do queue_test adjustment "$name" "$f"; done
+}
+
 # usage: regression BUILD [OTHER_BUILD...]
 regression() {
   echo "== Regression tests: $1"
@@ -484,6 +499,14 @@ run_tests() {
   fixtures both-combined-ru $examples loss-only language continuous-none
   fixtures both-esr none esr-tool language
   fixtures both-esr-ru none esr-tool language
+
+  adjustments default up down end high low still removed open replaced charged error tap menu hold battery
+  adjustments no-battery still
+  adjustments battery-last still battery
+  adjustments comma up
+  adjustments combined up low
+  adjustments russian down
+  adjustments both still
 
   # this one also compares the EEPROM data of all builds with each other
   regressions default pairs classic combined loss battery-symbol battery-last no-battery norm comma \
@@ -580,13 +603,13 @@ build serial UI_SERIAL_COPY UI_SERIAL_COMMANDS SERIAL_BITBANG SERIAL_RW !SW_IR_R
 build russian !UI_ENGLISH UI_RUSSIAN
 build russian-loss !UI_ENGLISH UI_RUSSIAN SW_C_VLOSS !SW_MONITOR_RCL
 build russian-comma !UI_ENGLISH UI_RUSSIAN UI_COMMA
-# the largest build with one language
-build russian-combined !UI_ENGLISH UI_RUSSIAN R_MULTIOFFSET CAP_MULTIOFFSET SW_C_VLOSS
+# the largest build with one language, too large with the live adjustment
+build russian-combined !UI_ENGLISH UI_RUSSIAN R_MULTIOFFSET CAP_MULTIOFFSET SW_C_VLOSS !UI_LIVE_DIVIDER
 build both !UI_ENGLISH UI_ENGLISH_RUSSIAN
 # too large with the font of the large values, so the tests cover the other one too
-build both-combined !UI_ENGLISH UI_ENGLISH_RUSSIAN R_MULTIOFFSET CAP_MULTIOFFSET SW_C_VLOSS !UI_TERMINUS_VALUES
+build both-combined !UI_ENGLISH UI_ENGLISH_RUSSIAN R_MULTIOFFSET CAP_MULTIOFFSET SW_C_VLOSS !UI_TERMINUS_VALUES !UI_LIVE_DIVIDER
 # other settings that show texts it stores only once
-build both-esr !UI_ENGLISH UI_ENGLISH_RUSSIAN SW_ESR_TOOL !UI_CENTER_ALIGN
+build both-esr !UI_ENGLISH UI_ENGLISH_RUSSIAN SW_ESR_TOOL !UI_CENTER_ALIGN !UI_LIVE_DIVIDER
 run
 (cd "$tmp/default" && hashes ComponentTester.hex ComponentTester.eep)
 
@@ -686,7 +709,7 @@ make ComponentTester.hex ComponentTester.eep > build.log 2>&1 || {
 for f in ComponentTester.hex ComponentTester.eep; do
   cmp "$f" "$tmp/$f" || fail "the archive builds another $f"
 done
-for f in .gitattributes .gitignore .node-version NOTICE.txt OFL-1.1.txt check.sh notice.sh sim.cjs symbols.cjs test.cjs; do
+for f in .gitattributes .gitignore .node-version NOTICE.txt OFL-1.1.txt check.sh live.cjs notice.sh sim.cjs symbols.cjs test.cjs; do
   [ -s "$f" ] || fail "$f is not in the archive"
 done
 sh ./notice.sh | cmp - NOTICE.txt || fail "the archive doesn't keep its notice"

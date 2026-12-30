@@ -33,6 +33,7 @@
 #include "colors.h"           /* color definitions */
 
 void T4_Begin(uint8_t a, uint8_t b);
+uint8_t T4_Track(void);
 uint8_t T4_Divider(const Resistor_Type *R1, const Resistor_Type *R2,
                    const Resistor_Type *Both);
 void T4_Finish(void);
@@ -3345,6 +3346,12 @@ cycle_control:
 
   UI.LineMode = LINE_STD;          /* reset next-line mode */
 
+  #ifdef UI_LIVE_DIVIDER
+  /* follow a potentiometer in continuous mode */
+  Key = T4_Track();
+  if (Key == KEY_NONE)             /* not on the display */
+  #endif
+  {
   /* wait for key press or timeout */
   #ifdef UI_KEY_HINTS
     Display_LastLine();
@@ -3353,6 +3360,7 @@ cycle_control:
   #else
     Key = TestKey((uint16_t)CYCLE_DELAY, CURSOR_BLINK | CHECK_OP_MODE | CHECK_KEY_TWICE | CHECK_BAT);
   #endif
+  }
 
   if (Key == KEY_TIMEOUT)          /* timeout (no key press) */
   {

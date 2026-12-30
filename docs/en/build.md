@@ -80,7 +80,7 @@ Run `make ComponentTester.hex ComponentTester.eep` again after each change. The 
 
 ## 4. Change options
 
-Most options are in `config.h`, with an explanation above each one. Remove the `//` to switch one on, or add it to switch one off. The default build in English has about 1,300 bytes of flash left, and `make` stops with an error if a build is too large. So they don't all fit together. These are some useful ones, with their size in the English build:
+Most options are in `config.h`, with an explanation above each one. Remove the `//` to switch one on, or add it to switch one off. The default build in English has about 1,100 bytes of flash left, and `make` stops with an error if a build is too large. So they don't all fit together. These are some useful ones, with their size in the English build:
 
 | Option | What it does | Flash |
 | --- | --- | --- |
@@ -91,6 +91,7 @@ Most options are in `config.h`, with an explanation above each one. Remove the `
 | `SW_ESR_TOOL` | An ESR tool in the menu | +170 bytes |
 | `SW_R_E24_5_T` | The nearest E24 values of a resistor, on a text screen | +1,060 bytes |
 | `UI_TERMINUS_VALUES` | Smooth large digits, on by default | −490 bytes without it |
+| `UI_LIVE_DIVIDER` | The [live view of a potentiometer](resistors.md#turn-it-in-continuous-mode), on by default | −250 bytes without it |
 | `SW_MONITOR_RCL` | The [RCL Monitor](rcl-monitor.md), on by default | −470 bytes without it |
 | `SW_OPTO_COUPLER` | The optocoupler test, on by default | −830 bytes without it |
 | `SW_IR_RECEIVER` | The test of infrared remote controls, on by default | −2,170 bytes without it |
