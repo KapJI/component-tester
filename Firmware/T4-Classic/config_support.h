@@ -694,6 +694,12 @@
 #endif
 
 
+/* serial output and commands need a new measurement for each result */
+#if defined (UI_SERIAL_COPY) || defined (UI_SERIAL_COMMANDS)
+  #undef UI_LIVE_DIVIDER
+#endif
+
+
 /* options which require TTL serial RW */
 #ifndef SERIAL_RW
   #ifdef UI_SERIAL_COMMANDS

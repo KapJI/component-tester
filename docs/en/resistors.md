@@ -36,7 +36,22 @@ The percentage only compares resistances. With a logarithmic potentiometer, whic
 
 Turn the potentiometer a little and press TEST again: the pointer moves, and the total stays about the same. Don't turn it all the way to one end for this test.
 
+### Turn it in continuous mode
+
+To see the pointer move, turn the tester on in [continuous mode](measure.md#measure-many-parts): hold TEST for about 0.7 seconds, up to 2 seconds. Once it has found the potentiometer, it updates the readings, the percentage and the pointer about four times per second, and about twice per second at the ends.
+
+- Start with the wiper away from both ends. At an end, the tester can mistake it for the pin of that end. It corrects this after you have turned it.
+- Turn it slowly. The two readings are taken one after the other, so the total can change a little while you turn.
+- Press TEST to measure from the start, press it twice for the menu, or hold it to turn the tester off.
+- If the wiper loses contact, or you remove the potentiometer, the tester looks for a part again after about half a second. It can miss a shorter gap.
+
+The tester stays on while it follows a potentiometer, so turn it off when you're done.
+
+### Other parts with this screen
+
 Two separate resistors that share a hole look the same, and so do [some triangles of three](results.md#results-with-only-text).
+
+### Look for bad contact
 
 To see whether the wiper has contact everywhere, put it into hole 1 and one of the other pins into hole 3. Start the [RCL Monitor](rcl-monitor.md) and turn the potentiometer slowly. The value should change without jumps or gaps. The monitor needs a moment for each reading, so it can miss a short one.
 

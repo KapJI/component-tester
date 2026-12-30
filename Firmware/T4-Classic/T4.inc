@@ -812,6 +812,61 @@ uint8_t T4_Divider(const Resistor_Type *R1, const Resistor_Type *R2,
   return 1;
 }
 
+#ifdef UI_LIVE_DIVIDER
+/* Follow a potentiometer in continuous mode until it's gone or a key is pressed.
+ * Return 0 if there's none.
+ * Its pins stay the same, also with the wiper at an end, where the tester could
+ * mistake it for one of the ends. */
+uint8_t T4_Track(void)
+{
+  uint8_t from = pinA, end = pinB, to = 3 - from - end, step = 3, misses = -1;
+  if (!cardShown || kind != CARD_DIVIDER || (Cfg.OP_Mode & OP_AUTOHOLD))
+    return KEY_NONE;
+  Check.Resistors = 0;          /* these can have another order */
+  for (;;) {
+    /* before each step, so that it doesn't miss a short press */
+    if (!(BUTTON_PIN & (1 << TEST_BUTTON))) {
+      uint8_t key = TestKey(30, CHECK_KEY_TWICE);
+      if (key) return key;
+    }
+
+    if (step < 3) {
+      /* left end to wiper, wiper to right end, right to left end */
+      UpdateProbes2(to, from);
+      CheckResistor();
+      /* some measurements leave the probes driven */
+      ADC_DDR = 0;
+      ADC_PORT = 0;
+      R_DDR = 0;
+      R_PORT = 0;
+      uint8_t next = end;
+      end = from;
+      from = to;
+      to = next;
+      step++;
+      continue;
+    }
+
+    LCD_CharPos(1, 1);          /* for the captured lines */
+    if (Check.Resistors == 3 &&
+        T4_Divider(&Resistors[0], &Resistors[1], &Resistors[2])) misses = 0;
+    else if (++misses == 3) break;
+    #ifndef BAT_NONE
+    CheckBattery();             /* turns off on low battery */
+    #endif
+    /* DischargeProbes() needs at least 0.1 s, so only call it if there's a charge. */
+    Check.Resistors = Check.Found = step = 0;
+    R_DDR = (1 << R_RH_1) | (1 << R_RH_2) | (1 << R_RH_3) |
+            (1 << R_RL_1) | (1 << R_RL_2) | (1 << R_RL_3);
+    if (ReadU(TP1) > CAP_DISCHARGED || ReadU(TP2) > CAP_DISCHARGED ||
+        ReadU(TP3) > CAP_DISCHARGED)
+      DischargeProbes();
+    if (Check.Found == COMP_ERROR) break;       /* shown by the next attempt */
+  }
+  return KEY_SHORT;             /* start again */
+}
+#endif
+
 void T4_Finish(void)
 {
   if (!capturing) return;
