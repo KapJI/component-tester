@@ -80,20 +80,20 @@ Run `make ComponentTester.hex ComponentTester.eep` again after each change. The 
 
 ## 4. Change options
 
-Most options are in `config.h`, with an explanation above each one. Remove the `//` to switch one on, or add it to switch one off. The default build in English has about 1,300 bytes of flash left, and `make` stops with an error if a build is too large. So they don't all fit together. These are some useful ones, with their size in the English build:
+Most options are in `config.h`, with an explanation above each one. Remove the `//` to switch one on, or add it to switch one off. The default build in English has about 1,900 bytes of flash left, and `make` stops with an error if a build is too large. So they don't all fit together. These are some useful ones, with their size in the English build:
 
 | Option | What it does | Flash |
 | --- | --- | --- |
 | `UI_COMMA` | Decimal comma instead of a point | 0 |
-| `R_MULTIOFFSET` | A resistance offset for each pair of probes | +250 bytes |
-| `CAP_MULTIOFFSET` | A capacitance offset for each pair of probes | +150 bytes |
-| `SW_C_VLOSS` | Voltage loss of capacitors | +360 bytes |
-| `SW_ESR_TOOL` | An ESR tool in the menu | +180 bytes |
-| `SW_R_E24_5_T` | The nearest E24 values of a resistor, on a text screen | +1,130 bytes |
-| `UI_TERMINUS_VALUES` | Smooth large digits, on by default | −510 bytes without it |
-| `SW_MONITOR_RCL` | The [RCL Monitor](rcl-monitor.md), on by default | −490 bytes without it |
-| `SW_OPTO_COUPLER` | The optocoupler test, on by default | −870 bytes without it |
-| `SW_IR_RECEIVER` | The test of infrared remote controls, on by default | −2,370 bytes without it |
+| `R_MULTIOFFSET` | A resistance offset for each pair of probes | +220 bytes |
+| `CAP_MULTIOFFSET` | A capacitance offset for each pair of probes | +170 bytes |
+| `SW_C_VLOSS` | Voltage loss of capacitors | +350 bytes |
+| `SW_ESR_TOOL` | An ESR tool in the menu | +170 bytes |
+| `SW_R_E24_5_T` | The nearest E24 values of a resistor, on a text screen | +1,060 bytes |
+| `UI_TERMINUS_VALUES` | Smooth large digits, on by default | −490 bytes without it |
+| `SW_MONITOR_RCL` | The [RCL Monitor](rcl-monitor.md), on by default | −470 bytes without it |
+| `SW_OPTO_COUPLER` | The optocoupler test, on by default | −830 bytes without it |
+| `SW_IR_RECEIVER` | The test of infrared remote controls, on by default | −2,210 bytes without it |
 
 Our tests only cover some combinations. The [firmware README](https://github.com/KapJI/component-tester/blob/main/Firmware/T4-Classic/README.md#check) lists them.
 
