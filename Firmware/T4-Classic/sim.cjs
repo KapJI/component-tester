@@ -869,7 +869,8 @@ entry("PowerOff",()=>off=cpu.cycles);
 // "damaged" and "defaults" hold TEST for more than 2 s
 const release={continuous:5600000,damaged:20000000,defaults:20000000}[mode]??800000;
 // The battery is checked about 10 s after the result.
-const end=CYCLES?400000000:{timeout:560000000,drained:240000000}[mode]??80000000;
+// Each attempt in continuous mode takes about 16 million cycles.
+const end=CYCLES?40000000+LAST*20000000:{timeout:560000000,drained:240000000}[mode]??80000000;
 // This loop runs for every instruction, so the mode is only checked once.
 const MENU=mode==="menu",TAP=mode==="tap",HOLD=mode==="hold",REFUSED=["erased","damaged"].includes(mode),ONCE=["card","defaults"].includes(mode);
 while(cpu.cycles<end){
