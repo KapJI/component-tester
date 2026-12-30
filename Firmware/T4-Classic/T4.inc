@@ -306,6 +306,10 @@ static void battery(uint8_t y, const char *s)
 }
 #endif
 
+#if CYCLE_MAX < 255
+extern uint8_t MissedParts;               /* in main.c */
+#endif
+
 /* Probing and "No component": a symbol and what the tester or the button does */
 static void status(void)
 {
@@ -344,7 +348,11 @@ static void status(void)
     box(55, y - 2, 18, 20);
   } else {
     box(37, 9, 54, 2);                    /* wires */
-    if (Cfg.OP_Mode & OP_AUTOHOLD)
+    if (Cfg.OP_Mode & OP_AUTOHOLD
+        #if CYCLE_MAX < 255
+        || MissedParts >= CYCLE_MAX       /* turns off instead of a retry */
+        #endif
+       )
       box(centered(36, TEXT_PRESS_TEST) - 35, 34, 36, 11);  /* like a button */
     else
       centered(36, TEXT_RETRY);

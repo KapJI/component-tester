@@ -416,6 +416,12 @@ entry('GetLeakageCurrent',()=>{d.set(fixtures==='wide'?[...u32(1234),-8]:[...u32
 entry('MeasureESR',()=>{if(fixtures==='discharge'){failed();skip(65535)}else skip({ecap:139,esr:1234}[fixtures]??37)});
 entry(TERMINUS?'charIndex':'smallIndex',()=>{const list=TERMINUS?d[22]|d[23]<<8:sym.SmallChars;
  assert(["glyph","unit"].includes(fixtures)||flash.subarray(list,flash.indexOf(0,list)).includes(d[24]),"No bitmap for character "+d[24])});
+// In continuous mode without a component, the tester turns off after CYCLE_MAX attempts.
+// It says so on the last one by asking for TEST. With 255 it never turns off.
+const CYCLE_MAX=+fs.readFileSync("config.h","latin1").match(/^#define CYCLE_MAX +(\d+)/m)[1];
+const CYCLES=fixtures==="none"&&mode==="continuous",LAST=CYCLE_MAX===255?7:Math.max(CYCLE_MAX,1);
+const retry=()=>mode==="continuous"&&(CYCLE_MAX===255||runs<CYCLE_MAX);
+const noneScreen=()=>"none"+(retry()?"-continuous":"");
 let captured; // before it's prepared for the card
 entry('T4_Finish',()=>{if(runs)drawn??="";captured=Buffer.from(d.slice(sym.lines,sym.lines+8*17)).toString('latin1')});
 entry('LCD_CharPos',()=>{if(drawn!==null)drawn+="|"});
@@ -436,7 +442,7 @@ entry('TestKey',()=>{
    const columns=y=>Array.from({length:128},(_,x)=>x).filter(x=>ink(x,y));
    const range=(from,to)=>Array.from({length:to-from+1},(_,i)=>from+i);
    assert.deepEqual(columns(9).filter(x=>x<51||x>76),[...range(37,50),...range(77,90)]);
-   assert.deepEqual(columns(34),mode==="continuous"?[]:RUSSIAN?range(78,113):range(70,105));
+   assert.deepEqual(columns(34),retry()?[]:RUSSIAN?range(78,113):range(70,105));
    assert.deepEqual(columns(49),range(36,91));
    assert(columns(58).length>0);
  }
@@ -470,9 +476,10 @@ entry('TestKey',()=>{
    for(const row of rows)assert(drawn.includes(row),row);
    if(!["loss","norm","prefix","label","vth"].includes(fixtures))for(const row of [BATTERY,P3+": 765mV"])assert(drawn.includes(row),row);
  }
- const screen=language(comma(fixtures+(LOSS&&["loss","discharge"].includes(fixtures)?"-vloss":"")+(fixtures==="none"&&mode==="continuous"?"-continuous":"")));
+ const screen=language(CYCLES?noneScreen():comma(fixtures+(LOSS&&["loss","discharge"].includes(fixtures)?"-vloss":"")));
  assert(Object.hasOwn(SCREENS,screen),"No expected hash for "+screen+", its screen has "+hash);
- assert.equal(hash,SCREENS[screen],fixtures+".pgm has changed");}
+ assert.equal(hash,SCREENS[screen],fixtures+".pgm has changed");
+ }else if(CYCLES)checkScreen(noneScreen());
 });
 const TOOL=["monitor","adjust","language","esr-tool","pwm","ir","opto","selftest"].includes(mode); // from the menu
 if(TOOL){
@@ -862,7 +869,7 @@ entry("PowerOff",()=>off=cpu.cycles);
 // "damaged" and "defaults" hold TEST for more than 2 s
 const release={continuous:5600000,damaged:20000000,defaults:20000000}[mode]??800000;
 // The battery is checked about 10 s after the result.
-const end={timeout:560000000,drained:240000000}[mode]??80000000;
+const end=CYCLES?400000000:{timeout:560000000,drained:240000000}[mode]??80000000;
 // This loop runs for every instruction, so the mode is only checked once.
 const MENU=mode==="menu",TAP=mode==="tap",HOLD=mode==="hold",REFUSED=["erased","damaged"].includes(mode),ONCE=["card","defaults"].includes(mode);
 while(cpu.cycles<end){
@@ -877,7 +884,7 @@ while(cpu.cycles<end){
  const hook=hooks[cpu.pc];
  if(hook)hook();
  if(REFUSED&&!off&&cpu.cycles>8e6&&!(d[0x2b]&64))off=cpu.cycles; // PD6 is low
- if(start&&ONCE||runs>1||off)break;
+ if(start&&ONCE||runs>(CYCLES?LAST:1)||off)break;
  a.avrInstruction(cpu);cpu.tick();
 }
 if(REFUSED){
@@ -889,11 +896,14 @@ if(LOW_BATTERY){
  console.log("Turned off with a low battery");process.exit();
 }
 assert(start>0);assert.deepEqual(cmd.slice(0,13),[64,160,192,162,47,248,0,39,129,11,172,0,175]);
+const checkPowerOff=()=>{ // PD6 goes low
+ while((d[0x2b]&64)&&cpu.cycles<off+24000000){a.avrInstruction(cpu);cpu.tick()}
+ assert.equal(d[0x2b]&64,0);
+};
 if(mode=='timeout'){const seconds=(off-start+16384*wakes)/8e6;
 console.log({runs,ticks,wakes,seconds});
 assert(off&&runs===1&&ticks===12000&&Math.abs(seconds-60)<2);
-while((d[0x2b]&64)&&cpu.cycles<off+24000000){a.avrInstruction(cpu);cpu.tick()}
-assert.equal(d[0x2b]&64,0);}
+checkPowerOff();}
 if(mode==="monitor"){assert(done);console.log("Monitor OK:",...MONITOR[fixtures])}
 if(mode==="defaults"){assert(defaults&&!loaded);console.log("Started with the default calibration")}
 if(mode==="language"){assert(done);console.log("Language OK")}
@@ -901,7 +911,11 @@ if(["pwm","ir","opto","selftest"].includes(mode)){assert(done);console.log("Tool
 if(mode==="esr-tool"){assert(done);console.log("ESR tool OK")}
 if(mode==="adjust"){assert(done);console.log("Adjustment OK")}
 if(mode==="menu"){assert(menu&&runs===1);console.log("Menu OK")}
-if(mode=='continuous'){console.log({runs});assert(runs>1)}
+if(mode=='continuous'){
+ console.log({runs,off});
+ if(CYCLES&&CYCLE_MAX<255){assert(off);assert.equal(runs,LAST);checkPowerOff()}
+ else assert(!off&&runs>(CYCLES?LAST:1));
+}
 
 if(mode==="tap"){assert(pressed&&done&&runs===2);console.log("Manual re-test OK")}
 if(mode==="hold"){assert(pressed&&off&&runs===1);console.log("Turned off with TEST")}

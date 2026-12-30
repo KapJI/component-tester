@@ -172,7 +172,7 @@ run() {
 }
 
 # Build the sources in the current folder with some options of config.h enabled,
-# or disabled if they start with "!".
+# or disabled if they start with "!". NAME=VALUE changes the value of an option.
 # usage: compile [OPTION...]
 in_base=
 compile() {
@@ -180,6 +180,7 @@ compile() {
   for option in "$@"; do
     case $option in
       !*) option=${option#!} line="//#define $option" ;;
+      *=*) line="#define ${option%%=*} ${option#*=}" option="${option%%=*}[[:space:]]*[0-9]*" ;;
       *) line="#define $option" ;;
     esac
     LC_ALL=C sed "s@^/*#define $option\([[:space:]]\)@$line\1@" config.h > config.new
@@ -460,8 +461,8 @@ run_tests() {
   fixtures combined scr loss loss-only \
     monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust
   fixtures no-battery battery-none
-  fixtures battery-symbol battery-voltage battery-external low drained-r
-  fixtures battery-last none battery-none low drained-r
+  fixtures battery-symbol battery-voltage battery-external low drained-r continuous-none
+  fixtures battery-last none battery-none low drained-r continuous-none
   fixtures comma r cap ecap adjust low
   fixtures norm norm
   fixtures classic adjust selftest
@@ -565,8 +566,8 @@ build loss SW_C_VLOSS !SW_MONITOR_RCL
 # EEPROM layout of the first Classic image, which the other screens don't change
 build classic !SW_MONITOR_RCL UI_TEST_PAGEMODE
 build no-battery BAT_NONE !BAT_DIVIDER
-build battery-symbol UI_BATTERY BAT_EXT_UNMONITORED
-build battery-last UI_BATTERY_LASTLINE
+build battery-symbol UI_BATTERY BAT_EXT_UNMONITORED CYCLE_MAX=0
+build battery-last UI_BATTERY_LASTLINE CYCLE_MAX=255
 build comma UI_COMMA UI_QUESTION_MARK    # also symbols that aren't packed
 build norm SW_R_E24_5_T !SW_MONITOR_RCL
 build russian !UI_ENGLISH UI_RUSSIAN

@@ -54,7 +54,7 @@ This doesn't apply to [continuous mode](#measure-many-parts). There the open men
 
 ## Measure many parts
 
-In continuous mode the tester measures again about 3 seconds after each result, so you only have to swap the parts. If it finds nothing, it shows "Auto retry" instead of "Press TEST". It turns itself off after finding nothing five times in a row, but not while the menu is open. This mode is only for one session. The next time, a brief press measures once again.
+In continuous mode the tester measures again about 3 seconds after each result, so you only have to swap the parts. If it finds nothing, it shows "Auto retry" instead of "Press TEST". After finding nothing five times in a row, it shows "Press TEST" and turns itself off about 3 seconds later, but not while the menu is open. This mode is only for one session. The next time, a brief press measures once again.
 
 ## The menu
 
