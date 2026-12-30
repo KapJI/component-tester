@@ -418,8 +418,9 @@ entry(TERMINUS?'charIndex':'smallIndex',()=>{const list=TERMINUS?d[22]|d[23]<<8:
  assert(["glyph","unit"].includes(fixtures)||flash.subarray(list,flash.indexOf(0,list)).includes(d[24]),"No bitmap for character "+d[24])});
 // In continuous mode without a component, the tester turns off after CYCLE_MAX attempts.
 // It says so on the last one by asking for TEST. With 255 it never turns off.
-const CYCLE_MAX=+fs.readFileSync("config.h","latin1").match(/^#define CYCLE_MAX +(\d+)/m)[1];
-const CYCLES=fixtures==="none"&&mode==="continuous",LAST=CYCLE_MAX===255?7:Math.max(CYCLE_MAX,1);
+const setting=name=>+fs.readFileSync("config.h","latin1").match(RegExp("^#define "+name+" +(\\d+)","m"))[1];
+const CYCLE_MAX=setting("CYCLE_MAX"),CYCLES=fixtures==="none"&&mode==="continuous";
+const LAST=!CYCLES?1:CYCLE_MAX===255?7:Math.max(CYCLE_MAX,1); // it stops after one more
 const retry=()=>mode==="continuous"&&(CYCLE_MAX===255||runs<CYCLE_MAX);
 const noneScreen=()=>"none"+(retry()?"-continuous":"");
 let captured; // before it's prepared for the card
@@ -869,8 +870,8 @@ entry("PowerOff",()=>off=cpu.cycles);
 // "damaged" and "defaults" hold TEST for more than 2 s
 const release={continuous:5600000,damaged:20000000,defaults:20000000}[mode]??800000;
 // The battery is checked about 10 s after the result.
-// Each attempt in continuous mode takes about 16 million cycles.
-const end=CYCLES?40000000+LAST*20000000:{timeout:560000000,drained:240000000}[mode]??80000000;
+// In continuous mode, CYCLE_DELAY in milliseconds is most of the time of an attempt.
+const end=mode==="continuous"?40000000+LAST*(8000*setting("CYCLE_DELAY")+8000000):{timeout:560000000,drained:240000000}[mode]??80000000;
 // This loop runs for every instruction, so the mode is only checked once.
 const MENU=mode==="menu",TAP=mode==="tap",HOLD=mode==="hold",REFUSED=["erased","damaged"].includes(mode),ONCE=["card","defaults"].includes(mode);
 while(cpu.cycles<end){
@@ -885,7 +886,7 @@ while(cpu.cycles<end){
  const hook=hooks[cpu.pc];
  if(hook)hook();
  if(REFUSED&&!off&&cpu.cycles>8e6&&!(d[0x2b]&64))off=cpu.cycles; // PD6 is low
- if(start&&ONCE||runs>(CYCLES?LAST:1)||off)break;
+ if(start&&ONCE||runs>LAST||off)break;
  a.avrInstruction(cpu);cpu.tick();
 }
 if(REFUSED){
@@ -915,7 +916,7 @@ if(mode==="menu"){assert(menu&&runs===1);console.log("Menu OK")}
 if(mode=='continuous'){
  console.log({runs,off});
  if(CYCLES&&CYCLE_MAX<255){assert(off);assert.equal(runs,LAST);checkPowerOff()}
- else assert(!off&&runs>(CYCLES?LAST:1));
+ else assert(!off&&runs>LAST);
 }
 
 if(mode==="tap"){assert(pressed&&done&&runs===2);console.log("Manual re-test OK")}
