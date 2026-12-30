@@ -81,7 +81,7 @@ const EXPECTED={
  ecap:[P3+CAP+P1,"12.11"+MICRO+"F","ESR 1.39"+OHM,"I_l 3.63"+MICRO+"A"],
  esr:[P3+CAP+P1,"12.11"+MICRO+"F","ESR 12.34"+OHM,"I_l 3.63"+MICRO+"A"],
  discharge:[...CAPS.slice(0,2),"I_l 11nA",...LOSS?["V_l 1.2%"]:[]],
- battery:[],residual:[],none:[],pot:[],
+ battery:[],residual:[],none:[],
  diode:[P2+AK+P1,"Vf 668mV ","C 7pF"],reverse:[P1+AK+P3,"Vf 668mV ","C 7pF"],
  schottky:[P2+AK+P1,"Vf 302mV (140)","I_R 1030nA","C 7pF"],
  wide:[P2+AK+P1,"Vf 302mV (140)","I_R 12.34"+MICRO+"A","C 12.34nF"], // as wide as the display
@@ -102,6 +102,25 @@ const EXPECTED={
  triac:[RUSSIAN?win("Симистор"):"Triac",PINS+"G21","V_GT 865mV"],
  put:["PUT",PINS+"GAC","VT 634mV","Vf 812mV"],ujt:["UJT",PINS+"E21","R_BB 6810"+OHM],
 };
+// Two or three resistors as pin A, pin B, scale and value, like resistor.c finds
+// them. A third one is the other two in series. Then the total, the readings of the
+// left and of the right one, and the position of the pointer in percent. Without
+// these, it's shown as text.
+const POTS={
+ pot:[[[1,0,-1,33120],[2,0,-1,100520],[2,1,-1,67400]],["10.05k","3312","6740"],33],
+ // the pins at the ends in the other order, from the first pin, below 10 ohms on the left
+ pot1:[[[2,0,-1,47000],[1,0,-2,950]],["4710","9.50","4700"],0],
+ pot3:[[[2,1,-2,2],[2,0,-1,99990],[1,0,-1,99990]],["9999","9999","0.02"],100],
+ // wide values, the percentage is on the other side from here
+ "pot-wide":[[[1,0,-1,123400000],[2,1,-1,27650000]],["15.11M","12.34M","2765k"],82],
+ "pot-round":[[[1,0,-1,5000010],[2,1,-1,35000060]],["4000k","500.0k","3500k"],13], // just above 12.5 %
+ "pot-low":[[[1,0,-2,152],[2,1,-2,345],[2,0,-2,498]],["4.97","1.52","3.45"],31],
+ "pot-delta":[[[1,0,-1,66670],[2,0,-1,66670],[2,1,-1,66670]]], // three equal resistors
+ "pot-twice":[[[1,0,-1,33120],[1,0,-1,67400]]],
+ "pot-zero":[[[1,0,-2,0],[2,1,-2,0]]],
+};
+const POT=POTS[fixtures];
+if(POT)EXPECTED[fixtures]=(POT[1]||[]).map(v=>v+OHM);
 // Components with three pins: type, subtype and symbol, three voltages, h_FE,
 // current, capacitance in pF, and the anode, cathode and voltage of a diode
 const SEMIS={
@@ -133,12 +152,16 @@ function sample(){
   write('Diodes',0,2,...u16(663),...u16(500),...diode?[...diode.slice(0,2),...u16(diode[2]),...u16(400)]:[]);
   return;
  }
+ if(POT){
+  write('Check',10,0,0,0,POT[0].length,0);
+  write('Resistors',...POT[0].flatMap(([a,b,scale,value])=>[a,b,scale,...u32(value)]));
+  if(!POT[1])drawn="";
+  return;
+ }
  switch(fixtures){
  // like resistor.c, in 0.1 Ohm from 10 Ohm
  case 'r':case 'r23':case 'r13':case 'l':case 'norm':
  write('Check',10,0,0,0,1,0);write('Resistors',fixtures=='r23'?1:0,fixtures=='r23'||fixtures=='r13'?2:1,-1,...u32({l:340,norm:37500}[fixtures]??38330));break;
- case 'pot': // the third resistor is both of them in series
- write('Check',10,0,0,0,3,0);write('Resistors',1,0,-1,...u32(33120),2,0,-1,...u32(100520),2,1,-1,...u32(67400));drawn="";break; // not on a card
  case 'cap':case 'loss-only':case 'unit':case 'glyph':case 'ecap':case 'esr':case 'leak':case 'loss':case 'discharge':
  write('Check',11,0,0,0,0,0);if(fixtures==='ecap'||fixtures==='esr'){write('Caps',2,0,-8,...u32(1211),...u32(1211),...u16(363),-8);break}
  write('Caps',2,0,-9,...u32(470),...u32(470),...u16(['cap','glyph','unit','loss-only'].includes(fixtures)?0:11),-9);
@@ -183,6 +206,22 @@ const SCREENS={
  dual:"55d3ab59643474aabcecaabd8e65b2546d9ea5f1de2cc875aea38fbec687153a",
  l:"7f248010c962dd2279ebb699f6d5c548603670f480c9f5e701e47ac25b5b2879",
  "l-comma":"e8d6b0e1ecf625b5c9909bfd58882baf443df2af23689f32208284d02dc6d972",
+ pot:"f28301f354aa51355b9699c7c768d96ce17b2d0a84b6c85bc0e6db8ffc8e8aec",
+ "pot-comma":"e571580ecf4c5d1b4b0e3471ff8487552352b0bce604a7a55a43bc2496a2ee6a",
+ pot1:"107f968c9030094d4376d165f149367223e1ef288cc6b3d1fc5a60e97c2eb5f3",
+ "pot1-comma":"923fa2cbd98d1dec0009e83bc9bf57d48ca9dd8c33e17727b7b079b345e6ad66",
+ pot3:"d9fd69a742c560ecd05c20e005d1e1a16e04b7adb8b2d935619ca6edf78c468c",
+ "pot3-comma":"50d73ac912182e3cbac5c6740fd2f364ff7c7843b7010e771a2e77b9a569a1a7",
+ "pot-wide":"afc76716307e7f3858d15dcd7e26b068b65289e8f245dd6141bbc0d48435e9de",
+ "pot-wide-comma":"601b385d3a7538a7714b99112ea5af3de8c86b62aac43c2ed222eefa9d09fef4",
+ "pot-round":"5b364b0bde1d46de454763c4a96e4fe7200a2ba57234ea14f7b84de6407b10b1",
+ "pot-round-comma":"8b06c15e4b979fc2bae3ee0e68714f9b76f0183f9540d8361200f31552ae3ffb",
+ "pot-low":"ba2cb28ade9a2df3ceaf886d119721e98eef382c7d7d777d2735233e444fd475",
+ "pot-low-comma":"514149e8540d65f5c255bfdfcea21abe24867f5c5383fc05dd1c79cd13edf25c",
+ "pot-delta":"10d871e0df5e008d8f675a00ad53f5ca0e1241210c7811ed55152466106b9434",
+ "pot-twice":"bc2fe9d090efa896ba4f1bb5791637ffec0ab86ad8218e23f7a969d3b2385c7e",
+ "pot-zero":"e59a0b584b4546e889e23e13ac931de0aa6af947c54d9d1c1f9b46e4695cc6a6",
+ "pot-zero-comma":"ceacb9b2230e907784db0074f1605479b530f2f8b8db488e59af4f41430444d1",
  none:"dd2f716e1574ccb023124cabd881dde4711856fb04c88f413ed8167386944c7b",
  "none-continuous":"34471e04c1098e254fd274a74994d27ce2ef73eee30ecca80590779051f017fc",
  esr:"34fc37c16d552fd71f377dc854ae8c6d0b666e20851a2dea97a2ac29a01884ca",
@@ -267,6 +306,18 @@ const SCREENS={
  "dual-ru":"2fc564308497d92fdf1c69832921198c2cb0b0e8a50e7ff85010d5319fca165c",
  "l-ru":"19fe0aed4e7a6b532bd1e809808cc898daf25d2e32a462e886610b29460c5250",
  "l-comma-ru":"f2298d59ef46472d2089213544d561755949c6eda28a6199c6d7c94abcdcd0a3",
+ "pot-ru":"6d597464558f40adea88edf10a5819d155da1cd3ae964bee7f171c04dfb3ebe8",
+ "pot-comma-ru":"c252c583beacbd1d61a65098862bb952316ba242a14026a1ebebebcda9e985ad",
+ "pot1-ru":"3a52d9c4ed160475d864225c2bdbf71f388f0d4211a5acb1448643e4cb983d8d",
+ "pot1-comma-ru":"265de208d89c0659c8ee30932dc0e4b5c150163083a559a29733d628ca07236f",
+ "pot3-ru":"a5d693036f842214a1cc34c1652e18c1e31d3c8a50701b13f358b773bf812827",
+ "pot3-comma-ru":"57bdea18d991d9873d05637d080e07d23e242e5e558b51829114aae5a22ec060",
+ "pot-wide-ru":"eab00167a65396705b11140c10a9a2722bf70c5e6bf2b313770b8c9fb84da905",
+ "pot-wide-comma-ru":"f10bfc998e1d9b61983515e17a9033b157c73efd37e6d82c493d2807611c9fab",
+ "pot-round-ru":"0ea62ad3b26cf70bec96fa31cb6a9dcc017fdafdffb6cf506c7e20c95857a160",
+ "pot-round-comma-ru":"43a16faf0b8fe7612bef0a1a5690964fc88a3970fc306aae70a56962b902f18d",
+ "pot-low-ru":"802a2965f8f34e1ccbaf8afc3fb785ce5fd4717b1799a255f25e74840af778b9",
+ "pot-low-comma-ru":"e9d40c69e380f0e2def44298387a086f6a08724b0ddb110468c4ff5c8b7ee053",
  "none-ru":"9598867bb677fbaded227241c1fa1f0bdec9ce57514f4e61c7805f22d352c0db",
  "none-continuous-ru":"50c0f69d6a1a0bf14287b91f835a71019ded4567673a3077307c0ab9e8443e72",
  "esr-ru":"b59b88fb8fd2e30f7a90197a1e13efc0928e92861ae061b304bffe708c1d7871",
@@ -304,7 +355,6 @@ const SCREENS={
  label:"212fc56e6c17eb0829446a7b4d041a8c107bec313747885bc972cdde73349408",
  unit:"6709e72288edfb3b10b80b767e307f73f69ffc165886625fef5b938615826e3f",
  "loss-only":"26863bf3c88f62fd2f226d7caabef4c11ebf942f0b166c9a8eaef020d1a04ff5",
- pot:"0baec8185fced114aeac748b1d03ac825fa2c0167bdb01955b42ff2082af6df0",
  norm:"fd528ceddf4fbc609381d48e752f8b867dd21c11a95a8677c939ba87a9c0985f",
  "loss-vloss":"2f2fbe3d5265a9644b4f8d8447e62e567714d9b773388a9f7d43554712b1386f",
  "discharge-vloss":"a61f3d972a3945722e1ba1571c1af9515d26b6a6997d5e4409bb163bee89cded",
@@ -328,6 +378,12 @@ if(!TERMINUS)Object.assign(SCREENS,{
  dual:"b8a1bbe4af0a12e95975de893d9b019074cb93c9366f44d1492fecf1d36edcad",
  l:"4a2e94f9ab1b9a22b5ec0e7a2e03489677d015ecc9fea34acb0a2210cb0faeac",
  "l-comma":"560c624a9635714c185f69cce1135889a59929fa64b3b83420c804f4a01ef2b1",
+ pot:"8acdf77c947c50c7631bae1f5b0ff179ac1e2f77f234665211fd29cffb787c48",
+ pot1:"b568249272ff091afdef1a4f01a60d9394b9f9e4bf714d8f76e4d7f6df431ce9",
+ pot3:"3aae1e045b604989f8e35b64760d48ac9d6a186070ec3eb99ed3b9a90695d368",
+ "pot-wide":"07a9afe3e037545e7df2cf78ba60de24a9b4f8afb26686b5fc8c50d7cf135657",
+ "pot-round":"b349c8ee321cfa8c08662c0e0382108d7ce9c7d56195e12abab866f2548b1c16",
+ "pot-low":"0330101da32cc27323743a896bda93381eff91f65a91d158a73a7852d8c7ea2b",
  esr:"5d4d6141d11a0a38fd96a3fa1a9a3ecfbecd6420cb81d702c762b7a3db0a4e1f",
  ecap:"c12dcd63e74231101381c2cf1adae57549722284e92107714b58b838e972077e",
  npnd:"7a23fd5315c98d751ad5e245d8f34f1b8f5c85769f61c851e9f0618938fac688",
@@ -366,6 +422,12 @@ if(!TERMINUS)Object.assign(SCREENS,{
  "dual-ru":"f3c789aa583218726369a53c7c3ea2c7bd34ebf0ec6a625a05450433854d542c",
  "l-ru":"4c63d5e2b0082911723c27915295ba43d087ef8b731f57397aa7024f804d0dbb",
  "l-comma-ru":"ea5f1cef5bf8f5181e2bc4dff5f2aebd8cfbebe2d1725eb02009008a3f5afc2b",
+ "pot-ru":"d032e84ce3241a897d7bc3591a443c267def49bf0996ded18e2ead4372899550",
+ "pot1-ru":"17ca6780c0bb2ac03d07e666dd6b60bab5f6d812ffb570dc5c10a5b11bb93df0",
+ "pot3-ru":"5871b53d3c7205c8771fd439bac72e6979455d2ae534e70cae880c1bc8338048",
+ "pot-wide-ru":"585d9e479327316f2e230e466689338cbba75299f9737194510b5ed0db5620f8",
+ "pot-round-ru":"60ddb7652739eee6253161be3c4c64e8209eb7275ac3f8ca753c192d8df28450",
+ "pot-low-ru":"b7c88fe4044561f57666f6c095febec00062d2b96736876afe01746495030c15",
  "esr-ru":"93c05ad57b2eb58a307747762774c0bd1479e0c32461e949c211a68e7272e7f3",
  "ecap-ru":"5570bda2551c562f9faa065d625736d0f2d83a14832d8a562ab5b821ed183e5e",
  "ecap-comma-ru":"3a4ec92561eaa2c2ecff46e80b77f8cd45f500efa7145041a016e58fff60173d",
@@ -431,6 +493,12 @@ for (let f of ['CheckProbes','MeasureCap'])entry(f,()=>{
   if(probing){console.log("Probing screens OK:",mode);process.exit()}
  }
  skip()});
+let copied=""; // what UI_SERIAL_COPY sends
+if("Display_Serial_On" in sym){
+ entry('Display_Serial_On',()=>{copied=""});
+ entry('Serial_Char',()=>{copied+=String.fromCharCode(d[24])});
+ entry('Serial_NewLine',()=>{copied+="\n"});
+}
 let drawn=null,menu=false; // text written after the result screen is chosen
 const failed=()=>write('Check',1,1,...d.slice(sym.Check+2,sym.Check+6),2,...u16(765)); // probe 3
 entry('DischargeProbes',()=>{if(fixtures==='battery'&&!runs){failed();runs++;drawn=""}skip()});
@@ -461,7 +529,7 @@ entry('TestKey',()=>{
  if(LOW_BATTERY)return;
  if(!start){start=cpu.cycles;const hash=screenshot(fixtures);
  // more lines than fit on a card, and errors, are shown as text
- const text=["discharge","battery","residual","norm","pot","prefix","label","vth"].includes(fixtures)||fixtures==="loss"&&LOSS;
+ const text=["discharge","battery","residual","norm","prefix","label","vth"].includes(fixtures)||fixtures==="loss"&&LOSS||POT&&!POT[1];
  assert.equal(d[sym.cardShown],text?0:1);
  assert.equal(d[sym.Cfg]&1,["continuous","defaults"].includes(mode)?0:1);
  const ink=(x,y)=>!!(display[(y>>3)*132+x]&(1<<(y&7)));
@@ -478,6 +546,13 @@ entry('TestKey',()=>{
  // rows between the main value, two lines of other values and the symbol
  for(const y of {schottky:[25,34,43],wide:[25,34,43],esr:[27,36,45]}[fixtures]??[])
    for(let x=0;x<128;x++)assert(!ink(x,y),"No gap in line "+y);
+ if(POT&&!text){ // a pointer below the end of the filled part of the bar
+   const x=19+(POT[2]*233>>8);
+   for(let i=17;i<=111;i++){
+     assert.equal(ink(i,50),i===x);
+     assert.equal(ink(i,45),i===17||i===111||i>18&&i<=x);
+   }
+ }
  // boxes around the used pins only, connected to the component
  if(["r","r13","r23","cap","ecap","esr","leak","diode","reverse","l"].includes(fixtures)){
    const left=fixtures==="r23"?1:0,right=["r","l","diode"].includes(fixtures)?1:2;
@@ -496,15 +571,33 @@ entry('TestKey',()=>{
  let rows=Array.from({length:8},(_,i)=>captured.slice(i*17,i*17+16)).map(s=>
   (fixtures==="norm"?s.replace(/^\0+(?=[^\0])/,s=>" ".repeat(s.length)):s).split('\0')[0]);
  // only the battery status of the probing screen is left if discharging fails, or if
- // a result such as two resistors doesn't use a card
- rows=["battery","residual","pot"].includes(fixtures)?[]:rows.filter(Boolean);
+ // a result such as three resistors doesn't use a card
+ rows=["battery","residual"].includes(fixtures)||POT&&text?[]:rows.filter(Boolean);
  console.log(fixtures,rows,d[sym.cardShown],start/8e6);
  assert.deepEqual(rows,EXPECTED[fixtures].map(decimal));
+ if(POT||fixtures==="r"){
+  // the resistors it uses: the two smaller ones of three
+  const all=POT?POT[0].map(([a,b,scale,value])=>value*10**scale):[0];
+  const found=all.map((_,i)=>i).filter(i=>all.length<3||i!==all.indexOf(Math.max(...all)));
+  // UI_SERIAL_COMMANDS has pointers to them for the remote commands.
+  if("Info" in sym){
+   assert.equal(d[sym.Info],found.length);
+   assert.deepEqual([3,5].map(i=>d[sym.Info+i]|d[sym.Info+i+1]<<8),[0,1].map(i=>i in found?sym.Resistors+7*found[i]:0));
+  }
+  // UI_SERIAL_COPY sends the pins and both readings in the order of these resistors.
+  if("Display_Serial_On" in sym&&POT?.[1]){
+   const [r1,r2]=found.map(i=>POT[0][i].slice(0,2)),pin=r1.find(p=>r2.includes(p));
+   const [a,b]=[r1,r2].map(r=>r[0]+r[1]-pin),readings=rows.slice(1);
+   if(a>b)readings.reverse();
+   assert.equal(copied,"\n"+[a,pin,b].map(p=>[P1,P2,P3][p]).join(RES)+"\n"+readings.join(" ")+"\n");
+  }
+ }
  if(text){
    console.log(drawn);
    for(const row of rows)assert(drawn.includes(row),row);
-   if(fixtures==="pot")for(const row of [P1+RES+P2+RES+P3,"3312"+OHM+" 6740"+OHM])assert(drawn.includes(row),row);
-   if(!["loss","norm","pot","prefix","label","vth"].includes(fixtures))for(const row of [BATTERY,P3+": 765mV"])assert(drawn.includes(row),row);
+   if(POT)for(const row of {"pot-delta":[P1+RES+P3+RES+P2,"6667"+OHM+" 6667"+OHM],
+     "pot-twice":[P1+RES+P2+RES+P1,"3312"+OHM+" 6740"+OHM],"pot-zero":["0.00"+OHM+" 0.00"+OHM]}[fixtures].map(decimal))assert(drawn.includes(row),row);
+   else if(!["loss","norm","prefix","label","vth"].includes(fixtures))for(const row of [BATTERY,P3+": 765mV"])assert(drawn.includes(row),row);
  }
  const screen=language(CYCLES?noneScreen():comma(fixtures+(LOSS&&["loss","discharge"].includes(fixtures)?"-vloss":"")));
  assert(Object.hasOwn(SCREENS,screen),"No expected hash for "+screen+", its screen has "+hash);
@@ -903,7 +996,10 @@ const release={continuous:5600000,damaged:20000000,defaults:20000000}[mode]??800
 const end=mode==="continuous"?40000000+LAST*(8000*setting("CYCLE_DELAY")+8000000):{timeout:560000000,drained:240000000}[mode]??80000000;
 // This loop runs for every instruction, so the mode is only checked once.
 const MENU=mode==="menu",TAP=mode==="tap",HOLD=mode==="hold",REFUSED=["erased","damaged"].includes(mode),ONCE=["card","defaults"].includes(mode);
+// With remote commands, it waits for TEST or a command before it starts probing.
+const COMMANDS="Info" in sym;
 while(cpu.cycles<end){
+ if(COMMANDS&&released)p.setPin(7,cpu.cycles<24e6||cpu.cycles>24.8e6);
  if(!released&&cpu.cycles>release){p.setPin(7,true);released=true}
  if(start&&(MENU||TOOL)&&!menu){ // two presses of 50 ms, 100 ms apart
    const ms=(cpu.cycles-start)/8000-1000;

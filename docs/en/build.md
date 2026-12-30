@@ -80,7 +80,7 @@ Run `make ComponentTester.hex ComponentTester.eep` again after each change. The 
 
 ## 4. Change options
 
-Most options are in `config.h`, with an explanation above each one. Remove the `//` to switch one on, or add it to switch one off. The default build in English has about 1,900 bytes of flash left, and `make` stops with an error if a build is too large. So they don't all fit together. These are some useful ones, with their size in the English build:
+Most options are in `config.h`, with an explanation above each one. Remove the `//` to switch one on, or add it to switch one off. The default build in English has about 1,300 bytes of flash left, and `make` stops with an error if a build is too large. So they don't all fit together. These are some useful ones, with their size in the English build:
 
 | Option | What it does | Flash |
 | --- | --- | --- |
@@ -93,7 +93,7 @@ Most options are in `config.h`, with an explanation above each one. Remove the `
 | `UI_TERMINUS_VALUES` | Smooth large digits, on by default | −490 bytes without it |
 | `SW_MONITOR_RCL` | The [RCL Monitor](rcl-monitor.md), on by default | −470 bytes without it |
 | `SW_OPTO_COUPLER` | The optocoupler test, on by default | −830 bytes without it |
-| `SW_IR_RECEIVER` | The test of infrared remote controls, on by default | −2,210 bytes without it |
+| `SW_IR_RECEIVER` | The test of infrared remote controls, on by default | −2,170 bytes without it |
 
 Our tests only cover some combinations. The [firmware README](https://github.com/KapJI/component-tester/blob/main/Firmware/T4-Classic/README.md#check) lists them.
 
@@ -105,7 +105,7 @@ The settings of the board, such as the pins of the display, are in `config_328.h
 
 The simulator runs the compiled firmware with example readings and saves the screens as pictures. Use it to [test a customised build](https://github.com/KapJI/component-tester/blob/main/Firmware/T4-Classic/README.md#simulate-the-lcd). An example can also fail because your option changes its screen, so look at the picture then.
 
-`sh ./check.sh` builds the firmware in 17 variants and [runs all tests](https://github.com/KapJI/component-tester/blob/main/Firmware/T4-Classic/README.md#check). It switches the options itself, so it only works with the default English configuration. Run it before you change any options.
+`sh ./check.sh` builds the firmware in 18 variants and [runs all tests](https://github.com/KapJI/component-tester/blob/main/Firmware/T4-Classic/README.md#check). It switches the options itself, so it only works with the default English configuration. Run it before you change any options.
 
 Both need [Node.js](https://nodejs.org/) 24, and `check.sh` also Git, `zip`, `unzip` and [uv](https://docs.astral.sh/uv/).
 

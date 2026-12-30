@@ -30,6 +30,8 @@ _Static_assert(sizeof "Я" == 2,
 #define TEXT_RETRY        TEXT("Auto retry", "Автоповтор")
 #define TEXT_MENU         TEXT("Twice for menu", "Дважды для меню")
 #define TEXT_RESISTOR     TEXT("Resistor", "Резистор")
+#define TEXT_2_RESISTORS  TEXT("2 Resistors", "2 резистора")
+#define TEXT_TOTAL        TEXT("Total", "Общее")     /* resistance, five characters */
 #define TEXT_CAPACITOR    TEXT("Capacitor", "Конденсатор")
 #define TEXT_INDUCTOR     TEXT("Inductor", "Катушка")
 #define TEXT_DIODE        TEXT("Diode", "Диод")
