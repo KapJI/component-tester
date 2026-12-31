@@ -1299,6 +1299,8 @@ void WaitKey(void)
 
 
 
+#ifdef FUNC_SMOOTHLONGKEYPRESS
+
 /*
  *  smooth UI for a long key press to prevent a second long-key-press
  *  action
@@ -1315,6 +1317,8 @@ void SmoothLongKeyPress(void)
 
   MilliSleep(500);            /* smooth UI */
 }
+
+#endif
 
 
 
@@ -1463,11 +1467,29 @@ void MarkItem(uint8_t Item, uint8_t Selected)
 
 
 /*
+ *  wait until the test key is released, for 30ms to debounce
+ */
+
+static void WaitRelease(void)
+{
+  uint8_t           n = 4;              /* counter */
+
+  while (--n)
+  {
+    if (!(BUTTON_PIN & (1 << TEST_BUTTON))) n = 4;    /* key is pressed */
+    wait10ms();               /* wait a little bit */
+    wdt_reset();              /* reset watchdog */
+  }
+}
+
+
+
+/*
  *  menu tool
  *  - expects title in first line
  *  - outputs menu starting in second line
- *  - a key press selects just one item: one that started before the menu is
- *    ignored, and it returns after the test key is released
+ *  - a key press selects just one item: the menu appears and ends only after
+ *    the test key is released, and each key press in between counts
  *
  *  requires:
  *  - Items: number of menu items
@@ -1485,7 +1507,7 @@ uint8_t MenuTool(uint8_t Items, uint8_t Type, void *Menu[], unsigned char *Unit)
 {
   uint8_t           Selected = 0;       /* return value / selected item */
   uint8_t           First = 0;          /* first item listed */
-  uint8_t           Run = 2;            /* loop control flag, 9: ignore key */
+  uint8_t           Run = 2;            /* loop control flag */
   uint8_t           Lines;              /* line number */
   uint8_t           n;                  /* temp value */
   void              *Address;           /* address of menu element */
@@ -1495,9 +1517,6 @@ uint8_t MenuTool(uint8_t Items, uint8_t Type, void *Menu[], unsigned char *Unit)
   Items--;                    /* to match array counter */
   Lines = UI.CharMax_Y;       /* max. number of lines */
   Lines--;                    /* adjust to match item counter */
-
-  /* key still pressed from the last screen, a later key press is a new one */
-  if (!(BUTTON_PIN & (1 << TEST_BUTTON))) Run = 9;
 
   /* add ":" to title in line #1 */
   #ifdef UI_COLORED_TITLES
@@ -1509,6 +1528,9 @@ uint8_t MenuTool(uint8_t Items, uint8_t Type, void *Menu[], unsigned char *Unit)
   #ifdef UI_COLORED_TITLES
   Display_UseOldColor();      /* use old color */
   #endif
+
+
+  WaitRelease();              /* ignore key press for the last screen */
 
 
   /*
@@ -1570,6 +1592,8 @@ uint8_t MenuTool(uint8_t Items, uint8_t Type, void *Menu[], unsigned char *Unit)
       if (n > Items) n = Lines;    /* end loop for a short list */
     }
 
+    Run = 1;             /* reset loop flag (changed list) */
+
     /* show navigation help for 2-line displays */
     if (Lines == 1)                /* display with two lines */
     {
@@ -1584,17 +1608,6 @@ uint8_t MenuTool(uint8_t Items, uint8_t Type, void *Menu[], unsigned char *Unit)
       }
       Display_Char(n);             /* display char */
     }
-
-    #ifndef HW_KEYS
-    MilliSleep(100);          /* smooth UI */
-    #endif
-
-    if (Run >= 9)             /* new menu and key was still pressed */
-    {
-      SmoothLongKeyPress();             /* ignore this key press */
-    }
-
-    Run = 1;             /* reset loop flag (changed list) */
 
 
     /*
@@ -1721,10 +1734,14 @@ uint8_t MenuTool(uint8_t Items, uint8_t Type, void *Menu[], unsigned char *Unit)
       PowerOff();                       /* power off */
     }
     #endif
+
+    #ifndef HW_KEYS
+    MilliSleep(30);           /* time to debounce */
+    #endif
   }
 
   LCD_Clear();                /* feedback for user */
-  SmoothLongKeyPress();       /* keep key press from the next screen */
+  WaitRelease();              /* keep key press from the next screen */
 
   return Selected;
 }

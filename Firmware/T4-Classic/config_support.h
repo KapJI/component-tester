@@ -1189,6 +1189,24 @@
 
 
 /*
+ *  UI / user feedback functions
+ */
+
+/* function: SmoothLongKeyPress() */
+#if defined (SW_PWM_PLUS) || defined (SW_SERVO) || defined (HW_EVENT_COUNTER) || defined (HW_LC_METER)
+  #ifndef FUNC_SMOOTHLONGKEYPRESS
+    #define FUNC_SMOOTHLONGKEYPRESS
+  #endif
+#endif
+
+#if defined (SW_METER_5VDC)
+  #ifndef FUNC_SMOOTHLONGKEYPRESS
+    #define FUNC_SMOOTHLONGKEYPRESS
+  #endif
+#endif
+
+
+/*
  *  misc output functions
  */
 

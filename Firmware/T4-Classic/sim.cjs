@@ -752,7 +752,7 @@ doubled:{
 for(const [digits,screens] of Object.entries(OTHER_DIGITS))
  assert.deepEqual(Object.keys(screens),Object.keys(OTHER_DIGITS.rounded),"other screens for the "+digits+" digits");
 Object.assign(SCREENS,OTHER_DIGITS[DIGITS]);
-let released=false,start=0,off=0,runs=0,sleep=()=>{};
+let released=false,start=0,off=0,runs=0;
 // The battery is low from the start or, with "drained", once a result is shown.
 // Other modes check the screens before that.
 const DRAINED=mode==="drained",LOW_BATTERY=DRAINED||mode==="low";
@@ -1301,14 +1301,24 @@ if(TOOL){
   const size=Math.abs(sym.NV_Adjust_1-sym.NV_Adjust_2),at=[sym.NV_Adjust_1,sym.NV_Adjust_2];
   const ram=()=>[...d.slice(sym.NV,sym.NV+size)];
   const measure=hooks[address('TestKey')];
-  let called=0,down=true,cancel=false,early=false,wanted=SELECT;
-  const release=()=>{p.setPin(7,true);down=false};
-  const press=ms=>{called=0;down=true;p.setPin(7,false);cpu.addClockEvent(release,ms*8000)};
+  let called=0,down=true,cancel=false,seen=[],wanted=SELECT;
+  // The button bounces when it's released. With a delay, a new tap follows the release, and
+  // "seen" gets the item that is marked then.
+  const press=(ms,delay)=>{
+   called=0;down=true;p.setPin(7,false);
+   cpu.addClockEvent(()=>{
+    p.setPin(7,true);
+    cpu.addClockEvent(()=>p.setPin(7,false),5*8000);cpu.addClockEvent(()=>p.setPin(7,true),15*8000);
+    if(ms===TAP)called=0; // wait until the menu has moved the mark
+    if(delay)cpu.addClockEvent(()=>{seen.push(markedItem());press(TAP)},delay*8000);
+    else down=false;
+   },ms*8000);
+  };
   const menuRows=(title,...items)=>assert.deepEqual(rows(),[title+":","*"+items[0],...items.slice(1)]);
   // Tap until an item is marked and then hold.
-  function* select(title,item){
+  function* select(title,item,delay){
    for(let n=0;yield title,markedItem()!=="*"+item;n++){assert(n<10,item);press(TAP)}
-   press(HOLD);
+   press(HOLD,delay);
   }
   function* adjustment(item){yield* select(SELECT,ADJUST);yield* select(ADJUST+":",item)}
   // It gives the first line of the next screen that waits for the button, and goes on there.
@@ -1327,18 +1337,35 @@ if(TOOL){
    cancel=true;yield* adjustment(ADJUST);
    yield SHORT[0];press(HOLD);
    yield SELECT;assert.equal(adjustments(),2);unchanged();
-   cancel=false;yield* adjustment(ADJUST);
-   yield "Ri-";assert.equal(adjustments(),3);press(HOLD);
-   yield SAVE+":";menuRows(SAVE,SOCKET,LEADS,EXIT);checkScreen("save");
-   assert.deepEqual(mem.memory,old);
-   const adjusted=ram();assert.notDeepEqual(adjusted,values);
-   yield* select(SAVE+":",LEADS);
-   yield SELECT;
-   assert.deepEqual(ram().slice(0,-1),adjusted.slice(0,-1));
-   old.set(ram(),at[1]);assert.deepEqual(mem.memory,old); // only this profile
+   cancel=false;
+   let adjusted;
+   // Hold TEST to leave the values, tap soon after the release and save.
+   for(const [n,delay] of [100,150,200].entries()){
+    mem.memory.fill(255,at[1],at[1]+size);old.fill(255,at[1],at[1]+size);
+    yield* adjustment(ADJUST);
+    yield "Ri-";assert.equal(adjustments(),3+n);press(HOLD,delay);
+    yield SAVE+":";assert.equal(markedItem(),"*"+LEADS,delay+" ms after the release");
+    assert.deepEqual(mem.memory,old);
+    adjusted=ram();assert.notDeepEqual(adjusted,values);
+    press(HOLD);
+    yield SELECT;
+    assert.deepEqual(ram().slice(0,-1),adjusted.slice(0,-1));
+    old.set(ram(),at[1]);assert.deepEqual(mem.memory,old); // only this profile
+   }
    // all other ways back to the main menu
-   yield* adjustment(SAVE);early=true;
-   yield SAVE+":";assert(!early);assert.equal(markedItem(),"*"+LEADS);yield* select(SAVE+":",EXIT);
+   yield* adjustment(SAVE);yield SAVE+":";menuRows(SAVE,SOCKET,LEADS,EXIT);checkScreen("save");yield* select(SAVE+":",EXIT);
+   // Each tap counts as soon as an item is marked, in every menu. A tap before that may be ignored.
+   seen=[];
+   const counts=(items,delay)=>{
+    const first=seen.at(-1),now=items.indexOf(markedItem().slice(1));
+    assert(first?first==="*"+items[0]&&now===1:now<2,`${row(1)} ${delay} ms after the release: ${first}, ${markedItem()}`);
+   };
+   for(let delay=20;delay<=200;delay+=10){
+    yield* select(SELECT,ADJUST,delay);yield ADJUST+":";counts([ADJUST,SAVE],delay);
+    yield* select(ADJUST+":",SAVE,delay);yield SAVE+":";counts([SOCKET,LEADS],delay);
+    yield* select(SAVE+":",EXIT,delay);yield SELECT;counts(ITEMS,delay);
+   }
+   assert.equal(seen.length,57);assert(seen.slice(-30).every(Boolean),"visible 110 ms after the release");
    yield* adjustment(LOAD);yield LOAD+":";menuRows(LOAD,SOCKET,LEADS,EXIT);checkScreen("load");yield* select(LOAD+":",EXIT);
    yield* adjustment(SHOW);yield "Ri-";press(HOLD);
    yield* adjustment(EXIT);
@@ -1352,12 +1379,6 @@ if(TOOL){
   })();
   script.next();
   entry('MainMenu',()=>{if(!menu)press(HOLD);menu=true});
-  // A new tap while a menu appears, still down when the menu starts to wait for the button. It counts.
-  sleep=ms=>{
-   if(!early||!markedItem()||ms!==100)return;
-   assert(!down);early=false;
-   cpu.addClockEvent(()=>press(80),70*8000);
-  };
   entry('TestKey',()=>{
    if(!menu)return result();
    const time=d[24]|d[25]<<8;
@@ -1379,7 +1400,7 @@ if(TOOL){
 let ticks=0,wakes=0,pressed=false,done=false,defaults=false,loaded=false;
 entry('ManageAdjustmentStorage',()=>{loaded=true;damageText()});
 entry('SetAdjustmentDefaults',()=>{defaults=true});
-entry('MilliSleep',()=>{sleep(d[24]+256*d[25]);if(!start && d[24]+256*d[25]===1500)checkScreen("boot");if(start && d[24]===5&&d[25]===0)ticks++;
+entry('MilliSleep',()=>{if(!start && d[24]+256*d[25]===1500)checkScreen("boot");if(start && d[24]===5&&d[25]===0)ticks++;
  if(LOW_BATTERY&&d[24]+256*d[25]===3000){checkScreen("low");done=true}});
 entry('__vector_7',()=>{if(start && (d[0x53]&14)===6)wakes++});
 entry("PowerOff",()=>off=cpu.cycles);

@@ -466,7 +466,9 @@
 
   extern uint8_t TestKey(uint16_t Timeout, uint8_t Mode);
   extern void WaitKey(void);
+  #ifdef FUNC_SMOOTHLONGKEYPRESS
   extern void SmoothLongKeyPress(void);
+  #endif
 
   extern int8_t ShortCircuit(uint8_t Mode);
 
