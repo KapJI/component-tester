@@ -30,7 +30,7 @@ ComponentTester+ — изменённая версия **ComponentTester 1.57m**
 - [ComponentTester 1.57m](https://github.com/madires/Transistortester-Warehouse/blob/f179bb71ac35fdba88ae77c8d99fa48bf65704ab/Firmware/m-firmware/ComponentTester-1.57m.tgz) — исходный код, на основе которого создан ComponentTester+, и [более старые версии](https://github.com/madires/Transistortester-Warehouse/tree/f179bb71ac35fdba88ae77c8d99fa48bf65704ab/Firmware/m-firmware)
 - [TransistorTester](https://github.com/madires/Transistortester-Warehouse/tree/f179bb71ac35fdba88ae77c8d99fa48bf65704ab/Firmware/k-firmware) Карла-Хайнца Кюббелера
 - [Схемы, платы и адаптеры](https://github.com/madires/Transistortester-Warehouse/tree/f179bb71ac35fdba88ae77c8d99fa48bf65704ab/Hardware) для сборки и доработки тестера
-- [Программы для Windows](https://github.com/madires/Transistortester-Warehouse/tree/f179bb71ac35fdba88ae77c8d99fa48bf65704ab/Software) для работы с тестером
+- [Программы для работы с тестером в Windows](https://github.com/madires/Transistortester-Warehouse/tree/f179bb71ac35fdba88ae77c8d99fa48bf65704ab/Software)
 
 Если архив недоступен, те же файлы есть [в старой версии репозитория ComponentTester+](https://github.com/KapJI/component-tester/tree/0dfb51b2785f32f935a8ab21ff4e4e2817b5ef21).
 
