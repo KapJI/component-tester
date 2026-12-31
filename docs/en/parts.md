@@ -27,7 +27,7 @@ The tester uses 5 V at most, and most tests use up to about 7 mA. If a good part
 - **Zener diodes** [look like an ordinary diode](diodes.md#zener-diodes) if their Zener voltage is above about 4 V at the tester's small current. The tester can't measure this voltage.
 - **Some LEDs** with several chips in series aren't found or [look like a small capacitor](diodes.md#unexpected-results).
 
-The tester also doesn't recognise crystals, integrated circuits and capacitors for memory backup (supercapacitors). It can show a supercapacitor as [one or two diodes](capacitors.md#unexpected-results).
+The tester also doesn't recognise crystals, integrated circuits or capacitors for memory backup (supercapacitors). It can show a supercapacitor as [one or two diodes](capacitors.md#unexpected-results).
 
 It has only three pins. Test parts with more leads in steps, for example a [bridge rectifier](diodes.md#two-or-more-diodes-in-one-case), or a [transformer](resistors.md#coils) one winding at a time. For [optocouplers](tools.md#optocoupler) there's a tool in the menu.
 

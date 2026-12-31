@@ -12,7 +12,7 @@ The tester found nothing between the three pins. Press TEST once to measure agai
 
 - Check that the lever is closed and that the leads are clean and in holes with **different numbers**.
 - The part may be broken. Try one that you know is good.
-- The part may be outside the range. Very small capacitors, very large resistors, crystals and integrated circuits are not recognised.
+- The part may be outside the range. Very small capacitors, very large resistors, crystals and integrated circuits are not recognised. See [what the tester can't test](parts.md#what-it-cant-test) for more examples.
 - The tester uses 5 V at most. It shows a [Zener diode](diodes.md#zener-diodes) for a higher voltage as an ordinary diode, and some LEDs with several chips in series as nothing.
 
 ## Battery?
