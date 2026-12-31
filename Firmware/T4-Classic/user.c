@@ -1485,7 +1485,7 @@ uint8_t MenuTool(uint8_t Items, uint8_t Type, void *Menu[], unsigned char *Unit)
 {
   uint8_t           Selected = 0;       /* return value / selected item */
   uint8_t           First = 0;          /* first item listed */
-  uint8_t           Run = 9;            /* loop control flag, 9: new menu */
+  uint8_t           Run = 2;            /* loop control flag, 9: ignore key */
   uint8_t           Lines;              /* line number */
   uint8_t           n;                  /* temp value */
   void              *Address;           /* address of menu element */
@@ -1495,6 +1495,9 @@ uint8_t MenuTool(uint8_t Items, uint8_t Type, void *Menu[], unsigned char *Unit)
   Items--;                    /* to match array counter */
   Lines = UI.CharMax_Y;       /* max. number of lines */
   Lines--;                    /* adjust to match item counter */
+
+  /* key still pressed from the last screen, a later key press is a new one */
+  if (!(BUTTON_PIN & (1 << TEST_BUTTON))) Run = 9;
 
   /* add ":" to title in line #1 */
   #ifdef UI_COLORED_TITLES
@@ -1586,8 +1589,7 @@ uint8_t MenuTool(uint8_t Items, uint8_t Type, void *Menu[], unsigned char *Unit)
     MilliSleep(100);          /* smooth UI */
     #endif
 
-    /* new menu and key still pressed */
-    if ((Run >= 9) && !(BUTTON_PIN & (1 << TEST_BUTTON)))
+    if (Run >= 9)             /* new menu and key was still pressed */
     {
       SmoothLongKeyPress();             /* ignore this key press */
     }

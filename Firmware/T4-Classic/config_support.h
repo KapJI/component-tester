@@ -1296,6 +1296,18 @@
 #endif
 
 
+/* variables: Profile1_str and Profile2_str
+ * They have names if other texts make room for them, so that the adjustment
+ * values keep their address in the EEPROM. Otherwise they are "#1" and "#2". */
+#ifndef UI_TEST_PAGEMODE
+  #if defined (UI_ENGLISH) || defined (UI_RUSSIAN) || defined (UI_RUSSIAN_2)
+    #define VAR_PROFILE_NAMES
+  #elif defined (UI_ENGLISH_RUSSIAN) && (defined (SW_IR_RECEIVER) || defined (HW_IR_RECEIVER))
+    #define VAR_PROFILE_NAMES
+  #endif
+#endif
+
+
 /* variables: T1_Prescaler_table and T1_RegBits_table */
 #if defined (SW_PWM_PLUS) || defined (SW_SQUAREWAVE) || defined (HW_FREQ_COUNTER) || defined (HW_LC_METER)
   #ifndef VAR_TIMER1_TABLES

@@ -752,7 +752,7 @@ doubled:{
 for(const [digits,screens] of Object.entries(OTHER_DIGITS))
  assert.deepEqual(Object.keys(screens),Object.keys(OTHER_DIGITS.rounded),"other screens for the "+digits+" digits");
 Object.assign(SCREENS,OTHER_DIGITS[DIGITS]);
-let released=false,start=0,off=0,runs=0;
+let released=false,start=0,off=0,runs=0,sleep=()=>{};
 // The battery is low from the start or, with "drained", once a result is shown.
 // Other modes check the screens before that.
 const DRAINED=mode==="drained",LOW_BATTERY=DRAINED||mode==="low";
@@ -1290,8 +1290,8 @@ if(TOOL){
   });
  }
  if(mode==="profiles"){
-  // The menus with a real button. A press that selects something is so long that the next
-  // screen gets it too, and must not do anything there.
+  // The menus with the simulated TEST button. It's held long enough to select an item twice,
+  // but each press must select just one.
   const HOLD=1500,TAP=50; // ms
   const [SAVE,LOAD,SHOW,EXIT,SOCKET,LEADS,DONE,ERROR]=(RUSSIAN?
    ["Сохранить","Загрузить","Значения","Выход","Панелька","Щупы","Готово!","Ошибка!"].map(win):
@@ -1301,7 +1301,7 @@ if(TOOL){
   const size=Math.abs(sym.NV_Adjust_1-sym.NV_Adjust_2),at=[sym.NV_Adjust_1,sym.NV_Adjust_2];
   const ram=()=>[...d.slice(sym.NV,sym.NV+size)];
   const measure=hooks[address('TestKey')];
-  let called=0,down=true,cancel=false,wanted=SELECT;
+  let called=0,down=true,cancel=false,early=false,wanted=SELECT;
   const release=()=>{p.setPin(7,true);down=false};
   const press=ms=>{called=0;down=true;p.setPin(7,false);cpu.addClockEvent(release,ms*8000)};
   const menuRows=(title,...items)=>assert.deepEqual(rows(),[title+":","*"+items[0],...items.slice(1)]);
@@ -1337,7 +1337,8 @@ if(TOOL){
    assert.deepEqual(ram().slice(0,-1),adjusted.slice(0,-1));
    old.set(ram(),at[1]);assert.deepEqual(mem.memory,old); // only this profile
    // all other ways back to the main menu
-   yield* adjustment(SAVE);yield* select(SAVE+":",EXIT);
+   yield* adjustment(SAVE);early=true;
+   yield SAVE+":";assert(!early);assert.equal(markedItem(),"*"+LEADS);yield* select(SAVE+":",EXIT);
    yield* adjustment(LOAD);yield LOAD+":";menuRows(LOAD,SOCKET,LEADS,EXIT);checkScreen("load");yield* select(LOAD+":",EXIT);
    yield* adjustment(SHOW);yield "Ri-";press(HOLD);
    yield* adjustment(EXIT);
@@ -1351,6 +1352,12 @@ if(TOOL){
   })();
   script.next();
   entry('MainMenu',()=>{if(!menu)press(HOLD);menu=true});
+  // A new tap while a menu appears, still down when the menu starts to wait for the button. It counts.
+  sleep=ms=>{
+   if(!early||!markedItem()||ms!==100)return;
+   assert(!down);early=false;
+   cpu.addClockEvent(()=>press(80),70*8000);
+  };
   entry('TestKey',()=>{
    if(!menu)return result();
    const time=d[24]|d[25]<<8;
@@ -1372,7 +1379,7 @@ if(TOOL){
 let ticks=0,wakes=0,pressed=false,done=false,defaults=false,loaded=false;
 entry('ManageAdjustmentStorage',()=>{loaded=true;damageText()});
 entry('SetAdjustmentDefaults',()=>{defaults=true});
-entry('MilliSleep',()=>{if(!start && d[24]+256*d[25]===1500)checkScreen("boot");if(start && d[24]===5&&d[25]===0)ticks++;
+entry('MilliSleep',()=>{sleep(d[24]+256*d[25]);if(!start && d[24]+256*d[25]===1500)checkScreen("boot");if(start && d[24]===5&&d[25]===0)ticks++;
  if(LOW_BATTERY&&d[24]+256*d[25]===3000){checkScreen("low");done=true}});
 entry('__vector_7',()=>{if(start && (d[0x53]&14)===6)wakes++});
 entry("PowerOff",()=>off=cpu.cycles);

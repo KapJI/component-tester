@@ -645,11 +645,14 @@ test('only other layouts than the default one have an identifier', () => {
   }
 });
 
-// The table in docs/en/move-calibration.md has these addresses. Texts are stored before
-// the profiles, so another length of them moves the saved calibration.
-const ADDRESS = {default: 743, russian: 807, both: 955}[path.basename(args[0])];
-test('the calibration stays at its address in the EEPROM', {skip: !ADDRESS && 'other options'}, () =>
-  assert.equal(Math.min(sym.NV_Adjust_1, sym.NV_Adjust_2), ADDRESS));
+// The builds of check.sh, most of them also in the table in docs/en/move-calibration.md.
+// Texts are stored before the profiles, so another length of them moves the saved calibration.
+const ADDRESS = {default: 743, classic: 731, russian: 807, 'russian-combined': 812, both: 955, 'both-combined': 960};
+for (const {dir, sym} of [fw, ...others]) {
+  const name = path.basename(dir);
+  test(`the calibration stays at its address in the EEPROM: ${name}`, {skip: !ADDRESS[name] && 'no known address'}, () =>
+    assert.equal(Math.min(sym.NV_Adjust_1, sym.NV_Adjust_2), ADDRESS[name]));
+}
 
 test('the EEPROM check covers all texts and tables, but no adjustment values', () => {
   const start = Math.min(sym.NV_Adjust_1, sym.NV_Adjust_2);

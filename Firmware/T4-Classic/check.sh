@@ -456,7 +456,7 @@ fixture() {
 # with one wrong bit and TEST held, and "defaults" holds TEST with the right
 # data. "tap", "menu", "hold", "continuous" and "timeout" are ways to go on
 # after a result, also as "tap-NAME" for the result of a fixture. "language" changes the language in the menu,
-# and "profiles" adjusts, saves and loads there with a real button, "profiles-continuous" in continuous mode. "pwm", "ir", "opto",
+# and "profiles" adjusts, saves and loads there with the simulated button, "profiles-continuous" in continuous mode. "pwm", "ir", "opto",
 # "selftest" and "esr-tool" start these tools.
 # usage: fixtures BUILD FIXTURE...
 fixtures() {

@@ -27,8 +27,10 @@
   const unsigned char DischargeFailed_str[] MEM_TYPE = "Battery?" "Батарея?";
   const unsigned char Error_str[] MEM_TYPE = "Error!" "Ошибка!";
   const unsigned char Exit_str[] MEM_TYPE = "Exit" "Выход";
+  #ifdef VAR_PROFILE_NAMES
   const unsigned char Profile1_str[] MEM_TYPE = "Socket" "Панелька";
   const unsigned char Profile2_str[] MEM_TYPE = "Leads" "Щупы";
+  #endif
   const unsigned char Checksum_str[] MEM_TYPE = "Checksum" "Контр.сумма";
   const unsigned char Thyristor_str[] MEM_TYPE = "SCR" "Тиристор";
   const unsigned char Triac_str[] MEM_TYPE = "Triac" "Симистор";

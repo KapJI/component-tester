@@ -41,8 +41,10 @@
   const unsigned char DischargeFailed_str[] MEM_TYPE = "Battery?";
   const unsigned char Error_str[] MEM_TYPE = "Error!";
   const unsigned char Exit_str[] MEM_TYPE = "Exit";
+  #ifdef VAR_PROFILE_NAMES
   const unsigned char Profile1_str[] MEM_TYPE = "Socket";
   const unsigned char Profile2_str[] MEM_TYPE = "Leads";
+  #endif
   const unsigned char Checksum_str[] MEM_TYPE = "Checksum";
   const unsigned char BJT_str[] MEM_TYPE = "BJT";
   const unsigned char Thyristor_str[] MEM_TYPE = "SCR";
