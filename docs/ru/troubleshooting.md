@@ -63,4 +63,4 @@ icon: lucide/circle-help
 
 ## Что-то другое
 
-[Создайте issue на GitHub](https://github.com/KapJI/component-tester/issues). Напишите, что показывает дисплей и какая это деталь, и приложите фотографии обеих сторон платы.
+[Создайте issue на GitHub](https://github.com/KapJI/component-tester/issues/new/choose). Напишите, что показывает дисплей и какая это деталь, и приложите фотографии обеих сторон платы.
