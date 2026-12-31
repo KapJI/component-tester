@@ -33,9 +33,13 @@ Write a Russian page from the facts, and don't translate the English page senten
 | калибровка | adjustment, calibration | корректировка, except for the menu item with this name |
 | панелька | socket | разъём, сокет |
 | контакты 1, 2, 3 | holes or pins 1, 2, 3 of the tester | гнёзда, отверстия |
-| щупы | test leads | провода с зажимами |
+| щупы с зажимами | test leads with clips, at the first mention on a page and wherever the clips matter | провода с зажимами |
+| щупы | test leads, after that | провода |
 | вывод | lead of a part | ножка, контакт |
 | ТЕСТ | the button | TEST, except in a quote of the English screen |
+| короткое нажатие, in a sentence «нажмите», or «коротко нажмите» where the reader has to be told that the press is brief | brief press | быстрое нажатие |
+| двойное нажатие, in a sentence «дважды нажмите» | two quick presses | два быстрых нажатия |
+| удержание, in a sentence «удерживайте» | holding the button | длинное or долгое нажатие, держите |
 | батарея | battery of the tester | батарейка, аккумулятор, except for a rechargeable one |
 | номинал | value marked on a part | номинальное значение |
 | показания | readings | результаты измерений |
