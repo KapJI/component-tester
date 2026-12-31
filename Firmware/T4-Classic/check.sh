@@ -277,6 +277,34 @@ build() {
   queue check_build "$@"
 }
 
+# A language accepts only these menu fonts, the others are refused. The preprocessor
+# finds that out, so this compiles nothing.
+# usage: menu_fonts LANGUAGE FONT...
+menu_fonts() {
+  language=$1
+  shift
+  cd "$tmp/fonts"
+  for font in "$@"; do
+    grep -qx "$font" fonts || fail "no menu font $font in config_328.h"
+  done
+  for font in $(cat fonts); do
+    accepted=no expected=no
+    if avr-gcc -mmcu=atmega328 -Os -I. -Ibitmaps -DF_CPU=8000000UL "-DUI_$language" \
+      "-DFONT_$font" -E ST7565R.c > /dev/null 2> "$out/errors"; then accepted=yes; fi
+    case " $* " in *" $font "*) expected=yes ;; esac
+    [ $accepted = $expected ] || {
+      cat "$out/errors"
+      fail "UI_$language with FONT_$font: accepted is $accepted instead of $expected"
+    }
+    # not for another reason
+    [ $accepted = yes ] || grep -q -e '#error <<< Select .*8[xX]8' -e '#error <<< FONT_8X8_T4' "$out/errors" || {
+      cat "$out/errors"
+      fail "no message about the font: UI_$language with FONT_$font"
+    }
+  done
+  echo "Menu fonts for UI_$language: $*"
+}
+
 # Print a Markdown table with the used memory.
 # usage: report NAME BASE_SIZES
 report() {
@@ -645,6 +673,27 @@ build both !UI_ENGLISH UI_ENGLISH_RUSSIAN !UI_CENTER_ALIGN
 build both-combined !UI_ENGLISH UI_ENGLISH_RUSSIAN R_MULTIOFFSET CAP_MULTIOFFSET SW_C_VLOSS !UI_TERMINUS_VALUES !UI_LIVE_DIVIDER
 # other settings that show texts it stores only once
 build both-esr !UI_ENGLISH UI_ENGLISH_RUSSIAN SW_ESR_TOOL !UI_CENTER_ALIGN !UI_LIVE_DIVIDER
+# the language and the menu font come from the command line of the compiler
+copy "$tmp/fonts"
+(
+  cd "$tmp/fonts"
+  : > build-version.inc
+  LC_ALL=C sed 's@^#define UI_ENGLISH[[:space:]]*$@//&@' "$src/config.h" > config.h
+  LC_ALL=C sed 's@^#define FONT_@//&@' "$src/config_328.h" > config_328.h
+  LC_ALL=C sed -n '/^#define LCD_ST7565R/,/SYMBOLS_/s@^/*#define FONT_\([A-Z0-9_]*\).*@\1@p' config_328.h > fonts
+)
+cyrillic='8X8_WIN1251_VF 8X8ALT_WIN1251_VF 8X8T_WIN1251_VF'
+queue menu_fonts ENGLISH 8X8_T4_BOLD 8X8_T4 8X8_VF 8X8_ISO8859_2_VF $cyrillic
+for language in RUSSIAN RUSSIAN_2 ENGLISH_RUSSIAN; do
+  queue menu_fonts $language 8X8_T4_BOLD $cyrillic
+done
+queue menu_fonts GERMAN 8X8_VF 8X8_ISO8859_2_VF
+queue menu_fonts CZECH_2 8X8_ISO8859_2_VF
+queue menu_fonts POLISH_2 8X8_ISO8859_2_VF
+# these texts are ASCII, and no font has all letters of Danish
+for language in BRAZILIAN CZECH DANISH FRENCH ITALIAN POLISH ROMANIAN SPANISH; do
+  queue menu_fonts $language 8X8_VF 8X8_ISO8859_2_VF $cyrillic
+done
 run
 (cd "$tmp/default" && hashes ComponentTester.hex ComponentTester.eep)
 
