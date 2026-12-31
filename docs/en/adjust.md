@@ -22,7 +22,7 @@ The pictures and names on this page are from the English firmware. For Russian s
 
 ## 2. Run Adjustment
 
-1. Press TEST twice, quickly, to open the menu. Tap TEST to move to **Adjustment** and hold it to select. Another menu opens:
+1. Press TEST twice, quickly, to open the menu. Tap TEST to move to **Adjustment** and hold it to select. When the screen goes blank, release TEST. Another menu opens:
 
     ![Menu screen: Adjustment, with Adjustment marked by an asterisk, Save, Load, Show Values and Exit](images/lcd/adjust-menu.png)
 
