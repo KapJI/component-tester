@@ -24,7 +24,7 @@ Copyright (c) 2026 Ruslan Sayfutdinov
 ## С чего начать
 
 1. [Проверьте плату](https://component-tester.pages.dev/ru/board/): на внешне
-   одинаковых платах могут быть разные микросхемы.
+   одинаковых платах могут быть разные микроконтроллеры.
 2. [Установите прошивку](https://component-tester.pages.dev/ru/install/). Начните
    с резервной копии.
 3. [Откалибруйте тестер](https://component-tester.pages.dev/ru/adjust/),
