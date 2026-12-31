@@ -9,6 +9,7 @@ icon: lucide/gauge
 - **Take the part out of its circuit.** Other parts around it change the reading, and voltage from the circuit can destroy the tester.
 - **Discharge capacitors**, also small ones. A charged capacitor can destroy the tester. Use a resistor for this and not a screwdriver, and check with a multimeter that no voltage is left.
 - **Never connect a battery or another voltage source** to the socket.
+- **Check [which parts the tester recognises](parts.md).**
 
 ## Your first reading
 
