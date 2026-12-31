@@ -40,6 +40,7 @@ Write a Russian page from the facts, and don't translate the English page senten
 | короткое нажатие, in a sentence «нажмите», or «коротко нажмите» where the reader has to be told that the press is brief | brief press | быстрое нажатие |
 | двойное нажатие, in a sentence «дважды нажмите» | two quick presses | два быстрых нажатия |
 | удержание, in a sentence «удерживайте» | holding the button | длинное or долгое нажатие, держите |
+| микроконтроллер | microcontroller of a tester: the ATmega328P and the unsupported ones | микросхема, except for integrated circuits in general |
 | батарея | battery of the tester | батарейка, аккумулятор, except for a rechargeable one |
 | номинал | value marked on a part | номинальное значение |
 | показания | readings | результаты измерений |
