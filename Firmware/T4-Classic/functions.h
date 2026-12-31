@@ -412,7 +412,7 @@
   #endif
 
   extern void SetAdjustmentDefaults(void);
-  extern void ManageAdjustmentStorage(uint8_t Mode, uint8_t ID);
+  extern uint8_t ManageAdjustmentStorage(uint8_t Mode, uint8_t ID);
 
   extern void ShowAdjustmentValues(void);
   extern uint8_t SelfAdjustment(void);

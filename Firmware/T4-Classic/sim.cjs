@@ -1293,14 +1293,19 @@ if(TOOL){
   // The menus with the simulated TEST button. It's held long enough to select an item twice,
   // but each press must select just one.
   const HOLD=1500,TAP=50; // ms
-  const [SAVE,LOAD,SHOW,BACK,EXIT,SOCKET,LEADS,DONE,ERROR]=(RUSSIAN?
-   ["Сохранить","Загрузить","Значения","Назад","Выход","Панелька","Щупы","Готово!","Ошибка!"].map(win):
-   ["Save","Load","Show Values","Back","Exit","Socket","Leads","done!","Error!"]);
+  const [SAVE,LOAD,SHOW,BACK,EXIT,SOCKET,LEADS,DONE,CHECKSUM,ERROR]=(RUSSIAN?
+   ["Сохранить","Загрузить","Значения","Назад","Выход","Панелька","Щупы","Готово!","Контр.сумма","Ошибка!"].map(win):
+   ["Save","Load","Show Values","Back","Exit","Socket","Leads","done!","Checksum","Error!"]);
   const ITEMS=(RUSSIAN?["ШИМ","RCL-монитор","ИК-приёмник","Оптрон","Самопроверка","Калибровка","Контраст","Язык","Выход"].map(win):
    ["PWM","RCL Monitor","IR detector","Opto Coupler","Test","Adjustment","Contrast","Language","Exit"]).filter((_,i)=>BOTH||i!==7);
   const size=Math.abs(sym.NV_Adjust_1-sym.NV_Adjust_2),at=[sym.NV_Adjust_1,sym.NV_Adjust_2];
   const ram=()=>[...d.slice(sym.NV,sym.NV+size)];
-  const measure=hooks[address('TestKey')];
+  const measure=hooks[address('TestKey')],clear=hooks[address('LCD_Clear')];
+  const damage=i=>{mem.memory[at[i]]^=16}; // or repair
+  let shown=[],since=0; // first line of each screen and how long it was visible, in seconds
+  const replaced=()=>{shown.push([rows()[0],(cpu.cycles-since)/8e6]);since=cpu.cycles};
+  entry('LCD_Clear',()=>{replaced();clear()});
+  entry('T4_Splash',replaced);
   let called=0,down=true,cancel=false,seen=[],wanted=SELECT;
   // The button bounces when it's released. With a delay, a new tap follows the release, and
   // "seen" gets the item that is marked then.
@@ -1330,6 +1335,10 @@ if(TOOL){
    const items=[];
    do{yield SELECT;values??=ram();items.push(markedItem().slice(1));press(TAP)}while(items.length<ITEMS.length);
    assert.deepEqual(items,ITEMS);
+   // It has started with damaged values for the socket. Nobody may be there to press TEST.
+   const error=shown.find(([line])=>line===CHECKSUM);
+   assert(error?.[1]>1.9&&error[1]<2.1,"the error at the start is visible for 2 s: "+error);
+   damage(0);
    yield* select(SELECT,ADJUST);
    yield ADJUST+":";menuRows(ADJUST,START,SAVE,LOAD,SHOW,BACK);checkScreen("adjust-menu");press(HOLD);
    yield ERROR;press(HOLD); // invalid values, they are never offered for saving
@@ -1370,14 +1379,26 @@ if(TOOL){
    yield* adjustment(SHOW);yield "Ri-";press(HOLD);
    yield* adjustment(BACK);
    yield SELECT;assert.deepEqual(mem.memory,old);assert.deepEqual(ram().slice(0,-1),adjusted.slice(0,-1));
+   // Damaged values are refused. The error stays until TEST is pressed, then the menu is back.
+   damage(1);shown=[];
+   yield* adjustment(LOAD);yield* select(LOAD+":",LEADS);
+   yield CHECKSUM;down=true;
+   cpu.addClockEvent(()=>{assert.deepEqual(rows(),[CHECKSUM,ERROR,">"]);press(TAP)},4000*8000); // longer than WaitKey() in continuous mode
+   yield SELECT;assert.equal(markedItem(),"*"+ITEMS[0]);assert(!shown.some(([line])=>line===DONE));assert.equal(runs,1);
+   assert.deepEqual(ram().slice(0,-1),values.slice(0,-1)); // the defaults
+   damage(1);assert.deepEqual(mem.memory,old);
    // Loading closes the menu, and the next press measures.
-   yield* adjustment(LOAD);yield* select(LOAD+":",SOCKET);
-   yield DONE;assert.deepEqual(ram(),[...old.slice(at[0],at[0]+size)]);assert.equal(runs,1);press(TAP);
-   yield "";assert.equal(runs,2);press(TAP);cpu.addClockEvent(()=>press(TAP),150*8000);
+   for(const [i,item] of [[1,LEADS],[0,SOCKET]]){
+    const before=runs;
+    yield* adjustment(LOAD);yield* select(LOAD+":",item);
+    yield DONE;assert.deepEqual(ram(),[...old.slice(at[i],at[i]+size)]);assert.equal(runs,before);press(TAP);
+    yield "";assert.equal(runs,before+1);press(TAP);cpu.addClockEvent(()=>press(TAP),150*8000);
+   }
    yield* select(SELECT,EXIT);
-   yield DONE;assert.equal(runs,2);assert.deepEqual(mem.memory,old);
+   yield DONE;assert.equal(runs,3);assert.deepEqual(mem.memory,old);
   })();
   script.next();
+  damage(0);
   entry('MainMenu',()=>{if(!menu)press(HOLD);menu=true});
   entry('TestKey',()=>{
    if(!menu)return result();
@@ -1385,7 +1406,7 @@ if(TOOL){
    if(time===1000||time===100&&!cancel)return measure(); // while it's adjusting
    // The menus turn the tester off after 60 s, but not in continuous mode, see TestKey()
    // and the "timeout" mode.
-   if(markedItem())assert.equal(d[sym.Cfg+1]&32,CONTINUOUS?0:32,"power-off in the menu "+row(1));
+   if(markedItem()||rows()[0]===CHECKSUM)assert.equal(d[sym.Cfg+1]&32,CONTINUOUS?0:32,"power-off in the menu "+rows()[0]);
    const call=called=cpu.cycles;
    cpu.addClockEvent(()=>{
     while(called===call&&!down&&!done){ // until it presses the button
@@ -1408,7 +1429,7 @@ entry("PowerOff",()=>off=cpu.cycles);
 const release=CONTINUOUS?5600000:{continuous:5600000,damaged:20000000,defaults:20000000}[mode]??800000;
 // The battery is checked about 10 s after the result.
 // In continuous mode, CYCLE_DELAY in milliseconds is most of the time of an attempt.
-const end=mode==="continuous"?40000000+LAST*(8000*setting("CYCLE_DELAY")+8000000):{timeout:560000000,drained:240000000,profiles:1600000000}[mode]??80000000;
+const end=mode==="continuous"?40000000+LAST*(8000*setting("CYCLE_DELAY")+8000000):{timeout:560000000,drained:240000000,profiles:2000000000}[mode]??80000000;
 // This loop runs for every instruction, so the mode is only checked once.
 const MENU=mode==="menu",TAP=mode==="tap",HOLD=mode==="hold",REFUSED=["erased","damaged"].includes(mode),ONCE=["card","defaults"].includes(mode);
 // With remote commands, it waits for TEST or a command before it starts probing.

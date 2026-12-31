@@ -2849,7 +2849,11 @@ int main(void)
   else                             /* normal mode */
   {
     /* load adjustment values: profile #1 */
-    ManageAdjustmentStorage(STORAGE_LOAD, 1);
+    if (ManageAdjustmentStorage(STORAGE_LOAD, 1) == 0)
+    {
+      /* WaitKey() would also check the battery, but the ADC isn't set up yet */
+      MilliSleep(2000);                 /* give user some time to read */
+    }
   }
 
   /* set extra stuff */

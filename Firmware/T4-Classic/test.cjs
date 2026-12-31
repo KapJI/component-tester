@@ -519,11 +519,12 @@ function loadProfile(image, id) {
   let warned = false;
   d[24] = 1;                                     // STORAGE_LOAD
   d[22] = id;
-  const hooks = {LCD_Clear: () => { warned = true; }, MilliSleep: skip};
+  const hooks = {LCD_Clear: () => { warned = true; }};
   for (const f of ['Display_EEString', 'Display_NL_EEString', 'Display_EEString_Center',
                    'Display_NL_EEString_Center', 'Display_CenterLine'])
     hooks[f] = skip;
   call(c, 'ManageAdjustmentStorage', hooks);
+  assert.equal(d[24], warned ? 0 : 1, 'result');
   return {warned, values: [...d.slice(sym.NV, sym.NV + fw.size - 1)]};
 }
 
@@ -556,6 +557,7 @@ for (const id of IDS) {
     d[24] = 2;                                   // STORAGE_SAVE
     d[22] = id;
     call(c, 'ManageAdjustmentStorage');
+    assert.equal(d[24], 1, 'result');
     const image = c.eeprom.memory;
     assert.deepEqual(image, eeprom(fw, id, p), 'nothing else is changed');
     assert.deepEqual(loadProfile(image, id), {warned: false, values: p.slice(0, -1)});

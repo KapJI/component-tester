@@ -1775,8 +1775,9 @@ static const unsigned char *const Profiles[] = {Profile1_str, Profile2_str,
  *    STORAGE_SHORT     - short menu
  *
  *  returns:
- *  - 0 on "exit menu"
- *  - 1 on loaded or saved profile
+ *  - 0 if the loaded profile isn't valid
+ *  - 1 on "exit menu"
+ *  - KEY_EXIT on loaded or saved profile
  */
 
 uint8_t AdjustmentMenu(uint8_t Mode)
@@ -1803,12 +1804,15 @@ uint8_t AdjustmentMenu(uint8_t Mode)
   /* run menu */
   ID = MenuTool(Items, 1, (void *)Profiles, NULL);     /* menu dialog */
   ID++;                                      /* get profile ID */
-  if (ID > PROFILES) return 0;               /* exit menu */
+  if (ID > PROFILES) return 1;               /* exit menu */
 
   /* load/save selected profile */
-  ManageAdjustmentStorage(Mode, ID);
+  if (ManageAdjustmentStorage(Mode, ID)) return KEY_EXIT;
 
-  return 1;
+  /* keep the error until a key is pressed, also in continuous mode */
+  TestKey(0, CURSOR_STEADY | CHECK_BAT);
+
+  return 0;
 }
 
 
@@ -2919,7 +2923,11 @@ uint8_t MainMenu(void)
   }
 
   /* load adjustment values and exit menu to measure with them */
-  if ((ID == MENUITEM_LOAD) && AdjustmentMenu(STORAGE_LOAD)) Flag = KEY_EXIT;
+  if (ID == MENUITEM_LOAD)
+  {
+    Flag = AdjustmentMenu(STORAGE_LOAD);
+    if (Flag == 0) return 0;            /* user has seen the error */
+  }
 
 
   /*

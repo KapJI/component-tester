@@ -94,7 +94,7 @@ First adjust the tester without them and save that to **Socket**, as described a
 The tester **never starts with the adjustment of the test leads**. When you turn it on with a brief press, it loads **Socket**, also after it has turned itself off. To measure with the test leads:
 
 1. Open the menu and select **Adjustment** and then **Load**.
-2. Press TEST briefly to move the `*` to **Leads**. Then hold TEST to select it. The menu closes and the tester shows "done!".
+2. Press TEST briefly to move the `*` to **Leads**. Then hold TEST to select it. The menu closes and the tester shows "done!". If it shows ["Checksum Error!"](#the-tester-shows-checksum-error) instead, the saved values are damaged.
 3. Press TEST to measure.
 
 **Show Values** in the **Adjustment** menu shows the values that are in use.
@@ -102,6 +102,17 @@ The tester **never starts with the adjustment of the test leads**. When you turn
 Before you use the socket without the test leads again, load **Socket**, or turn the tester off and on again with a brief press. With **Leads** it subtracts too much, so small values read too low, show 0 or are missing.
 
 If you have never saved anything to **Leads**, it has the default values.
+
+## The tester shows "Checksum Error!"
+
+The saved values are damaged, so the tester doesn't use them. It doesn't keep the values from before either: **it now uses the default values**. Small resistances and capacitances are less accurate with them.
+
+The message appears in two cases:
+
+- **When you load Socket or Leads.** It stays until you press TEST. Then the main menu opens again. If you press nothing for 60 seconds, the tester turns off, [as in the menu](measure.md#turning-off).
+- **When you turn the tester on, if Socket is damaged.** After 2 seconds the tester continues with the default values.
+
+[Run Adjustment](#2-run-adjustment) again and save the new values to the same place, **Socket** or **Leads**. They replace the damaged ones. For **Leads**, adjust [with the test leads](#adjust-with-the-test-leads). If only **Leads** is damaged, you can load **Socket** and measure in the socket until then.
 
 ---
 
