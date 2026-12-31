@@ -647,7 +647,7 @@ test('only other layouts than the default one have an identifier', () => {
 
 // The builds of check.sh, most of them also in the table in docs/en/move-calibration.md.
 // Texts are stored before the profiles, so another length of them moves the saved calibration.
-const ADDRESS = {default: 743, classic: 731, russian: 807, 'russian-combined': 812, both: 955, 'both-combined': 960};
+const ADDRESS = {default: 743, classic: 731, 'no-battery': 727, serial: 933, russian: 807, 'russian-combined': 812, both: 955, 'both-combined': 960};
 for (const {dir, sym} of [fw, ...others]) {
   const name = path.basename(dir);
   test(`the calibration stays at its address in the EEPROM: ${name}`, {skip: !ADDRESS[name] && 'no known address'}, () =>
@@ -763,7 +763,7 @@ test('the texts in the EEPROM fit in a line', () => {
   for (const name of names) assert(text(name).length <= 16, name);
   // the menu marks an item in the first column
   for (const name of ['PWM', 'Monitor_RCL', 'IR_Detector', 'OptoCoupler', 'Selftest', 'Adjustment',
-                      'Contrast', 'Save', 'Load', 'Show', 'Exit', 'Language', 'Profile1', 'Profile2'])
+                      'Contrast', 'Save', 'Load', 'Show', 'Exit', 'Start', 'Back', 'Language', 'Profile1', 'Profile2'])
     if (sym[name + '_str']) assert(text(name + '_str').length <= 15, name);
   // title of the PWM tool with the highest frequency
   if (sym.PWM_str) assert((text('PWM_str') + ' 25000' + text('Hertz_str')).length <= 16, 'PWM');

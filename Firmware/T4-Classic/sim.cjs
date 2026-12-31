@@ -275,12 +275,12 @@ const SCREENS={
  // the first menu
  erased:"0cb05a6c12bb596414c327132f5539f7faa8e9ba4245bfb608bb7075fbdd6c86",
  menu:"9f2702e5e90b90a2691d8e04dbdc16336b6f94b101787854a898040df627024c",
- "adjust-menu":"ed730326a40d13a7d0a4cfa58e53ce6786997dc19a6a76a4d1956c5394051c28",
- "adjust-menu-ru":"6d53a5f13c20443148793cf7246593804d3ff581bdd8e74dfd5f256960dedeed",
- save:"f6c2ba6d07a1ff4be8fea745f3c32eba6aef3705c7d746772f0dcdf48d8cb427",
- "save-ru":"b6ea75ae286b7bcbe431f2fd3e465a522b9f904f6ac1c6c08c28128ec1eab00c",
- load:"e45e45e9cd205174b2e9706f17fe7aaa53b04e8dd4f7268c37cbb61f14403f81",
- "load-ru":"28a61176eb207b951a3fc9abbb2e81667d8e887379757c1c37f39c61c5c57c46",
+ "adjust-menu":"6dacd891b7a5c16eebbedd8d09097c148239fe67f21e8372ffded475d556bf4c",
+ "adjust-menu-ru":"4252c7ebec60ca84cc409ab732e9df64271fe2c77a83a9e47d1ac737d6757ca3",
+ save:"3c392d03b736417049ca01f34c261136ae91acc0baad66b69fc4e04ee60b8835",
+ "save-ru":"5bc1e83ab3e64ac38218da118671bb3cab365ad400b4b53ae0f06ad4d374a3b4",
+ load:"84972f66c26b9ce4790d18216bde493b9aff5318132e9209cba439bcac5d7517",
+ "load-ru":"56e4014f3229510cdc0373ac7ae4f859b127dd923d745d362897b298ff58a2fe",
  "selftest-t1":"a368b1327a38e4aaf1f3be38be71152b1f6324b76bba5dedcc83a4d3d1a4dc5c",
  "selftest-t2":"366d815421e5c684526773f858e5a017fdcfd4d7155e3390c2b661ef8b697b93",
  "selftest-t3":"a52d12b6a4e7594e71b667276689aa62cf261d503c2622c6f5e4f54692a949d4",
@@ -773,7 +773,7 @@ function screenshot(name){
  return crypto.createHash('sha256').update(pic).digest('hex');
 }
 // Adjustment, started from the menu in "adjust" mode, and what it asks for
-const ADJUST=RUSSIAN?win("Калибровка"):"Adjustment",SELECT=RUSSIAN?win("Меню:"):"Select:";
+const ADJUST=RUSSIAN?win("Калибровка"):"Adjustment",START=RUSSIAN?win("Старт"):"Start",SELECT=RUSSIAN?win("Меню:"):"Select:";
 const SHORT=(RUSSIAN?["Замкните","Разомкните","контакты 1-2-3!"].map(win):["Create","Remove","Short Circuit!"]);
 // Screens without a decimal point are the same with UI_COMMA.
 const comma=name=>name+(COMMA&&Object.hasOwn(SCREENS,name+"-comma")?"-comma":"");
@@ -945,13 +945,13 @@ if(TOOL){
  const markedItem=()=>[2,3,4,5,6,7,8].map(row).find(t=>t[0]==="*");
  // Builds with other tools have other items.
  const checkMenu=russian=>{if(sym.Monitor_RCL&&!sym.ESR_Tool)checkScreen("menu",russian)};
- // Choose an item of the main menu. Returns false once it's running.
+ // Choose an item of the main menu, and Start in the one under Adjustment. Returns false once it's running.
  const choose=()=>{
   if(running)return false;
   const marked=markedItem();
   if(!keys++)checkMenu();
   assert(marked&&keys<=40,item+" is in the menu");
-  skip(marked.slice(1).trim()===item?2:1);
+  skip([item,START].includes(marked.slice(1).trim())?2:1);
   return true;
  };
  entry('CheckResistor',()=>{if(running&&fixtures!=="cap")sample(true);skip()});
@@ -1293,9 +1293,9 @@ if(TOOL){
   // The menus with the simulated TEST button. It's held long enough to select an item twice,
   // but each press must select just one.
   const HOLD=1500,TAP=50; // ms
-  const [SAVE,LOAD,SHOW,EXIT,SOCKET,LEADS,DONE,ERROR]=(RUSSIAN?
-   ["Сохранить","Загрузить","Значения","Выход","Панелька","Щупы","Готово!","Ошибка!"].map(win):
-   ["Save","Load","Show Values","Exit","Socket","Leads","done!","Error!"]);
+  const [SAVE,LOAD,SHOW,BACK,EXIT,SOCKET,LEADS,DONE,ERROR]=(RUSSIAN?
+   ["Сохранить","Загрузить","Значения","Назад","Выход","Панелька","Щупы","Готово!","Ошибка!"].map(win):
+   ["Save","Load","Show Values","Back","Exit","Socket","Leads","done!","Error!"]);
   const ITEMS=(RUSSIAN?["ШИМ","RCL-монитор","ИК-приёмник","Оптрон","Самопроверка","Калибровка","Контраст","Язык","Выход"].map(win):
    ["PWM","RCL Monitor","IR detector","Opto Coupler","Test","Adjustment","Contrast","Language","Exit"]).filter((_,i)=>BOTH||i!==7);
   const size=Math.abs(sym.NV_Adjust_1-sym.NV_Adjust_2),at=[sym.NV_Adjust_1,sym.NV_Adjust_2];
@@ -1331,10 +1331,10 @@ if(TOOL){
    do{yield SELECT;values??=ram();items.push(markedItem().slice(1));press(TAP)}while(items.length<ITEMS.length);
    assert.deepEqual(items,ITEMS);
    yield* select(SELECT,ADJUST);
-   yield ADJUST+":";menuRows(ADJUST,ADJUST,SAVE,LOAD,SHOW,EXIT);checkScreen("adjust-menu");press(HOLD);
+   yield ADJUST+":";menuRows(ADJUST,START,SAVE,LOAD,SHOW,BACK);checkScreen("adjust-menu");press(HOLD);
    yield ERROR;press(HOLD); // invalid values, they are never offered for saving
    yield SELECT;assert.equal(markedItem(),"*"+ITEMS[0]);assert.equal(adjustments(),1);unchanged();
-   cancel=true;yield* adjustment(ADJUST);
+   cancel=true;yield* adjustment(START);
    yield SHORT[0];press(HOLD);
    yield SELECT;assert.equal(adjustments(),2);unchanged();
    cancel=false;
@@ -1342,7 +1342,7 @@ if(TOOL){
    // Hold TEST to leave the values, tap soon after the release and save.
    for(const [n,delay] of [100,150,200].entries()){
     mem.memory.fill(255,at[1],at[1]+size);old.fill(255,at[1],at[1]+size);
-    yield* adjustment(ADJUST);
+    yield* adjustment(START);
     yield "Ri-";assert.equal(adjustments(),3+n);press(HOLD,delay);
     yield SAVE+":";assert.equal(markedItem(),"*"+LEADS,delay+" ms after the release");
     assert.deepEqual(mem.memory,old);
@@ -1353,7 +1353,7 @@ if(TOOL){
     old.set(ram(),at[1]);assert.deepEqual(mem.memory,old); // only this profile
    }
    // all other ways back to the main menu
-   yield* adjustment(SAVE);yield SAVE+":";menuRows(SAVE,SOCKET,LEADS,EXIT);checkScreen("save");yield* select(SAVE+":",EXIT);
+   yield* adjustment(SAVE);yield SAVE+":";menuRows(SAVE,SOCKET,LEADS,BACK);checkScreen("save");yield* select(SAVE+":",BACK);
    // Each tap counts as soon as an item is marked, in every menu. A tap before that may be ignored.
    seen=[];
    const counts=(items,delay)=>{
@@ -1361,14 +1361,14 @@ if(TOOL){
     assert(first?first==="*"+items[0]&&now===1:now<2,`${row(1)} ${delay} ms after the release: ${first}, ${markedItem()}`);
    };
    for(let delay=20;delay<=200;delay+=10){
-    yield* select(SELECT,ADJUST,delay);yield ADJUST+":";counts([ADJUST,SAVE],delay);
+    yield* select(SELECT,ADJUST,delay);yield ADJUST+":";counts([START,SAVE],delay);
     yield* select(ADJUST+":",SAVE,delay);yield SAVE+":";counts([SOCKET,LEADS],delay);
-    yield* select(SAVE+":",EXIT,delay);yield SELECT;counts(ITEMS,delay);
+    yield* select(SAVE+":",BACK,delay);yield SELECT;counts(ITEMS,delay);
    }
    assert.equal(seen.length,57);assert(seen.slice(-30).every(Boolean),"visible 110 ms after the release");
-   yield* adjustment(LOAD);yield LOAD+":";menuRows(LOAD,SOCKET,LEADS,EXIT);checkScreen("load");yield* select(LOAD+":",EXIT);
+   yield* adjustment(LOAD);yield LOAD+":";menuRows(LOAD,SOCKET,LEADS,BACK);checkScreen("load");yield* select(LOAD+":",BACK);
    yield* adjustment(SHOW);yield "Ri-";press(HOLD);
-   yield* adjustment(EXIT);
+   yield* adjustment(BACK);
    yield SELECT;assert.deepEqual(mem.memory,old);assert.deepEqual(ram().slice(0,-1),adjusted.slice(0,-1));
    // Loading closes the menu, and the next press measures.
    yield* adjustment(LOAD);yield* select(LOAD+":",SOCKET);

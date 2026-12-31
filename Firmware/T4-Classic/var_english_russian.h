@@ -43,9 +43,8 @@
 
   #if ! defined (BAT_NONE) && ! defined (UI_BATTERY)
     const unsigned char Battery_str[] MEM_TYPE = "Bat" "Бат";
-    const unsigned char OK_str[] MEM_TYPE = "ok\0" "OK";
     const unsigned char Weak_str[] MEM_TYPE = "weak" "слабая";
-    const unsigned char Low_str[] MEM_TYPE = "low" "разряд";
+    const unsigned char Back_str[16] MEM_TYPE = "Back" "Назад";    /* as large as "ok" and "low" before */
   #endif
 
   #ifdef BAT_EXT_UNMONITORED

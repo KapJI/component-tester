@@ -24,9 +24,9 @@ The pictures and names on this page are from the English firmware. For Russian s
 
 1. Press TEST twice, quickly, to open the menu. Tap TEST to move to **Adjustment** and hold it to select. When the screen goes blank, release TEST. Another menu opens:
 
-    ![Menu screen: Adjustment, with Adjustment marked by an asterisk, Save, Load, Show Values and Exit](images/lcd/adjust-menu.png)
+    ![Menu screen: Adjustment, with Start marked by an asterisk, Save, Load, Show Values and Back](images/lcd/adjust-menu.png)
 
-2. **Adjustment** is already marked in it. Hold TEST again to start.
+2. **Start** is already marked in it. Hold TEST again to select it.
 3. Wait until the tester shows "Create Short Circuit!". Then connect holes 1, 2 and 3 with the wire and close the lever.
 
     ![Text screen: Create Short Circuit!](images/lcd/adjust-connect.png)
@@ -42,7 +42,7 @@ If it shows "Error!", the old values are kept. A `-` instead of a value means th
 
 After a successful adjustment the tester shows the new values. Write down Ri-, Ri+, C0 and R0 and press TEST. The tester then offers to save them:
 
-![Menu screen: Save, with Socket marked by an asterisk, Leads and Exit](images/lcd/adjust-save.png)
+![Menu screen: Save, with Socket marked by an asterisk, Leads and Back](images/lcd/adjust-save.png)
 
 Hold TEST to select **Socket**. The tester loads these values when you turn it on with a brief press. **Leads** is for [test leads](#test-leads-and-clips).
 

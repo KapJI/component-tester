@@ -1758,7 +1758,7 @@ static const unsigned char *const Profiles[] = {Profile1_str, Profile2_str,
   #ifdef UI_THREE_PROFILES
   Profile3_str,
   #endif
-  Exit_str};
+  Back_str};
 
 /* number of profiles */
 #define PROFILES    (sizeof(Profiles) / sizeof(Profiles[0]) - 1)
@@ -2517,7 +2517,13 @@ uint8_t PresentMainMenu(void)
 
 
 /* items of the adjustment menu, ordered by the menu item ID */
-static const unsigned char *const Adjustment_Items[] = {Adjustment_str, Save_str, Load_str, Show_str, Exit_str};
+static const unsigned char *const Adjustment_Items[] = {
+  #if defined (VAR_START_STR) && (defined (UI_ENGLISH) || defined (UI_RUSSIAN) || defined (UI_ENGLISH_RUSSIAN))
+  Start_str,
+  #else
+  Adjustment_str,
+  #endif
+  Save_str, Load_str, Show_str, Back_str};
 
 
 #ifdef UI_ENGLISH_RUSSIAN

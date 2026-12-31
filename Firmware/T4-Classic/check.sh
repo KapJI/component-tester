@@ -567,7 +567,7 @@ run_tests() {
   adjustments both still
 
   # this one also compares the EEPROM data of all builds with each other
-  regressions default pairs classic combined loss battery-symbol battery-last no-battery norm comma rounded compact \
+  regressions default pairs classic combined loss battery-symbol battery-last no-battery serial norm comma rounded compact \
     russian russian-loss russian-comma russian-combined both both-combined both-esr
   regressions pairs default classic
   regressions loss

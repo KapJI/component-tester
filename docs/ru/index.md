@@ -64,6 +64,7 @@ ComponentTester+ — открытая прошивка для жёлтого т�
 | Значения | Show Values |
 | Панелька | Socket |
 | Щупы | Leads |
+| Назад | Back |
 | Выход | Exit |
 | Замкните контакты 1-2-3! | Create Short Circuit! |
 | Разомкните контакты 1-2-3! | Remove Short Circuit! |

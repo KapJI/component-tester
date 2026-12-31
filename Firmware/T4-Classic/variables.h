@@ -266,10 +266,18 @@
     #elif defined (UI_RUSSIAN_2)
     const unsigned char Unused_str[1] MEM_TYPE = "";
     #endif
-  #elif defined (UI_RUSSIAN)
-  const unsigned char Unused_str[13] MEM_TYPE = "";
   #elif ! defined (UI_ENGLISH_RUSSIAN)
-  const unsigned char Unused_str[12] MEM_TYPE = "";
+  const unsigned char Unused_str[12
+    #ifdef UI_RUSSIAN
+    + 1
+    #endif
+    #ifdef UNUSED_BACK
+    - sizeof(Back_str)
+    #endif
+    #ifdef UNUSED_START
+    - sizeof(Start_str)
+    #endif
+    ] MEM_TYPE = "";
   #endif
   const unsigned char CapOffset_str[] MEM_TYPE = "C0";
   const unsigned char ROffset_str[] MEM_TYPE = "R0";
@@ -761,6 +769,11 @@
   extern const unsigned char DischargeFailed_str[];
   extern const unsigned char Error_str[];
   extern const unsigned char Exit_str[];
+  #ifdef VAR_BACK_STR
+    extern const unsigned char Back_str[];
+  #else
+    #define Back_str          Exit_str
+  #endif
   extern const unsigned char BJT_str[];
   extern const unsigned char Triac_str[];
   extern const unsigned char PUT_str[];

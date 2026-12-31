@@ -2312,8 +2312,8 @@ void ShowBatteryVoltage(void)
     #ifndef UI_BATTERY
     /* display a warning
      * - low is in the title of T4_LowBattery()
-     * - OK_str and Low_str stay in the EEPROM, so the calibration keeps its
-     *   address */
+     * - other languages than English and Russian still have OK_str and Low_str
+     *   in the EEPROM, so the calibration keeps its address */
     if ((Cfg.Vbat < BAT_WEAK) && (Cfg.Vbat >= BAT_LOW))
     {
       Display_Space();
