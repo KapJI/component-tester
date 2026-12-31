@@ -171,7 +171,7 @@ It has to say **verified** twice, too. Then do points 1 and 2 of [step 6](#6-sta
 
 ## Connection problems
 
-**Unplug the USBasp from the computer before you correct a wire.** Check VCC and GND again before you plug it in, as in step 3. With an AVRISP mkII, first read in [Another programmer](#another-programmer) how to change a wire, the USB port or the cable.
+**Unplug the USBasp from the computer before you check or correct a wire.** Check VCC and GND again before you plug it in, as in step 3. With an AVRISP mkII, first read in [Another programmer](#another-programmer) how to check or change a wire, the USB port or the cable.
 
 - **The programmer isn't found:** check the driver on Windows or the permission on Linux in [step 1](#1-install-avrdude), and try another USB port or cable.
 - **The programmer is found but the chip isn't:** check all six wires and that they have good contact. With the power on, there has to be 5 V between VCC and GND. Then try a slower connection with `-B 40` instead of `-B 20`.
@@ -187,9 +187,9 @@ Replace `-c usbasp -P usb -B 20` in every command with the options of your progr
 3. Connect the plus of the supply to VCC and the minus to GND. The VCC and GND wires of the programmer stay connected too.
 4. Check that VCC and GND aren't swapped or connected with each other. Then switch on the supply. The tester may now start and show that the battery is low, as described in step 3. Go on with point 5 there.
 
-If you have to change something later:
+If you have to check or change something later:
 
-- **A wire:** switch off the 5 V supply before you correct or disconnect it. Check VCC and GND again before you switch the supply on.
+- **A wire:** switch off the 5 V supply before you check, correct or disconnect it. Check VCC and GND again before you switch the supply on.
 - **The USB port or cable:** switch off the 5 V supply and disconnect all wires from the tester before you unplug the AVRISP mkII from the computer. Then connect everything again in the order above.
 
 This has not been tried with this guide.
