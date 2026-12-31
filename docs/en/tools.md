@@ -10,7 +10,7 @@ The menu also has a [signal generator](#pwm-signal), a [decoder for remote contr
 2. Press TEST twice quickly on the result screen to open the menu.
 3. Press TEST briefly until the item is marked with `*`, and then hold it for about 0.3 seconds.
 
-**The tester doesn't turn itself off while one of these tools runs.** Go back to the menu when you've finished.
+**The tester doesn't turn itself off after 60 seconds while one of these tools runs.** It still does if the battery is below 6.4 V, except in the IR detector once it has found the module. Go back to the menu when you've finished.
 
 Connect only what is described here. A voltage from outside can destroy the tester.
 

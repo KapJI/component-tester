@@ -144,15 +144,16 @@ This erases the chip, writes the files and reads them again. At the end it has t
 
 ## 6. Start the tester
 
-1. Unplug the USBasp and disconnect all its wires, because they change the readings.
-2. Connect the battery and press TEST. After the startup screen, the tester shows "No component", or the same in Russian.
+1. If you used a separate 5 V supply, as for an AVRISP mkII, switch it off and disconnect it first. Never connect it together with the battery.
+2. Unplug the programmer and disconnect all its wires, because they change the readings.
+3. Connect the battery and press TEST. After the startup screen, the tester shows "No component", or the same in Russian.
 
 If the display stays empty or shows something else, see [Troubleshooting](troubleshooting.md#the-display-stays-empty).
 
 The tester now uses default values. The next step depends on what was on it before:
 
 - **The original firmware, or you don't know:** [adjust the tester](adjust.md).
-- **ComponentTester+ or another build of this project:** [move your calibration](move-calibration.md) from the backup, or adjust the tester again. Don't write the whole old `eeprom1.bin`, unless it comes from exactly the same version and language. The tester refuses most others.
+- **ComponentTester+ or another build of this project:** [move your calibration](move-calibration.md) from the backup, or adjust the tester again. Don't write the whole old `eeprom1.bin` if the new firmware has another version or language. Even in the same version, build settings can change or move the data in the EEPROM. The tester refuses most backups that don't fit. If you aren't sure that yours fits, adjust the tester again.
 
 Then [measure a first part](measure.md) with a known value.
 
@@ -164,7 +165,7 @@ This only works if your backup passed all checks in step 4. Connect the programm
 avrdude -c usbasp -P usb -B 20 -p m328p -U flash:w:flash1.bin:r -U eeprom:w:eeprom1.bin:r
 ```
 
-It has to say **verified** twice, too.
+It has to say **verified** twice, too. Then disconnect any separate 5 V supply and the programmer as in step 6 before you connect the battery.
 
 ## Connection problems
 
@@ -175,4 +176,11 @@ It has to say **verified** twice, too.
 
 ## Another programmer
 
-Replace `-c usbasp -P usb -B 20` in every command with the options of your programmer. For an **AVRISP mkII** that's `-c avrispmkII -P usb -B 1.0`. It doesn't power the tester, so the tester needs 5 V on VCC and GND from another source. This has not been tried with this guide.
+Replace `-c usbasp -P usb -B 20` in every command with the options of your programmer. For an **AVRISP mkII** that's `-c avrispmkII -P usb -B 1.0`. It doesn't power the tester, so the tester also needs a separate 5 V supply. Do this instead of points 3 and 4 in [step 3](#3-connect-the-programmer):
+
+1. Keep the 5 V supply switched off.
+2. Plug the AVRISP mkII into the computer. Only then connect its six signals to the tester, as [Microchip's guide](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-42093-AVR-ISP-mkII_UserGuide.pdf#page=4) requires.
+3. Connect the plus of the supply to VCC and the minus to GND. The VCC and GND wires of the programmer stay connected too.
+4. Check that VCC and GND aren't swapped or connected with each other. Then switch on the supply. The tester may now start and show that the battery is low, as described in step 3. Go on with point 5 there.
+
+This has not been tried with this guide.
