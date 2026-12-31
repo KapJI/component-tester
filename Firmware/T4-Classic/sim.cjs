@@ -1407,6 +1407,7 @@ if(TOOL){
    // The menus turn the tester off after 60 s, but not in continuous mode, see TestKey()
    // and the "timeout" mode.
    if(markedItem()||rows()[0]===CHECKSUM)assert.equal(d[sym.Cfg+1]&32,CONTINUOUS?0:32,"power-off in the menu "+rows()[0]);
+   if(rows()[0]===CHECKSUM)assert(d[22]&16,"it checks the battery"); // CHECK_BAT
    const call=called=cpu.cycles;
    cpu.addClockEvent(()=>{
     while(called===call&&!down&&!done){ // until it presses the button

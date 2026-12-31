@@ -2851,7 +2851,7 @@ int main(void)
     /* load adjustment values: profile #1 */
     if (ManageAdjustmentStorage(STORAGE_LOAD, 1) == 0)
     {
-      /* WaitKey() would also check the battery, but the ADC isn't set up yet */
+      /* WaitKey() would also check the battery, but the ADC settings follow below */
       MilliSleep(2000);                 /* give user some time to read */
     }
   }

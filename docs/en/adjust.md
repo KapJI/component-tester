@@ -109,10 +109,13 @@ The saved values are damaged, so the tester doesn't use them. It doesn't keep th
 
 The message appears in two cases:
 
-- **When you load Socket or Leads.** It stays until you press TEST. Then the main menu opens again. If you press nothing for 60 seconds, the tester turns off, [as in the menu](measure.md#turning-off).
+- **When you load Socket or Leads.** It stays until you press TEST. Then the main menu opens again. If you press nothing for 60 seconds, the tester turns off, [as in the menu](measure.md#turning-off), but not in continuous mode.
 - **When you turn the tester on, if Socket is damaged.** After 2 seconds the tester continues with the default values.
 
-[Run Adjustment](#2-run-adjustment) again and save the new values to the same place, **Socket** or **Leads**. They replace the damaged ones. For **Leads**, adjust [with the test leads](#adjust-with-the-test-leads). If only **Leads** is damaged, you can load **Socket** and measure in the socket until then.
+Adjust the tester again and save the new values to the same place. They replace the damaged ones.
+
+- **Socket:** start with [the film capacitor](#1-measure-the-capacitor), because the voltage offsets are reset too. Then [run Adjustment](#2-run-adjustment).
+- **Leads:** adjust [with the test leads](#adjust-with-the-test-leads). Until then you can load **Socket** and measure in the socket.
 
 ---
 
