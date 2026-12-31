@@ -30,7 +30,7 @@ Write a Russian page from the facts, and don't translate the English page senten
 
 | Write | For | Don't write |
 | --- | --- | --- |
-| калибровка | adjustment, calibration | корректировка, except for the menu item with this name |
+| калибровка | adjustment, calibration | корректировка |
 | панелька | socket | разъём, сокет |
 | контакты 1, 2, 3 | holes or pins 1, 2, 3 of the tester | гнёзда, отверстия |
 | щупы с зажимами | test leads with clips, at the first mention on a page and wherever the clips matter | провода с зажимами |
