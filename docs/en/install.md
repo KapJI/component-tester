@@ -70,11 +70,11 @@ Six signals have to be connected:
 | VCC, 5 V | 2 | 2 | 4 or 6 |
 | GND | 10 | 6 | 3 or 5 |
 
-The signals of the USBasp are often printed on its case. The boards of the testers have different contacts for them, and not all are labelled. Use a multimeter to find out which contact is connected to which pin of the chip. A dot marks pin 1, and you count from there counterclockwise.
+The signals of the USBasp are often printed on its case. The boards of the testers have different contacts for them, and not all are labelled.
 
 These points are for a USBasp. For an AVRISP mkII, do point 1 and then go on with [Another programmer](#another-programmer).
 
-1. Take the battery out of the tester and the part out of the socket.
+1. Take the battery out of the tester and the part out of the socket. Don't connect the programmer to the tester yet. Now use a multimeter to find out which contact on the board is connected to which pin of the chip. A dot marks pin 1, and you count from there counterclockwise.
 2. If the USBasp has a jumper for the voltage, set it to **5 V**. The programmer powers the tester.
 3. While the USBasp isn't plugged into the computer, connect the six signals.
 4. Check that VCC and GND aren't swapped or connected with each other. Then plug in the USBasp. The tester may now start, show that the battery is low and then "Bye!". The original firmware shows something like "4.61V low", ComponentTester+ a screen with the title "Battery low". That's normal without the battery.
