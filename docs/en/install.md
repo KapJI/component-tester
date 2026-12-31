@@ -72,6 +72,8 @@ Six signals have to be connected:
 
 The signals of the USBasp are often printed on its case. The boards of the testers have different contacts for them, and not all are labelled. Use a multimeter to find out which contact is connected to which pin of the chip. A dot marks pin 1, and you count from there counterclockwise.
 
+These points are for a USBasp. For an AVRISP mkII, do point 1 and then go on with [Another programmer](#another-programmer).
+
 1. Take the battery out of the tester and the part out of the socket.
 2. If the USBasp has a jumper for the voltage, set it to **5 V**. The programmer powers the tester.
 3. While the USBasp isn't plugged into the computer, connect the six signals.
@@ -124,7 +126,7 @@ The backup is only good if all of this is true:
 - Both `eeprom` files have exactly **1,024 bytes** and the same checksum.
 - The checksum of the `flash` files doesn't start with `2d864c0b` or `c3502047`. Those are files with only `FF` or only `00`, so there's no firmware in them.
 
-If something is wrong, check the wires, delete the four files and read everything again. If the `flash` files still have only `FF` or `00`, the chip is empty or can't be read, and there's no firmware that you could go back to.
+If something is wrong, check the wires as described in [Connection problems](#connection-problems), delete the four files and read everything again. If the `flash` files still have only `FF` or `00`, the chip is empty or can't be read, and there's no firmware that you could go back to.
 
 Keep these files and the four values in a safe place, also after the installation. They are only for this one tester. Then go back to the folder with the firmware:
 
@@ -144,9 +146,9 @@ This erases the chip, writes the files and reads them again. At the end it has t
 
 ## 6. Start the tester
 
-1. If you used a separate 5 V supply, as for an AVRISP mkII, switch it off and disconnect it first. Never connect it together with the battery.
-2. Unplug the programmer and disconnect all its wires, because they change the readings.
-3. Connect the battery and press TEST. After the startup screen, the tester shows "No component", or the same in Russian.
+1. Switch off the power of the tester: unplug the USBasp from the computer. If you used a separate 5 V supply, as for an AVRISP mkII, switch that off instead.
+2. Disconnect all wires from the tester, also those of the separate supply, because they change the readings. Only then unplug an AVRISP mkII from the computer.
+3. Connect the battery, but never together with the programmer or a separate supply. Then press TEST. After the startup screen, the tester shows "No component", or the same in Russian.
 
 If the display stays empty or shows something else, see [Troubleshooting](troubleshooting.md#the-display-stays-empty).
 
@@ -165,22 +167,29 @@ This only works if your backup passed all checks in step 4. Connect the programm
 avrdude -c usbasp -P usb -B 20 -p m328p -U flash:w:flash1.bin:r -U eeprom:w:eeprom1.bin:r
 ```
 
-It has to say **verified** twice, too. Then disconnect any separate 5 V supply and the programmer as in step 6 before you connect the battery.
+It has to say **verified** twice, too. Then do points 1 and 2 of [step 6](#6-start-the-tester) before you connect the battery.
 
 ## Connection problems
 
+**Unplug the USBasp from the computer before you correct a wire.** Check VCC and GND again before you plug it in, as in step 3. With an AVRISP mkII, first read in [Another programmer](#another-programmer) how to change a wire, the USB port or the cable.
+
 - **The programmer isn't found:** check the driver on Windows or the permission on Linux in [step 1](#1-install-avrdude), and try another USB port or cable.
-- **The programmer is found but the chip isn't:** check all six wires, the 5 V of the programmer and that the wires have good contact. Then try a slower connection with `-B 40` instead of `-B 20`.
+- **The programmer is found but the chip isn't:** check all six wires and that they have good contact. With the power on, there has to be 5 V between VCC and GND. Then try a slower connection with `-B 40` instead of `-B 20`.
 - **A warning that the USBasp can't set the SCK period:** its own firmware is old and ignores `-B`. If it has a jumper for a slow clock, often labelled JP3, close it.
 - **Another signature:** the chip isn't an ATmega328P or the connection is unreliable. Never use `-F` to skip this check.
 
 ## Another programmer
 
-Replace `-c usbasp -P usb -B 20` in every command with the options of your programmer. For an **AVRISP mkII** that's `-c avrispmkII -P usb -B 1.0`. It doesn't power the tester, so the tester also needs a separate 5 V supply. Do this instead of points 3 and 4 in [step 3](#3-connect-the-programmer):
+Replace `-c usbasp -P usb -B 20` in every command with the options of your programmer. For an **AVRISP mkII** that's `-c avrispmkII -P usb -B 1.0`. It doesn't power the tester, so the tester also needs a separate 5 V supply. Take the battery and the part out as in point 1 of [step 3](#3-connect-the-programmer), and then do this instead of points 2 to 4:
 
 1. Keep the 5 V supply switched off.
 2. Plug the AVRISP mkII into the computer. Only then connect its six signals to the tester, as [Microchip's guide](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-42093-AVR-ISP-mkII_UserGuide.pdf#page=4) requires.
 3. Connect the plus of the supply to VCC and the minus to GND. The VCC and GND wires of the programmer stay connected too.
 4. Check that VCC and GND aren't swapped or connected with each other. Then switch on the supply. The tester may now start and show that the battery is low, as described in step 3. Go on with point 5 there.
+
+If you have to change something later:
+
+- **A wire:** switch off the 5 V supply before you correct or disconnect it. Check VCC and GND again before you switch the supply on.
+- **The USB port or cable:** switch off the 5 V supply and disconnect all wires from the tester before you unplug the AVRISP mkII from the computer. Then connect everything again in the order above.
 
 This has not been tried with this guide.
