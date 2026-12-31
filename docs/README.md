@@ -24,6 +24,29 @@ All languages have the same pages, and the build fails if one is missing. After 
 
 The Russian pages show the screens of the Russian firmware, with a table of the English texts in [index.md](ru/index.md). The English pages have no Russian texts. The front page of the repository is in [English](../README.md) and [Russian](../README.ru.md). Both have the same sections, so change them together and keep them short: details belong in the guide. Links to sections use the Russian headings, in the form that GitHub uses too. `guide.css` and `chip.svg` are links to the English ones. Pictures have to be copied, because GitHub doesn't show pictures that are symbolic links.
 
+### Words in the Russian pages
+
+Write a Russian page from the facts, and don't translate the English page sentence by sentence. The text should be natural but professional, like a good instrument manual: short, direct sentences without officialese or colloquial words. For example, write «извлеките», not «выньте», and «вывести из строя», not «сжечь». Use the same word for the same thing everywhere:
+
+| Write | For | Don't write |
+| --- | --- | --- |
+| калибровка | adjustment, calibration | корректировка, except for the menu item with this name |
+| панелька | socket | разъём, сокет |
+| контакты 1, 2, 3 | holes or pins 1, 2, 3 of the tester | гнёзда, отверстия |
+| щупы с зажимами | test leads with clips, at the first mention on a page and wherever the clips matter | провода с зажимами |
+| щупы | test leads, after that | провода |
+| вывод | lead of a part | ножка, контакт |
+| ТЕСТ | the button | TEST, except in a quote of the English screen |
+| короткое нажатие, in a sentence «нажмите», or «коротко нажмите» where the reader has to be told that the press is brief | brief press | быстрое нажатие |
+| двойное нажатие, in a sentence «дважды нажмите» | two quick presses | два быстрых нажатия |
+| удержание, in a sentence «удерживайте» | holding the button | длинное or долгое нажатие, держите |
+| микроконтроллер | microcontroller of a tester: the ATmega328P and the unsupported ones | микросхема, except for integrated circuits in general |
+| батарея | battery of the tester | батарейка, аккумулятор, except for a rechargeable one |
+| номинал | value marked on a part | номинальное значение |
+| показания | readings | результаты измерений |
+
+A lead is connected «к контакту 1» and then is «на контакте 1», not «в контакт 1» or «в контакте 1». Copy the names of menu items and messages from the Russian screen, letter for letter.
+
 ## Menu icons
 
 Use the same `icon` in each translation. For a component, use a symbol from [the circuit icons](theme/.icons/circuit), for example `icon: circuit/capacitor` in [capacitors.md](en/capacitors.md). The other symbols are `circuit/resistor-coil`, `circuit/diode` and `circuit/transistor`. They use the menu text colour in both themes.
