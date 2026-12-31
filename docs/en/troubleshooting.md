@@ -46,7 +46,7 @@ The firmware and the data in the EEPROM belong to different builds, for example 
 ## The values are suddenly different
 
 - If you held TEST for more than 2 seconds when turning it on, the tester uses default values instead of your calibration. Hold TEST for about 0.3 seconds on the result screen to turn it off, and then turn it on with a brief press.
-- After flashing, the calibration may be back at the default values. **Show Values** in the menu shows them. Restore the full backup only if it comes from a build with the same EEPROM layout, because other data can cause an EEPROM mismatch or wrong readings. From another layout, [move only the calibration](move-calibration.md). If you have no backup or don't know which build it's from, [adjust the tester](adjust.md) again.
+- After flashing, the calibration may be back at the default values. **Show Values** in the **Adjustment** menu shows them. Restore the full backup only if it comes from a build with the same EEPROM layout, because other data can cause an EEPROM mismatch or wrong readings. From another layout, [move only the calibration](move-calibration.md). If you have no backup or don't know which build it's from, [adjust the tester](adjust.md) again.
 - If neither applies, [check the tester itself](self-test.md).
 
 ## Small resistances or capacitances are too high

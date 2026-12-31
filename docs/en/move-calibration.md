@@ -71,7 +71,7 @@ It only worked if the last line is **Calibration moved**. Never write `new.bin` 
 
 ## 3. Check the values
 
-Disconnect the programmer, connect the battery and turn the tester on. Open the menu and select **Show Values**. Ri-, Ri+, C0 and R0 have to be the same as with the old version.
+Disconnect the programmer, connect the battery and turn the tester on. Open the menu and select **Adjustment** and then **Show Values**. Ri-, Ri+, C0 and R0 have to be the same as with the old version.
 
 - **"Checksum error!"** when it starts: one of the addresses is wrong. The tester uses default values until you repeat step 2 with the right ones.
 - **"EEPROM mismatch":** something else in the EEPROM was overwritten. [Write both files of the firmware](install.md#5-write-the-firmware) again and then repeat step 2.

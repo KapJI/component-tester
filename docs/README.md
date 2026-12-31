@@ -81,6 +81,7 @@ for f in r pot l cap ecap diode schottky dual npn nmos jfet triac none discharge
 node sim.cjs r menu
 node sim.cjs r erased
 node sim.cjs r adjust
+node sim.cjs r profiles
 for tool in pwm ir opto selftest; do node sim.cjs r "$tool"; done
 node sim.cjs cap monitor
 python3 ../../docs/screens.py . ../../docs/en/images/lcd

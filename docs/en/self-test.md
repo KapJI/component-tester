@@ -28,7 +28,7 @@ The tester doesn't say if a value is good. Compare the values with this table. T
 | T3 470kΩ | The three 470 kΩ resistors, in pairs | -10 to 10, and at most 5 apart |
 | T4 | You take the wire out, no values | |
 | T5 Rh- | Each input, pulled to 0 V through 470 kΩ | 0 to 3 |
-| T6 Rh+ | Each input, pulled to 5 V through 470 kΩ | At most 10 below or above Vcc in **Show Values** |
+| T6 Rh+ | Each input, pulled to 5 V through 470 kΩ | At most 10 below or above Vcc in **Show Values** (**Adjustment** menu) |
 
 T2 and T3 show a value for each pair of holes:
 

@@ -51,17 +51,19 @@ ComponentTester+ — открытая прошивка для жёлтого т�
 
 | По-русски | По-английски |
 | --- | --- |
-| Режим | Select |
+| Меню | Select |
 | ШИМ | PWM |
 | RCL-монитор | RCL Monitor |
 | ИК-приёмник | IR detector |
 | Оптрон | Opto Coupler |
 | Самопроверка | Test |
-| Корректировка | Adjustment |
+| Калибровка | Adjustment |
 | Контраст | Contrast |
 | Сохранить | Save |
 | Загрузить | Load |
-| Данные | Show Values |
+| Значения | Show Values |
+| Панелька | Socket |
+| Щупы | Leads |
 | Выход | Exit |
 | Замкните контакты 1-2-3! | Create Short Circuit! |
 | Разомкните контакты 1-2-3! | Remove Short Circuit! |

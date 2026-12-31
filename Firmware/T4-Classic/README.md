@@ -95,7 +95,7 @@ The commands below use the default programmer of the [Makefile](Makefile), an AV
    ```
 
 2. Run `make upload`.
-3. If the backup comes from a build with the same EEPROM layout, restore it with the command below. If it's from a default build without the RCL monitor, in another language or with older Russian texts, [move the calibration](#move-the-calibration-to-another-layout) first. Otherwise [run Adjustment](https://component-tester.pages.dev/en/adjust/) and save it to profile 1.
+3. If the backup comes from a build with the same EEPROM layout, restore it with the command below. If it's from a default build without the RCL monitor, in another language or with older Russian texts, [move the calibration](#move-the-calibration-to-another-layout) first. Otherwise [run Adjustment](https://component-tester.pages.dev/en/adjust/) and save it to Socket.
 
    ```sh
    avrdude -c avrispmkII -P usb -B 1.0 -p m328p -U eeprom:w:backup.bin:r
@@ -125,7 +125,7 @@ avr-objcopy -Iihex -Obinary ComponentTester.eep moved.bin &&
 dd if=backup.bin of=moved.bin bs=1 skip=731 seek=743 count=22 conv=notrunc
 ```
 
-Then follow the steps above and write `moved.bin` instead of `backup.bin` in step 3. Don't change `ComponentTester.eep` itself: `make upload` and `make prog_ee` create it again and write the defaults. Afterwards use Show Values in the menu to check the calibration.
+Then follow the steps above and write `moved.bin` instead of `backup.bin` in step 3. Don't change `ComponentTester.eep` itself: `make upload` and `make prog_ee` create it again and write the defaults. Afterwards use Show Values in the Adjustment menu to check the calibration.
 
 These addresses are only for the default configuration, and those with Russian can still change. For other builds with the same profile format, the start is the lower address of `NV_Adjust_1` and `NV_Adjust_2` in the output of `avr-nm ComponentTester`, without the leading `0081`. That address is hexadecimal.
 
@@ -133,7 +133,7 @@ These addresses are only for the default configuration, and those with Russian c
 
 The LCD uses PD0 for reset, PD1 for command/data, PD2 for clock, PD3 for serial data and PD5 for chip select. The board uses contrast 11, no flips and zero column offset.
 
-A chip erase also clears calibration on this board. Back up the full 1,024-byte EEPROM and verify the backup before erasing. For a build with the same EEPROM layout, restore the saved EEPROM and verify the readback. The generated ComponentTester.eep contains defaults. Profile 1 loads on a normal startup.
+A chip erase also clears calibration on this board. Back up the full 1,024-byte EEPROM and verify the backup before erasing. For a build with the same EEPROM layout, restore the saved EEPROM and verify the readback. The generated ComponentTester.eep contains defaults. The profile Socket loads on a normal startup.
 
 ## Simulate the LCD
 
@@ -159,6 +159,7 @@ do
 done
 node sim.cjs r timeout
 node sim.cjs r adjust
+node sim.cjs r profiles
 node sim.cjs r pwm
 node sim.cjs r ir
 node sim.cjs r opto
@@ -171,4 +172,4 @@ do
 done
 ```
 
-The `pot` examples are potentiometers, except for the last three, which stay lines of text: `pot-delta` has three resistors, `pot-twice` has two between the same pins and `pot-zero` has no resistance. The `wide` example has values that need almost the whole width of the display. The `glyph`, `unit`, `prefix` and `label` examples damage a unit or label in the EEPROM after the check at startup. `loss-only` is for builds with `SW_C_VLOSS`. A build with `UI_SERIAL_COMMANDS` waits for TEST before it starts measuring, so the simulator presses it. The `battery`, `residual` and `discharge` examples fail to discharge the probes before, during and after measuring, `tap` presses TEST once, `menu` twice, `hold` longer to turn off, `continuous` turns the tester on in continuous mode, with `none` until it turns itself off after `CYCLE_MAX` attempts, `monitor` and `adjust` start the RCL monitor and Adjustment from the menu, `pwm`, `ir` and `opto` the PWM tool, the IR detector with an NEC code and the optocoupler test, `low` starts with a low battery, `drained` has one 10 s after the result, `erased` starts with an empty EEPROM, `damaged` with one wrong bit in the probe table while TEST is held, and `defaults` holds TEST with the right data to start with the default calibration. For a build with both languages, set `T4_LANGUAGE` to `en` or `ru`. There `node sim.cjs r language` changes the language in the menu. `node sim.cjs r esr-tool` is for builds with `SW_ESR_TOOL`. For builds with other battery settings, `node sim.cjs r battery-none`, `battery-voltage` and `battery-external` check only the probing screens. Each example produces a 128 × 64 PGM file. The preview enlarges those pixels and approximates the green backlight. The timeout check counts 12,000 five-millisecond waits and checks that PD6 goes low. The 60.36-second estimate includes 16,384 oscillator startup cycles per wake that the simulator omits. Check timing, calibration and accuracy on the physical board after installation.
+The `pot` examples are potentiometers, except for the last three, which stay lines of text: `pot-delta` has three resistors, `pot-twice` has two between the same pins and `pot-zero` has no resistance. The `wide` example has values that need almost the whole width of the display. The `glyph`, `unit`, `prefix` and `label` examples damage a unit or label in the EEPROM after the check at startup. `loss-only` is for builds with `SW_C_VLOSS`. A build with `UI_SERIAL_COMMANDS` waits for TEST before it starts measuring, so the simulator presses it. The `battery`, `residual` and `discharge` examples fail to discharge the probes before, during and after measuring, `tap` presses TEST once, `menu` twice, `hold` longer to turn off, `continuous` turns the tester on in continuous mode, with `none` until it turns itself off after `CYCLE_MAX` attempts, `monitor` and `adjust` start the RCL monitor and Adjustment from the menu, `profiles` adjusts, saves and loads with a real button that is held into the next screen, `pwm`, `ir` and `opto` the PWM tool, the IR detector with an NEC code and the optocoupler test, `low` starts with a low battery, `drained` has one 10 s after the result, `erased` starts with an empty EEPROM, `damaged` with one wrong bit in the probe table while TEST is held, and `defaults` holds TEST with the right data to start with the default calibration. For a build with both languages, set `T4_LANGUAGE` to `en` or `ru`. There `node sim.cjs r language` changes the language in the menu. `node sim.cjs r esr-tool` is for builds with `SW_ESR_TOOL`. For builds with other battery settings, `node sim.cjs r battery-none`, `battery-voltage` and `battery-external` check only the probing screens. Each example produces a 128 × 64 PGM file. The preview enlarges those pixels and approximates the green backlight. The timeout check counts 12,000 five-millisecond waits and checks that PD6 goes low. The 60.36-second estimate includes 16,384 oscillator startup cycles per wake that the simulator omits. Check timing, calibration and accuracy on the physical board after installation.
