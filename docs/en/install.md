@@ -74,7 +74,7 @@ The signals of the USBasp are often printed on its case. The boards of the teste
 
 These points are for a USBasp. For an AVRISP mkII, do point 1 and then go on with [Another programmer](#another-programmer).
 
-1. Take the battery out of the tester and the part out of the socket. Don't connect the programmer to the tester yet. Now use a multimeter to find out which contact on the board is connected to which pin of the chip. A dot marks pin 1, and you count from there counterclockwise.
+1. Take the battery out of the tester and the part out of the socket. Make sure that no programmer and no separate supply is connected to the tester. If one is, do points 1 and 2 of [step 6](#6-start-the-tester) first. Then use a multimeter to find out which contact on the board is connected to which pin of the chip. A dot marks pin 1, and you count from there counterclockwise.
 2. If the USBasp has a jumper for the voltage, set it to **5 V**. The programmer powers the tester.
 3. While the USBasp isn't plugged into the computer, connect the six signals.
 4. Check that VCC and GND aren't swapped or connected with each other. Then plug in the USBasp. The tester may now start, show that the battery is low and then "Bye!". The original firmware shows something like "4.61V low", ComponentTester+ a screen with the title "Battery low". That's normal without the battery.
@@ -180,7 +180,7 @@ It has to say **verified** twice, too. Then do points 1 and 2 of [step 6](#6-sta
 
 ## Another programmer
 
-Replace `-c usbasp -P usb -B 20` in every command with the options of your programmer. For an **AVRISP mkII** that's `-c avrispmkII -P usb -B 1.0`. It doesn't power the tester, so the tester also needs a separate 5 V supply. Take the battery and the part out as in point 1 of [step 3](#3-connect-the-programmer), and then do this instead of points 2 to 4:
+Replace `-c usbasp -P usb -B 20` in every command with the options of your programmer. For an **AVRISP mkII** that's `-c avrispmkII -P usb -B 1.0`. It doesn't power the tester, so the tester also needs a separate 5 V supply. First do point 1 of [step 3](#3-connect-the-programmer): take the battery and the part out, make sure that nothing is connected to the tester, and find the contacts on the board. Then do this instead of points 2 to 4:
 
 1. Keep the 5 V supply switched off.
 2. Plug the AVRISP mkII into the computer. Only then connect its six signals to the tester, as [Microchip's guide](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-42093-AVR-ISP-mkII_UserGuide.pdf#page=4) requires.
