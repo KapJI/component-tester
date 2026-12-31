@@ -21,6 +21,8 @@ Only for LCR-T4 boards with an **ATmega328P** chip. Boards that look the same ca
 - **You want to install it:** [check your board](board.md) first. Then [install the firmware](install.md) and [adjust the tester](adjust.md). There's no release to download yet, so you have to [build the firmware](build.md) yourself.
 - **Something doesn't work:** see [Troubleshooting](troubleshooting.md).
 
+To see which parts the tester recognises, read [what you can test](parts.md).
+
 ## Language on the tester
 
 The tester's own texts are in **English**. The firmware can also be built in **Russian**, which is a preview. Each of these has only one language, so you can't change it in the menu. This guide uses the English texts.

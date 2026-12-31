@@ -17,6 +17,7 @@ nav = [
   { "Install the firmware" = "install.md" },
   { "Move your calibration" = "move-calibration.md" },
   { "Adjust the tester" = "adjust.md" },
+  { "What you can test" = "parts.md" },
   { "Measure a part" = "measure.md" },
   { "Read the result" = "results.md" },
   { "Resistors and coils" = "resistors.md" },
