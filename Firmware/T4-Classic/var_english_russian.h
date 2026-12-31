@@ -16,17 +16,19 @@
    * full. */
   const unsigned char Timeout_str[] MEM_TYPE = "Timeout" "Время истекло!";
   const unsigned char Done_str[] MEM_TYPE = "done!" "Готово!";
-  const unsigned char Select_str[] MEM_TYPE = "Select" "Режим";
-  const unsigned char Adjustment_str[] MEM_TYPE = "Adjustment" "Корректировка";
+  const unsigned char Select_str[] MEM_TYPE = "Select" "Меню";
+  const unsigned char Adjustment_str[] MEM_TYPE = "Adjustment" "Калибровка";
   const unsigned char Save_str[] MEM_TYPE = "Save" "Сохранить";
   const unsigned char Load_str[] MEM_TYPE = "Load" "Загрузить";
-  const unsigned char Show_str[] MEM_TYPE = "Show Values" "Данные";
+  const unsigned char Show_str[] MEM_TYPE = "Show Values" "Значения";
   const unsigned char Remove_str[] MEM_TYPE = "Remove" "Разомкните";
   const unsigned char Create_str[] MEM_TYPE = "Create" "Замкните";
   const unsigned char ShortCircuit_str[] MEM_TYPE = "Short Circuit!" "контакты 1-2-3!";
   const unsigned char DischargeFailed_str[] MEM_TYPE = "Battery?" "Батарея?";
   const unsigned char Error_str[] MEM_TYPE = "Error!" "Ошибка!";
   const unsigned char Exit_str[] MEM_TYPE = "Exit" "Выход";
+  const unsigned char Profile1_str[] MEM_TYPE = "Socket" "Панелька";
+  const unsigned char Profile2_str[] MEM_TYPE = "Leads" "Щупы";
   const unsigned char Checksum_str[] MEM_TYPE = "Checksum" "Контр.сумма";
   const unsigned char Thyristor_str[] MEM_TYPE = "SCR" "Тиристор";
   const unsigned char Triac_str[] MEM_TYPE = "Triac" "Симистор";

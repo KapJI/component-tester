@@ -1299,8 +1299,6 @@ void WaitKey(void)
 
 
 
-#ifdef FUNC_SMOOTHLONGKEYPRESS
-
 /*
  *  smooth UI for a long key press to prevent a second long-key-press
  *  action
@@ -1317,8 +1315,6 @@ void SmoothLongKeyPress(void)
 
   MilliSleep(500);            /* smooth UI */
 }
-
-#endif
 
 
 
@@ -1470,6 +1466,8 @@ void MarkItem(uint8_t Item, uint8_t Selected)
  *  menu tool
  *  - expects title in first line
  *  - outputs menu starting in second line
+ *  - a key press selects just one item: one that started before the menu is
+ *    ignored, and it returns after the test key is released
  *
  *  requires:
  *  - Items: number of menu items
@@ -1487,7 +1485,7 @@ uint8_t MenuTool(uint8_t Items, uint8_t Type, void *Menu[], unsigned char *Unit)
 {
   uint8_t           Selected = 0;       /* return value / selected item */
   uint8_t           First = 0;          /* first item listed */
-  uint8_t           Run = 2;            /* loop control flag */
+  uint8_t           Run = 9;            /* loop control flag, 9: new menu */
   uint8_t           Lines;              /* line number */
   uint8_t           n;                  /* temp value */
   void              *Address;           /* address of menu element */
@@ -1569,8 +1567,6 @@ uint8_t MenuTool(uint8_t Items, uint8_t Type, void *Menu[], unsigned char *Unit)
       if (n > Items) n = Lines;    /* end loop for a short list */
     }
 
-    Run = 1;             /* reset loop flag (changed list) */
-
     /* show navigation help for 2-line displays */
     if (Lines == 1)                /* display with two lines */
     {
@@ -1589,6 +1585,14 @@ uint8_t MenuTool(uint8_t Items, uint8_t Type, void *Menu[], unsigned char *Unit)
     #ifndef HW_KEYS
     MilliSleep(100);          /* smooth UI */
     #endif
+
+    /* new menu and key still pressed */
+    if ((Run >= 9) && !(BUTTON_PIN & (1 << TEST_BUTTON)))
+    {
+      SmoothLongKeyPress();             /* ignore this key press */
+    }
+
+    Run = 1;             /* reset loop flag (changed list) */
 
 
     /*
@@ -1718,7 +1722,7 @@ uint8_t MenuTool(uint8_t Items, uint8_t Type, void *Menu[], unsigned char *Unit)
   }
 
   LCD_Clear();                /* feedback for user */
-  MilliSleep(500);            /* smooth UI */
+  SmoothLongKeyPress();       /* keep key press from the next screen */
 
   return Selected;
 }
@@ -1730,6 +1734,17 @@ uint8_t MenuTool(uint8_t Items, uint8_t Type, void *Menu[], unsigned char *Unit)
  * ************************************************************************ */
 
 
+/* menu items for the profiles, ordered by ID, and "exit menu" */
+static const unsigned char *const Profiles[] = {Profile1_str, Profile2_str,
+  #ifdef UI_THREE_PROFILES
+  Profile3_str,
+  #endif
+  Exit_str};
+
+/* number of profiles */
+#define PROFILES    (sizeof(Profiles) / sizeof(Profiles[0]) - 1)
+
+
 /*
  *  adjustment menu
  *  - select profile to load or save
@@ -1739,94 +1754,42 @@ uint8_t MenuTool(uint8_t Items, uint8_t Type, void *Menu[], unsigned char *Unit)
  *    STORAGE_SAVE      - save profile 
  *    STORAGE_LOAD      - load profile
  *    STORAGE_SHORT     - short menu
+ *
+ *  returns:
+ *  - 0 on "exit menu"
+ *  - 1 on loaded or saved profile
  */
 
-void AdjustmentMenu(uint8_t Mode)
+uint8_t AdjustmentMenu(uint8_t Mode)
 {
-  /* local constants */
-  #ifdef UI_THREE_PROFILES
-    #define MENU_ITEMS  4     /* number of menu items */
-  #else
-    #define MENU_ITEMS  3     /* number of menu items */
-  #endif
-
-  uint8_t           n = 0;                   /* item index number / counter */
-  void              *Item_Str[MENU_ITEMS];   /* menu item strings */
-  uint8_t           Item_ID[MENU_ITEMS];     /* menu item IDs */
+  uint8_t           Items = PROFILES + 1;    /* number of menu items */
   uint8_t           ID;                      /* ID of selected item */
-
-  /*
-   *  set up menu
-   *  - items are added in display order
-   */
-
-  /* profile #1 */
-  Item_Str[n] = (void *)Profile1_str;
-  Item_ID[n] = 1;
-  n++;  
-
-  /* profile #2 */
-  Item_Str[n] = (void *)Profile2_str;
-  Item_ID[n] = 2;
-  n++;
-
-  #ifdef UI_THREE_PROFILES
-  /* profile #3 */
-  Item_Str[n] = (void *)Profile3_str;
-  Item_ID[n] = 3;
-  n++;
-  #endif
 
   #ifdef UI_CHOOSE_PROFILE
   if (Mode & STORAGE_SHORT)             /* short menu */
   {
-    /* no "exit menu" */
+    Items--;                            /* no "exit menu" */
     Mode &= ~STORAGE_SHORT;             /* clear flag */
   }
-  else                                  /* normal menu */
-  {
   #endif
 
-    /* exit menu */
-    Item_Str[n] = (void *)Exit_str;
-    Item_ID[n] = 0;
-    n++;                                /* add 1 for item #0 */
-
-  #ifdef UI_CHOOSE_PROFILE
-  }
-  #endif
-
-  /* display storage mode */
+  /* display storage mode: Save / Load */
   LCD_Clear();                     /* clear display */
-  if (Mode == STORAGE_SAVE)        /* write mode */
-  {
-    #ifdef UI_COLORED_TITLES
-      Display_ColoredEEString(Save_str, COLOR_TITLE);  /* display: Save */
-    #else
-      Display_EEString(Save_str);                      /* display: Save */
-    #endif
-  }
-  else                             /* read mode */
-  {
-    #ifdef UI_COLORED_TITLES
-      Display_ColoredEEString(Load_str, COLOR_TITLE);  /* display: Load */
-    #else
-      Display_EEString(Load_str);                      /* display: Load */
-    #endif
-  }
+  #ifdef UI_COLORED_TITLES
+    Display_ColoredEEString((Mode == STORAGE_SAVE) ? Save_str : Load_str, COLOR_TITLE);
+  #else
+    Display_EEString((Mode == STORAGE_SAVE) ? Save_str : Load_str);
+  #endif
 
   /* run menu */
-  ID = MenuTool(n, 1, Item_Str, NULL);       /* menu dialog */
-  ID = Item_ID[ID];                          /* get item ID */
+  ID = MenuTool(Items, 1, (void *)Profiles, NULL);     /* menu dialog */
+  ID++;                                      /* get profile ID */
+  if (ID > PROFILES) return 0;               /* exit menu */
 
-  if (ID > 0)                 /* valid profile ID */
-  {
-    /* load/save selected profile */
-    ManageAdjustmentStorage(Mode, ID);
-  }
+  /* load/save selected profile */
+  ManageAdjustmentStorage(Mode, ID);
 
-  /* clean up local constants */
-  #undef MENU_ITEMS
+  return 1;
 }
 
 
@@ -1838,11 +1801,12 @@ void AdjustmentMenu(uint8_t Mode)
 /* menu item IDs */
 #define MENUITEM_EXIT              0
 #define MENUITEM_SELFTEST          1
+/* these five in the order of Adjustment_Items */
 #define MENUITEM_ADJUSTMENT        2
 #define MENUITEM_SAVE              3
 #define MENUITEM_LOAD              4
 #define MENUITEM_SHOW              5
-#define MENUITEM_PWM_TOOL          6
+#define MENUITEM_BACK              6
 #define MENUITEM_SQUAREWAVE        7
 #define MENUITEM_ZENER             8
 #define MENUITEM_ESR               9
@@ -1881,6 +1845,7 @@ void AdjustmentMenu(uint8_t Mode)
 #define MENUITEM_METER_5VDC       42
 #define MENUITEM_INA226           43
 #define MENUITEM_LANGUAGE         44
+#define MENUITEM_PWM_TOOL         45
 
 
 /*
@@ -1896,7 +1861,7 @@ uint8_t PresentMainMenu(void)
    *  local constants for calculating the number of menu items
    */
 
-  #define ITEMS_BASIC    5         /* basic items */
+  #define ITEMS_BASIC    2         /* basic items */
 
   #if defined (SW_PWM_SIMPLE) || defined (SW_PWM_PLUS)
     #define ITEM_01      1
@@ -2410,7 +2375,7 @@ uint8_t PresentMainMenu(void)
   n++;
   #endif
 
-  /* self-adjustment */
+  /* self-adjustment and its values */
   Item_Str[n] = (void *)Adjustment_str;
   Item_ID[n] = MENUITEM_ADJUSTMENT;
   n++;
@@ -2428,21 +2393,6 @@ uint8_t PresentMainMenu(void)
   Item_ID[n] = MENUITEM_TOUCH;
   n++;
   #endif
-
-  /* save self-adjustment values */
-  Item_Str[n] = (void *)Save_str;
-  Item_ID[n] = MENUITEM_SAVE;
-  n++;
-
-  /* load self-adjustment values */
-  Item_Str[n] = (void *)Load_str;
-  Item_ID[n] = MENUITEM_LOAD;
-  n++;
-
-  /* show self-adjustment values */
-  Item_Str[n] = (void *)Show_str;
-  Item_ID[n] = MENUITEM_SHOW;
-  n++;
 
   #ifdef UI_ENGLISH_RUSSIAN
   /* language */
@@ -2547,6 +2497,10 @@ uint8_t PresentMainMenu(void)
 
 
 
+/* items of the adjustment menu, ordered by the menu item ID */
+static const unsigned char *const Adjustment_Items[] = {Adjustment_str, Save_str, Load_str, Show_str, Exit_str};
+
+
 #ifdef UI_ENGLISH_RUSSIAN
 /* menu items for the language, ordered by its number */
 static const unsigned char *const Languages[] = {English_str, Russian_str};
@@ -2572,6 +2526,17 @@ uint8_t MainMenu(void)
   #endif
 
   ID = PresentMainMenu();     /* create menu and get user feedback */
+
+  if (ID == MENUITEM_ADJUSTMENT)        /* self-adjustment and its values */
+  {
+    #ifdef UI_COLORED_TITLES
+      /* display: Adjustment */
+      Display_ColoredEEString(Adjustment_str, COLOR_TITLE);
+    #else
+      Display_EEString(Adjustment_str);      /* display: Adjustment */
+    #endif
+    ID += MenuTool(5, 1, (void *)Adjustment_Items, NULL);
+  }
 
   #ifdef POWER_OFF_TIMEOUT
   /* automatic power-off for auto-hold mode */
@@ -2610,16 +2575,6 @@ uint8_t MainMenu(void)
       Flag = SelfAdjustment();
       break;
 
-    /* save adjustment values */
-    case MENUITEM_SAVE:
-      AdjustmentMenu(STORAGE_SAVE);
-      break;
-
-    /* load adjustment values */
-    case MENUITEM_LOAD:
-      AdjustmentMenu(STORAGE_LOAD);
-      break;
-
     /* show basic adjustment values */
     case MENUITEM_SHOW:
       ShowAdjustmentValues();
@@ -2649,8 +2604,9 @@ uint8_t MainMenu(void)
       #else
         Display_EEString(PWM_str);           /* display: PWM */
       #endif
-      ID = MenuTool(NUM_PWM_FREQ, 2, (void *)PWM_Freq_table, (unsigned char *)Hertz_str);
-      Frequency = DATA_read_word(&PWM_Freq_table[ID]);      /* get selected frequency */
+      /* ID is still needed below */
+      Frequency = MenuTool(NUM_PWM_FREQ, 2, (void *)PWM_Freq_table, (unsigned char *)Hertz_str);
+      Frequency = DATA_read_word(&PWM_Freq_table[Frequency]);    /* get selected frequency */
       PWM_Tool(Frequency);                                  /* and run PWM tool */
       break;
     #endif
@@ -2931,6 +2887,15 @@ uint8_t MainMenu(void)
   }
   #endif
 
+  /* save adjustment values, also offered for new ones */
+  if (((ID == MENUITEM_ADJUSTMENT) && Flag) || (ID == MENUITEM_SAVE))
+  {
+    AdjustmentMenu(STORAGE_SAVE);
+  }
+
+  /* load adjustment values and exit menu to measure with them */
+  if ((ID == MENUITEM_LOAD) && AdjustmentMenu(STORAGE_LOAD)) Flag = KEY_EXIT;
+
 
   /*
    *  display result
@@ -2999,6 +2964,7 @@ uint8_t MainMenu(void)
 #undef MENUITEM_SAVE
 #undef MENUITEM_LOAD
 #undef MENUITEM_SHOW
+#undef MENUITEM_BACK
 #undef MENUITEM_PWM_TOOL
 #undef MENUITEM_SQUAREWAVE
 #undef MENUITEM_ZENER

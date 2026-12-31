@@ -645,6 +645,12 @@ test('only other layouts than the default one have an identifier', () => {
   }
 });
 
+// The table in docs/en/move-calibration.md has these addresses. Texts are stored before
+// the profiles, so another length of them moves the saved calibration.
+const ADDRESS = {default: 743, russian: 807, both: 955}[path.basename(args[0])];
+test('the calibration stays at its address in the EEPROM', {skip: !ADDRESS && 'other options'}, () =>
+  assert.equal(Math.min(sym.NV_Adjust_1, sym.NV_Adjust_2), ADDRESS));
+
 test('the EEPROM check covers all texts and tables, but no adjustment values', () => {
   const start = Math.min(sym.NV_Adjust_1, sym.NV_Adjust_2);
   assert.equal(sym.EEPROM_CheckSize, start);
@@ -754,7 +760,7 @@ test('the texts in the EEPROM fit in a line', () => {
   for (const name of names) assert(text(name).length <= 16, name);
   // the menu marks an item in the first column
   for (const name of ['PWM', 'Monitor_RCL', 'IR_Detector', 'OptoCoupler', 'Selftest', 'Adjustment',
-                      'Contrast', 'Save', 'Load', 'Show', 'Exit', 'Language'])
+                      'Contrast', 'Save', 'Load', 'Show', 'Exit', 'Language', 'Profile1', 'Profile2'])
     if (sym[name + '_str']) assert(text(name + '_str').length <= 15, name);
   // title of the PWM tool with the highest frequency
   if (sym.PWM_str) assert((text('PWM_str') + ' 25000' + text('Hertz_str')).length <= 16, 'PWM');
@@ -765,7 +771,9 @@ test('the 6x8 font has the original bitmaps of labels and readings', () => {
   const eeprom = Buffer.from(fw.eeprom);
   const text = name => eeprom.toString('latin1', sym[name], eeprom.indexOf(0, sym[name]));
   const labels = ['h_FE', 'V_BE', 'I_CEO', 'C_be', 'Vth', 'C_gs', 'R_DS', 'Vf', 'I_DSS', 'V_GSoff',
-                  'V_GT', 'V_T', 'R_BB', 'DiodeCap'].map(name => text(name + '_str'));
+                  'V_GT', 'V_T', 'R_BB', 'DiodeCap'].map(name => name + '_str')
+    .filter(name => name in sym || name !== 'DiodeCap_str') // with both languages it's the end of "NEC"
+    .map(text);
   if (sym.h_FE_r_str) labels.push(text('h_FE_r_str')); // SW_REVERSE_HFE
   assert(labels.includes('hFE') && labels.includes('V_GS(off)'), 'found the labels');
   const prefixes = eeprom.toString('latin1', sym.Prefix_table, sym.Resistor_str);

@@ -466,9 +466,7 @@
 
   extern uint8_t TestKey(uint16_t Timeout, uint8_t Mode);
   extern void WaitKey(void);
-  #ifdef FUNC_SMOOTHLONGKEYPRESS
   extern void SmoothLongKeyPress(void);
-  #endif
 
   extern int8_t ShortCircuit(uint8_t Mode);
 
@@ -478,7 +476,7 @@
 
   extern void MarkItem(uint8_t Item, uint8_t Selected);
 
-  extern void AdjustmentMenu(uint8_t Mode);
+  extern uint8_t AdjustmentMenu(uint8_t Mode);
   extern uint8_t MainMenu(void);
 
 #endif
