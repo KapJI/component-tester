@@ -456,7 +456,7 @@ fixture() {
 # with one wrong bit and TEST held, and "defaults" holds TEST with the right
 # data. "tap", "menu", "hold", "continuous" and "timeout" are ways to go on
 # after a result, also as "tap-NAME" for the result of a fixture. "language" changes the language in the menu,
-# and "profiles" adjusts, saves and loads there with a real button. "pwm", "ir", "opto",
+# and "profiles" adjusts, saves and loads there with a real button, "profiles-continuous" in continuous mode. "pwm", "ir", "opto",
 # "selftest" and "esr-tool" start these tools.
 # usage: fixtures BUILD FIXTURE...
 fixtures() {
@@ -467,7 +467,7 @@ fixtures() {
     case $f in
       monitor-*) queue_test fixture "$name" "${f#monitor-}" monitor ;;
       drained-* | tap-* | menu-* | hold-* | continuous-*) queue_test fixture "$name" "${f#*-}" "${f%%-*}" ;;
-      battery-* | adjust | profiles | low | erased | damaged | defaults | tap | menu | hold | continuous | timeout | language | esr-tool | pwm | ir | opto | selftest)
+      battery-* | adjust | profiles* | low | erased | damaged | defaults | tap | menu | hold | continuous | timeout | language | esr-tool | pwm | ir | opto | selftest)
         queue_test fixture "$name" r "$f" ;;
       *) queue_test fixture "$name" "$f" ;;
     esac
@@ -523,7 +523,7 @@ run_tests() {
     $pots
     npn pnp npnd clamp nmos pmos depl idss jfet jfet-diode vth igbt scr triac put ujt discharge battery residual
     monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust pwm ir opto selftest low"
-  fixtures default $examples drained-r drained-cap drained-none erased damaged defaults tap menu hold continuous timeout profiles \
+  fixtures default $examples drained-r drained-cap drained-none erased damaged defaults tap menu hold continuous timeout profiles profiles-continuous \
     tap-none menu-none hold-none continuous-none
   fixtures loss cap leak scr loss loss-only discharge battery adjust
   fixtures combined scr loss loss-only \

@@ -28,7 +28,7 @@ p.addListener((v,old)=>{
 });
 const sym=Object.fromEntries([...fs.readFileSync('symbols','utf8').matchAll(/^(\w+) \w (\w+)$/gm)].map(([,ad,name])=>[name,parseInt(ad,16)&65535]));
 const RET=parseInt(fs.readFileSync("dis","utf8").match(/^ +([a-f0-9]+):\s+08 95\s+ret/m)[1],16);
-const d=cpu.data, fixtures=process.argv[2]||"r",mode=process.argv[3]||"card";
+const d=cpu.data, fixtures=process.argv[2]||"r",CONTINUOUS=process.argv[3]==="profiles-continuous",mode=CONTINUOUS?"profiles":process.argv[3]||"card";
 if(mode==="erased")mem.memory.fill(255);
 // One wrong bit of an ADC channel. With it the probes would seem to be discharged.
 if(mode==="damaged")mem.memory[sym.Channel_table]^=1;
@@ -837,7 +837,7 @@ entry('TestKey',()=>{
  // more lines than fit on a card, and errors, are shown as text
  const text=["discharge","battery","residual","norm","prefix","label","vth"].includes(fixtures)||fixtures==="loss"&&LOSS||POT&&!POT[1];
  assert.equal(d[sym.cardShown],text?0:1);
- assert.equal(d[sym.Cfg]&1,["continuous","defaults"].includes(mode)?0:1);
+ assert.equal(d[sym.Cfg]&1,CONTINUOUS||["continuous","defaults"].includes(mode)?0:1);
  const ink=(x,y)=>!!(display[(y>>3)*132+x]&(1<<(y&7)));
  if(!text)assert.equal(display[0]===255&&display[127]===255,fixtures!=="none"); // title bar
  if(fixtures==="none"){ // symbol, text, button, line and how to open the menu
@@ -1355,8 +1355,9 @@ if(TOOL){
    if(!menu)return result();
    const time=d[24]|d[25]<<8;
    if(time===1000||time===100&&!cancel)return measure(); // while it's adjusting
-   // The menus turn the tester off after 60 s, see TestKey() and the "timeout" mode.
-   if(markedItem())assert(d[sym.Cfg+1]&32,"no power-off in the menu "+row(1));
+   // The menus turn the tester off after 60 s, but not in continuous mode, see TestKey()
+   // and the "timeout" mode.
+   if(markedItem())assert.equal(d[sym.Cfg+1]&32,CONTINUOUS?0:32,"power-off in the menu "+row(1));
    const call=called=cpu.cycles;
    cpu.addClockEvent(()=>{
     while(called===call&&!down&&!done){ // until it presses the button
@@ -1376,7 +1377,7 @@ entry('MilliSleep',()=>{if(!start && d[24]+256*d[25]===1500)checkScreen("boot");
 entry('__vector_7',()=>{if(start && (d[0x53]&14)===6)wakes++});
 entry("PowerOff",()=>off=cpu.cycles);
 // "damaged" and "defaults" hold TEST for more than 2 s
-const release={continuous:5600000,damaged:20000000,defaults:20000000}[mode]??800000;
+const release=CONTINUOUS?5600000:{continuous:5600000,damaged:20000000,defaults:20000000}[mode]??800000;
 // The battery is checked about 10 s after the result.
 // In continuous mode, CYCLE_DELAY in milliseconds is most of the time of an attempt.
 const end=mode==="continuous"?40000000+LAST*(8000*setting("CYCLE_DELAY")+8000000):{timeout:560000000,drained:240000000,profiles:1600000000}[mode]??80000000;
