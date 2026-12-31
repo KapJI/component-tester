@@ -2926,7 +2926,11 @@ uint8_t MainMenu(void)
   if (ID == MENUITEM_LOAD)
   {
     Flag = AdjustmentMenu(STORAGE_LOAD);
+    #ifdef UI_MAINMENU_AUTOEXIT
+    if (Flag == 0) return MainMenu();   /* main() calls it just once */
+    #else
     if (Flag == 0) return 0;            /* user has seen the error */
+    #endif
   }
 
 
