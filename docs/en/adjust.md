@@ -36,7 +36,7 @@ If it shows "Error!", the old values are kept. A `-` instead of a value means th
 
 ## 3. Save the values
 
-Select **Save** in the menu and then **#1**. The tester loads this profile each time it starts. If you don't save, the new values are lost when it turns off.
+Select **Save** in the menu and then **#1**. The tester loads this profile when you turn it on with a brief press. **#2** is for [test leads](#test-leads-and-clips). If you don't save, the new values are lost when it turns off.
 
 Then select **Show Values** and write down Ri-, Ri+, C0 and R0.
 
@@ -63,3 +63,39 @@ The default values are 20.0 Ω, 22.0 Ω, 43 pF and 0.20 Ω. If the tester shows 
 | AComp | Offset of the chip's comparator |
 
 Then measure a few parts with known values. The adjustment corrects small resistances and capacitances most.
+
+## Test leads and clips
+
+Some parts don't fit into the socket, for example because their leads are too thick. You can connect them with three test leads with clips, one each in holes 1, 2 and 3.
+
+The test leads add their own resistance and capacitance. The adjustment of the socket doesn't include them, so small resistances, small capacitances and the ESR of capacitors read too high. The tester can keep a second adjustment for the test leads.
+
+**Clips can also reach parts that are still in a circuit. Take the part out anyway and discharge capacitors**, as [for the socket](measure.md#before-you-connect-a-part). The test leads don't protect the tester.
+
+### Adjust with the test leads
+
+First adjust the tester without them and save that to **#1**, as described above. If you measured the film capacitor before that, you don't have to do it again for the test leads. If you adjust the socket again later, repeat the adjustment with the test leads too, because #2 keeps the old values.
+
+1. Turn the tester on with a brief press, so that it loads #1.
+2. Put the test leads into holes 1, 2 and 3 and close the lever. Use three of the same kind and length, because the tester subtracts the same values for every pair of holes. Keep them short, because the limits for resistance and capacitance above apply to them too.
+3. Run **Adjustment** [as above](#2-run-adjustment), but with the clips: connect all three with each other for "Create Short Circuit!". For "Remove Short Circuit!", disconnect them from each other, so that they don't touch anything.
+4. Select **Save** and release TEST as soon as the display goes blank. **If you hold it for more than about a second, the tester also selects #1** and overwrites the adjustment of the socket.
+5. Press TEST briefly to move the `*` to **#2**. Then hold TEST to select it.
+
+### Switch between socket and test leads
+
+The tester **never starts with #2**. When you turn it on with a brief press, it loads #1, also after it has turned itself off. To measure with the test leads:
+
+1. Open the menu, select **Load** and release TEST as soon as the display goes blank. If you hold it too long, the tester loads #1 and returns to the menu.
+2. Press TEST briefly to move the `*` to **#2**. Then hold TEST to select it.
+3. Select **Exit** and press TEST to measure.
+
+**Show Values** shows the values that are in use.
+
+Before you use the socket without the test leads again, load **#1**, or turn the tester off and on again with a brief press. With #2 it subtracts too much, so small values read too low, show 0 or are missing.
+
+If you have never saved anything to #2, it has the default values.
+
+---
+
+The section about test leads is based on the firmware's source code and on sections 3.1.34 and 3.1.35 of the [ComponentTester 1.57m manual](https://github.com/madires/Transistortester-Warehouse/blob/f179bb71ac35fdba88ae77c8d99fa48bf65704ab/Documentation/English/ctester-1.57m.pdf) by Markus Reschke. Saving to #2 and loading both profiles were checked in the simulator. The adjustment hasn't been tried with real test leads.

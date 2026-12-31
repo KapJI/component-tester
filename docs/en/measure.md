@@ -29,6 +29,8 @@ If it shows "Capacitance...", it's looking for a capacitor, which takes longer f
 
 You can use any two of the three numbers and either direction. Parts with three leads need all three numbers in any order, because the tester finds out which lead is which.
 
+If a part doesn't fit into the socket, use [test leads with clips](adjust.md#test-leads-and-clips).
+
 If it shows "No component", check that the leads have contact and are in holes with different numbers. To try again, press TEST. More about this in [Troubleshooting](troubleshooting.md#no-component).
 
 ## The TEST button
