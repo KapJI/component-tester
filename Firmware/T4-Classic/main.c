@@ -2312,8 +2312,8 @@ void ShowBatteryVoltage(void)
     #ifndef UI_BATTERY
     /* display a warning
      * - low is in the title of T4_LowBattery()
-     * - OK_str and Low_str stay in the EEPROM, so the calibration keeps its
-     *   address */
+     * - other languages than English and Russian still have OK_str and Low_str
+     *   in the EEPROM, so the calibration keeps its address */
     if ((Cfg.Vbat < BAT_WEAK) && (Cfg.Vbat >= BAT_LOW))
     {
       Display_Space();
@@ -2849,7 +2849,11 @@ int main(void)
   else                             /* normal mode */
   {
     /* load adjustment values: profile #1 */
-    ManageAdjustmentStorage(STORAGE_LOAD, 1);
+    if (ManageAdjustmentStorage(STORAGE_LOAD, 1) == 0)
+    {
+      /* WaitKey() would also check the battery, but the ADC settings follow below */
+      MilliSleep(2000);                 /* give user some time to read */
+    }
   }
 
   /* set extra stuff */

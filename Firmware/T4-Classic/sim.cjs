@@ -28,7 +28,7 @@ p.addListener((v,old)=>{
 });
 const sym=Object.fromEntries([...fs.readFileSync('symbols','utf8').matchAll(/^(\w+) \w (\w+)$/gm)].map(([,ad,name])=>[name,parseInt(ad,16)&65535]));
 const RET=parseInt(fs.readFileSync("dis","utf8").match(/^ +([a-f0-9]+):\s+08 95\s+ret/m)[1],16);
-const d=cpu.data, fixtures=process.argv[2]||"r",mode=process.argv[3]||"card";
+const d=cpu.data, fixtures=process.argv[2]||"r",CONTINUOUS=process.argv[3]==="profiles-continuous",mode=CONTINUOUS?"profiles":process.argv[3]||"card";
 if(mode==="erased")mem.memory.fill(255);
 // One wrong bit of an ADC channel. With it the probes would seem to be discharged.
 if(mode==="damaged")mem.memory[sym.Channel_table]^=1;
@@ -275,6 +275,12 @@ const SCREENS={
  // the first menu
  erased:"0cb05a6c12bb596414c327132f5539f7faa8e9ba4245bfb608bb7075fbdd6c86",
  menu:"9f2702e5e90b90a2691d8e04dbdc16336b6f94b101787854a898040df627024c",
+ "adjust-menu":"6dacd891b7a5c16eebbedd8d09097c148239fe67f21e8372ffded475d556bf4c",
+ "adjust-menu-ru":"4252c7ebec60ca84cc409ab732e9df64271fe2c77a83a9e47d1ac737d6757ca3",
+ save:"3c392d03b736417049ca01f34c261136ae91acc0baad66b69fc4e04ee60b8835",
+ "save-ru":"5bc1e83ab3e64ac38218da118671bb3cab365ad400b4b53ae0f06ad4d374a3b4",
+ load:"84972f66c26b9ce4790d18216bde493b9aff5318132e9209cba439bcac5d7517",
+ "load-ru":"56e4014f3229510cdc0373ac7ae4f859b127dd923d745d362897b298ff58a2fe",
  "selftest-t1":"a368b1327a38e4aaf1f3be38be71152b1f6324b76bba5dedcc83a4d3d1a4dc5c",
  "selftest-t2":"366d815421e5c684526773f858e5a017fdcfd4d7155e3390c2b661ef8b697b93",
  "selftest-t3":"a52d12b6a4e7594e71b667276689aa62cf261d503c2622c6f5e4f54692a949d4",
@@ -384,7 +390,7 @@ const SCREENS={
  "opto-none-ru":"a6a281a6cf935f665a24a4ded106e78d4d80aa4c53d15d6defd40c0a414aab83",
  language:"d3bfa047c75c7656991f6c457602f154141fa8262d1bfdd2998fc17f60db96f7",
  "language-ru":"26e2972b12a797d973e5e4559ee6ce4e0be4f7a4f8ace11e6a3e7b9fb2d6ecdf",
- "menu-ru":"77919918c3b5c678828c303c64ed700762e149d29e148928f56078a93ddc14b4",
+ "menu-ru":"5988f11c13b6c5e145c383fbe09f8724ae1bf9a99a27a106a2fc20b256236f10",
  "unit-ru":"58868e9d153a72be4ac439254c2a81854d7bef8b0b7175e2e0a3ebc077145ea6",
  "unit-comma-ru":"7e5f1906e62b6592b7146e507281b1e81efc9e80112efc525f144e3d95694a84",
  prefix:"38479368e850eda8e1bdc896194f09ee3445a5a8260ad7e671b3c30ef794d61b",
@@ -767,7 +773,7 @@ function screenshot(name){
  return crypto.createHash('sha256').update(pic).digest('hex');
 }
 // Adjustment, started from the menu in "adjust" mode, and what it asks for
-const ADJUST=RUSSIAN?win("Корректировка"):"Adjustment";
+const ADJUST=RUSSIAN?win("Калибровка"):"Adjustment",START=RUSSIAN?win("Старт"):"Start",SELECT=RUSSIAN?win("Меню:"):"Select:";
 const SHORT=(RUSSIAN?["Замкните","Разомкните","контакты 1-2-3!"].map(win):["Create","Remove","Short Circuit!"]);
 // Screens without a decimal point are the same with UI_COMMA.
 const comma=name=>name+(COMMA&&Object.hasOwn(SCREENS,name+"-comma")?"-comma":"");
@@ -831,7 +837,7 @@ entry('TestKey',()=>{
  // more lines than fit on a card, and errors, are shown as text
  const text=["discharge","battery","residual","norm","prefix","label","vth"].includes(fixtures)||fixtures==="loss"&&LOSS||POT&&!POT[1];
  assert.equal(d[sym.cardShown],text?0:1);
- assert.equal(d[sym.Cfg]&1,["continuous","defaults"].includes(mode)?0:1);
+ assert.equal(d[sym.Cfg]&1,CONTINUOUS||["continuous","defaults"].includes(mode)?0:1);
  const ink=(x,y)=>!!(display[(y>>3)*132+x]&(1<<(y&7)));
  if(!text)assert.equal(display[0]===255&&display[127]===255,fixtures!=="none"); // title bar
  if(fixtures==="none"){ // symbol, text, button, line and how to open the menu
@@ -904,9 +910,9 @@ entry('TestKey',()=>{
  assert.equal(hash,SCREENS[screen],fixtures+".pgm has changed");
  }else if(CYCLES)checkScreen(noneScreen());
 });
-const TOOL=["monitor","adjust","language","esr-tool","pwm","ir","opto","selftest"].includes(mode); // from the menu
+const TOOL=["monitor","adjust","profiles","language","esr-tool","pwm","ir","opto","selftest"].includes(mode); // from the menu
 if(TOOL){
- let grid=[],x=1,y=1,keys=0,running=false,rounds=0;
+ let grid=[],x=1,y=1,keys=0,running=false,rounds=0,adjustments;
  const row=n=>Array.from(grid[n]||[],c=>c||" ").join("").replace(/^ +| +$/g,"");
  entry('LCD_Clear',()=>{grid=[];x=y=1});
  entry('LCD_ClearLine',()=>{const n=d[24]||y;grid[n]=(grid[n]||[]).slice(0,d[24]?0:x)});
@@ -933,19 +939,19 @@ if(TOOL){
   const value=t=>{const [label,number,unit]=t.split(" ");return " "+label.padEnd(3)+number.padStart(6)+(unit||"")};
   assert.deepEqual(lines,[title,"",value(values[0]),"",value(values[1]),"",value(values[2]),""].map(decimal));
  };
- const item={adjust:ADJUST,monitor:TITLE,language:RUSSIAN?win("Язык"):"Language","esr-tool":"ESR",
+ const item={adjust:ADJUST,profiles:ADJUST,monitor:TITLE,language:RUSSIAN?win("Язык"):"Language","esr-tool":"ESR",
   pwm:RUSSIAN?win("ШИМ"):"PWM",ir:RUSSIAN?win("ИК-приёмник"):"IR detector",opto:RUSSIAN?win("Оптрон"):"Opto Coupler",
   selftest:RUSSIAN?win("Самопроверка"):"Test"}[mode];
  const markedItem=()=>[2,3,4,5,6,7,8].map(row).find(t=>t[0]==="*");
  // Builds with other tools have other items.
  const checkMenu=russian=>{if(sym.Monitor_RCL&&!sym.ESR_Tool)checkScreen("menu",russian)};
- // Choose an item of the main menu. Returns false once it's running.
+ // Choose an item of the main menu, and Start in the one under Adjustment. Returns false once it's running.
  const choose=()=>{
   if(running)return false;
   const marked=markedItem();
   if(!keys++)checkMenu();
   assert(marked&&keys<=40,item+" is in the menu");
-  skip(marked.slice(1).trim()===item?2:1);
+  skip([item,START].includes(marked.slice(1).trim())?2:1);
   return true;
  };
  entry('CheckResistor',()=>{if(running&&fixtures!=="cap")sample(true);skip()});
@@ -990,7 +996,7 @@ if(TOOL){
     return skip(found?2:1);
    }
    if(chosen&&!keys){ // the main menu is shown again
-    assert.equal(row(1),russian?win("Режим:"):"Select:");
+    assert.equal(row(1),russian?win("Меню:"):"Select:");
     checkMenu(russian);
     before[sym.NV_Language]=+russian;
     assert.deepEqual(mem.memory,before); // the calibration is the same
@@ -1001,7 +1007,8 @@ if(TOOL){
  }
  const [portB,portC]=ports;
  if(mode==="pwm"){
-  // Choose 1 kHz, then one short press, two long ones and two short ones.
+  // Choose 1 kHz, then one short press, two long ones and two short ones. The main
+  // menu follows, whatever the number of the frequency is.
   let ratio=0;
   const HERTZ=RUSSIAN?win("Гц"):"Hz";
   const steps=[1,2,2,3],ratios=[50,55,50,45];
@@ -1009,6 +1016,7 @@ if(TOOL){
   entry('ShortedProbes',()=>skip(0));
   entry('TestKey',()=>{
    if(!menu)return result();
+   if(ratio===steps.length){assert.equal(row(1),SELECT);return done=true}
    if(!running&&row(1)===item+":"){
     const chosen=markedItem()==="*1000"+HERTZ;
     if(chosen)checkScreen("pwm-frequency");
@@ -1024,7 +1032,6 @@ if(TOOL){
    assert.deepEqual([d[0x24],d[0x27],d[0x28]],[4,5,0]);
    // It runs without prescaler in phase correct mode up to OCR1A, with OC1B as output.
    assert.deepEqual([d[0x80],d[0x81]],[0x23,0x11]);
-   if(ratio===3)done=true;
    skip(steps[ratio++]);
   });
  }
@@ -1195,7 +1202,7 @@ if(TOOL){
   entry('TestKey',()=>{
    if(!menu)return result();
    const time=d[24]|d[25]<<8;
-   if(row(1)===(RUSSIAN?win("Режим:"):"Select:")){
+   if(row(1)===SELECT){
     if(running){running=false;keys=0;assert.equal(steps.length,0)}
     if(starts<RUNS.length)return choose();
     assert.equal(prompts,4);return done=true;
@@ -1218,9 +1225,10 @@ if(TOOL){
    skip(key);
   });
  }
- if(mode==="adjust"){
+ if(mode==="adjust"||mode==="profiles"){
   // The first run has invalid values, so it fails. The second one is fine.
   let shorted=0,asked=0,starts=0,count=0; // result of ShortedProbes, prompts, runs, measurements
+  adjustments=()=>starts;
   // Values of the probes or pairs, whose average is 0.2 ohm, 40 pF, 140 mV and 168 mV
   const EXPECTED={A2:["A2 R0","1-2 0.19 "+OHM,"1-3 0.20 "+OHM,"2-3 0.21 "+OHM],A4:["A4 Ri-","1 139 mV","2 140 mV","3 141 mV"],
    A5:["A5 Ri+","1 167 mV","2 168 mV","3 169 mV"],A6:["A6 C0","1-2 39 pF","1-3 40 pF","2-3 41 pF"]};
@@ -1281,6 +1289,135 @@ if(TOOL){
    skip(0);
   });
  }
+ if(mode==="profiles"){
+  // The menus with the simulated TEST button. It's held long enough to select an item twice,
+  // but each press must select just one.
+  const HOLD=1500,TAP=50; // ms
+  const [SAVE,LOAD,SHOW,BACK,EXIT,SOCKET,LEADS,DONE,CHECKSUM,ERROR]=(RUSSIAN?
+   ["Сохранить","Загрузить","Значения","Назад","Выход","Панелька","Щупы","Готово!","Контр.сумма","Ошибка!"].map(win):
+   ["Save","Load","Show Values","Back","Exit","Socket","Leads","done!","Checksum","Error!"]);
+  const ITEMS=(RUSSIAN?["ШИМ","RCL-монитор","ИК-приёмник","Оптрон","Самопроверка","Калибровка","Контраст","Язык","Выход"].map(win):
+   ["PWM","RCL Monitor","IR detector","Opto Coupler","Test","Adjustment","Contrast","Language","Exit"]).filter((_,i)=>BOTH||i!==7);
+  const size=Math.abs(sym.NV_Adjust_1-sym.NV_Adjust_2),at=[sym.NV_Adjust_1,sym.NV_Adjust_2];
+  const ram=()=>[...d.slice(sym.NV,sym.NV+size)];
+  const measure=hooks[address('TestKey')],clear=hooks[address('LCD_Clear')];
+  const damage=i=>{mem.memory[at[i]]^=16}; // or repair
+  let shown=[],since=0; // first line of each screen and how long it was visible, in seconds
+  const replaced=()=>{shown.push([rows()[0],(cpu.cycles-since)/8e6]);since=cpu.cycles};
+  entry('LCD_Clear',()=>{replaced();clear()});
+  entry('T4_Splash',replaced);
+  let called=0,down=true,cancel=false,seen=[],wanted=SELECT;
+  // The button bounces when it's released. With a delay, a new tap follows the release, and
+  // "seen" gets the item that is marked then.
+  const press=(ms,delay)=>{
+   called=0;down=true;p.setPin(7,false);
+   cpu.addClockEvent(()=>{
+    p.setPin(7,true);
+    cpu.addClockEvent(()=>p.setPin(7,false),5*8000);cpu.addClockEvent(()=>p.setPin(7,true),15*8000);
+    if(ms===TAP)called=0; // wait until the menu has moved the mark
+    if(delay)cpu.addClockEvent(()=>{seen.push(markedItem());press(TAP)},delay*8000);
+    else down=false;
+   },ms*8000);
+  };
+  const menuRows=(title,...items)=>assert.deepEqual(rows(),[title+":","*"+items[0],...items.slice(1)]);
+  // Tap until an item is marked and then hold.
+  function* select(title,item,delay){
+   for(let n=0;yield title,markedItem()!=="*"+item;n++){assert(n<10,item);press(TAP)}
+   press(HOLD,delay);
+  }
+  function* adjustment(item){yield* select(SELECT,ADJUST);yield* select(ADJUST+":",item)}
+  // It gives the first line of the next screen that waits for the button, and goes on there.
+  const script=(function*(){
+   const old=Uint8Array.from(mem.memory);
+   let values;
+   const unchanged=()=>{assert.deepEqual(mem.memory,old);assert.deepEqual(ram().slice(0,-1),values.slice(0,-1))};
+   // The second press that opened the menu was a long one.
+   const items=[];
+   do{yield SELECT;values??=ram();items.push(markedItem().slice(1));press(TAP)}while(items.length<ITEMS.length);
+   assert.deepEqual(items,ITEMS);
+   // It has started with damaged values for the socket. Nobody may be there to press TEST.
+   const error=shown.find(([line])=>line===CHECKSUM);
+   assert(error?.[1]>1.9&&error[1]<2.1,"the error at the start is visible for 2 s: "+error);
+   damage(0);
+   yield* select(SELECT,ADJUST);
+   yield ADJUST+":";menuRows(ADJUST,START,SAVE,LOAD,SHOW,BACK);checkScreen("adjust-menu");press(HOLD);
+   yield ERROR;press(HOLD); // invalid values, they are never offered for saving
+   yield SELECT;assert.equal(markedItem(),"*"+ITEMS[0]);assert.equal(adjustments(),1);unchanged();
+   cancel=true;yield* adjustment(START);
+   yield SHORT[0];press(HOLD);
+   yield SELECT;assert.equal(adjustments(),2);unchanged();
+   cancel=false;
+   let adjusted;
+   // Hold TEST to leave the values, tap soon after the release and save.
+   for(const [n,delay] of [100,150,200].entries()){
+    mem.memory.fill(255,at[1],at[1]+size);old.fill(255,at[1],at[1]+size);
+    yield* adjustment(START);
+    yield "Ri-";assert.equal(adjustments(),3+n);press(HOLD,delay);
+    yield SAVE+":";assert.equal(markedItem(),"*"+LEADS,delay+" ms after the release");
+    assert.deepEqual(mem.memory,old);
+    adjusted=ram();assert.notDeepEqual(adjusted,values);
+    press(HOLD);
+    yield SELECT;
+    assert.deepEqual(ram().slice(0,-1),adjusted.slice(0,-1));
+    old.set(ram(),at[1]);assert.deepEqual(mem.memory,old); // only this profile
+   }
+   // all other ways back to the main menu
+   yield* adjustment(SAVE);yield SAVE+":";menuRows(SAVE,SOCKET,LEADS,BACK);checkScreen("save");yield* select(SAVE+":",BACK);
+   // Each tap counts as soon as an item is marked, in every menu. A tap before that may be ignored.
+   seen=[];
+   const counts=(items,delay)=>{
+    const first=seen.at(-1),now=items.indexOf(markedItem().slice(1));
+    assert(first?first==="*"+items[0]&&now===1:now<2,`${row(1)} ${delay} ms after the release: ${first}, ${markedItem()}`);
+   };
+   for(let delay=20;delay<=200;delay+=10){
+    yield* select(SELECT,ADJUST,delay);yield ADJUST+":";counts([START,SAVE],delay);
+    yield* select(ADJUST+":",SAVE,delay);yield SAVE+":";counts([SOCKET,LEADS],delay);
+    yield* select(SAVE+":",BACK,delay);yield SELECT;counts(ITEMS,delay);
+   }
+   assert.equal(seen.length,57);assert(seen.slice(-30).every(Boolean),"visible 110 ms after the release");
+   yield* adjustment(LOAD);yield LOAD+":";menuRows(LOAD,SOCKET,LEADS,BACK);checkScreen("load");yield* select(LOAD+":",BACK);
+   yield* adjustment(SHOW);yield "Ri-";press(HOLD);
+   yield* adjustment(BACK);
+   yield SELECT;assert.deepEqual(mem.memory,old);assert.deepEqual(ram().slice(0,-1),adjusted.slice(0,-1));
+   // Damaged values are refused. The error stays until TEST is pressed, then the menu is back.
+   damage(1);shown=[];
+   yield* adjustment(LOAD);yield* select(LOAD+":",LEADS);
+   yield CHECKSUM;down=true;
+   cpu.addClockEvent(()=>{assert.deepEqual(rows(),[CHECKSUM,ERROR,">"]);press(TAP)},4000*8000); // longer than WaitKey() in continuous mode
+   yield SELECT;assert.equal(markedItem(),"*"+ITEMS[0]);assert(!shown.some(([line])=>line===DONE));assert.equal(runs,1);
+   assert.deepEqual(ram().slice(0,-1),values.slice(0,-1)); // the defaults
+   damage(1);assert.deepEqual(mem.memory,old);
+   // Loading closes the menu, and the next press measures.
+   for(const [i,item] of [[1,LEADS],[0,SOCKET]]){
+    const before=runs;
+    yield* adjustment(LOAD);yield* select(LOAD+":",item);
+    yield DONE;assert.deepEqual(ram(),[...old.slice(at[i],at[i]+size)]);assert.equal(runs,before);press(TAP);
+    yield "";assert.equal(runs,before+1);press(TAP);cpu.addClockEvent(()=>press(TAP),150*8000);
+   }
+   yield* select(SELECT,EXIT);
+   yield DONE;assert.equal(runs,3);assert.deepEqual(mem.memory,old);
+  })();
+  script.next();
+  damage(0);
+  entry('MainMenu',()=>{if(!menu)press(HOLD);menu=true});
+  entry('TestKey',()=>{
+   if(!menu)return result();
+   const time=d[24]|d[25]<<8;
+   if(time===1000||time===100&&!cancel)return measure(); // while it's adjusting
+   // The menus turn the tester off after 60 s, but not in continuous mode, see TestKey()
+   // and the "timeout" mode.
+   if(markedItem()||rows()[0]===CHECKSUM)assert.equal(d[sym.Cfg+1]&32,CONTINUOUS?0:32,"power-off in the menu "+rows()[0]);
+   if(rows()[0]===CHECKSUM)assert(d[22]&16,"it checks the battery"); // CHECK_BAT
+   const call=called=cpu.cycles;
+   cpu.addClockEvent(()=>{
+    while(called===call&&!down&&!done){ // until it presses the button
+     assert(rows()[0]?.startsWith(wanted)||!wanted,wanted+" expected: "+JSON.stringify(rows()));
+     const step=script.next();
+     wanted=step.value;done=step.done;
+    }
+   },40*8000);
+  });
+ }
 }
 let ticks=0,wakes=0,pressed=false,done=false,defaults=false,loaded=false;
 entry('ManageAdjustmentStorage',()=>{loaded=true;damageText()});
@@ -1290,10 +1427,10 @@ entry('MilliSleep',()=>{if(!start && d[24]+256*d[25]===1500)checkScreen("boot");
 entry('__vector_7',()=>{if(start && (d[0x53]&14)===6)wakes++});
 entry("PowerOff",()=>off=cpu.cycles);
 // "damaged" and "defaults" hold TEST for more than 2 s
-const release={continuous:5600000,damaged:20000000,defaults:20000000}[mode]??800000;
+const release=CONTINUOUS?5600000:{continuous:5600000,damaged:20000000,defaults:20000000}[mode]??800000;
 // The battery is checked about 10 s after the result.
 // In continuous mode, CYCLE_DELAY in milliseconds is most of the time of an attempt.
-const end=mode==="continuous"?40000000+LAST*(8000*setting("CYCLE_DELAY")+8000000):{timeout:560000000,drained:240000000}[mode]??80000000;
+const end=mode==="continuous"?40000000+LAST*(8000*setting("CYCLE_DELAY")+8000000):{timeout:560000000,drained:240000000,profiles:2000000000}[mode]??80000000;
 // This loop runs for every instruction, so the mode is only checked once.
 const MENU=mode==="menu",TAP=mode==="tap",HOLD=mode==="hold",REFUSED=["erased","damaged"].includes(mode),ONCE=["card","defaults"].includes(mode);
 // With remote commands, it waits for TEST or a command before it starts probing.
@@ -1303,7 +1440,7 @@ while(cpu.cycles<end){
  if(!released&&cpu.cycles>release){p.setPin(7,true);released=true}
  if(start&&(MENU||TOOL)&&!menu){ // two presses of 50 ms, 100 ms apart
    const ms=(cpu.cycles-start)/8000-1000;
-   p.setPin(7,!(ms>=0&&ms<50||ms>=150&&ms<200));
+   p.setPin(7,!(ms>=0&&ms<50||ms>=150&&ms<(mode==="profiles"?2000:200)));
  }
  if(menu&&MENU||TOOL&&done)break;
  if(start&&(TAP||HOLD)&&!pressed&&cpu.cycles>start+8000000){p.setPin(7,false);pressed=true}
@@ -1311,7 +1448,7 @@ while(cpu.cycles<end){
  const hook=hooks[cpu.pc];
  if(hook)hook();
  if(REFUSED&&!off&&cpu.cycles>8e6&&!(d[0x2b]&64))off=cpu.cycles; // PD6 is low
- if(start&&ONCE||runs>LAST||off)break;
+ if(start&&ONCE||runs>LAST&&mode!=="profiles"||off)break;
  a.avrInstruction(cpu);cpu.tick();
 }
 if(REFUSED){
@@ -1337,6 +1474,7 @@ if(mode==="language"){assert(done);console.log("Language OK")}
 if(["pwm","ir","opto","selftest"].includes(mode)){assert(done);console.log("Tool OK:",mode)}
 if(mode==="esr-tool"){assert(done);console.log("ESR tool OK")}
 if(mode==="adjust"){assert(done);console.log("Adjustment OK")}
+if(mode==="profiles"){assert(done&&!off);console.log("Profiles OK after",cpu.cycles/8e6,"s")}
 if(mode==="menu"){assert(menu&&runs===1);console.log("Menu OK")}
 if(mode=='continuous'){
  console.log({runs,off});

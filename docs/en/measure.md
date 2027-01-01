@@ -65,13 +65,12 @@ With a potentiometer, the screen [follows the wiper](resistors.md#turn-it-in-con
 
 ![Menu screen: Select, with PWM marked by an asterisk, RCL Monitor, IR detector, Opto Coupler, Test, Adjustment and Contrast](images/lcd/menu.png)
 
-The list continues below the screen with Save, Load, Show Values and Exit. These items are useful to start with:
+**Exit** is below the end of the screen. This is what the items do:
 
 - **RCL Monitor** measures one part [again and again](rcl-monitor.md).
 - **PWM**, **IR detector** and **Opto Coupler** are [other tools](tools.md) for signals, remote controls and optocouplers.
 - **Test** [checks the tester itself](self-test.md).
-- **Adjustment** measures the tester's own resistance and capacitance, to [correct the readings](adjust.md). Use **Save** afterwards to keep the values.
-- **Show Values** shows the values that are in use.
+- **Adjustment** measures the tester's own resistance and capacitance, to [correct the readings](adjust.md). You also save, load and check these values there.
 - **Contrast** changes the contrast of the display.
 - **Exit** closes the menu and shows "done!". Press TEST to measure again.
 

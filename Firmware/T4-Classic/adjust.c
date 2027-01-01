@@ -233,7 +233,6 @@ uint8_t DataStorage(uint8_t *Data_RAM, uint8_t *Data_EE, uint8_t Size, uint8_t M
           Display_EEString(Checksum_str);         /* display: Checksum */
           Display_NL_EEString(Error_str);         /* display: error! */
         #endif
-        MilliSleep(2000);                         /* give user some time to read */
 
         Flag = 0;                                 /* signal checksum problem */
       }
@@ -253,9 +252,14 @@ uint8_t DataStorage(uint8_t *Data_RAM, uint8_t *Data_EE, uint8_t Size, uint8_t M
  *    STORAGE_LOAD  load data from EEPROM to RAM
  *    STORAGE_SAVE  save data from RAM to EEPROM
  *  - ID: profile ID (1 or 2) for basic adjustment values
+ *
+ *  returns:
+ *  - 0 if the values aren't valid
+ *    The error is displayed and the defaults are set.
+ *  - 1 on success
  */
 
-void ManageAdjustmentStorage(uint8_t Mode, uint8_t ID)
+uint8_t ManageAdjustmentStorage(uint8_t Mode, uint8_t ID)
 {
   uint8_t      n;                            /* temp. value */
   uint8_t      Flag = 1;                     /* control flag */
@@ -300,6 +304,8 @@ void ManageAdjustmentStorage(uint8_t Mode, uint8_t ID)
   {
     SetAdjustmentDefaults();       /* set defaults */
   }
+
+  return Flag;
 }
 
 
@@ -395,12 +401,19 @@ static uint8_t ValidAdjustment(void)
  *    STORAGE_LOAD  load data from EEPROM to RAM
  *    STORAGE_SAVE  save data from RAM to EEPROM
  *  - ID: profile ID (1 or 2)
+ *
+ *  returns:
+ *  - 0 if the values aren't valid
+ *    The error is displayed and the defaults are set.
+ *  - 1 on success
  */
 
-void ManageAdjustmentStorage(uint8_t Mode, uint8_t ID)
+uint8_t ManageAdjustmentStorage(uint8_t Mode, uint8_t ID)
 {
   uint8_t      *Addr_RAM = (uint8_t *)&NV;   /* pointer to RAM */
   uint8_t      *Addr_EE;                     /* pointer to EEPROM */
+
+  NV.CheckSum = CheckSum();        /* update checksum */
 
   /* determine EEPROM address */
   if (ID == 2)                     /* profile #2 */
@@ -417,8 +430,6 @@ void ManageAdjustmentStorage(uint8_t Mode, uint8_t ID)
   {
     Addr_EE = (uint8_t *)&NV_Adjust_1;
   }
-
-  NV.CheckSum = CheckSum();        /* update checksum */
 
 
   /*
@@ -455,11 +466,14 @@ void ManageAdjustmentStorage(uint8_t Mode, uint8_t ID)
         Display_EEString(Checksum_str);      /* display: Checksum */
         Display_NL_EEString(Error_str);      /* display: error! */
       #endif
-      MilliSleep(2000);                      /* give user some time to read */
 
       SetAdjustmentDefaults();               /* set defaults */
+
+      return 0;                              /* signal problem */
     }
   }
+
+  return 1;
 }
 
 

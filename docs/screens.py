@@ -26,6 +26,8 @@ HEADER = b"P5\n128 64\n255\n"
 SCREENS = {
     "adjust-connect": "adjust-connect",
     "adjust-disconnect": "adjust-disconnect",
+    "adjust-menu": "adjust-menu",
+    "adjust-save": "save",
     "adjust-values": "adjust-values",
     "battery": "discharge",
     "capacitor": "ecap",

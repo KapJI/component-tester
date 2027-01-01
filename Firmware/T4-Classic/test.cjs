@@ -519,11 +519,12 @@ function loadProfile(image, id) {
   let warned = false;
   d[24] = 1;                                     // STORAGE_LOAD
   d[22] = id;
-  const hooks = {LCD_Clear: () => { warned = true; }, MilliSleep: skip};
+  const hooks = {LCD_Clear: () => { warned = true; }};
   for (const f of ['Display_EEString', 'Display_NL_EEString', 'Display_EEString_Center',
                    'Display_NL_EEString_Center', 'Display_CenterLine'])
     hooks[f] = skip;
   call(c, 'ManageAdjustmentStorage', hooks);
+  assert.equal(d[24], warned ? 0 : 1, 'result');
   return {warned, values: [...d.slice(sym.NV, sym.NV + fw.size - 1)]};
 }
 
@@ -556,6 +557,7 @@ for (const id of IDS) {
     d[24] = 2;                                   // STORAGE_SAVE
     d[22] = id;
     call(c, 'ManageAdjustmentStorage');
+    assert.equal(d[24], 1, 'result');
     const image = c.eeprom.memory;
     assert.deepEqual(image, eeprom(fw, id, p), 'nothing else is changed');
     assert.deepEqual(loadProfile(image, id), {warned: false, values: p.slice(0, -1)});
@@ -644,6 +646,15 @@ test('only other layouts than the default one have an identifier', () => {
     assert.notEqual(call(cpu(e), 'EEPROM_Mismatch'), 0, `identifier ${id}`);
   }
 });
+
+// The builds of check.sh, most of them also in the table in docs/en/move-calibration.md.
+// Texts are stored before the profiles, so another length of them moves the saved calibration.
+const ADDRESS = {default: 743, classic: 731, 'no-battery': 727, serial: 933, russian: 807, 'russian-combined': 812, both: 955, 'both-combined': 960};
+for (const {dir, sym} of [fw, ...others]) {
+  const name = path.basename(dir);
+  test(`the calibration stays at its address in the EEPROM: ${name}`, {skip: !ADDRESS[name] && 'no known address'}, () =>
+    assert.equal(Math.min(sym.NV_Adjust_1, sym.NV_Adjust_2), ADDRESS[name]));
+}
 
 test('the EEPROM check covers all texts and tables, but no adjustment values', () => {
   const start = Math.min(sym.NV_Adjust_1, sym.NV_Adjust_2);
@@ -754,7 +765,7 @@ test('the texts in the EEPROM fit in a line', () => {
   for (const name of names) assert(text(name).length <= 16, name);
   // the menu marks an item in the first column
   for (const name of ['PWM', 'Monitor_RCL', 'IR_Detector', 'OptoCoupler', 'Selftest', 'Adjustment',
-                      'Contrast', 'Save', 'Load', 'Show', 'Exit', 'Language'])
+                      'Contrast', 'Save', 'Load', 'Show', 'Exit', 'Start', 'Back', 'Language', 'Profile1', 'Profile2'])
     if (sym[name + '_str']) assert(text(name + '_str').length <= 15, name);
   // title of the PWM tool with the highest frequency
   if (sym.PWM_str) assert((text('PWM_str') + ' 25000' + text('Hertz_str')).length <= 16, 'PWM');
@@ -765,7 +776,9 @@ test('the 6x8 font has the original bitmaps of labels and readings', () => {
   const eeprom = Buffer.from(fw.eeprom);
   const text = name => eeprom.toString('latin1', sym[name], eeprom.indexOf(0, sym[name]));
   const labels = ['h_FE', 'V_BE', 'I_CEO', 'C_be', 'Vth', 'C_gs', 'R_DS', 'Vf', 'I_DSS', 'V_GSoff',
-                  'V_GT', 'V_T', 'R_BB', 'DiodeCap'].map(name => text(name + '_str'));
+                  'V_GT', 'V_T', 'R_BB', 'DiodeCap'].map(name => name + '_str')
+    .filter(name => name in sym || name !== 'DiodeCap_str') // with both languages it's the end of "NEC"
+    .map(text);
   if (sym.h_FE_r_str) labels.push(text('h_FE_r_str')); // SW_REVERSE_HFE
   assert(labels.includes('hFE') && labels.includes('V_GS(off)'), 'found the labels');
   const prefixes = eeprom.toString('latin1', sym.Prefix_table, sym.Resistor_str);
