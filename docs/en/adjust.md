@@ -4,119 +4,156 @@ icon: lucide/sliders-horizontal
 
 # Adjust the tester
 
-The socket, its connections and the chip itself have a little resistance and capacitance. **Adjustment** measures them so that the tester can subtract them from the readings. Do this after installing the firmware on a new tester, or if you have no calibration to restore.
+The socket, its connections and the microcontroller have a small resistance and capacitance of their own, which affect the readings. **Adjustment** measures them so that the tester can subtract them from each result. Run it after installing the firmware on a new tester, or if you have no saved calibration to restore.
 
 ## What you need
 
 - A good battery.
-- Short pieces of solid wire that connect all three numbers of the socket with each other.
-- A **film capacitor** between 100 nF and 3.3 µF. Without one you can skip the first step and repeat everything later.
+- Short pieces of solid wire to connect holes 1, 2 and 3 with each other.
+- A **film capacitor** between 100 nF and 3.3 µF. If you don't have one, skip step 1. Once you have one, repeat the whole adjustment from step 1.
 
-Disconnect the programmer and take the part out of the socket.
+Disconnect the programmer and remove any part from the socket.
 
-The pictures and names on this page are from the English firmware. For Russian screen labels and screenshots, see the Russian guide.
+This page shows the screens and names of the English firmware. For the Russian ones, see the Russian guide.
 
 ## 1. Measure the capacitor
 
-[Measure](measure.md) the film capacitor three times and then **take it out**, because the adjustment can fail with a part connected. This sets the voltage offsets, so the first readings may be slightly off.
+[Measure](measure.md) the film capacitor three times and then **remove it**. The adjustment can fail if a part is still in the socket.
 
-## 2. Run Adjustment
+These measurements set the tester's internal voltage offsets, so the first readings may be slightly off. The offsets are only saved together with the adjustment in step 3. If the tester turns off before that, including [by itself](measure.md#turning-off), measure the capacitor again.
 
-1. Press TEST twice, quickly, to open the menu. Tap TEST to move to **Adjustment** and hold it to select. When the screen goes blank, release TEST. Another menu opens:
+## 2. Run the adjustment
+
+1. If the tester is off, turn it on with a brief press and wait for a result or "No component". Press TEST twice quickly to open the menu. Press it briefly until `*` marks **Adjustment**, and then hold it to select the item. Release the button when the menu disappears. The adjustment menu opens:
 
     ![Menu screen: Adjustment, with Start marked by an asterisk, Save, Load, Show Values and Back](images/lcd/adjust-menu.png)
 
-2. **Start** is already marked in it. Hold TEST again to select it.
-3. Wait until the tester shows "Create Short Circuit!". Then connect holes 1, 2 and 3 with the wire and close the lever.
+2. **Start** is already marked. Hold TEST to select it.
+3. When the tester shows "Create Short Circuit!", connect holes 1, 2 and 3 with the wire and close the lever. The measurements start automatically. If the message stays on the screen, check that the wire has good contact in all three holes. If it also stays with another wire, see [what this can mean](self-test.md#if-a-value-is-different).
 
     ![Text screen: Create Short Circuit!](images/lcd/adjust-connect.png)
 
-4. Don't press TEST while it measures, because skipped readings make the adjustment fail.
-5. When it shows "Remove Short Circuit!", take the wire out. Don't touch the socket until the tester has finished.
+4. Don't press TEST until the new values appear. Pressing it skips measurements, and the adjustment then fails.
+5. When the tester shows "Remove Short Circuit!", remove the wire. Don't touch the socket again until the tester has finished.
 
     ![Text screen: Remove Short Circuit!](images/lcd/adjust-disconnect.png)
 
-If it shows "Error!", the old values are kept. A `-` instead of a value means that this measurement failed. The resistance between two holes has to be below 1.5 Ω and the capacitance at most 100 pF. Use a shorter wire with good contact and try again.
+If the tester shows "Error!", it keeps using the previous values. The possible causes are [described below](#if-the-adjustment-fails).
 
 ## 3. Save the values
 
-After a successful adjustment the tester shows the new values. Write down Ri-, Ri+, C0 and R0 and press TEST. The tester then offers to save them:
+After a successful adjustment, the tester shows the new values. Write down Ri-, Ri+, C0 and R0, and then press TEST. The **Save** menu opens:
 
 ![Menu screen: Save, with Socket marked by an asterisk, Leads and Back](images/lcd/adjust-save.png)
 
-Hold TEST to select **Socket**. The tester loads these values when you turn it on with a brief press. **Leads** is for [test leads](#test-leads-and-clips).
+**Socket** is already marked. Hold TEST to save the values there. The tester loads them whenever you turn it on with a brief press. **Leads** stores a separate adjustment for [test leads](#test-leads-and-clips).
 
-If you don't save the new values, they are lost when the tester turns off. Until then you can still save them with **Save** in the **Adjustment** menu.
+After saving, the tester returns to the main menu.
 
-## 4. Check them
+Unsaved values are lost when the tester turns off. It [turns itself off](measure.md#turning-off) if a menu is open and you don't press anything for 60 seconds. As long as it stays on and you don't load other values, you can also save the new ones later: select **Adjustment** and then **Save**.
 
-Turn the tester off and on again to see if it kept the values:
+## 4. Check the saved values
 
-1. Select **Exit** in the menu. The tester shows "done!".
-2. Hold TEST for about 0.3 seconds. The tester turns off.
-3. Press TEST briefly to turn it on. Don't hold it, because then it can start without your saved values.
-4. Open the menu and select **Adjustment** and then **Show Values**. Ri-, Ri+, C0 and R0 have to be the same as before.
+Turn the tester off and on again to make sure that it loads your adjustment:
 
-The default values are 20.0 Ω, 22.0 Ω, 43 pF and 0.20 Ω. If the tester shows exactly these four, it doesn't use your adjustment. This is an example, yours are different:
+1. Select **Exit** in the main menu. The tester shows "done!".
+2. Hold TEST for about 0.3 seconds to turn the tester off.
+3. Turn it on with a brief press. If you hold the button, the tester can start without your saved values.
+4. When the tester shows "No component", open the menu and select **Adjustment** and then **Show Values**. Ri-, Ri+, C0 and R0 must match the values you wrote down.
+
+If the tester shows exactly 20.0 Ω, 22.0 Ω, 43 pF and 0.20 Ω, it's using the default values instead of your adjustment. This screen is an example, and your values will be different:
 
 ![Text screen: Ri- 20.2 ohms, Ri+ 24.3 ohms, C0 40 picofarads, R0 0.20 ohms, Vref 1101 millivolts, Vcc 5011 millivolts with a star, AComp 0 millivolts](images/lcd/adjust-values.png)
 
 | Value | Meaning |
 | --- | --- |
-| Ri-, Ri+ | Resistance of the chip's own outputs |
+| Ri-, Ri+ | Internal resistance of the microcontroller's outputs when they are low (Ri-) and high (Ri+) |
 | C0 | Capacitance of the socket and its connections |
 | R0 | Resistance of the socket and its connections |
-| Vref | Voltage of the reference in the chip |
-| Vcc | Supply voltage. The star means that the tester measured it with the more accurate reference on the board. |
-| AComp | Offset of the chip's comparator |
+| Vref | Reference voltage in the microcontroller |
+| Vcc | Supply voltage. The star means that the tester measured it with the more accurate voltage reference on the board |
+| AComp | Offset voltage of the microcontroller's comparator |
 
-Then measure a few parts with known values. The adjustment corrects small resistances and capacitances most.
+Then measure a few parts with known values. The adjustment makes the biggest difference for small resistances and capacitances.
+
+## If the adjustment fails
+
+Press TEST to close the "Error!" message and return to the main menu. Then run the adjustment again and watch the readings. The first line starts with the step, such as A2. The tester takes five measurements in each step, about one per second. Between A2 and A4 it asks you to remove the wire.
+
+The adjustment only succeeds if all four conditions are met:
+
+| Step | What the tester measures | Condition |
+| --- | --- | --- |
+| A2 R0 | Resistance between the connected holes, for each pair | Every reading is below 1.5 Ω |
+| A4 Ri- | Voltage drop across the microcontroller's output when it's low, for each hole | The average resistance of the outputs is below 25 Ω. With a 5 V supply, the average reading is then below about 170 mV |
+| A5 Ri+ | Voltage drop across the microcontroller's output when it's high, for each hole | The average resistance of the outputs is below 28 Ω. With a 5 V supply, the average reading is then below about 190 mV |
+| A6 C0 | Capacitance between the open holes, for each pair | Every reading is 100 pF or less |
+
+A `-` instead of a value means that the measurement failed. In step A6, it also appears if the capacitance is above 100 pF.
+
+The step with a reading outside its limit shows where to look:
+
+- **A2: poor contact.** Use a shorter wire, and check that it's clean and held firmly. If the readings of two pairs are too high, the hole that both pairs share is the likely cause. For 1-2 and 1-3, that's hole 1. With test leads, check the clips or use shorter leads. If another wire doesn't help, clean the socket and check its solder joints.
+- **A4 or A5: a fault in the tester.** The holes aren't connected in these steps, so the wire and the test leads don't affect the readings. Repeat the adjustment. If the voltage of the same hole is again much higher than that of the other two, the microcontroller's output for that hole is probably damaged. In that case, don't rely on the tester's readings.
+- **A6: something connects the holes, or their capacitance is too high.** Remove everything from the socket, clean it, let it dry and don't touch it during the measurements. With test leads, keep the clips apart or use shorter leads. If a clean, empty socket doesn't help, run the [self-test](self-test.md).
+- **All readings are within the limits, or there were none.** TEST was probably pressed before the adjustment finished.
+
+## When to adjust again
+
+- You installed the firmware and didn't [move your old calibration](move-calibration.md).
+- The tester showed ["Checksum Error!"](#the-tester-shows-checksum-error).
+- You repaired the socket or its connections, or replaced the microcontroller.
+- Good parts with a small resistance or capacitance no longer read close to their marked values.
+
+If you only replace the test leads, repeat just the [adjustment with the test leads](#adjust-with-the-test-leads).
 
 ## Test leads and clips
 
 Some parts don't fit into the socket, for example because their leads are too thick. You can connect them with three test leads with clips, one each in holes 1, 2 and 3.
 
-The test leads add their own resistance and capacitance. The adjustment of the socket doesn't include them, so small resistances, small capacitances and the ESR of capacitors read too high. The tester can keep a second adjustment for the test leads.
+Test leads have their own resistance and capacitance, which are included in the result. Small resistances, small capacitances and the ESR of capacitors then read too high. The adjustment of the socket doesn't correct this, so the tester can store a separate one for the test leads.
 
-**Clips can also reach parts that are still in a circuit. Take the part out anyway and discharge capacitors**, as [for the socket](measure.md#before-you-connect-a-part). The test leads don't protect the tester.
+**Before you connect the clips, remove the part from its circuit and discharge any capacitors**, as you would [for the socket](measure.md#before-you-connect-a-part). Don't attach the clips to a part that is still on a board. The test leads don't protect the tester.
 
 ### Adjust with the test leads
 
-First adjust the tester without them and save that to **Socket**, as described above. If you measured the film capacitor before that, you don't have to do it again for the test leads. If you adjust the socket again later, repeat the adjustment with the test leads too, because **Leads** keeps the old values.
+First adjust the tester without the test leads and save the values to **Socket**, as described above. If you measured the film capacitor before that, you don't need to measure it again for the test leads. The voltage offsets were saved together with the adjustment of the socket.
 
-1. Turn the tester on with a brief press, so that it loads the adjustment of the socket.
-2. Put the test leads into holes 1, 2 and 3 and close the lever. Use three of the same kind and length, because the tester subtracts the same values for every pair of holes. Keep them short, because the limits for resistance and capacitance above apply to them too.
-3. Run **Adjustment** [as above](#2-run-adjustment), but with the clips: connect all three with each other for "Create Short Circuit!". For "Remove Short Circuit!", disconnect them from each other, so that they don't touch anything.
-4. Press TEST when the tester shows the new values. In the list of **Save**, **Socket** is marked first, and selecting it overwrites the adjustment of the socket. Press TEST briefly to move the `*` to **Leads**, and then hold TEST to select it.
+Whenever you adjust the socket again, repeat the adjustment with the test leads too. Otherwise **Leads** keeps the old values.
+
+1. Turn the tester on with a brief press so that it loads the adjustment of the socket.
+2. Put the test leads into holes 1, 2 and 3 and close the lever. Use three leads of the same type and length, because the tester subtracts the same values for every pair of holes. Keep them short, because the [limits for resistance and capacitance](#if-the-adjustment-fails) include the test leads.
+3. [Run the adjustment](#2-run-the-adjustment), but use the clips instead of the wire. When the tester shows "Create Short Circuit!", connect all three clips with each other. When it shows "Remove Short Circuit!", separate them so that they don't touch each other or anything else.
+4. When the new values appear, press TEST. In the **Save** menu, **Socket** is marked first. Don't select it, because that overwrites the adjustment of the socket. Press TEST briefly to move `*` to **Leads**, and then hold TEST to select it.
 
 ### Switch between socket and test leads
 
-The tester **never starts with the adjustment of the test leads**. When you turn it on with a brief press, it loads **Socket**, also after it has turned itself off. To measure with the test leads:
+The tester **never loads the adjustment of the test leads when it starts**. If you turn it on with a brief press, it loads **Socket**, even if it turned itself off before. To measure with the test leads:
 
 1. Open the menu and select **Adjustment** and then **Load**.
-2. Press TEST briefly to move the `*` to **Leads**. Then hold TEST to select it. The menu closes and the tester shows "done!". If it shows ["Checksum Error!"](#the-tester-shows-checksum-error) instead, the saved values are damaged.
-3. Press TEST to measure.
+2. Press TEST briefly to move `*` to **Leads**, and then hold TEST to select it. The menu closes and the tester shows "done!". If it shows ["Checksum Error!"](#the-tester-shows-checksum-error) instead, the saved values are damaged.
+3. Press TEST to measure the part.
 
-**Show Values** in the **Adjustment** menu shows the values that are in use.
+To see which values the tester is using, select **Adjustment** and then **Show Values**.
 
-Before you use the socket without the test leads again, load **Socket**, or turn the tester off and on again with a brief press. With **Leads** it subtracts too much, so small values read too low, show 0 or are missing.
+Before you measure in the socket without the test leads again, load **Socket**, or turn the tester off and on again with a brief press. With **Leads**, the tester subtracts too much, so small values read too low, show 0 or don't appear at all.
 
-If you have never saved anything to **Leads**, it has the default values.
+If you haven't saved an adjustment for the test leads yet, **Leads** contains the default values.
 
 ## The tester shows "Checksum Error!"
 
-The saved values are damaged, so the tester doesn't use them. It doesn't keep the values from before either: **it now uses the default values**. Small resistances and capacitances are less accurate with them.
+The saved values are damaged, so the tester can't use them. It doesn't return to the previous values either: **it uses the default values instead**. Small resistances and capacitances are less accurate with them.
 
 The message appears in two cases:
 
-- **When you load Socket or Leads.** It stays until you press TEST. Then the main menu opens again. If you press nothing for 60 seconds, the tester turns off, [as in the menu](measure.md#turning-off), but not in continuous mode.
-- **When you turn the tester on, if Socket is damaged.** After 2 seconds the tester continues with the default values.
+- **When you load Socket or Leads.** The message stays until you press TEST, and then the main menu opens again. If you don't press anything for 60 seconds, the tester turns off, [as it does in a menu](measure.md#turning-off). It stays on in continuous mode.
+- **When you turn the tester on and Socket is damaged.** After 2 seconds the tester continues with the default values.
 
-Adjust the tester again and save the new values to the same place. They replace the damaged ones.
+Adjust the tester again and save the new values to the same item. They replace the damaged ones.
 
-- **Socket:** start with [the film capacitor](#1-measure-the-capacitor), because the voltage offsets are reset too. Then [run Adjustment](#2-run-adjustment).
-- **Leads:** adjust [with the test leads](#adjust-with-the-test-leads). Until then you can load **Socket** and measure in the socket.
+- **Socket:** start by [measuring the film capacitor](#1-measure-the-capacitor), because the voltage offsets were reset too. Then [run the adjustment](#2-run-the-adjustment).
+- **Leads:** repeat the [adjustment with the test leads](#adjust-with-the-test-leads). Until then, you can load **Socket** and measure parts in the socket.
 
 ---
 
-The section about test leads is based on the firmware's source code and on sections 3.1.34 and 3.1.35 of the [ComponentTester 1.57m manual](https://github.com/madires/Transistortester-Warehouse/blob/f179bb71ac35fdba88ae77c8d99fa48bf65704ab/Documentation/English/ctester-1.57m.pdf) by Markus Reschke. Saving to **Leads** and loading both adjustments were checked in the simulator. The adjustment hasn't been tried with real test leads.
+The sections about a failed adjustment and test leads are based on the firmware's source code and on sections 3.1.34 to 3.1.36 of the [ComponentTester 1.57m manual](https://github.com/madires/Transistortester-Warehouse/blob/f179bb71ac35fdba88ae77c8d99fa48bf65704ab/Documentation/English/ctester-1.57m.pdf) by Markus Reschke. The limits come from the code: the manual gives 29 Ω for Ri+, but the firmware only accepts values below 28 Ω. The voltages for A4 and A5 are calculated from these limits. All menu steps, and saving and loading both adjustments, were checked in the simulator. The adjustment hasn't been tried with real test leads.
