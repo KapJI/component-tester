@@ -14,8 +14,8 @@ The RCL Monitor measures one resistor, inductor or capacitor again and again and
 4. Swap the parts as often as you like. Without a part it shows "-".
 5. Press TEST twice quickly to go back to the menu. If nothing happens, try again, because the tester only looks at the button between two measurements.
 
-It shows the resistance of a resistor, the inductance and resistance (R) of an inductor, or the capacitance and ESR of a capacitor.
+It shows the resistance of a resistor, the inductance and resistance (R) of an inductor, or the capacitance of a capacitor. For capacitors of 10 nF or more, the tester also displays ESR if the measurement succeeds.
 
 **The tester doesn't turn itself off while the monitor runs**, unless the battery is low. To turn it off, go back to the menu, select **Exit** and hold TEST when it shows "done!".
 
-If the part is charged, the monitor shows "Battery?" with a pin number and the voltage. See [Battery? in Troubleshooting](troubleshooting.md#battery).
+If the tester can't discharge the part, the monitor shows "Battery?" with a pin number and the voltage. See [Battery? in Troubleshooting](troubleshooting.md#battery).

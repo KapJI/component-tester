@@ -29,7 +29,7 @@ The triangle of the diode points in the direction in which it conducts. Here the
 
 [Resistors and coils](resistors.md) and [Diodes](diodes.md) explain their values and limits.
 
-A Schottky or germanium diode also shows its forward voltage at a very small current, such as "140mV at 10µA".
+For a single diode, the tester also shows the forward voltage at a very small current if it's below 250 mV, such as "140mV at 10µA". This is usual for Schottky and germanium diodes.
 
 ## Three leads
 
@@ -50,7 +50,7 @@ This MOSFET has its gate (G) at 1, its drain (D) at 2 and its source (S) at 3. T
 | | E, diode, C | It has a diode from emitter to collector |
 | MOSFET, IGBT | Vth | Gate threshold voltage, at which it starts to conduct |
 | | Cgs | Capacitance between gate and source, or gate and emitter of an IGBT |
-| | Rds | Resistance between drain and source when it's switched on |
+| | Rds | Resistance between drain and source when it's switched on, only for a MOSFET |
 | JFET | V_GS(off) | Gate voltage at which it stops conducting |
 | | Idss | Current with the gate connected to the source |
 | | D and S alike | The tester can't tell drain and source apart |

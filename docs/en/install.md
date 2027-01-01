@@ -70,9 +70,11 @@ Six signals have to be connected:
 | VCC, 5 V | 2 | 2 | 4 or 6 |
 | GND | 10 | 6 | 3 or 5 |
 
-The signals of the USBasp are often printed on its case. The boards of the testers have different contacts for them, and not all are labelled. Use a multimeter to find out which contact is connected to which pin of the chip. A dot marks pin 1, and you count from there counterclockwise.
+The signals of the USBasp are often printed on its case. The boards of the testers have different contacts for them, and not all are labelled.
 
-1. Take the battery out of the tester and the part out of the socket.
+These points are for a USBasp. For an AVRISP mkII, do point 1 and then go on with [Another programmer](#another-programmer).
+
+1. Take the battery out of the tester and the part out of the socket. Make sure both the programmer and any external power supply are disconnected. If either is still connected to the tester, do points 1 and 2 of [step 6](#6-start-the-tester) first. Then use a multimeter to find out which contact on the board is connected to which pin of the chip. A dot marks pin 1, and you count from there counterclockwise.
 2. If the USBasp has a jumper for the voltage, set it to **5 V**. The programmer powers the tester.
 3. While the USBasp isn't plugged into the computer, connect the six signals.
 4. Check that VCC and GND aren't swapped or connected with each other. Then plug in the USBasp. The tester may now start, show that the battery is low and then "Bye!". The original firmware shows something like "4.61V low", ComponentTester+ a screen with the title "Battery low". That's normal without the battery.
@@ -86,7 +88,7 @@ Near the end it has to show the signature `1E 95 0F`, or `0x1e950f` in older ver
 
 ## 4. Back up the tester
 
-First read the protection and the fuses, which are the basic settings of the chip:
+First read the protection (lock bits) and the fuses, which are the basic settings of the chip:
 
 ```sh
 avrdude -c usbasp -P usb -B 20 -p m328p -U lock:r:-:h -U lfuse:r:-:h -U hfuse:r:-:h -U efuse:r:-:h
@@ -94,7 +96,7 @@ avrdude -c usbasp -P usb -B 20 -p m328p -U lock:r:-:h -U lfuse:r:-:h -U hfuse:r:
 
 It shows four values. Write them down. This guide never changes the fuses, because wrong ones can lock you out of the chip.
 
-The first value is the protection. It should be **`0xff`**, which means that nothing is protected. If you see another value, stop. Some values block reading, others only protect a part of the chip. Compare it with the lock bits in the [datasheet](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf#page=241) and only go on if you know what it means for your backup.
+The first value contains the lock bits. **`0xff`** means that nothing is protected. If the value ends in `0`, `4`, `8` or `c`, for example `0xfc`, the chip is read-protected, so you cannot back up the original firmware or calibration. You can still install ComponentTester+, but you won't be able to restore the original firmware afterwards. Continue to [step 5](#5-write-the-firmware). For all other values, including `0xff`, make the backup as described below. The [datasheet](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf#page=241) explains the lock bits.
 
 Make a new folder for the backup, so that you don't overwrite an older one. If the folder already exists, choose another name.
 
@@ -124,7 +126,7 @@ The backup is only good if all of this is true:
 - Both `eeprom` files have exactly **1,024 bytes** and the same checksum.
 - The checksum of the `flash` files doesn't start with `2d864c0b` or `c3502047`. Those are files with only `FF` or only `00`, so there's no firmware in them.
 
-If something is wrong, check the wires, delete the four files and read everything again. If the `flash` files still have only `FF` or `00`, the chip is empty or can't be read, and there's no firmware that you could go back to.
+If something is wrong, check the wires as described in [Connection problems](#connection-problems), delete the four files and read everything again. **Don't go on to the next step until you have a good backup**, because that step erases the firmware on the tester. There's only one exception: all four files have the right size, the checksums in each pair match, and the `flash` files still contain only `FF` (their checksum starts with `2d864c0b`). Then there's no firmware to save, and you can go on. Keep the `eeprom` files too, because they can still contain a calibration.
 
 Keep these files and the four values in a safe place, also after the installation. They are only for this one tester. Then go back to the folder with the firmware:
 
@@ -144,15 +146,16 @@ This erases the chip, writes the files and reads them again. At the end it has t
 
 ## 6. Start the tester
 
-1. Unplug the USBasp and disconnect all its wires, because they change the readings.
-2. Connect the battery and press TEST. After the startup screen, the tester shows "No component", or the same in Russian.
+1. Switch off the power of the tester: unplug the USBasp from the computer. If you used a separate 5 V supply, as for an AVRISP mkII, switch that off instead.
+2. Disconnect all wires from the tester, also those of the separate supply, because they change the readings. Only then unplug an AVRISP mkII from the computer.
+3. Connect the battery, but never together with the programmer or a separate supply. Then press TEST. After the startup screen, the tester shows "No component", or the same in Russian.
 
 If the display stays empty or shows something else, see [Troubleshooting](troubleshooting.md#the-display-stays-empty).
 
 The tester now uses default values. The next step depends on what was on it before:
 
 - **The original firmware, or you don't know:** [adjust the tester](adjust.md).
-- **ComponentTester+ or another build of this project:** [move your calibration](move-calibration.md) from the backup, or adjust the tester again. Don't write the whole old `eeprom1.bin`, unless it comes from exactly the same version and language. The tester refuses most others.
+- **ComponentTester+ or another build of this project:** [move your calibration](move-calibration.md) from the backup, or adjust the tester again. Don't write the whole old `eeprom1.bin` if the new firmware has another version or language. Even in the same version, build settings can change or move the data in the EEPROM. The tester rejects most incompatible backups. If you aren't sure that yours fits, adjust the tester again.
 
 Then [measure a first part](measure.md) with a known value.
 
@@ -164,15 +167,29 @@ This only works if your backup passed all checks in step 4. Connect the programm
 avrdude -c usbasp -P usb -B 20 -p m328p -U flash:w:flash1.bin:r -U eeprom:w:eeprom1.bin:r
 ```
 
-It has to say **verified** twice, too.
+It has to say **verified** twice, too. Then do points 1 and 2 of [step 6](#6-start-the-tester) before you connect the battery.
 
 ## Connection problems
 
+**Unplug the USBasp from the computer before you check or correct a wire.** Check VCC and GND again before you plug it in, as in step 3. With an AVRISP mkII, first read in [Another programmer](#another-programmer) how to check or change a wire, the USB port or the cable.
+
 - **The programmer isn't found:** check the driver on Windows or the permission on Linux in [step 1](#1-install-avrdude), and try another USB port or cable.
-- **The programmer is found but the chip isn't:** check all six wires, the 5 V of the programmer and that the wires have good contact. Then try a slower connection with `-B 40` instead of `-B 20`.
+- **The programmer is found but the chip isn't:** check all six wires and that they have good contact. With the power on, there has to be 5 V between VCC and GND. Then try a slower connection with `-B 40` instead of `-B 20`.
 - **A warning that the USBasp can't set the SCK period:** its own firmware is old and ignores `-B`. If it has a jumper for a slow clock, often labelled JP3, close it.
 - **Another signature:** the chip isn't an ATmega328P or the connection is unreliable. Never use `-F` to skip this check.
 
 ## Another programmer
 
-Replace `-c usbasp -P usb -B 20` in every command with the options of your programmer. For an **AVRISP mkII** that's `-c avrispmkII -P usb -B 1.0`. It doesn't power the tester, so the tester needs 5 V on VCC and GND from another source. This has not been tried with this guide.
+Replace `-c usbasp -P usb -B 20` in every command with the options of your programmer. For an **AVRISP mkII** that's `-c avrispmkII -P usb -B 1.0`. It doesn't power the tester, so the tester also needs a separate 5 V supply. First do point 1 of [step 3](#3-connect-the-programmer): take the battery and the part out, make sure that nothing is connected to the tester, and find the contacts on the board. Then do this instead of points 2 to 4:
+
+1. Keep the 5 V supply switched off.
+2. Plug the AVRISP mkII into the computer. Only then connect its six signals to the tester, as [Microchip's guide](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-42093-AVR-ISP-mkII_UserGuide.pdf#page=4) requires.
+3. Connect the plus of the supply to VCC and the minus to GND. The VCC and GND wires of the programmer stay connected too.
+4. Check that VCC and GND aren't swapped or connected with each other. Then switch on the supply. The tester may now start and show that the battery is low, as described in step 3. Go on with point 5 there.
+
+If you have to check or change something later:
+
+- **A wire:** switch off the 5 V supply before you check, correct or disconnect it. Check VCC and GND again before you switch the supply on.
+- **The USB port or cable:** switch off the 5 V supply and disconnect all wires from the tester before you unplug the AVRISP mkII from the computer. Then connect everything again in the order above.
+
+These instructions have not yet been tested with an AVRISP mkII.
