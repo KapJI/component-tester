@@ -38,7 +38,7 @@ if (process.env.T4_LANGUAGE)      // check.sh sets the language of the build
 const CONFIG = fs.readFileSync(path.join(args[0], 'config.h'), 'latin1');
 const POINT = /^#define UI_COMMA\b/m.test(CONFIG) ? ',' : '.';   // in readings
 const END = 0x3ffe;   // return address of the tested function
-const PROBES = 3, ERROR = 1, DISCHARGE = 1;
+const PROBES = 3, ERROR = 1, DISCHARGE = 1, DETECTION = 2;
 const skip = () => {};            // hook for a void function
 const u16 = n => [n & 255, n >> 8], u32 = n => [...u16(n & 65535), ...u16(n >>> 16)];
 const s8 = n => n << 24 >> 24;
@@ -1009,6 +1009,12 @@ test('the warning about a charged part names its pin and has space for each volt
       const ink = columns.flatMap((bits, i) => i > 40 && bits >> 11n ? [i] : []);
       assert(ink[0] > 46 && ink.at(-1) < 126, `${mV} mV from ${ink[0]} to ${ink.at(-1)}`);
     }
+});
+
+test('a part that is not recognised is not shown as charged', () => {
+  const c = cpu();
+  c.data.set([ERROR, DETECTION], sym.Check);
+  call(c, 'T4_Finish', {LCD_Data: () => assert.fail('a card is shown')});
 });
 
 test('a longer label does not overwrite the values of a diode', () => {

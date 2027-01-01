@@ -89,14 +89,14 @@ Most options are in `config.h`, with an explanation above each one. Remove the `
 | `UI_COMMA` | Decimal comma instead of a point | 0 |
 | `R_MULTIOFFSET` | A resistance offset for each pair of probes | +220 bytes |
 | `CAP_MULTIOFFSET` | A capacitance offset for each pair of probes | +170 bytes |
-| `SW_C_VLOSS` | Voltage loss of capacitors | +350 bytes |
+| `SW_C_VLOSS` | Voltage loss of capacitors | +340 bytes |
 | `SW_ESR_TOOL` | An ESR tool in the menu | +170 bytes |
 | `SW_R_E24_5_T` | The nearest E24 values of a resistor, on a text screen | +1,060 bytes |
 | `UI_TERMINUS_VALUES` | Smooth large digits, on by default | −490 bytes without it |
 | `UI_ROUNDED_VALUES` | Rounded large digits with smaller units, instead of `UI_TERMINUS_VALUES` | −220 bytes |
 | `UI_COMPACT_VALUES` | Bolder large digits with smaller units, instead of `UI_TERMINUS_VALUES` | −310 bytes |
 | `UI_LIVE_DIVIDER` | The [live view of a potentiometer](resistors.md#turn-it-in-continuous-mode), on by default | −340 bytes without it |
-| `SW_MONITOR_RCL` | The [RCL Monitor](rcl-monitor.md), on by default | −470 bytes without it |
+| `SW_MONITOR_RCL` | The [RCL Monitor](rcl-monitor.md), on by default | −410 bytes without it |
 | `SW_OPTO_COUPLER` | The optocoupler test, on by default | −830 bytes without it |
 | `SW_IR_RECEIVER` | The test of infrared remote controls, on by default | −2,170 bytes without it |
 
