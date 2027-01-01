@@ -33,7 +33,7 @@ Take the part out, discharge it with a resistor, check it with a multimeter and 
 
 ![Screen: warning sign, Battery low, an empty battery and 4.6 volts](images/lcd/battery-low.png)
 
-The battery is below 6.4 V. The tester shows its voltage for three seconds and turns off. Replace the battery, also if a multimeter shows more, because the voltage drops while the tester runs.
+The battery is below 6.4 V. The tester shows its voltage for three seconds and turns off. Replace the battery, even if a multimeter shows more, because the voltage drops while the tester runs.
 
 Turning off [after 60 seconds](measure.md#turning-off) is normal.
 
@@ -41,7 +41,7 @@ Turning off [after 60 seconds](measure.md#turning-off) is normal.
 
 ![Screen: warning sign, EEPROM mismatch, Flash the .eep file](images/lcd/eeprom.png)
 
-The firmware and the data in the EEPROM belong to different builds, for example after you changed the language or restored an old backup. It can also mean that the EEPROM is damaged. The tester turns off, also if you hold TEST, because it needs these data to discharge the probes and to measure.
+The firmware and the data in the EEPROM belong to different builds, for example after flashing a different language version or restoring an old backup. It can also mean that the EEPROM is damaged. The tester turns off, even if you hold TEST, because it needs these data to discharge the probes and to measure.
 
 [Write the firmware](install.md#5-write-the-firmware) together with its `.eep` file. Both files have to be from the same ZIP or build and in the same language. This replaces your calibration with default values. You can [move the calibration](move-calibration.md) from a backup or [adjust the tester](adjust.md) again.
 
