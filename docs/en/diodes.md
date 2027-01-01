@@ -58,15 +58,15 @@ Two antiparallel LEDs, which are connected in parallel but in opposite direction
 
 ### Current limiting diodes
 
-A current limiting diode (CLD) keeps the current almost constant when the voltage changes. The tester has no separate type for it and can show it as an ordinary diode with the anode and cathode swapped. The line on the screen then marks the anode, not the cathode with the ring. This is not a fault.
+A current limiting diode (CLD) keeps the current almost constant when the voltage changes. The tester has no separate type for it and can show it as an ordinary diode with the anode and cathode swapped. The line on the screen then marks the anode, while the ring on the diode marks the cathode. This is not a fault.
 
-In this case, **Leak** shows the limited current. The tester measures it with up to 5 V. Data sheets often specify it at a higher voltage, such as 25 V, so the reading can be lower. A very low voltage at 10 µA and a capacitance (**C**) of 0 pF are also typical of these diodes.
+In this case, **Leak** shows the limited current. The tester measures it with up to 5 V. Data sheets often specify it at a higher voltage, such as 25 V, so the reading can be lower. The tester also usually shows a very low voltage at 10 µA, and 0 pF for **C** because it can't measure the capacitance.
 
-If the diode limits the current to more than about 1.4 mA, the result can be different, for example "2 Diodes" or "No component", even if the diode is good.
+Even a good diode can give a different result, such as "2 Diodes" or "No component". This is more likely if it limits the current to more than about 1.4 mA. The line on the screen can also be on the side of the ring. In that case, **Leak** isn't the limited current and can be much higher.
 
 ## Is the diode still good?
 
-- **Direction and forward voltage:** the tester should find one diode, with the line on the side of the ring and a voltage that fits its type.
+- **Direction and forward voltage:** for an ordinary single diode, the tester should find one diode, with the line on the side of the ring and a voltage that fits its type.
 - **Leak:** a small silicon diode normally shows none. If it does, compare it with a new one of the same type. Several µA can be normal for germanium diodes and large Schottky diodes. The leakage rises when a diode gets warm, for example from your fingers.
 - **Short circuit:** the tester shows a resistor with a few ohms or less.
 - **Open:** the tester shows "No component". Check first that the leads have contact.
