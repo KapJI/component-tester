@@ -81,6 +81,7 @@ The tester only finds parts that about 6 mA can trigger and keep conducting. Man
 - **Type and leads:** both should match the data sheet.
 - **hFE:** compare it with the data sheet or with a new transistor of the same type. Even good transistors of one type can differ by a factor of two or more.
 - **Iceo:** a small silicon transistor normally shows none. The leakage rises when the transistor gets warm, for example from your fingers.
+- **Fault only when warm:** if the circuit fails only after it warms up, test the transistor cold first. Then take it out of the tester, warm it, for example with hot air, and test it again while it's still warm. Don't exceed the maximum temperature in the data sheet. Values such as hFE and Iceo also change with temperature in a good transistor, so test a good one of the same type in the same way. If the two transistors differ clearly only when warm, the suspect one is probably faulty.
 - **Short circuit:** the tester shows a resistor with a few ohms or less between two leads. This is a common fault of power MOSFETs.
 - **Open:** the tester shows only one or two diodes, or "No component". Check first that the leads have contact.
 

@@ -56,6 +56,14 @@ The lower voltage, here 788 mV, is the forward voltage. The higher one, here 339
 
 Two antiparallel LEDs, which are connected in parallel but in opposite directions, have the same kind of screen. Some two-colour LEDs with two leads are made like that. Then both voltages are those of LEDs. For two antiparallel diodes the tester doesn't show **Leak** and **C**.
 
+### Current limiting diodes
+
+A current limiting diode (CLD) keeps the current almost constant when the voltage changes. The tester has no separate type for it and can show it as an ordinary diode with the anode and cathode swapped. The line on the screen then marks the anode, not the cathode with the ring. This is not a fault.
+
+In this case, **Leak** shows the limited current. The tester measures it with up to 5 V. Data sheets often specify it at a higher voltage, such as 25 V, so the reading can be lower. A very low voltage at 10 µA and a capacitance (**C**) of 0 pF are also typical of these diodes.
+
+If the diode limits the current to more than about 1.4 mA, the result can be different, for example "2 Diodes" or "No component", even if the diode is good.
+
 ## Is the diode still good?
 
 - **Direction and forward voltage:** the tester should find one diode, with the line on the side of the ring and a voltage that fits its type.
@@ -87,6 +95,7 @@ Its leads are often too thick for the socket. Don't force them in, use [test cli
 | No component, or a capacitor with some pF | The diode needs more than about 4 V, such as an LED with several chips in series or a diode for high voltage |
 | A resistor | A short circuit, a very leaky diode, or another part that's still connected |
 | 2 Diodes for one diode | A [Zener diode](#zener-diodes) for a low voltage |
+| A diode with the anode and cathode swapped | A [current limiting diode](#current-limiting-diodes) |
 | Two diodes with "NPN?" or "PNP?" and a resistor | A transistor with a built-in diode and a small resistor between base and emitter |
 | Diodes for a [transistor or MOSFET](transistors.md#unexpected-results) | It may be broken, or it needs a higher voltage or current than the tester has |
 | A diode for a capacitor | An electrolytic capacitor [that leaks a lot](troubleshooting.md#a-capacitor-is-shown-as-a-diode) |
