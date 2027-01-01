@@ -49,7 +49,7 @@ The gain depends on the current. The tester measures small transistors at a few 
 | --- | --- |
 | Large number, **Vth** | Gate voltage at which the transistor starts to conduct. It's negative for a P-channel MOSFET |
 | Cgs | Capacitance between gate and source, or gate and emitter of an IGBT |
-| Rds | Resistance between drain and source when the gate is at about +5 V (N-channel) or −5 V (P-channel) relative to the source |
+| Rds | Resistance between drain and source when the gate is at about +5 V (N-channel) or −5 V (P-channel) relative to the source. Only for a MOSFET |
 | Diode and Vf | The diode inside the transistor and its forward voltage |
 
 **Vth isn't the voltage to use in a circuit.** The MOSFET only starts to conduct there. To switch on fully, it needs a higher voltage, or a more negative one for a P-channel MOSFET. Data sheets often give Vth at less than 1 mA, so the tester can show a value slightly further from zero.
@@ -102,7 +102,7 @@ A transistor can look good here and still fail at a higher voltage or current.
 
 ## How it measures
 
-**hFE:** the tester uses two circuits and shows the higher gain. In the common emitter circuit, marked with **e**, about 9 µA flow into the base through 470 kΩ, and the tester measures the current of the collector through 680 Ω. In the common collector circuit, marked with **c**, it uses 680 Ω at the emitter and, at first, also at the base. If the base current is very small, it measures again with 470 kΩ at the base and keeps the higher gain. It also tries collector and emitter the other way round and keeps the leads with the higher gain.
+**hFE:** the tester uses two circuits and shows the higher gain. In the common emitter circuit, marked with **e**, the base current is about 9 µA through 470 kΩ, and the tester measures the current of the collector through 680 Ω. In the common collector circuit, marked with **c**, it uses 680 Ω at the emitter and, at first, also at the base. If the base current is very small, it measures again with 470 kΩ at the base and keeps the higher gain. The tester also swaps the collector and emitter connections and selects the configuration with the higher gain.
 
 **Vbe:** it takes the forward voltage of the diode between base and emitter at about 6 mA. For an hFE from 100, it calculates the voltage at a smaller current from the values at 6 mA and 10 µA, because such transistors need less base current. Darlington transistors with resistors inside are an exception: if the voltage is above 1 V at 6 mA, but below 0.7 V at 10 µA, it shows the value at 6 mA.
 

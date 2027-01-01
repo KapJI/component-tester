@@ -88,11 +88,11 @@ The dot on the case marks pin 1. Others have their pins in a different order, so
 | t_on, t_off | Time until the output switches on and off, up to about 0.2 ms. The tester doesn't show a longer time, and without t_on it doesn't show t_off either. With a CTR below about 80 %, both are missing |
 | Vf | Forward voltage of the LED |
 
-The CTR depends on the current through the LED. Up to about 90 %, the tester measures it with about 5 mA like many data sheets, so you can compare the values. With a higher CTR, it reduces the current to protect its pins, for example to 1.7 mA for 130 %. There, the CTR is usually lower than at 5 mA. Then compare it with a new part of the same type, or use the curve in the data sheet for the shown If.
+The CTR depends on the current through the LED. Up to about 90 %, the tester measures it with about 5 mA like many data sheets, so you can compare the values. With a higher CTR, it reduces the current to protect its pins, for example to 1.7 mA for 130 %. There, the CTR is usually lower than at 5 mA. Then compare it with a known-good optocoupler of the same type, or use the curve in the data sheet for the shown If.
 
 A solid-state relay with MOSFETs is shown as BJT. A CTR means nothing for it, and the tester usually leaves out CTR and If.
 
-"None" means that the tester found no LED or that the output didn't switch. Check the wiring first, above all the connection between cathode and emitter. If a good part of the same type works with the same wires, the optocoupler is broken. The tester also shows "None" for good parts with two LEDs in opposite directions, with a logic output, or that need more than about 5 mA.
+"None" means that the tester found no LED or that the output didn't switch. Check the wiring first, above all the connection between cathode and emitter. If a known-good optocoupler of the same type works with the same wires, the one you're testing is probably faulty. The tester also shows "None" for good parts with two LEDs in opposite directions, with a logic output, or that need more than about 5 mA.
 
 ---
 

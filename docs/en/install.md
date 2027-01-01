@@ -74,7 +74,7 @@ The signals of the USBasp are often printed on its case. The boards of the teste
 
 These points are for a USBasp. For an AVRISP mkII, do point 1 and then go on with [Another programmer](#another-programmer).
 
-1. Take the battery out of the tester and the part out of the socket. Make sure that no programmer and no separate supply is connected to the tester. If one is, do points 1 and 2 of [step 6](#6-start-the-tester) first. Then use a multimeter to find out which contact on the board is connected to which pin of the chip. A dot marks pin 1, and you count from there counterclockwise.
+1. Take the battery out of the tester and the part out of the socket. Make sure both the programmer and any external power supply are disconnected. If either is still connected to the tester, do points 1 and 2 of [step 6](#6-start-the-tester) first. Then use a multimeter to find out which contact on the board is connected to which pin of the chip. A dot marks pin 1, and you count from there counterclockwise.
 2. If the USBasp has a jumper for the voltage, set it to **5 V**. The programmer powers the tester.
 3. While the USBasp isn't plugged into the computer, connect the six signals.
 4. Check that VCC and GND aren't swapped or connected with each other. Then plug in the USBasp. The tester may now start, show that the battery is low and then "Bye!". The original firmware shows something like "4.61V low", ComponentTester+ a screen with the title "Battery low". That's normal without the battery.
@@ -88,7 +88,7 @@ Near the end it has to show the signature `1E 95 0F`, or `0x1e950f` in older ver
 
 ## 4. Back up the tester
 
-First read the protection and the fuses, which are the basic settings of the chip:
+First read the protection (lock bits) and the fuses, which are the basic settings of the chip:
 
 ```sh
 avrdude -c usbasp -P usb -B 20 -p m328p -U lock:r:-:h -U lfuse:r:-:h -U hfuse:r:-:h -U efuse:r:-:h
@@ -96,7 +96,7 @@ avrdude -c usbasp -P usb -B 20 -p m328p -U lock:r:-:h -U lfuse:r:-:h -U hfuse:r:
 
 It shows four values. Write them down. This guide never changes the fuses, because wrong ones can lock you out of the chip.
 
-The first value is the protection. It should be **`0xff`**, which means that nothing is protected. If you see another value, stop. Some values block reading, others only protect a part of the chip. Compare it with the lock bits in the [datasheet](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf#page=241) and only go on if you are sure that the protection doesn't prevent a complete backup.
+The first value contains the lock bits. It should be **`0xff`**, which means that nothing is protected. If you see another value, stop. Some values block reading, others only protect a part of the chip. Compare it with the lock bits in the [datasheet](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf#page=241) and only go on if you are sure that the protection doesn't prevent a complete backup.
 
 Make a new folder for the backup, so that you don't overwrite an older one. If the folder already exists, choose another name.
 
@@ -155,7 +155,7 @@ If the display stays empty or shows something else, see [Troubleshooting](troubl
 The tester now uses default values. The next step depends on what was on it before:
 
 - **The original firmware, or you don't know:** [adjust the tester](adjust.md).
-- **ComponentTester+ or another build of this project:** [move your calibration](move-calibration.md) from the backup, or adjust the tester again. Don't write the whole old `eeprom1.bin` if the new firmware has another version or language. Even in the same version, build settings can change or move the data in the EEPROM. The tester refuses most backups that don't fit. If you aren't sure that yours fits, adjust the tester again.
+- **ComponentTester+ or another build of this project:** [move your calibration](move-calibration.md) from the backup, or adjust the tester again. Don't write the whole old `eeprom1.bin` if the new firmware has another version or language. Even in the same version, build settings can change or move the data in the EEPROM. The tester rejects most incompatible backups. If you aren't sure that yours fits, adjust the tester again.
 
 Then [measure a first part](measure.md) with a known value.
 
@@ -192,4 +192,4 @@ If you have to check or change something later:
 - **A wire:** switch off the 5 V supply before you check, correct or disconnect it. Check VCC and GND again before you switch the supply on.
 - **The USB port or cable:** switch off the 5 V supply and disconnect all wires from the tester before you unplug the AVRISP mkII from the computer. Then connect everything again in the order above.
 
-This has not been tried with this guide.
+These instructions have not yet been tested with an AVRISP mkII.
