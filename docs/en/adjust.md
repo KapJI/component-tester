@@ -14,13 +14,15 @@ The socket, its connections and the microcontroller have a small resistance and 
 
 Disconnect the programmer and remove any part from the socket.
 
+Turn the tester on with a brief press. Don't run the adjustment in [continuous mode](measure.md#measure-many-parts), because the new values then disappear after 3 seconds. If the tester is already in this mode, turn it off, and then turn it on with a brief press.
+
 This page shows the screens and names of the English firmware. For the Russian ones, see the Russian guide.
 
 ## 1. Measure the capacitor
 
 [Measure](measure.md) the film capacitor three times and then **remove it**. The adjustment can fail if a part is still in the socket.
 
-These measurements set the tester's internal voltage offsets, so the first readings may be slightly off. The offsets are only saved together with the adjustment in step 3. If the tester turns off before that, including [by itself](measure.md#turning-off), measure the capacitor again.
+These measurements set the tester's internal voltage offsets, so the first readings may be slightly off. The offsets are only saved together with the adjustment in step 3. If the tester [turns off](measure.md#turning-off) before you save, repeat the three measurements.
 
 ## 2. Run the adjustment
 
@@ -29,11 +31,11 @@ These measurements set the tester's internal voltage offsets, so the first readi
     ![Menu screen: Adjustment, with Start marked by an asterisk, Save, Load, Show Values and Back](images/lcd/adjust-menu.png)
 
 2. **Start** is already marked. Hold TEST to select it.
-3. When the tester shows "Create Short Circuit!", connect holes 1, 2 and 3 with the wire and close the lever. The measurements start automatically. If the message stays on the screen, check that the wire has good contact in all three holes. If it also stays with another wire, see [what this can mean](self-test.md#if-a-value-is-different).
+3. When the tester shows "Create Short Circuit!", connect holes 1, 2 and 3 with the wire and close the lever. The measurements start automatically. If the message stays on the screen, check that the wire has good contact in all three holes. If the message remains after you try another wire, see the [possible causes](self-test.md#if-a-value-is-different).
 
     ![Text screen: Create Short Circuit!](images/lcd/adjust-connect.png)
 
-4. Don't press TEST until the new values appear. Pressing it skips measurements, and the adjustment then fails.
+4. Don't press TEST until the new values appear. A press can skip readings, and the adjustment fails if even one is missing.
 5. When the tester shows "Remove Short Circuit!", remove the wire. Don't touch the socket again until the tester has finished.
 
     ![Text screen: Remove Short Circuit!](images/lcd/adjust-disconnect.png)
@@ -46,11 +48,11 @@ After a successful adjustment, the tester shows the new values. Write down Ri-, 
 
 ![Menu screen: Save, with Socket marked by an asterisk, Leads and Back](images/lcd/adjust-save.png)
 
-**Socket** is already marked. Hold TEST to save the values there. The tester loads them whenever you turn it on with a brief press. **Leads** stores a separate adjustment for [test leads](#test-leads-and-clips).
+Check that `*` marks **Socket**, and then hold TEST to save the values there. The tester loads them whenever you turn it on with a brief press. **Leads** stores a separate adjustment for [test leads](#test-leads-and-clips).
 
 After saving, the tester returns to the main menu.
 
-Unsaved values are lost when the tester turns off. It [turns itself off](measure.md#turning-off) if a menu is open and you don't press anything for 60 seconds. As long as it stays on and you don't load other values, you can also save the new ones later: select **Adjustment** and then **Save**.
+Unsaved values are lost when the tester turns off. It [turns itself off](measure.md#turning-off) if a menu is open and you don't press anything for 60 seconds, except in continuous mode. As long as it stays on and you don't load other values, you can also save the new ones later: select **Adjustment** and then **Save**.
 
 ## 4. Check the saved values
 
@@ -61,7 +63,7 @@ Turn the tester off and on again to make sure that it loads your adjustment:
 3. Turn it on with a brief press. If you hold the button, the tester can start without your saved values.
 4. When the tester shows "No component", open the menu and select **Adjustment** and then **Show Values**. Ri-, Ri+, C0 and R0 must match the values you wrote down.
 
-If the tester shows exactly 20.0 Ω, 22.0 Ω, 43 pF and 0.20 Ω, it's using the default values instead of your adjustment. This screen is an example, and your values will be different:
+If you wrote down different values but the tester shows 20.0 Ω, 22.0 Ω, 43 pF and 0.20 Ω, it's using the default values. Your adjustment wasn't saved or loaded. This screen is an example, and your values may be different:
 
 ![Text screen: Ri- 20.2 ohms, Ri+ 24.3 ohms, C0 40 picofarads, R0 0.20 ohms, Vref 1101 millivolts, Vcc 5011 millivolts with a star, AComp 0 millivolts](images/lcd/adjust-values.png)
 
@@ -91,10 +93,10 @@ The adjustment only succeeds if all four conditions are met:
 
 A `-` instead of a value means that the measurement failed. In step A6, it also appears if the capacitance is above 100 pF.
 
-The step with a reading outside its limit shows where to look:
+Compare the readings of each step with the table. These are the likely causes:
 
 - **A2: poor contact.** Use a shorter wire, and check that it's clean and held firmly. If the readings of two pairs are too high, the hole that both pairs share is the likely cause. For 1-2 and 1-3, that's hole 1. With test leads, check the clips or use shorter leads. If another wire doesn't help, clean the socket and check its solder joints.
-- **A4 or A5: a fault in the tester.** The holes aren't connected in these steps, so the wire and the test leads don't affect the readings. Repeat the adjustment. If the voltage of the same hole is again much higher than that of the other two, the microcontroller's output for that hole is probably damaged. In that case, don't rely on the tester's readings.
+- **A4 or A5: a fault in the tester.** The holes aren't connected in these steps, so the wire and the test leads don't affect the readings. Repeat the adjustment. If the same step again shows a much higher reading for the same hole than for the other two, the microcontroller's output for that hole is probably damaged. In that case, don't rely on the tester's readings.
 - **A6: something connects the holes, or their capacitance is too high.** Remove everything from the socket, clean it, let it dry and don't touch it during the measurements. With test leads, keep the clips apart or use shorter leads. If a clean, empty socket doesn't help, run the [self-test](self-test.md).
 - **All readings are within the limits, or there were none.** TEST was probably pressed before the adjustment finished.
 
@@ -149,7 +151,7 @@ The message appears in two cases:
 - **When you load Socket or Leads.** The message stays until you press TEST, and then the main menu opens again. If you don't press anything for 60 seconds, the tester turns off, [as it does in a menu](measure.md#turning-off). It stays on in continuous mode.
 - **When you turn the tester on and Socket is damaged.** After 2 seconds the tester continues with the default values.
 
-Adjust the tester again and save the new values to the same item. They replace the damaged ones.
+Repeat the adjustment and save it under the same name, **Socket** or **Leads**. The new values replace the damaged ones.
 
 - **Socket:** start by [measuring the film capacitor](#1-measure-the-capacitor), because the voltage offsets were reset too. Then [run the adjustment](#2-run-the-adjustment).
 - **Leads:** repeat the [adjustment with the test leads](#adjust-with-the-test-leads). Until then, you can load **Socket** and measure parts in the socket.
