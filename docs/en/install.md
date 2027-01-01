@@ -96,7 +96,7 @@ avrdude -c usbasp -P usb -B 20 -p m328p -U lock:r:-:h -U lfuse:r:-:h -U hfuse:r:
 
 It shows four values. Write them down. This guide never changes the fuses, because wrong ones can lock you out of the chip.
 
-The first value contains the lock bits. **`0xff`** means that nothing is protected. If the value ends in `0`, `4`, `8` or `c`, for example `0xfc`, the chip is protected against reading and you can't make a backup. Then go straight to [step 5](#5-write-the-firmware). It overwrites the firmware and the calibration on the tester, and there's no way back to them. For all other values, including `0xff`, make the backup as described below. The [datasheet](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf#page=241) explains the lock bits.
+The first value contains the lock bits. **`0xff`** means that nothing is protected. If the value ends in `0`, `4`, `8` or `c`, for example `0xfc`, the chip is read-protected, so you cannot back up the original firmware or calibration. You can still install ComponentTester+, but you won't be able to restore the original firmware afterwards. Continue to [step 5](#5-write-the-firmware). For all other values, including `0xff`, make the backup as described below. The [datasheet](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf#page=241) explains the lock bits.
 
 Make a new folder for the backup, so that you don't overwrite an older one. If the folder already exists, choose another name.
 
