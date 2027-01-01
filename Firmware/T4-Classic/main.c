@@ -38,6 +38,7 @@ uint8_t T4_Divider(const Resistor_Type *R1, const Resistor_Type *R2,
                    const Resistor_Type *Both);
 void T4_Finish(void);
 void T4_LowBattery(void);
+void T4_Mismatch(void);
 #include "T4_texts.h"
 void T4_Message(const char *s, uint8_t line);
 void T4_Probing(const char *note);
@@ -492,21 +493,26 @@ void Show_Fail(void)
  *  show error
  */
 
-void Show_Error()
+static void Show_Error(void)
 {
+  #ifdef UI_SERIAL_COPY
   if (Check.Type == TYPE_DISCHARGE)          /* discharge failed */
   {
-    /* possibly a voltage source */
-    Display_EEString(DischargeFailed_str);   /* display: Battery? */
+    T4_Begin(0, 0);           /* not on the display, see T4_Finish() */
 
-    /* display probe number and remaining voltage */
+    /* possibly a voltage source */
+    Display_EEString(DischargeFailed_str);   /* send: Battery? */
+
+    /* send probe number and remaining voltage */
     Display_NextLine();
     Display_ProbeNumber(Check.Probe);
     Display_Colon();
     Display_Space();
     Display_Value(Check.U, -3, 'V');
   }
-  else if (Check.Type == TYPE_DETECTION)     /* detection error */
+  #endif
+
+  if (Check.Type == TYPE_DETECTION)          /* detection error */
   {
     /* simply display: No component found! */
     Show_Fail();
@@ -2285,7 +2291,6 @@ void ShowBatteryVoltage(void)
   #ifndef UI_BATTERY_LASTLINE
   /* The screens need it at the start of the first line, wherever the cursor
      is. In the last line it's displayed directly. */
-  LCD_CharPos(1, 1);
   T4_Begin(0, 0);
   #endif
 
@@ -2463,7 +2468,6 @@ void CheckBattery(void)
       #endif
 
       #ifdef UI_BATTERY_LASTLINE
-      LCD_CharPos(1, 1);
       T4_Begin(0, 0);              /* only for this screen */
       #endif
       ShowBatteryVoltage();        /* get battery voltage */
@@ -2822,8 +2826,7 @@ int main(void)
 
   if (EEPROM_Mismatch())
   {
-    T4_Message(TEXT_MISMATCH, 1);
-    T4_Message(TEXT_WRITE_EEP, 2);
+    T4_Mismatch();
     MilliSleep(5000);                   /* give user some time to read */
     POWER_PORT &= ~(1 << POWER_CTRL);   /* power off myself: set pin low */
 

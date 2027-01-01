@@ -42,8 +42,7 @@ Compared with ComponentTester 1.57m:
 - **Graphical screens** for startup, probing and results. The diagrams show the
   socket number of each lead.
 - **[Bugs are fixed](https://github.com/KapJI/component-tester/pull/3)**, such as
-  a wrong capacitance offset after adjustment, or readings that were lost when a
-  part couldn't be discharged.
+  a wrong capacitance offset after adjustment.
 - **EEPROM check** at startup. The tester rejects erased, damaged or incompatible
   EEPROM data.
 - **Russian** menus, messages and results are available in a separate build.

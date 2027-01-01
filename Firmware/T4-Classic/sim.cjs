@@ -66,7 +66,6 @@ if(BOTH&&mode!=="erased")mem.memory[sym.NV_Language]=RUSSIAN?1:255; // an invali
 if(process.env.T4_LANGUAGE)assert.equal(RUSSIAN?"ru":"en",process.env.T4_LANGUAGE,"Language of the firmware");
 // The codes of russian letters in Windows-1251, as captured characters
 const win=s=>s.replace(/[А-я]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x410+0xc0)).replace(/ё/g,"\xb8");
-const BATTERY=RUSSIAN?win("Батарея?"):"Battery?";
 // Captured text of each fixture. Digits, units and symbols are font codes.
 const [P1,P2,P3,OHM,MICRO]=["\b","\t","\n","\x04","\x05"];
 const RES="-\x06\x07-",CAP="-\x03-",AK="-\x01-",KA="-\x02-";
@@ -139,10 +138,10 @@ const SEMIS={
  scr:[34,0,10,[712,0,0],0,[0,0],0],triac:[33,0,11,[865,0,0],0,[0,0],0],
  put:[35,0,12,[812,634,0],0,[0,0],0],ujt:[36,0,13,[0,0,0],0,[0,0],0],
 };
-// Lines of the RCL monitor, which is started from the menu in "monitor" mode.
+// Values of the RCL monitor, which is started from the menu in "monitor" mode.
 const TITLE=RUSSIAN?win("RCL-монитор"):"RCL Monitor";
 const MONITOR={r:["3833"+OHM],l:["34.0"+OHM+" 331.2"+MICRO+"H"],cap:["470.0nF 0.37"+OHM],none:["-"],
- battery:[BATTERY,P3+": 765mV"]};
+ battery:["765mV"]};
 const u16=n=>[n&255,n>>8&255],u32=n=>[...u16(n),...u16(n>>16)];
 const write=(name,...v)=>d.set(v,sym[name]);
 const LOW=["schottky","wide","prefix","label"].includes(fixtures); // low forward voltage
@@ -195,8 +194,8 @@ const SCREENS={
  "probing-cap-none":"bf9da33b6663ebe025891865d8ed051c7a95af49300c932e9bcd41d323e38354",
  "probing-external":"7d46f74714633b2e6b1fc943d7ec69c53e5b7a007d3ed6b14f4865e8ab47c00e",
  "probing-cap-external":"a40045828fddc0691889fb88890ce3c481beda7ae855b4fc8f21da50cab4e7a1",
- low:"c86786ca03390c972a3d0f7bdace21e6b1178bd86e339de74555a13930232493",
- "low-comma":"c66528e8d9c56e62a38b8fad566cf31079dcf1351bd63c5ed1b0dfeecdc39620",
+ low:"a53e0046f308dfac30c4732300855157497404fa1821729363d689ccd780623b",
+ "low-comma":"35e5d7d0f502c811a2b1ad65b101fa085edd87d7a2b9919d325baf48e1a246bb",
  "probing-cap":"1c4f786eebe884bbe5fd2201963851ceecc8aa8adde77694ae117df77c5d1c41",
  r:"8f07bd9ad9776f243ab07b7c0d2fda81753844f61ccda372ad90ba7df4e4fe1a",
  r13:"99859bb643bde005c54639fdeb06b68ecc6c807b3444233af81a5b8148152c8c",
@@ -254,10 +253,9 @@ const SCREENS={
  triac:"c0a1f8a05630fb78a18d983aa5ac2f7bfb986babb5b150cbc82e245c97e81535",
  put:"57c67498dd645b0726fdf6bae61bee74c978a818af925c99c2750c3290d5e017",
  ujt:"44b39a1bf0031672f29d0806f970120a79eba860d4d55671373f6ff62ce11aea",
- // with a failed discharge
- discharge:"bd916feeaaabf7703f5267f027b62e8996fab01789a3127f837d2a87e5e879ef",
- battery:"891692cd95f679c8465f8eda346938e6075f2797202f9ee78452d5bc0c851fcc",
- residual:"891692cd95f679c8465f8eda346938e6075f2797202f9ee78452d5bc0c851fcc",
+ // with a failed discharge, also in the RCL monitor
+ discharge:"e73b07fe900bf927f8fa250c9ee8cdc61784ee206bfc7a1d1f6ab36bdffb3865",
+ "discharge-lastline":"59d78dfc78ebd4fff4dffe3a93e877d083cdd6a131c2b3ed8034648df94b796b",
  // a fourth value is only shown with SW_C_VLOSS
  loss:"07b478721692e9ace119301dc0ec18e0d493a4370ae61663e5407de173c6a952",
  "loss-comma":"16c5279bf067d49b49b26da7d3fb63bda95810864472c84de985e5fc955b67d1",
@@ -266,14 +264,13 @@ const SCREENS={
  "monitor-l-comma":"4e02d11c2249085e9f6c9cd4bcc27878cd2598e9be88ecc565368c092c1fdb55",
  "monitor-cap":"ba07ff80672143e319ec934d332858865c1b2a91e116b1a7ffe8a516f9553b4a",
  "monitor-cap-comma":"300a14ae8d96138ec2fbbfb4fc33e59622fca7af1c08bd12dc5ed2979a568bad",
- "monitor-battery":"eb0a70354fc9691a2d9fad690414c9bb012fadd4ef06ee89407262e5adb721d6",
  "monitor-none":"d6c379c72cf933a268a2846f8d6aeadf95c02551ba8909ea1c4ec68a4fe1d7a7",
  "probing-comma":"7aa15019dc2363a89d2eadbccd2db3d1c5d95c74ccc448dbf597eb243c8d887b",
  "probing-cap-comma":"0e78b35e450e66a416d7a4081caebd05c284f3333103d1d297c3263487cfc715",
  "cap-comma":"0c8b253cd7da681f470a206e95153f65409f99ea57be7f7a64a4a8479c80605b",
  "ecap-comma":"91c23c271af614e5e03ab045976e8adf5b3cd8c419509e9e1e8a824e56bc2179",
  // the first menu
- erased:"0cb05a6c12bb596414c327132f5539f7faa8e9ba4245bfb608bb7075fbdd6c86",
+ erased:"00ef6ff9cb053a4c0562438197737dbdf018d08ad5bff7474caedc93242bc0bf",
  menu:"9f2702e5e90b90a2691d8e04dbdc16336b6f94b101787854a898040df627024c",
  "adjust-menu":"6dacd891b7a5c16eebbedd8d09097c148239fe67f21e8372ffded475d556bf4c",
  "adjust-menu-ru":"4252c7ebec60ca84cc409ab732e9df64271fe2c77a83a9e47d1ac737d6757ca3",
@@ -315,8 +312,8 @@ const SCREENS={
  "opto-comma":"5971b39538593ffe2e7351665b7333a19d749e8efee08846076ac58bcce29290",
  "opto-none":"b122fe2cc08ad16a305cd18bb5ab090ff9cceccca4004827a305e213207b4301",
  // screens with russian text
- "low-ru":"cee6cdc072e32220a37c1f0922522010a0b5b681e2679605b14853d55052583c",
- "low-comma-ru":"c7098d7cf1e57bcf0a706ff970f036972e84ac531a9a474637c9004ab0271078",
+ "low-ru":"51c17644ec77b8f19e69977bc1fe8b6ca86dfc408a5052d2310e7da0bcda9f0e",
+ "low-comma-ru":"c993d5d31fd51ceb38e4947363a93d3ae834a4481fc7bc062bb9e69742d3edb6",
  "probing-ru":"81cf085c297af3f3a2fc976eba5565b3ec2edbc8c4265143f5e810c4b1e12c69",
  "probing-cap-ru":"a7ae414891fde2ebe694857c96b660ac9df8dbd2cb5dcae96af9328376ab8dec",
  "probing-comma-ru":"f3e725320c592db95e866fd04d733dac8a52a6cdaeadc2ecbfef6f0ede5f12b9",
@@ -363,11 +360,7 @@ const SCREENS={
  "jfet-ru":"78ed9f0938696f33055b6aa0fe6b9f48a00dc7bac632f09b71ef4b5eebe1da09",
  "scr-ru":"6832a6dbf89488378403892ad9a4d1416d1ce31e203048ae8f1231536db0cc0a",
  "triac-ru":"ba7e87e7d0fd32380a1fda46333661cd73227b599b7452efedb5889735b760a5",
- "discharge-ru":"8a0559c6250e2588aa458c2f24b2ed8799b784330002f87acd8d65c15a7ee22d",
- "discharge-comma":"8324c2acaad5cd274d7f82a0ed0d6167213acfd42b5f1504abc1afcdc3132da2",
- "discharge-comma-ru":"087ece4fa2a2e3a727326c6ee9918fc92141eb5019596a2922efab7e38c97ac1",
- "battery-ru":"2e620f44bd6e2f430729a432f859e254daab630e3b597be0562e1474b68a1b1d",
- "residual-ru":"2e620f44bd6e2f430729a432f859e254daab630e3b597be0562e1474b68a1b1d",
+ "discharge-ru":"7fcbb6122199a4ebe60f1cbc2076bf27047808cb26179e5b75424e1909751b25",
  "loss-ru":"2b44bca80ad3720e5cfa92da24ce42cfdd542da556565d732269b91e0a8c0629",
  "loss-comma-ru":"706de9ef00adbd498fce52c56114ef5d947207a12a66199d1d634cafae9e3826",
  "monitor-r-ru":"4291051e67c87bb66ae7b4094091e32916a02ac18b36dab5c97b00c634c4dbc5",
@@ -375,9 +368,8 @@ const SCREENS={
  "monitor-l-comma-ru":"c680caccee01b49891ec4c9de8230b24959656adbb0d34989bcdae9400ad1bf4",
  "monitor-cap-ru":"272db00bbce8dd6056984b8c20d261124f0ef73caeb2d27aa8a234a13f037abf",
  "monitor-cap-comma-ru":"5a333fa209ed11e8d4cdba8438081d9152c26be316701f9f103496fe3318949e",
- "monitor-battery-ru":"10f90e6386e1964410a1d7b8b070279311d05f5ed8bb5de252eb5a00b40ab218",
  "monitor-none-ru":"ceffad2cdc3761ef1be82fd3700d09573c84259f7f3837984746722f63fe36d8",
- "erased-ru":"e7c29a3284d9f84928ef5d38c4bace0b4a51fb28823324f5b4d83d1c406372ad",
+ "erased-ru":"5bbc7fdedea8ef7d2795798a91e43d2ab6f298edb1282264f36c59f7d9f77c20",
  "pwm-frequency-ru":"d4f5ecc9e5f79ef65d0e083f7d4d360bb7e71ff869e7bb98896c0d3088544282",
  "pwm-frequency-comma-ru":"299072df475fce16e57c64803e0e1a8d7e28fc6eea50c36826adf34ae4f243f3",
  "pwm-pins-ru":"f299d0309adb5233f37cf7a0e4ff28a57e605519d9b947c6f4b8a0648eaba0d9",
@@ -403,12 +395,8 @@ const SCREENS={
  "norm-comma":"4cd22b93236c4f64c9b4dd1dc75b81edca4e916e1e01533efab9f796ede008c6",
  "loss-vloss":"23ee28c1fe051ffd82a8ac8f0227f6b7dcbe1ec8f829e7800739c251b4798faa",
  "loss-vloss-comma":"e2b0f4d277c22d6b1a04e9a6c5fccfb8c835c4b449e6c2934b6f9e2d55913be6",
- "discharge-vloss":"8feb6bb2b75dd04dcd16917f9830ef0ea40b49efd47d1a8b565e226f412f0179",
- "discharge-vloss-comma":"7bee79c59a41dceefcf28523149a2d22770d881786f62f58ab695afd9a8ae86e",
  "loss-only-ru":"324e1ab40b958973a4da3b0b1b942257b84c71c3f7e894f2b157263809d9dda3",
  "loss-only-comma-ru":"bea7e3948317b5684d7c1138b684e49c95980542038fd321dd895a4d12edbfd7",
- "discharge-vloss-ru":"a155a28f2df1433cab166567601aee2126208604331bc0114f52d3bf5973182b",
- "discharge-vloss-comma-ru":"b972cb5c8445c2a175ad8af981dc539752acc65044edc1fa9ef6e8543294d28e",
 };
 // The screens with large values, which are different with the other digits.
 const OTHER_DIGITS={
@@ -523,6 +511,12 @@ rounded:{
  "loss-only-comma":"c684cb87c7588f4aeb4aca94f5b2b9b878524f054a7385de995a61a08ab50b2c",
  "loss-only-ru":"b649222eb3f131dcf8b45a7dc8810deace628181cb865d84e19300d763fe7778",
  "loss-only-comma-ru":"72c89602fe2c1dd86e53412b5c05466723d9aa678c990234450cc3e38859ecbd",
+ discharge:"3e839e2fb35e2e8a69838da303e5006f4b357835dc0db0a4d8fd7d477edeb55a",
+ "discharge-ru":"4a0a68cd2c211604d84661b079f79579d7a6784f14204c30a93eea00dbcc2f1e",
+ low:"09a4ca7990e01def8a3c9a2e36b5f9cda1544b063c0ae37985cdef01bebeea9c",
+ "low-comma":"cc4bc8c7de42ac6e51a965180106c326a38a71cfcf5f96dd42bbfa02fcbad554",
+ "low-ru":"59c3f806d8a78e74b16a8020eca07c096df58d8b6107ca4e9417221638ff00e4",
+ "low-comma-ru":"af080d77a3ae136171aa82e9a11fdf36a7539f740e02543b5797797cccb53b9f",
 },
 compact:{
  r:"e8f3d2b4b63e0bd8f5666b03d7071bb85728fa5034ee4c0070883b2ef7dbc4a0",
@@ -635,6 +629,12 @@ compact:{
  "loss-only-comma":"e224175f1db43ff26916f85dd13ae1353e8b1eae43a68686a71a2a804b9bcdfc",
  "loss-only-ru":"d3ca8869d6f7d32adc3d4370a8867170e494e9c7eadd0513079495d3d08856b2",
  "loss-only-comma-ru":"efce102da6b8408a94b5cb149ca5eed9ffcff407ea1b9183431aa63f223c901e",
+ discharge:"e311fa87b06dc4d6bebb91d41abcf3dabc36a062300405bd8b1c7c3f391d16d5",
+ "discharge-ru":"288bc5570fc684edbdcb646ec65ec7b3a036e38bc230d034cbf86862d22d7edd",
+ low:"c8660e32f8668d0a55c1ae74f6fb373399d91f6a4a70de47e91254c5fdb6223c",
+ "low-comma":"439597a861c64aa3a57e57fe6929ae4d06b08b4ff5d42f4b7810cb0c1270131b",
+ "low-ru":"e5d6871add9132fc3b1cd9391ce4ac88fc25ef720f37d434f2085513c83f3ccf",
+ "low-comma-ru":"bea58dffcaa864eae8cfee1b61e404cf32a621fdbb2c5efc3fd48103d768ece3",
 },
 doubled:{
  r:"464ef116b5b567f8a0d00478397c5c5206320d7f0b23722e00d3d9a8a4d4abd8",
@@ -747,12 +747,20 @@ doubled:{
  "loss-only-comma":"78a5db522593ca4f6d1c104ffb81cf2de2c91d05f241ac94b0ad214ebe30d0b6",
  "loss-only-ru":"7c22fe5daef5981e738ac9783fd22e2c1741df106a860c5b5b8a15e1a2eaaddd",
  "loss-only-comma-ru":"e8655dfb217c23a79fa7d31b63fff9cda391271c2522c6c764e2376fff41652c",
+ discharge:"3e9cee0555a16553151c70bff188cbc95973475492239738ff49615bcabe1fd2",
+ "discharge-ru":"d9328f55ba969e7add11299d12ab8e59888eb32cb0f7584c15b08d301b88864f",
+ low:"e9c67a97d09b661dcf89e2905da3034bfa2b102d413cad85672d00b3abd02676",
+ "low-comma":"9d0dd6657c3a4b692bbbf8d4041bd889f4f11a642a4ed9d0ec41fe4fc1296df5",
+ "low-ru":"f704467804cbdc0123388ad61f6e8c7160f695374c7412543964babc3cfa3a17",
+ "low-comma-ru":"268d93f96c20af1bc21e880865fd91dc3421b80b0c3f6cdd2e0d760eafc0b7e7",
 },
 };
 for(const [digits,screens] of Object.entries(OTHER_DIGITS))
  assert.deepEqual(Object.keys(screens),Object.keys(OTHER_DIGITS.rounded),"other screens for the "+digits+" digits");
 Object.assign(SCREENS,OTHER_DIGITS[DIGITS]);
 let released=false,start=0,off=0,runs=0;
+// A charged part shows the same warning whatever was found before.
+const CHARGED=["discharge","battery","residual"].includes(fixtures);
 // The battery is low from the start or, with "drained", once a result is shown.
 // Other modes check the screens before that.
 const DRAINED=mode==="drained",LOW_BATTERY=DRAINED||mode==="low";
@@ -834,8 +842,8 @@ entry('TestKey',()=>{
  if(DRAINED&&!start){start=cpu.cycles;adc.channelValues[5]=LOW_VOLTAGE}
  if(LOW_BATTERY)return;
  if(!start){start=cpu.cycles;const hash=screenshot(fixtures);
- // more lines than fit on a card, and errors, are shown as text
- const text=["discharge","battery","residual","norm","prefix","label","vth"].includes(fixtures)||fixtures==="loss"&&LOSS||POT&&!POT[1];
+ // more lines than fit on a card are shown as text
+ const text=["norm","prefix","label","vth"].includes(fixtures)||fixtures==="loss"&&LOSS||POT&&!POT[1];
  assert.equal(d[sym.cardShown],text?0:1);
  assert.equal(d[sym.Cfg]&1,CONTINUOUS||["continuous","defaults"].includes(mode)?0:1);
  const ink=(x,y)=>!!(display[(y>>3)*132+x]&(1<<(y&7)));
@@ -848,7 +856,7 @@ entry('TestKey',()=>{
    assert.deepEqual(columns(49),range(36,91));
    assert(columns(58).length>0);
  }
- if(!text)for(let y=10;y<64;y++)assert(!ink(127,y),"Line "+y+" is cut off");
+ if(!text)for(let y=CHARGED?11:10;y<64;y++)assert(!ink(127,y),"Line "+y+" is cut off");
  // rows between the main value, two lines of other values and the symbol
  for(const y of {schottky:[25,34,43],wide:[25,34,43],esr:[27,36,45]}[fixtures]??[])
    for(let x=0;x<128;x++)assert(!ink(x,y),"No gap in line "+y);
@@ -898,14 +906,15 @@ entry('TestKey',()=>{
    assert.equal(copied,"\n"+[a,pin,b].map(p=>[P1,P2,P3][p]).join(RES)+"\n"+readings.join(" ")+"\n");
   }
  }
+ // The warning doesn't change what UI_SERIAL_COPY sends.
+ if("Display_Serial_On" in sym&&fixtures==="battery")assert.equal(copied,"\n"+(RUSSIAN?win("Батарея?"):"Battery?")+"\n"+P3+": 765mV\n");
  if(text){
    console.log(drawn);
    for(const row of rows)assert(drawn.includes(row),row);
    if(POT)for(const row of {"pot-delta":[P1+RES+P3+RES+P2,"6667"+OHM+" 6667"+OHM],
      "pot-twice":[P1+RES+P2+RES+P1,"3312"+OHM+" 6740"+OHM],"pot-zero":["0.00"+OHM+" 0.00"+OHM]}[fixtures].map(decimal))assert(drawn.includes(row),row);
-   else if(!["loss","norm","prefix","label","vth"].includes(fixtures))for(const row of [BATTERY,P3+": 765mV"])assert(drawn.includes(row),row);
  }
- const screen=language(CYCLES?noneScreen():comma(fixtures+(LOSS&&["loss","discharge"].includes(fixtures)?"-vloss":"")));
+ const screen=language(CYCLES?noneScreen():comma(CHARGED?"discharge"+(LASTLINE?"-lastline":""):fixtures+(LOSS&&fixtures==="loss"?"-vloss":"")));
  assert(Object.hasOwn(SCREENS,screen),"No expected hash for "+screen+", its screen has "+hash);
  assert.equal(hash,SCREENS[screen],fixtures+".pgm has changed");
  }else if(CYCLES)checkScreen(noneScreen());
@@ -916,7 +925,7 @@ if(TOOL){
  const row=n=>Array.from(grid[n]||[],c=>c||" ").join("").replace(/^ +| +$/g,"");
  entry('LCD_Clear',()=>{grid=[];x=y=1});
  entry('LCD_ClearLine',()=>{const n=d[24]||y;grid[n]=(grid[n]||[]).slice(0,d[24]?0:x)});
- entry('T4_Begin',()=>{grid.length=2}); // the card replaces all but the title
+ entry('T4_Begin',()=>{grid=[];x=y=1}); // the card replaces everything
  const pos=hooks[address('LCD_CharPos')],char=hooks[address('LCD_Char')];
  entry('LCD_CharPos',()=>{pos();x=d[24];y=d[22]});
  entry('LCD_Char',()=>{char();(grid[y]??=[])[x++]=String.fromCharCode(d[24])});
@@ -968,8 +977,8 @@ if(TOOL){
   if((d[24]|d[25]<<8)===5000)return skip(0); // it shows the probes first
   const screen=fixtures==="battery"&&rounds===2?"none":fixtures;
   const hash=screenshot("monitor-"+screen);
-  assert.deepEqual([1,2,3].map(row).filter(Boolean),[TITLE,...MONITOR[screen].map(decimal)]);
-  assert.equal(hash,SCREENS[language(comma("monitor-"+screen))],"monitor-"+screen+".pgm has changed");
+  assert.deepEqual([1,2,3].map(row).filter(Boolean),MONITOR[screen].map(decimal));
+  assert.equal(hash,SCREENS[language(comma(screen==="battery"?"discharge":"monitor-"+screen))],"monitor-"+screen+".pgm has changed");
   skip(++rounds>2?3:0); // two short presses end the monitor
  });
  if(mode==="esr-tool"){

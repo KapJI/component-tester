@@ -80,6 +80,7 @@ The screens come from the [simulator](../Firmware/T4-Classic/README.md#simulate-
 for f in r pot l cap ecap diode schottky dual npn nmos jfet triac none discharge; do node sim.cjs "$f"; done
 node sim.cjs r menu
 node sim.cjs r erased
+node sim.cjs r low
 node sim.cjs r adjust
 node sim.cjs r profiles
 for tool in pwm ir opto selftest; do node sim.cjs r "$tool"; done
