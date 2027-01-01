@@ -1811,6 +1811,9 @@ uint8_t AdjustmentMenu(uint8_t Mode)
 
   /* keep the error until a key is pressed, also in continuous mode */
   TestKey(0, CURSOR_STEADY | CHECK_BAT);
+  #ifdef UI_CHOOSE_PROFILE
+  WaitRelease();                             /* main() may check the key next */
+  #endif
 
   return 0;
 }
