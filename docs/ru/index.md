@@ -42,7 +42,7 @@ ComponentTester+ — открытая прошивка для жёлтого т�
 | Низкий заряд | Battery low |
 | До свидания! | Bye! |
 | Ошибка EEPROM | EEPROM mismatch |
-| Контр.сумма Ошибка! | Checksum error! |
+| Контр.сумма Ошибка! | Checksum Error! |
 | Утечка, Iобр | Leak |
 | Общее | Total |
 | D и S равны | D and S alike |
