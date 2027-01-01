@@ -55,7 +55,7 @@ The TSOP38238 is made for signals with a carrier frequency of 38 kHz. It also re
 
 ![IR detector screen: NEC 04:08 and below it NEC R](images/lcd/ir.png)
 
-A line with a name and numbers means that the button works. Each button has its own code, and you don't need to understand it for this check. If the other buttons work and one shows nothing, press it again. If it still shows nothing, it's probably faulty.
+A line with a name and numbers means that the button works. Each button has its own code, and you don't need to understand it for this check. If the other buttons work and one changes nothing on the screen, press it again. If there's still no new line and no new `?`, it's probably faulty.
 
 Look only at the first new line after you press a button. While you hold it, the remote control repeats the code, and the tester often starts to listen in the middle of a repeat. Then it adds lines with only numbers, such as `3:21-44`, or with a `?`. With Sharp, even a wrong button code can follow, such as `Sharp 01:e9` after `Sharp 01:16`. These lines don't mean that something is wrong. `NEC R` means that a button is still held down.
 
@@ -63,6 +63,7 @@ Look only at the first new line after you press a button. While you hold it, the
 | --- | --- |
 | The line `1:- 2:+ 3:d` stays | The tester doesn't find the module. Check its leads and the wires |
 | A name with `?`, such as `Sams ?` | The signal was damaged, or the tester doesn't know this variant of the protocol. Go closer and try again. If the `?` stays, the remote control sends a signal, but the tester can't decode it |
+| Only a `?`, over the first letter of the title (`?R detector`) or after the last code (`Sharp 01:16?`) | The tester couldn't decode a signal that looks like Sharp. This can also happen while you hold a button of another remote control. The `?` says nothing about the code before it. Go closer and press the button briefly. If only another `?` appears, the remote control sends a signal, but the tester can't decode it |
 | Only numbers right after you press a button, such as `35:121-59` | The signal was damaged, or the tester doesn't know the protocol. Go closer and try again. If you still get only numbers, the remote control sends a signal, but the tester can't decode it |
 | Nothing | Try fresh batteries and another remote control. Some remote controls use radio instead of infrared |
 
@@ -83,8 +84,8 @@ The values after the name are hexadecimal, with the digits `0` to `9` and `a` to
 | RC-5 | `RC-5 05:35` | Address up to `1f`, button up to `3f`. Buttons with a higher code (RC-5X) show only numbers, such as `17:35-17` |
 | RC-6 | `RC-6 04:0c` | Address, button. This is the basic variant, mode 0. Variants with a longer code show `RC-6 ?` |
 | Samsung | `Sams 07:02` | Address, button |
-| Sharp | `Sharp 01:16` | Address, button. A damaged signal only adds a `?` to the text before it, such as `Sharp 01:16?` |
-| Sony | `SIRC12 15:01` | **Button first**, then the address. `SIRC15` has the same order. `SIRC20 15:1a:2b` has an extra value at the end. 12, 15 and 20 are the number of bits |
+| Sharp | `Sharp 01:16` | Address, button. If the tester can't decode the signal, it shows only a `?` without the name |
+| Sony | `SIRC12 15:01` | **Button first**, then the address. `SIRC15` has the same order. In `SIRC20 15:1a:2b`, 8 bits of extended data follow, here `2b`. 12, 15 and 20 are the number of bits |
 
 To copy a button, choose the same protocol on the other device, for Sony also the same number of bits. Then enter each value where the device asks for it. The button is often called the command there, and hexadecimal numbers often start with `0x`: `NEC 04:08` is address `0x04` and command `0x08`. The tester doesn't show the bits that only check the code, or the bit that changes with each press for RC-5 and RC-6. The other device normally adds them itself. If the copied button doesn't work, the remote control may use a variant with more data than the tester shows.
 
