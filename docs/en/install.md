@@ -96,7 +96,7 @@ avrdude -c usbasp -P usb -B 20 -p m328p -U lock:r:-:h -U lfuse:r:-:h -U hfuse:r:
 
 It shows four values. Write them down. This guide never changes the fuses, because wrong ones can lock you out of the chip.
 
-The first value contains the lock bits. **`0xff`** means that nothing is protected. If the value ends in `0`, `4`, `8` or `c`, for example `0xfc`, the chip is protected against reading and you can't make a backup. Then go straight to [step 5](#5-write-the-firmware). It overwrites the firmware and the calibration on the tester, and there's no way back to them. With `0xff` or any other value, make the backup as described below. The [datasheet](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf#page=241) explains the lock bits.
+The first value contains the lock bits. **`0xff`** means that nothing is protected. If the value ends in `0`, `4`, `8` or `c`, for example `0xfc`, the chip is protected against reading and you can't make a backup. Then go straight to [step 5](#5-write-the-firmware). It overwrites the firmware and the calibration on the tester, and there's no way back to them. For all other values, including `0xff`, make the backup as described below. The [datasheet](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf#page=241) explains the lock bits.
 
 Make a new folder for the backup, so that you don't overwrite an older one. If the folder already exists, choose another name.
 
@@ -126,7 +126,7 @@ The backup is only good if all of this is true:
 - Both `eeprom` files have exactly **1,024 bytes** and the same checksum.
 - The checksum of the `flash` files doesn't start with `2d864c0b` or `c3502047`. Those are files with only `FF` or only `00`, so there's no firmware in them.
 
-If something is wrong, check the wires as described in [Connection problems](#connection-problems), delete the four files and read everything again. If the `flash` files still have only `FF` or `00`, the chip is empty and there's nothing to save. Go back to the folder with the firmware as shown below and go on. Otherwise, **don't go on to the next step until you have a good backup**, because that step erases the firmware on the tester.
+If something is wrong, check the wires as described in [Connection problems](#connection-problems), delete the four files and read everything again. **Don't go on to the next step until you have a good backup**, because that step erases the firmware on the tester. There's only one exception: all four files have the right size, the checksums in each pair match, and the `flash` files still contain only `FF` (their checksum starts with `2d864c0b`). Then there's no firmware to save, and you can go on. Keep the `eeprom` files too, because they can still contain a calibration.
 
 Keep these files and the four values in a safe place, also after the installation. They are only for this one tester. Then go back to the folder with the firmware:
 
