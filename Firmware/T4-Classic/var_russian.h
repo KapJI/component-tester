@@ -31,17 +31,21 @@
   const unsigned char Failed1_str[] MEM_TYPE = "Детали нет";
   const unsigned char Failed2_str[] MEM_TYPE = "или повреждена";
   const unsigned char Done_str[] MEM_TYPE = "Готово!";
-  const unsigned char Select_str[] MEM_TYPE = "Режим";
-  const unsigned char Adjustment_str[] MEM_TYPE = "Корректировка";
+  const unsigned char Select_str[] MEM_TYPE = "Меню";
+  const unsigned char Adjustment_str[] MEM_TYPE = "Калибровка";
   const unsigned char Save_str[] MEM_TYPE = "Сохранить";
   const unsigned char Load_str[] MEM_TYPE = "Загрузить";
-  const unsigned char Show_str[] MEM_TYPE = "Данные";
+  const unsigned char Show_str[] MEM_TYPE = "Значения";
   const unsigned char Remove_str[] MEM_TYPE = "Разомкните";
   const unsigned char Create_str[] MEM_TYPE = "Замкните";
   const unsigned char ShortCircuit_str[] MEM_TYPE = "контакты 1-2-3!";
   const unsigned char DischargeFailed_str[] MEM_TYPE = "Батарея?";
   const unsigned char Error_str[] MEM_TYPE = "Ошибка!";
   const unsigned char Exit_str[] MEM_TYPE = "Выход";
+  #ifdef VAR_PROFILE_NAMES
+  const unsigned char Profile1_str[] MEM_TYPE = "Панелька";
+  const unsigned char Profile2_str[] MEM_TYPE = "Щупы";
+  #endif
   const unsigned char Checksum_str[] MEM_TYPE = "Контр.сумма";
   const unsigned char BJT_str[] MEM_TYPE = "BJT";
   const unsigned char Thyristor_str[] MEM_TYPE = "Тиристор";
@@ -62,9 +66,10 @@
 
   #if ! defined (BAT_NONE) && ! defined (UI_BATTERY)
     const unsigned char Battery_str[] MEM_TYPE = "Бат";
-    const unsigned char OK_str[] MEM_TYPE = "OK";
     const unsigned char Weak_str[] MEM_TYPE = "слабая";
-    const unsigned char Low_str[] MEM_TYPE = "разряд";
+    const unsigned char Back_str[10] MEM_TYPE = "Назад";    /* as large as "ok" and "low" before */
+  #elif defined (VAR_BACK_STR)
+    const unsigned char Back_str[] MEM_TYPE = "Назад";
   #endif
 
   #ifdef BAT_EXT_UNMONITORED

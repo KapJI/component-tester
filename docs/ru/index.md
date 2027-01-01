@@ -42,7 +42,7 @@ ComponentTester+ — открытая прошивка для жёлтого т�
 | Низкий заряд | Battery low |
 | До свидания! | Bye! |
 | Ошибка EEPROM | EEPROM mismatch |
-| Контр.сумма Ошибка! | Checksum error! |
+| Контр.сумма Ошибка! | Checksum Error! |
 | Утечка, Iобр | Leak |
 | Общее | Total |
 | D и S равны | D and S alike |
@@ -51,17 +51,20 @@ ComponentTester+ — открытая прошивка для жёлтого т�
 
 | По-русски | По-английски |
 | --- | --- |
-| Режим | Select |
+| Меню | Select |
 | ШИМ | PWM |
 | RCL-монитор | RCL Monitor |
 | ИК-приёмник | IR detector |
 | Оптрон | Opto Coupler |
 | Самопроверка | Test |
-| Корректировка | Adjustment |
+| Калибровка | Adjustment |
 | Контраст | Contrast |
 | Сохранить | Save |
 | Загрузить | Load |
-| Данные | Show Values |
+| Значения | Show Values |
+| Панелька | Socket |
+| Щупы | Leads |
+| Назад | Back |
 | Выход | Exit |
 | Замкните контакты 1-2-3! | Create Short Circuit! |
 | Разомкните контакты 1-2-3! | Remove Short Circuit! |

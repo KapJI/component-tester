@@ -30,7 +30,7 @@ Write a Russian page from the facts, and don't translate the English page senten
 
 | Write | For | Don't write |
 | --- | --- | --- |
-| калибровка | adjustment, calibration | корректировка, except for the menu item with this name |
+| калибровка | adjustment, calibration | корректировка |
 | панелька | socket | разъём, сокет |
 | контакты 1, 2, 3 | holes or pins 1, 2, 3 of the tester | гнёзда, отверстия |
 | щупы с зажимами | test leads with clips, at the first mention on a page and wherever the clips matter | провода с зажимами |
@@ -81,6 +81,7 @@ for f in r pot l cap ecap diode schottky dual npn nmos jfet triac none discharge
 node sim.cjs r menu
 node sim.cjs r erased
 node sim.cjs r adjust
+node sim.cjs r profiles
 for tool in pwm ir opto selftest; do node sim.cjs r "$tool"; done
 node sim.cjs cap monitor
 python3 ../../docs/screens.py . ../../docs/en/images/lcd

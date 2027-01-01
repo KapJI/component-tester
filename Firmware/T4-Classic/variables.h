@@ -239,28 +239,54 @@
   const unsigned char V_GT_str[] MEM_TYPE ="V_GT";
   const unsigned char I_CEO_str[] MEM_TYPE = "Iceo";
   const unsigned char Vf_str[] MEM_TYPE = "Vf";
+  #if defined (UI_ENGLISH_RUSSIAN) && defined (VAR_PROFILE_NAMES)
+    #define DiodeCap_str      (IR_NEC_str + 2)    /* the end of "NEC", to save EEPROM */
+  #else
   const unsigned char DiodeCap_str[] MEM_TYPE = "C";
+  #endif
   const unsigned char Vth_str[] MEM_TYPE = "Vth";
   const unsigned char I_R_str[] MEM_TYPE = "I_R";
   const unsigned char V_T_str[] MEM_TYPE = "VT";
   const unsigned char URef_str[] MEM_TYPE = "Vref";
-  #ifndef UI_ENGLISH_RUSSIAN
+  #if ! defined (UI_ENGLISH_RUSSIAN) || defined (VAR_PROFILE_NAMES)
   const unsigned char RhLow_str[] MEM_TYPE = "Rh-";
   #endif
   const unsigned char RhHigh_str[] MEM_TYPE = "Rh+";
   const unsigned char RiLow_str[] MEM_TYPE = "Ri-";
   const unsigned char RiHigh_str[] MEM_TYPE = "Ri+";
-  /* These three texts are only shown with UI_TEST_PAGEMODE. They stay for all
-     builds to keep the addresses of the EEPROM data, so that backups stay valid. */
+  /* These three texts are only shown with UI_TEST_PAGEMODE. Names for the profiles
+     take their place, and unused bytes keep the address of the adjustment values,
+     so that they can be copied from a backup. */
+  #ifndef VAR_PROFILE_NAMES
   const unsigned char Rl_str[] MEM_TYPE = "+Rl-";
   const unsigned char Rh_str[] MEM_TYPE = "+Rh-";
   const unsigned char ProbeComb_str[] MEM_TYPE = "12 13 23";
+    #if defined (UI_RUSSIAN) || defined (UI_ENGLISH_RUSSIAN)
+    const unsigned char Unused_str[2] MEM_TYPE = "";
+    #elif defined (UI_RUSSIAN_2)
+    const unsigned char Unused_str[1] MEM_TYPE = "";
+    #endif
+  #elif ! defined (UI_ENGLISH_RUSSIAN)
+  const unsigned char Unused_str[12
+    #ifdef UI_RUSSIAN
+    + 1
+    #endif
+    #ifdef UNUSED_BACK
+    - sizeof(Back_str)
+    #endif
+    #ifdef UNUSED_START
+    - sizeof(Start_str)
+    #endif
+    ] MEM_TYPE = "";
+  #endif
   const unsigned char CapOffset_str[] MEM_TYPE = "C0";
   const unsigned char ROffset_str[] MEM_TYPE = "R0";
   const unsigned char Vcc_str[] MEM_TYPE = "Vcc";
   const unsigned char CompOffset_str[] MEM_TYPE = "AComp";
+  #ifndef VAR_PROFILE_NAMES
   const unsigned char Profile1_str[] MEM_TYPE = "#1";
   const unsigned char Profile2_str[] MEM_TYPE = "#2";
+  #endif
   const unsigned char I_DSS_str[] MEM_TYPE = "Idss";
   const unsigned char I_leak_str[] MEM_TYPE = "I_l";
   const unsigned char R_DS_str[] MEM_TYPE = "Rds";
@@ -743,6 +769,11 @@
   extern const unsigned char DischargeFailed_str[];
   extern const unsigned char Error_str[];
   extern const unsigned char Exit_str[];
+  #ifdef VAR_BACK_STR
+    extern const unsigned char Back_str[];
+  #else
+    #define Back_str          Exit_str
+  #endif
   extern const unsigned char BJT_str[];
   extern const unsigned char Triac_str[];
   extern const unsigned char PUT_str[];
@@ -760,7 +791,7 @@
   extern const unsigned char Vf_str[];
   extern const unsigned char Vth_str[];
   extern const unsigned char URef_str[];
-  #ifdef UI_ENGLISH_RUSSIAN
+  #if defined (UI_ENGLISH_RUSSIAN) && ! defined (VAR_PROFILE_NAMES)
     #define RhLow_str         (Rh_str + 1)   /* the end of "+Rh-", to save EEPROM */
   #else
     extern const unsigned char RhLow_str[];

@@ -4,7 +4,7 @@ icon: lucide/arrow-right-left
 
 # Move your calibration
 
-A new version can keep the calibration in another place of the EEPROM, so you can't write back the whole old backup. These steps copy only the calibration. They need the backup from [Install the firmware](install.md#4-back-up-the-tester), and only work if **ComponentTester+ or another build of this project** was on the tester when you made it. After the original firmware, [adjust the tester](adjust.md) instead.
+A new version can have other texts in the EEPROM or keep the calibration in another place, so you can't write back the whole old backup. These steps copy only the calibration. They need the backup from [Install the firmware](install.md#4-back-up-the-tester), and only work if **ComponentTester+ or another build of this project** was on the tester when you made it. After the original firmware, [adjust the tester](adjust.md) instead.
 
 This page is only for the ZIPs and for the builds in [the table below](#1-find-both-addresses), with no other settings changed. Their calibration has **22 bytes**. With other settings it can be longer, for example 34 bytes with `R_MULTIOFFSET` and `CAP_MULTIOFFSET`, and then these steps lose it. If one of the two versions has other settings, or you don't know them, [adjust the tester](adjust.md) instead.
 
@@ -17,6 +17,8 @@ You need the address of the calibration in the **old** and in the **new** versio
 ```text
 EEPROM:   calibration at byte 743 (0x2E7)
 ```
+
+If both addresses are the same, follow the steps anyway, because the tester refuses the old texts.
 
 If you built the firmware yourself, use this table:
 
@@ -71,9 +73,9 @@ It only worked if the last line is **Calibration moved**. Never write `new.bin` 
 
 ## 3. Check the values
 
-Disconnect the programmer, connect the battery and turn the tester on. Open the menu and select **Show Values**. Ri-, Ri+, C0 and R0 have to be the same as with the old version.
+Disconnect the programmer, connect the battery and turn the tester on. Open the menu and select **Adjustment** and then **Show Values**. Ri-, Ri+, C0 and R0 have to be the same as with the old version.
 
-- **"Checksum error!"** when it starts: one of the addresses is wrong. The tester uses default values until you repeat step 2 with the right ones.
+- **"Checksum Error!"** when it starts: one of the addresses is wrong. The tester uses default values until you repeat step 2 with the right ones.
 - **"EEPROM mismatch":** something else in the EEPROM was overwritten. [Write both files of the firmware](install.md#5-write-the-firmware) again and then repeat step 2.
 - **Other values:** the address in the old version is wrong. Turn the tester off and repeat step 2 with the right one.
 - **20.0 Ω, 22.0 Ω, 43 pF and 0.20 Ω:** these are the default values. Either the address is wrong or the old version had no calibration.

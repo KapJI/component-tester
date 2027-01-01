@@ -41,6 +41,10 @@
   const unsigned char DischargeFailed_str[] MEM_TYPE = "Battery?";
   const unsigned char Error_str[] MEM_TYPE = "Error!";
   const unsigned char Exit_str[] MEM_TYPE = "Exit";
+  #ifdef VAR_PROFILE_NAMES
+  const unsigned char Profile1_str[] MEM_TYPE = "Socket";
+  const unsigned char Profile2_str[] MEM_TYPE = "Leads";
+  #endif
   const unsigned char Checksum_str[] MEM_TYPE = "Checksum";
   const unsigned char BJT_str[] MEM_TYPE = "BJT";
   const unsigned char Thyristor_str[] MEM_TYPE = "SCR";
@@ -60,9 +64,10 @@
 
   #if ! defined (BAT_NONE) && ! defined (UI_BATTERY)
     const unsigned char Battery_str[] MEM_TYPE = "Bat";
-    const unsigned char OK_str[] MEM_TYPE = "ok";
     const unsigned char Weak_str[] MEM_TYPE = "weak";
-    const unsigned char Low_str[] MEM_TYPE = "low";
+    const unsigned char Back_str[7] MEM_TYPE = "Back";    /* as large as "ok" and "low" before */
+  #elif defined (VAR_BACK_STR)
+    const unsigned char Back_str[] MEM_TYPE = "Back";
   #endif
 
   #ifdef BAT_EXT_UNMONITORED

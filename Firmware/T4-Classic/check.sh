@@ -455,7 +455,8 @@ fixture() {
 # battery and "erased" only the one about the EEPROM data. "damaged" does it
 # with one wrong bit and TEST held, and "defaults" holds TEST with the right
 # data. "tap", "menu", "hold", "continuous" and "timeout" are ways to go on
-# after a result, also as "tap-NAME" for the result of a fixture. "language" changes the language in the menu. "pwm", "ir", "opto",
+# after a result, also as "tap-NAME" for the result of a fixture. "language" changes the language in the menu,
+# and "profiles" adjusts, saves and loads there with the simulated button, "profiles-continuous" in continuous mode. "pwm", "ir", "opto",
 # "selftest" and "esr-tool" start these tools.
 # usage: fixtures BUILD FIXTURE...
 fixtures() {
@@ -466,7 +467,7 @@ fixtures() {
     case $f in
       monitor-*) queue_test fixture "$name" "${f#monitor-}" monitor ;;
       drained-* | tap-* | menu-* | hold-* | continuous-*) queue_test fixture "$name" "${f#*-}" "${f%%-*}" ;;
-      battery-* | adjust | low | erased | damaged | defaults | tap | menu | hold | continuous | timeout | language | esr-tool | pwm | ir | opto | selftest)
+      battery-* | adjust | profiles* | low | erased | damaged | defaults | tap | menu | hold | continuous | timeout | language | esr-tool | pwm | ir | opto | selftest)
         queue_test fixture "$name" r "$f" ;;
       *) queue_test fixture "$name" "$f" ;;
     esac
@@ -522,7 +523,7 @@ run_tests() {
     $pots
     npn pnp npnd clamp nmos pmos depl idss jfet jfet-diode vth igbt scr triac put ujt discharge battery residual
     monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust pwm ir opto selftest low"
-  fixtures default $examples drained-r drained-cap drained-none erased damaged defaults tap menu hold continuous timeout \
+  fixtures default $examples drained-r drained-cap drained-none erased damaged defaults tap menu hold continuous timeout profiles profiles-continuous \
     tap-none menu-none hold-none continuous-none
   fixtures loss cap leak scr loss loss-only discharge battery adjust
   fixtures combined scr loss loss-only \
@@ -540,7 +541,7 @@ run_tests() {
   fixtures compact $values
   fixtures serial r $pots
   fixtures classic adjust selftest
-  fixtures russian $examples erased damaged tap-none menu-none hold-none continuous-none
+  fixtures russian $examples profiles erased damaged tap-none menu-none hold-none continuous-none
   fixtures russian-loss cap leak scr loss loss-only discharge battery adjust
   fixtures russian-comma $decimals
   fixtures russian-combined scr loss loss-only \
@@ -548,8 +549,8 @@ run_tests() {
   # the same screens as with one language, only those with translated texts
   translated="r l $pots cap leak diode schottky dual none jfet scr triac discharge battery
     monitor-r monitor-none monitor-battery adjust low menu language"
-  fixtures both $translated erased damaged
-  fixtures both-ru $translated drained-r drained-cap drained-none damaged
+  fixtures both $translated profiles erased damaged
+  fixtures both-ru $translated profiles drained-r drained-cap drained-none damaged
   fixtures both-combined $translated loss-only continuous-none
   fixtures both-combined-ru $examples loss-only language continuous-none
   fixtures both-esr none esr-tool language
@@ -566,7 +567,7 @@ run_tests() {
   adjustments both still
 
   # this one also compares the EEPROM data of all builds with each other
-  regressions default pairs classic combined loss battery-symbol battery-last no-battery norm comma rounded compact \
+  regressions default pairs classic combined loss battery-symbol battery-last no-battery serial norm comma rounded compact \
     russian russian-loss russian-comma russian-combined both both-combined both-esr
   regressions pairs default classic
   regressions loss
