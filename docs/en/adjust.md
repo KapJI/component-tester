@@ -26,7 +26,7 @@ These measurements set the tester's internal voltage offsets, so the first readi
 
 ## 2. Run the adjustment
 
-1. If the tester is off, turn it on with a brief press and wait for a result or "No component". Press TEST twice quickly to open the menu. Press it briefly until `*` marks **Adjustment**, and then hold it to select the item. Release the button when the menu disappears. The adjustment menu opens:
+1. If the tester is off, turn it on with a brief press and wait for a result or "No component". If it turned off after you measured the capacitor, repeat step 1 first. Press TEST twice quickly to open the menu. Press it briefly until `*` marks **Adjustment**, and then hold it to select the item. Release the button when the menu disappears. The adjustment menu opens:
 
     ![Menu screen: Adjustment, with Start marked by an asterisk, Save, Load, Show Values and Back](images/lcd/adjust-menu.png)
 
