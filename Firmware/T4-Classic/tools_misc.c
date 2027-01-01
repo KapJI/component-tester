@@ -1845,11 +1845,8 @@ void Monitor_RCL(void)
     T4_Begin(PROBE_1, PROBE_3);         /* capture it for the card */
     LCD_CharPos(1, 2);                  /* move to line #2 */
 
-    if (Check.Found == COMP_ERROR)      /* discharge failed */
-    {
-      Show_Error();                     /* display: probe and voltage */
-    }
-    else if (Run == 1)                  /* no component */
+    /* T4_Monitor() shows a warning instead if the discharge failed */
+    if (Run == 1)                       /* no component */
     {
       Display_Minus();                  /* display: nothing */
     }

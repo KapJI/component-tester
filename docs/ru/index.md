@@ -38,10 +38,12 @@ ComponentTester+ — открытая прошивка для жёлтого т�
 | Нажмите ТЕСТ | Press TEST |
 | Автоповтор | Auto retry |
 | Дважды для меню | Twice for menu |
-| Батарея? | Battery? |
+| Извлеките деталь | Remove part |
+| Контакт | Pin |
 | Низкий заряд | Battery low |
 | До свидания! | Bye! |
 | Ошибка EEPROM | EEPROM mismatch |
+| Запишите файл .eep | Flash the .eep file |
 | Контр.сумма Ошибка! | Checksum Error! |
 | Утечка, Iобр | Leak |
 | Общее | Total |

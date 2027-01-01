@@ -14,31 +14,51 @@ _Static_assert(sizeof "Я" == 2,
 
 #if defined (UI_ENGLISH_RUSSIAN)
   const char *T4_Text(const char *s);
-  #define TEXT(english, russian)  T4_Text(english "\0" russian)
+  #define BOTH(english, russian)  english "\0" russian
+  #define TEXT(english, russian)  T4_Text(BOTH(english, russian))
 #elif defined (UI_RUSSIAN) || defined (UI_RUSSIAN_2)
+  #define BOTH(english, russian)  russian
   #define TEXT(english, russian)  russian
 #else
+  #define BOTH(english, russian)  english
   #define TEXT(english, russian)  english
 #endif
 
 /* 8x8 font, up to 16 characters */
 #define TEXT_PROBING      TEXT("Probing...", "Тестирование...")
-#define TEXT_BATTERY_LOW  TEXT("Battery low", "Низкий заряд")
+#define TITLE_BATTERY_LOW BOTH("Battery low", "Низкий заряд")
+#define TITLE_REMOVE      BOTH("Remove part", "Извлеките деталь")
 #define TEXT_CAP_TEST     TEXT("Capacitance...", "Тест ёмкости...")
-#define TEXT_NONE         TEXT("No component", "Детали нет")
+#ifdef UI_ENGLISH_RUSSIAN
+  /* main.c needs it too, and the linker doesn't merge texts with a translation */
+  extern const char NoneText[];
+  #define TEXT_NONE       T4_Text(NoneText)
+#else
+  #define TEXT_NONE       TEXT("No component", "Детали нет")
+#endif
 #define TEXT_PRESS_TEST   TEXT("Press TEST", "Нажмите ТЕСТ")   /* its last word is a button */
 #define TEXT_RETRY        TEXT("Auto retry", "Автоповтор")
 #define TEXT_MENU         TEXT("Twice for menu", "Дважды для меню")
-#define TEXT_RESISTOR     TEXT("Resistor", "Резистор")
-#define TEXT_2_RESISTORS  TEXT("2 Resistors", "2 резистора")
+#define TITLE_RESISTOR    BOTH("Resistor", "Резистор")
+#define TITLE_2_RESISTORS BOTH("2 Resistors", "2 резистора")
 #define TEXT_TOTAL        TEXT("Total", "Общее")     /* resistance, five characters */
-#define TEXT_CAPACITOR    TEXT("Capacitor", "Конденсатор")
-#define TEXT_INDUCTOR     TEXT("Inductor", "Катушка")
-#define TEXT_DIODE        TEXT("Diode", "Диод")
-#define TEXT_2_DIODES     TEXT("2 Diodes", "2 диода")
-#define TEXT_MONITOR      TEXT("RCL Monitor", "RCL-монитор")
-#define TEXT_MISMATCH     TEXT("EEPROM mismatch", "Ошибка EEPROM")
-#define TEXT_WRITE_EEP    TEXT("Flash .eep file", "Запишите .eep")
+#define TITLE_CAPACITOR   BOTH("Capacitor", "Конденсатор")
+#define TITLE_INDUCTOR    BOTH("Inductor", "Катушка")
+#define TITLE_DIODE       BOTH("Diode", "Диод")
+#define TITLE_2_DIODES    BOTH("2 Diodes", "2 диода")
+#define TITLE_MONITOR     BOTH("RCL Monitor", "RCL-монитор")
+
+/* The check of the EEPROM comes before the language is loaded, so a build with
+ * both languages needs only the English texts. */
+#if defined (UI_RUSSIAN) || defined (UI_RUSSIAN_2)
+  #define TITLE_MISMATCH  "Ошибка EEPROM"
+  #define TEXT_WRITE      "Запишите"
+  #define TEXT_EEP        "файл .eep"
+#else
+  #define TITLE_MISMATCH  "EEPROM mismatch"
+  #define TEXT_WRITE      "Flash the"
+  #define TEXT_EEP        ".eep file"
+#endif
 
 /* 6x8 font. It has only the letters used here. Those that look like latin
  * ones are latin: D, I, S, a, e, o and p. */

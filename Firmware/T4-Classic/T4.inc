@@ -5,7 +5,6 @@
 
 void LCD_CharPos(uint8_t x, uint8_t y);
 void LCD_Char(unsigned char c);
-void Show_Error(void);
 
 /* Classic result screens for the 128x64 T4. Reuse Markus's numeric
  * formatting and measurement order. The other screens use the stock UI.
@@ -28,8 +27,11 @@ static uint8_t kind;              /* COMP_... or one of these */
 #define CARD_PROBING     201
 #define CARD_EMPTY       202      /* RCL monitor without a component */
 #define CARD_DIODES      203      /* two anti-parallel diodes */
-#define CARD_BATTERY     204      /* low battery */
 #define CARD_DIVIDER     205      /* two resistors that share a pin */
+/* Warnings */
+#define CARD_DISCHARGE   206      /* failed discharge */
+#define CARD_BATTERY     207      /* low battery */
+#define CARD_MISMATCH    208      /* EEPROM data of another build */
 static const char *title, *label, *value;
 static const char *mode;          /* circuit used for h_FE */
 static const char *items[7];      /* other values */
@@ -73,9 +75,12 @@ void T4_Begin(uint8_t a, uint8_t b)
   itemCount = 0;
   label = value = "";
   capturing = 1;
+  LCD_CharPos(1, 1);
 }
 
 #ifdef UI_ENGLISH_RUSSIAN
+const char NoneText[] = "No component\0Детали нет";
+
 /* Select the language of a text. The translation follows the English text. */
 const char *T4_Text(const char *s)
 {
@@ -281,9 +286,15 @@ static uint8_t textAt(uint8_t x, uint8_t y, const char *s, uint8_t size)
 }
 #endif
 
+/* Show a text with its middle at x. */
+static uint8_t middle(uint8_t y, const char *s, uint8_t size, uint8_t x)
+{
+  return textAt(x - width(s, size) / 2, y, s, size);
+}
+
 static uint8_t centered(uint8_t y, const char *s)
 {
-  return textAt(65 - 4 * strlen(s), y, s, NORMAL);
+  return middle(y, s, NORMAL, 65);
 }
 
 /* Draw the number of a pin, with a box if the pin is used. */
@@ -358,6 +369,14 @@ static void splash(void)
 }
 
 #ifndef BAT_NONE
+/* An empty battery */
+static void batteryBox(uint8_t x, uint8_t y)
+{
+  box(x, y, 23, 11);
+  box(x + 1, y + 1, 21, 9);
+  box(x + 23, y + 3, 2, 5);
+}
+
 /* Show the battery with its voltage and status, such as "9.4V" or "7.1V weak" */
 static void battery(uint8_t y, const char *s)
 {
@@ -366,9 +385,7 @@ static void battery(uint8_t y, const char *s)
   if (charge < 900) charge = 9100;        /* external power supply */
   #endif
   uint8_t x = 49 - 4 * strlen(s);
-  box(x, y, 23, 11);
-  box(x + 1, y + 1, 21, 9);
-  box(x + 23, y + 3, 2, 5);
+  batteryBox(x, y);
   /* One bar for each 0.6 V from 6.7 V to 9.1 V. The tester turns off at 6.4 V. */
   for (uint8_t i = 2; i < 22 && charge >= 6700; i += 4, charge -= 600)
     box(x + i, y + 2, 3, 7);
@@ -614,6 +631,54 @@ static void semi(void)
   }
 }
 
+/* A warning sign, and beside it the pin and its voltage, what to do, or the
+ * voltage of the battery */
+static void warning(void)
+{
+  const char *s = lines[0];
+  uint8_t y, size = BIG;
+
+  /* triangle with an exclamation mark, the high byte is half of the width */
+  uint16_t half = 0x11c;
+  for (y = 23; y < 52; y++) {
+    uint8_t w = half >> 8;
+    box(24 - w, y, 2 * w, 1);
+    half += 147;
+  }
+  box(22, 32, 4, 5);
+  box(23, 37, 2, 6);
+  box(22, 45, 4, 3);
+
+  #ifndef BAT_NONE
+  if (kind == CARD_BATTERY) {
+    batteryBox(74, 22);
+    y = 39;
+  } else
+  #endif
+  {
+    #ifdef UI_ENGLISH_RUSSIAN
+    static char pin[] = "Pin 1\0Контакт 1";
+    pin[14] = pin[4] = '1' + Check.Probe;
+    const char *text = T4_Text(pin);
+    #else
+    static char pin[] = TEXT("Pin 1", "Контакт 1");
+    pin[sizeof pin - 2] = '1' + Check.Probe;
+    const char *text = pin;
+    #endif
+    uint8_t line = 21;
+    y = 36;
+    if (kind == CARD_MISMATCH) {
+      text = TEXT_WRITE;
+      line = 26;
+      s = TEXT_EEP;
+      size = NORMAL;
+      y = 42;
+    }
+    middle(line, text, NORMAL, 86);
+  }
+  middle(y, s, size, 86);
+}
+
 static void draw(void)
 {
   switch (kind) {               /* screens without a title */
@@ -625,24 +690,20 @@ static void draw(void)
       status();
       return;
   }
-  box(0, 0, 128, 10);
-  centered(1, title);
+  uint8_t warn = kind >= CARD_DISCHARGE;
+  box(0, 0, 128, 10 + warn);
+  centered(1 + warn, title);
+  if (warn) {
+    warning();
+    return;
+  }
   switch (kind) {
-    #ifndef BAT_NONE
-    case CARD_BATTERY:
-      battery(32, lines[0]);
-      break;
-    #endif
     case CARD_DIVIDER:
       divider();
       break;
     case CARD_DIODES:
       diodeRow(17, &Diodes[0], value);
       diodeRow(43, &Diodes[1], lines[2]);
-      break;
-    case COMP_ERROR:
-      centered(22, lines[1]);
-      centered(34, lines[2]);
       break;
     default:
       if (kind >= COMP_BJT && kind <= COMP_UJT)
@@ -654,6 +715,7 @@ static void draw(void)
 
 static void show(uint8_t k)
 {
+  capturing = 0;
   kind = k;
   for (top = 0; top < 64; top += 32) {
     memset(pixels, 0, sizeof pixels);
@@ -667,6 +729,16 @@ static void show(uint8_t k)
   cardShown = 1;
 }
 
+/* Show a card with one of the titles in T4_texts.h. */
+__attribute__((noinline)) static void card(uint8_t k, const char *s)
+{
+  #ifdef UI_ENGLISH_RUSSIAN
+  s = T4_Text(s);
+  #endif
+  title = s;
+  show(k);
+}
+
 void T4_Splash(void)
 {
   show(CARD_SPLASH);
@@ -676,7 +748,6 @@ void T4_Splash(void)
  * "Probing...". */
 void T4_Probing(const char *note)
 {
-  capturing = 0;
   value = *note ? note : TEXT_PROBING;
   show(CARD_PROBING);
 }
@@ -685,11 +756,23 @@ void T4_Probing(const char *note)
 /* Show the captured voltage of a low battery, such as "4.6V". */
 void T4_LowBattery(void)
 {
-  capturing = 0;
-  title = TEXT_BATTERY_LOW;
-  show(CARD_BATTERY);
+  card(CARD_BATTERY, TITLE_BATTERY_LOW);
 }
 #endif
+
+/* The EEPROM data is from another build or damaged. */
+void T4_Mismatch(void)
+{
+  card(CARD_MISMATCH, TITLE_MISMATCH);
+}
+
+/* A charged part. What was measured before isn't reliable. */
+static void discharge(void)
+{
+  T4_Begin(0, 0);
+  Display_Value(Check.U, -3, 'V');
+  card(CARD_DISCHARGE, TITLE_REMOVE);
+}
 
 /* Split a line at the first space and return the second part. */
 static char *split(char *s)
@@ -702,11 +785,13 @@ static char *split(char *s)
   return s;
 }
 
-/* Replace a label with three characters and a space. */
-static inline void relabel(char *s, const char *text, uint8_t n)
+/* Replace a label with three characters and a space. The new one is longer and
+ * starts in the last three bytes of the line before. They are free: only the
+ * line of a diode can be so long, and its second value has been moved by then. */
+static char *relabel(char *s, const char *text)
 {
-  memmove(s + n, s + 4, 16 - n);
-  memcpy(s, text, n);
+  uint8_t n = strlen(text);
+  return memcpy(s + 4 - n, text, n);
 }
 
 /* Add the captured lines from the third one to the other values. */
@@ -719,13 +804,11 @@ static void addItems(void)
     else
     #endif
     if (s[0] == 'I' && s[1] == '_') {         /* I_l or I_R */
-      uint8_t reverse = s[2] == 'R';
-      relabel(s, reverse ? SMALL_REVERSE : SMALL_LEAK,
-              reverse ? strlen(SMALL_REVERSE) : strlen(SMALL_LEAK));
+      s = relabel(s, s[2] == 'R' ? SMALL_REVERSE : SMALL_LEAK);
     }
     #ifdef SW_C_VLOSS
     if (s[0] == 'V' && s[2] == 'l') {         /* V_l */
-      relabel(s, SMALL_LOSS, strlen(SMALL_LOSS));
+      s = relabel(s, SMALL_LOSS);
     }
     #endif
     items[itemCount++] = s;
@@ -749,7 +832,7 @@ static void plain(void)
 
 /* Show a resistor, capacitor or inductor. Its second value can be in the
  * same line. */
-static void passive(uint8_t type)
+static void passive(uint8_t type, const char *name)
 {
   char *s = split(lines[1]);
   value = lines[1];
@@ -767,19 +850,16 @@ static void passive(uint8_t type)
     strcat(lines[7], s);
   }
   addItems();
-  show(type);
+  card(type, name);
 }
 
 /* RCL monitor: the type is 1 without a component. */
 void T4_Monitor(uint8_t type)
 {
-  capturing = 0;
-  title = TEXT_MONITOR;
-  if (Check.Found == COMP_ERROR) {
-    lines[2][0] += '1' - LCD_CHAR_1_INV;    /* plain digit for the pin */
-    show(COMP_ERROR);
-  } else
-    passive(type == 1 ? CARD_EMPTY : type);
+  if (Check.Found == COMP_ERROR)
+    discharge();
+  else
+    passive(type == 1 ? CARD_EMPTY : type, TITLE_MONITOR);
 }
 
 /* Show a component with three pins. The pins fit only the default symbols. */
@@ -879,9 +959,7 @@ uint8_t T4_Divider(const Resistor_Type *R1, const Resistor_Type *R2,
   capture(R1);
   capture(R2);
   share = percent(left, total);
-  capturing = 0;
-  title = TEXT_2_RESISTORS;
-  show(CARD_DIVIDER);
+  card(CARD_DIVIDER, TITLE_2_RESISTORS);
   return 1;
 }
 
@@ -964,7 +1042,6 @@ uint8_t T4_Track(void)
       continue;
     }
 
-    LCD_CharPos(1, 1);          /* for the captured lines */
     /* It ends after three attempts without all resistors, or after six if they
      * don't fit together, because it can be turned quickly for a moment. */
     if (Check.Resistors != 3) misses++;
@@ -994,16 +1071,13 @@ uint8_t T4_Track(void)
 
 void T4_Finish(void)
 {
-  if (!capturing) return;
-  capturing = 0;
   uint8_t type = Check.Found;
-  if (type == COMP_ERROR) {
-    /* Keep what was measured before the discharge failed. */
-    plain();
-    Display_NextLine();
-    Show_Error();
+  if (type == COMP_ERROR && Check.Type == TYPE_DISCHARGE) {
+    discharge();
     return;
   }
+  if (!capturing) return;
+  capturing = 0;
 
   if (type >= COMP_BJT)
     semiValues();
@@ -1026,11 +1100,9 @@ void T4_Finish(void)
     *s++ = 0;
     value = lines[1] + 3;       /* the label is "Vf" */
     if (Check.Diodes == 2) {
-      title = TEXT_2_DIODES;
-      show(CARD_DIODES);
+      card(CARD_DIODES, TITLE_2_DIODES);
       return;
     }
-    title = TEXT_DIODE;
     label = "Vf ";
     if (*s) {
       *end = 0;
@@ -1039,14 +1111,12 @@ void T4_Finish(void)
       items[itemCount++] = lines[7];
     }
     addItems();
-    show(COMP_DIODE);
+    card(COMP_DIODE, TITLE_DIODE);
   } else if (type == COMP_CAPACITOR) {
-    title = TEXT_CAPACITOR;
-    passive(type);
+    passive(type, TITLE_CAPACITOR);
   } else {
     /* The stock inductor test appends an H reading to the resistance. */
     if (strchr(lines[1], 'H')) type = COMP_INDUCTOR;
-    title = type == COMP_INDUCTOR ? TEXT_INDUCTOR : TEXT_RESISTOR;
-    passive(type);
+    passive(type, type == COMP_INDUCTOR ? TITLE_INDUCTOR : TITLE_RESISTOR);
   }
 }

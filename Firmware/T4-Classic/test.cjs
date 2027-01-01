@@ -179,7 +179,7 @@ test('a failed discharge is not a low resistance', () => {
 
 /* failed discharge while probing */
 
-const COMP = {CAPACITOR: 11, PUT: 35};
+const COMP = {CAPACITOR: 11, DIODE: 20, PUT: 35};
 const found = ({data: d}) => [d[sym.Check], d[sym.Check + 1], d[sym.Check + 6],
                               d[sym.Check + 7] | d[sym.Check + 8] << 8];
 
@@ -270,8 +270,8 @@ test('a failed discharge is kept after measuring a capacitance', () => {
 /* RCL monitor */
 
 // Run the monitor until it has shown a number of readings, then press TEST twice.
-// Returns the second and third line, and checks that the probes aren't driven
-// while it waits for the button.
+// Returns the values of each card, and checks that the probes aren't driven while it
+// waits for the button.
 function monitor(rounds, hooks) {
   const c = cpu(), d = c.data, shown = [];
   let grid = [], x = 1, y = 1;
@@ -280,13 +280,14 @@ function monitor(rounds, hooks) {
   again(c, 'Monitor_RCL', [], {
     MilliSleep: skip, ProbePinout: skip,
     LCD_Clear: () => { grid = []; x = y = 1; },
-    T4_Begin: () => { grid = []; },
+    T4_Begin: () => { grid = []; x = y = 1; },
     LCD_CharPos: () => { x = d[24]; y = d[22]; },
     LCD_Char: () => { (grid[y] ??= [])[x++] = String.fromCharCode(d[24]); },
     Display_NextLine: () => { x = 1; y++; },
     TestKey: () => {
       idle();
-      shown.push([2, 3].map(n => (grid[n] || []).join('')).filter(Boolean).join(' '));
+      shown.push([d[sym.kind] === 206 && 'warning', ...[1, 2, 3].map(n => (grid[n] || []).join(''))]
+        .filter(Boolean).join(' '));
       return shown.length < rounds ? 0 : 3;
     }, ...hooks});
   idle();
@@ -294,7 +295,7 @@ function monitor(rounds, hooks) {
 }
 
 const MONITOR = {skip: !sym.Monitor_RCL && 'needs the RCL monitor'};
-const WARNING = stored('DischargeFailed_str') + ' \n: 765mV', OHM = '\x04';
+const WARNING = 'warning 765mV', OHM = '\x04';
 
 // Voltage in mV with a resistor between the probes 1 and 3. The driven pins
 // have 20 or 22 Ohms.
@@ -719,12 +720,12 @@ const encoded = file => fs.readFileSync(path.join(__dirname, file), 'utf8')
 const literal = s => s.replace(/"([^"]*)" */g, '$1').replace(/\\(x05|0)/g, (_, c) => c === '0' ? '\0' : '\x05');
 // Texts of the cards in the language of the firmware
 const TEXTS = Object.fromEntries([...encoded('T4_texts.h')
-  .matchAll(/^#define ((?:TEXT|SMALL)_\w+) +TEXT\((.*), (.*)\)/gm)]
+  .matchAll(/^ *#define ((?:TEXT|TITLE|SMALL)_\w+) +(?:TEXT|BOTH)\((.*), (.*)\)/gm)]
   .map(([, name, ...texts]) => [name, literal(texts[+RUSSIAN])]));
 
 test('the texts of the cards fit and are in the firmware', () => {
   const big = Object.entries(TEXTS).filter(([name]) =>
-    name.startsWith('TEXT_') && (name !== 'TEXT_MONITOR' || sym.Monitor_RCL));
+    !name.startsWith('SMALL_') && (name !== 'TITLE_MONITOR' || sym.Monitor_RCL));
   assert(big.length > 10, 'found the texts');
   for (const [name, text] of big) {
     assert(text.length <= 16, name);
@@ -982,6 +983,48 @@ test('the battery symbol shows the charge', () => {
     .map(mV => [mV, bars(mV)]));
   assert.deepEqual(shown, {0: '00000', 6000: '00000', 6400: '00000', 6699: '00000', 6700: '10000',
     7300: '11000', 7900: '11100', 8500: '11110', 9099: '11110', 9100: '11111', 9600: '11111', 12000: '11111'});
+});
+
+test('the warning about a charged part names its pin and has space for each voltage', () => {
+  // the digits of Rounded Bold as vertical strips, the lowest bit is at the top
+  const digits = ['00427f7f40000000', '426371594f460000', '226349497f360000'];
+  const length = (RUSSIAN ? 'Контакт 1' : 'Pin 1').length;
+  for (const [pin, digit] of digits.entries())
+    for (const mV of [1, 50, 765, 5000]) {
+      const c = cpu(), d = c.data, columns = Array(128).fill(0n);
+      let x, y;
+      d.set(fw.flash.subarray(sym.__data_load_start, sym.__data_load_end), sym.__data_start); // the texts
+      d.set([ERROR, DISCHARGE, 0, 0, 0, 0, pin, ...u16(mV)], sym.Check);
+      call(c, 'T4_Finish', {
+        LCD_DotPos: () => { x = d[24]; y = 8 * d[22]; },
+        LCD_Data: () => { columns[x++] |= BigInt(d[24]) << BigInt(y); }});
+      // the text is centred at 86, and the pin is its last character
+      const at = 86 - 4 * length + 8 * (length - 1);
+      assert.equal(Buffer.from(columns.slice(at, at + 8).map(bits => Number(bits >> 21n & 0xffn))).toString('hex'),
+        digit, `pin ${pin + 1}`);
+      assert.equal(Buffer.from(d.slice(sym.lines, sym.lines + 17)).toString('latin1').split('\0')[0], mV + 'mV');
+      // no character of the inverted title touches the left or right edge
+      for (const i of [0, 127]) assert.equal(columns[i] & 0x7ffn, 0x7ffn, `title in column ${i}`);
+      // the triangle ends at 40, and the title at 10
+      const ink = columns.flatMap((bits, i) => i > 40 && bits >> 11n ? [i] : []);
+      assert(ink[0] > 46 && ink.at(-1) < 126, `${mV} mV from ${ink[0]} to ${ink.at(-1)}`);
+    }
+});
+
+test('a longer label does not overwrite the values of a diode', () => {
+  const c = cpu(), d = c.data;
+  const text = at => Buffer.from(d.slice(at, d.indexOf(0, at))).toString('latin1');
+  const pointer = at => text(d[at] | d[at + 1] << 8);
+  d.set(fw.flash.subarray(sym.__data_load_start, sym.__data_load_end), sym.__data_start); // the texts
+  d.set([COMP.DIODE, 0, 0, 0, 0, 1], sym.Check);
+  d[sym.capturing] = 1;
+  // the first line of values has the full length of 16 characters
+  for (const [i, line] of ['', 'Vf 1850mV (1540)', 'I_R 12\x05A', 'C 17pF'].entries())
+    d.set(Buffer.from(line, 'latin1'), sym.lines + 17 * i);
+  call(c, 'T4_Finish', {LCD_DotPos: skip, LCD_Data: skip});
+  assert.equal(pointer(sym.value), '1850mV');
+  assert.deepEqual([0, 1, 2].map(i => pointer(sym.items + 2 * i)),
+    ['1540' + TEXTS.SMALL_LOW_CURRENT, TEXTS.SMALL_REVERSE + '12\x05A', 'C 17pF']);
 });
 
 test('a damaged label does not hide the main value', () => {
