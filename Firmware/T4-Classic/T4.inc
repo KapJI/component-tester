@@ -798,7 +798,8 @@ static char *relabel(char *s, const char *text)
 static void addItems(void)
 {
   for (uint8_t n = 2; n < 8 && lines[n][0]; n++) {
-    char *s = lines[n];
+    /* not lines[n], because relabel() goes back into the line before */
+    char *s = (char *)&lines + n * sizeof lines[0];
     #ifdef SW_HFE_CURRENT
     if (Check.Found == COMP_BJT) ;            /* I_C or I_E */
     else

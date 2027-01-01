@@ -907,7 +907,7 @@ entry('TestKey',()=>{
   }
  }
  // The warning doesn't change what UI_SERIAL_COPY sends.
- if("Display_Serial_On" in sym&&fixtures==="battery")assert.equal(copied,"\nBattery?\n"+P3+": 765mV\n");
+ if("Display_Serial_On" in sym&&fixtures==="battery")assert.equal(copied,"\n"+(RUSSIAN?win("Батарея?"):"Battery?")+"\n"+P3+": 765mV\n");
  if(text){
    console.log(drawn);
    for(const row of rows)assert(drawn.includes(row),row);

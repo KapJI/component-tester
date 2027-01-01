@@ -19,7 +19,7 @@ The tester found nothing between the three pins. Press TEST once to measure agai
 
 ![Screen: warning sign, Remove part, pin 3 with 765 millivolts](images/lcd/discharge-failed.png)
 
-There's a voltage at the pin shown, here 0.765 V at pin 3, and the tester can't discharge it. It's usually a charged capacitor. The tester shows no other values then, because what it measured before may be wrong.
+There's a voltage at the pin shown, here 0.765 V at pin 3, and the tester can't discharge it. It's usually a charged capacitor. If the tester has already measured something about the part, it doesn't show these values, because they may be wrong.
 
 Take the part out, discharge it with a resistor, check it with a multimeter and measure again. If the warning also appears with an empty socket, the tester may be damaged. After a charged capacitor, [check the tester](self-test.md).
 
