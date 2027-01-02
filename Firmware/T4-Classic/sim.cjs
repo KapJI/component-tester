@@ -227,10 +227,10 @@ const SCREENS={
  "pot-round-comma":"8b06c15e4b979fc2bae3ee0e68714f9b76f0183f9540d8361200f31552ae3ffb",
  "pot-low":"ba2cb28ade9a2df3ceaf886d119721e98eef382c7d7d777d2735233e444fd475",
  "pot-low-comma":"514149e8540d65f5c255bfdfcea21abe24867f5c5383fc05dd1c79cd13edf25c",
- "pot-delta":"10d871e0df5e008d8f675a00ad53f5ca0e1241210c7811ed55152466106b9434",
- "pot-twice":"bc2fe9d090efa896ba4f1bb5791637ffec0ab86ad8218e23f7a969d3b2385c7e",
- "pot-zero":"d6e1e484114314a7eaaecd75236fe41abaa04096d3eac1291847cffb924f1705",
- "pot-zero-comma":"66744b1e6bc4728a2aa57be2b6da6a9a0a3c218fd2d875abf9e1b83523dd140b",
+ "pot-delta":"548589bdda69ed982ef30144265e0dbb2a3daade8622f8ec269659541058000e",
+ "pot-twice":"5bed968b774a3e57e9729d46d0214fdd87dcb96d9734cd860d54ae15ae11e79d",
+ "pot-zero":"b3999b4350f6ad25508356619a6df136ca4b0938daa03bda1b8abf9c29e84636",
+ "pot-zero-comma":"bd4300ceb897e00e53cdc14e713635834e9ae807b4447f6cc6d701bb9d8aea15",
  none:"dd2f716e1574ccb023124cabd881dde4711856fb04c88f413ed8167386944c7b",
  "none-continuous":"34471e04c1098e254fd274a74994d27ce2ef73eee30ecca80590779051f017fc",
  esr:"34fc37c16d552fd71f377dc854ae8c6d0b666e20851a2dea97a2ac29a01884ca",
@@ -246,8 +246,8 @@ const SCREENS={
  idss:"d8e192983b740c573ba3da4a621b119f56c60b63fb3a94fa0a87763a825b723a",
  jfet:"355a65a60638dc708c85fd8b65d13cd03ef6c9316a2a4e4deaace2402d739527",
  "jfet-diode":"9d7748c02552f79b36b1006740afc838741ad5695aec1aa660169bf86ea48a1d",
- vth:"7ef40ba638ed57b04efa5cd5a140abcfe893a133d5285e652039f5ff6cc60109",
- "vth-comma":"5f80148b5f034ea197f382f0af68a5814571fe5e8c80de47a3d22b1ff89705d2",
+ vth:"307f1012e142e94f7138f2698d24e0a61d2cf33eb1686ba7e909355aae7c094f",
+ "vth-comma":"855eb4b7010399a318ae89a4f2588ecdfd9a5b418d175d55a582f4892d68340c",
  igbt:"999216683cf2f457a34aa21ebd65b676c2617e0044f835ab4c581d6211a25507",
  scr:"afdd907a2b7ea92457ac2d7408a9621fb56e593a598dabb733a9aeee1c84f4d8",
  triac:"c0a1f8a05630fb78a18d983aa5ac2f7bfb986babb5b150cbc82e245c97e81535",
@@ -255,7 +255,7 @@ const SCREENS={
  ujt:"44b39a1bf0031672f29d0806f970120a79eba860d4d55671373f6ff62ce11aea",
  // with a failed discharge, also in the RCL monitor
  discharge:"e73b07fe900bf927f8fa250c9ee8cdc61784ee206bfc7a1d1f6ab36bdffb3865",
- "discharge-lastline":"59d78dfc78ebd4fff4dffe3a93e877d083cdd6a131c2b3ed8034648df94b796b",
+ "discharge-lastline":"c9396d8cce6dd7456547ab4e437f83e61a4f702d64e086dceb83e67b1805944d",
  // a fourth value is only shown with SW_C_VLOSS
  loss:"07b478721692e9ace119301dc0ec18e0d493a4370ae61663e5407de173c6a952",
  "loss-comma":"16c5279bf067d49b49b26da7d3fb63bda95810864472c84de985e5fc955b67d1",
@@ -271,46 +271,47 @@ const SCREENS={
  "ecap-comma":"91c23c271af614e5e03ab045976e8adf5b3cd8c419509e9e1e8a824e56bc2179",
  // the first menu
  erased:"00ef6ff9cb053a4c0562438197737dbdf018d08ad5bff7474caedc93242bc0bf",
- menu:"9f2702e5e90b90a2691d8e04dbdc16336b6f94b101787854a898040df627024c",
- "adjust-menu":"6dacd891b7a5c16eebbedd8d09097c148239fe67f21e8372ffded475d556bf4c",
- "adjust-menu-ru":"4252c7ebec60ca84cc409ab732e9df64271fe2c77a83a9e47d1ac737d6757ca3",
- save:"3c392d03b736417049ca01f34c261136ae91acc0baad66b69fc4e04ee60b8835",
- "save-ru":"5bc1e83ab3e64ac38218da118671bb3cab365ad400b4b53ae0f06ad4d374a3b4",
- load:"84972f66c26b9ce4790d18216bde493b9aff5318132e9209cba439bcac5d7517",
- "load-ru":"56e4014f3229510cdc0373ac7ae4f859b127dd923d745d362897b298ff58a2fe",
- "selftest-t1":"a368b1327a38e4aaf1f3be38be71152b1f6324b76bba5dedcc83a4d3d1a4dc5c",
- "selftest-t2":"366d815421e5c684526773f858e5a017fdcfd4d7155e3390c2b661ef8b697b93",
- "selftest-t3":"a52d12b6a4e7594e71b667276689aa62cf261d503c2622c6f5e4f54692a949d4",
- "selftest-t5":"dc7b10a9ee4a5db5df6e9b1bd7d22da474c8eec4a0a326ef3249e828a5d0103b",
- "selftest-t6":"8013e50c874aab31847b1cdd8c6e8cc2e1e767c924649c82651a99520f71e242",
- "adjust-a2":"86fc36a2b3b72c8f365d8108584c24bfda977f9bbfcc174b27fbe15acf58095b",
- "adjust-a4":"8b0d5205cbc07f2d69cff593227b315d70a2eadf1385cf83b43e87de04792218",
- "adjust-a5":"ee50e193231ab032990b6acdfd844027c2f642d7f449934fa2633661cc23eb49",
- "adjust-a6":"f35d9f461a43957426e42baeddcec8f96daf5adb53af1159ddfd77352579f623",
- "adjust-a2-comma":"a5abbbfef21d07438bcff436dbf2e6456b00daac815c27c38fd7cf1c4de2a4ef",
- "adjust-disconnect-ru":"eee29381a2504aedea17525c83ed1c8fd9a3aac0788e37a026430adadb36e2b4",
- "adjust-connect-ru":"f3004b3fa9008cd4c3a4624f2e5ddeb287b864ab503ea4b3e17216a719eb8670",
- "adjust-values":"4c0cad99d103800ab1838cc6f986cb58dcf8847239522bc2b54413a40bdcf225",
- "adjust-values-comma":"02a63a5978a4f75d111f0b20d2c23b1eec1707552f8a918153342cd876046b94",
- "adjust-values-pairs":"2ab4f1c66adbd1ced37b1ab73a9468897010d841acd97d5e5adee4bd370d68db", // with offsets for each pair
- "adjust-values-pairs-comma":"184b3d43161286f262cb3350e9eba959ac3476b12ef87f67fd2f7c07f743d4cc",
- "adjust-disconnect":"8c83585e338af00eb3bb57709f44216bf1e0afb1fd5dde97e69279e7337192c6",
- "adjust-connect":"2541b36e29e6a18abfb1bf7442e6b93cb4ce6b08d39c8e6a8efbac15ab667342",
+ menu:"2a39f28c641fe500d3d782a4ff6ca79caa5624e25d0e5f4a349218c41c95f809",
+ "adjust-menu":"b8fbb85214ba3c54de03e327045761a538915e506a0ba061ed744a4f15f01c4f",
+ "adjust-menu-ru":"1c401474ce5f02e03b7c12202f24325b7dc8570e586a49ea1c781bd7c9d026fb",
+ save:"71e9a83bd1a8932bfc209c71c5f75202c4979620c2b58846f25fb5de9ee03c46",
+ "save-ru":"f87053eacaf0ce46a56221130bae0543430a8984a96b91a7e8fa7ac1ffbddb71",
+ load:"a14cb89ecf0e3ba1a3663a46ae1b333453bb642df6c56e2db54ccf081171ee92",
+ "load-ru":"16094bd900e5a498254b07e68783ae02d44cbfaad4b3829170cd55baed9e99cf",
+ "selftest-t1":"bba0aa458f4a9fe7186c40833ebe41e7e33f5cb013501ecc9df259e503d2e33b",
+ "selftest-t2":"2eac35a5116701d9ccac399a4e090326e2667bb38a582890dae84481c697326b",
+ "selftest-t3":"adc7cda73f0b80f53c98226bc3bd30939270a7b2eb0675b70c6a723a22700548",
+ "selftest-t5":"aab5cd992a766189394c228653faba8f9b1d822da0f8fd371750cedd594c9fe6",
+ "selftest-t6":"a11394eb846c2998d3107d5aa69295303fd6f311dc99f56ed501180ba0b9d92c",
+ "adjust-a2":"395972d6fbc64c05bceb02e547538c2f066a159dbe2ec00f8ce47303365f4f12",
+ "adjust-a4":"6efbc5ac7107f248b4bc2908d8e79834721039a9341cbf30162785b65c18f10d",
+ "adjust-a5":"4ebf57764ef292b963cc93196b9657f917e1ac23e9bf5e0e94ed29d710a39526",
+ "adjust-a6":"3bb2ddd7400835bc1e3a411c1d6122b8e5772b4a33810387d7cb2aa9924294a3",
+ "adjust-a2-comma":"2bb1a821cc866e2f4c4c965adc1daad9298b02036249426c017d78c46371c998",
+ "adjust-disconnect-ru":"ee7e3f4dad0474a2f0c48e5b69eecbfeba3abd69da7d8819fc724bad26d3a639",
+ "adjust-connect-ru":"d77a30b2efdefa904fdd2c1eee769782a78ac240d68b116ed7763aad6ecd7661",
+ "adjust-values":"457494aab38c29044a05ab754212376deae52abc285575aeff311b1798dd9fab",
+ "adjust-values-comma":"414e95836a730a3362f98ff58ad6ad3261f8193ea678efd01e56dfb67e045782",
+ "adjust-values-pairs":"3851dcbfb7aa84340d8a01b380405b2f904dad926aea51bc410286cfe8416ea4", // with offsets for each pair
+ "adjust-values-pairs-comma":"9a6af0690bceda143dbd4743c2ec8af4f4bad1634cb35f82d878f76370bdc49e",
+ "adjust-disconnect":"c5fc6d2958b286522b1429f4573a44b4c850ccab6b10d219dbc7ed08815b9479",
+ "adjust-connect":"adad4fc72e5d4c2b19a9daa6e7b86dd53f578659d123734826ba56a7871095c8",
  // without UI_CENTER_ALIGN
- "adjust-connect-left":"1511d046e822fc02250e0e26ac984667df96cf2886d03711a666fa06d3efe66b",
- "adjust-connect-left-ru":"c8758726274197f8a33ae58afaadc22416f0e61ac8bc7ff25de855cd55d609bf",
- "adjust-disconnect-left":"0ff5d1a58199490550fe859faa6ed954b601df761346101270bcb1c6b1c00605",
- "adjust-disconnect-left-ru":"34d3df5f5710152439ef038faeb5d8fdc3a92724b48809d8ca2b7cead031fe39",
- "pwm-frequency":"8fda28e73ac7e0c4f6b44919ec8ec0ebab621be45af557d08e54cd04000a5ab9",
- "pwm-frequency-comma":"1d35bbefe2b6866f973089f52e883919eef309925466038e2a0a935d211ca638",
- "pwm-pins":"36c11b93f6a5a0ba02983306680319b331c5abc0dd0031ddbcbcdcbb565a86cc",
- pwm:"b79bba4f516887ebd0739add0fc89d4a9b9b5cd1c23deddfd23dcb3794879cec",
- "ir-pins":"932113ec704ceb3a6bb1bf5a437e413a884021a856b1e8fec763202f02def056",
- ir:"448159f0b872b40c3b19dcd4657e00f7fa05650d5991d5e5a857f75e029cd871",
- "opto-start":"7c4904d4e8ed51bf83787ecc52bb7789e951ab248ca0e0159761021a9f977c58",
- opto:"3b0df7b7305dd8863d167a23b625a102a2905d897bb0f209e4f9b9f5f1bf6120",
- "opto-comma":"5971b39538593ffe2e7351665b7333a19d749e8efee08846076ac58bcce29290",
- "opto-none":"b122fe2cc08ad16a305cd18bb5ab090ff9cceccca4004827a305e213207b4301",
+ "adjust-connect-left":"6f7a61fa5c13fb13ed97fdac388921384e87372584c54a104cf9c778f8b49ed2",
+ "adjust-connect-left-ru":"5bd61c25a570ec2d499d94eb7c312252dfb780a78916515c10478adb3e6262de",
+ "adjust-disconnect-left":"60d44d5807ab468656c008d96b59b8ebcdae52ba9f5c6fb0597973515dfb1b66",
+ "adjust-disconnect-left-ru":"09e0dfcd84e102182c26be380bdf122bc57eaedef455bdbaba2a03613e422940",
+ "pwm-frequency":"a5a1d50526469636a5b30f121ac3a89283522d649e4df125d4d08db6396a66b8",
+ "pwm-frequency-comma":"3660fc3198f65a7fd3d56e00908d4450994f8c374c7b1f5c38d19eea0bd0effd",
+ "pwm-pins":"19688fa862918aaf3f41a30a07776c9f5f697c9fb4a4729ae5fa0aa61a044846",
+ pwm:"b85ca0976beba3459517a9a0184365e3d5173df7fa3e198665d6d51ee1eede45",
+ "ir-pins":"736b1e91a2a42cccc5c0059929744048bb813073b826add593582e01480de2b8",
+ ir:"ccfa18929ff0cad1615f829b4ffbaca1e531c741503e614d961de87209938e02",
+ "ir-kaseikyo":"181ebc41ff64de6a041ec35d99b5b3fe9d04af424a91d056cb3c4cace61bd25f",
+ "opto-start":"8858a74c66b5d24367bfe98e803387ab3a7c6becd10943e60494fd45d3627715",
+ opto:"8093f533460d70e5f43ccc3ab82f153b5f3b3ec83fa7a8d001104b3e4fd8c202",
+ "opto-comma":"7735ff457516a7b94cf37788716324ac1254c6935c599ec2219becbea41c8624",
+ "opto-none":"b47c43d66803c3777e474a06932704a9bac3d81a8a16cba79fae498944ab674e",
  // screens with russian text
  "low-ru":"51c17644ec77b8f19e69977bc1fe8b6ca86dfc408a5052d2310e7da0bcda9f0e",
  "low-comma-ru":"c993d5d31fd51ceb38e4947363a93d3ae834a4481fc7bc062bb9e69742d3edb6",
@@ -370,31 +371,32 @@ const SCREENS={
  "monitor-cap-comma-ru":"5a333fa209ed11e8d4cdba8438081d9152c26be316701f9f103496fe3318949e",
  "monitor-none-ru":"ceffad2cdc3761ef1be82fd3700d09573c84259f7f3837984746722f63fe36d8",
  "erased-ru":"5bbc7fdedea8ef7d2795798a91e43d2ab6f298edb1282264f36c59f7d9f77c20",
- "pwm-frequency-ru":"d4f5ecc9e5f79ef65d0e083f7d4d360bb7e71ff869e7bb98896c0d3088544282",
- "pwm-frequency-comma-ru":"299072df475fce16e57c64803e0e1a8d7e28fc6eea50c36826adf34ae4f243f3",
- "pwm-pins-ru":"f299d0309adb5233f37cf7a0e4ff28a57e605519d9b947c6f4b8a0648eaba0d9",
- "pwm-ru":"9e8db6b891ab348d4d957fc1123ce1f9fa8ee3f43febe8fc93476453302b8662",
- "ir-pins-ru":"b5ad9d3f914fe3fd2706966cee44adcc8dc7b26c770af240dc2018f1afd89baf",
- "ir-ru":"7e0009898fdc6c0b0d2e0dad7cfb5786dfb49b9ab379d9961301e89b56f81686",
- "opto-start-ru":"9d64bba470fd5e14a8b1ab57f762c9ef5bf63642d602ee94b7ad145439b14d86",
- "opto-ru":"0dd1be657bf785aa1a7ac97af3909c6618df25cb9bd73aaf5a39ead8440170f0",
- "opto-comma-ru":"2643b70bdb0face6948e564990535a5c2e99f16605164d4007dec8436acbbc61",
- "opto-none-ru":"a6a281a6cf935f665a24a4ded106e78d4d80aa4c53d15d6defd40c0a414aab83",
- language:"d3bfa047c75c7656991f6c457602f154141fa8262d1bfdd2998fc17f60db96f7",
- "language-ru":"26e2972b12a797d973e5e4559ee6ce4e0be4f7a4f8ace11e6a3e7b9fb2d6ecdf",
- "menu-ru":"5988f11c13b6c5e145c383fbe09f8724ae1bf9a99a27a106a2fc20b256236f10",
+ "pwm-frequency-ru":"69359092d797fdf27f53097df0bdc8ec14892ecd6f37a125e6be0b44204342b8",
+ "pwm-frequency-comma-ru":"9b82b03290fa93f1d71d5d52ca06f3c52b385a13bf08096cad5c0752b8e5f270",
+ "pwm-pins-ru":"c554e0448356ea18e7f12612694bb9b864d2ff5f473a0dcd54213e8b76dd019a",
+ "pwm-ru":"eeb0ec5b236a188bc81f37a8caf288e3e57069f5b39f270b4b8f7e502ab4a4b3",
+ "ir-pins-ru":"0db7cbeb4242de9f5c1abfc7a154c82b076a0e357d06250422c84d60f0238b90",
+ "ir-ru":"579b689f5ff2fcbc19cf8e67d454611ed7050b2f83ccb8b004e2360c6aca330e",
+ "ir-kaseikyo-ru":"fd26e63d026a17f5f6bd182157c583fdb89eb8d52f7f6f3b6240b28e10c8022b",
+ "opto-start-ru":"68835c59f54931bc1c84d3696adc85a0780922cceabda895f71c4deaf58de247",
+ "opto-ru":"e55eba09fd7821235679f2ee04f3b2ae68f9d17484b72489be06e13f985abd9d",
+ "opto-comma-ru":"3d10aa3ac5a14f8b76cd97273a2bf7d67de1ea5672b3d73ee092fded89195d86",
+ "opto-none-ru":"4fa0f5aba11c8d621ba436058edf3d59253dbccc8c304fc1c491e0093ee9c5a5",
+ language:"48d8ee132693ef611a310a3cf6c25b38a2e272bb09507b57fc3e3bd03d3bff71",
+ "language-ru":"341acbf8610f44801bf55ebba4bc386b71c8a363cb8f8f898744627d086ffd55",
+ "menu-ru":"bfa49538addf1295493f2d93f5aa7368431ca2d6fee15c1e2380919a9621ee1e",
  "unit-ru":"58868e9d153a72be4ac439254c2a81854d7bef8b0b7175e2e0a3ebc077145ea6",
  "unit-comma-ru":"7e5f1906e62b6592b7146e507281b1e81efc9e80112efc525f144e3d95694a84",
- prefix:"38479368e850eda8e1bdc896194f09ee3445a5a8260ad7e671b3c30ef794d61b",
- label:"3c5c641e736a4555b5320d45cdb943b5d2f4b7e4322325ba24014ffba488265d",
+ prefix:"4e1423268785e5ea5323daa977732b5f5fb83c8162ff8c399b81d56fce17bfaf",
+ label:"300cb2830314c999ea2db52ee639ffccec2769e292e52f1ac9eec364f6f8c867",
  unit:"ffe08916a6de7ddac32a47f14d8bb1b327534c9e30a6c8392fe31a82a7819609",
  "unit-comma":"4fb78d3dbd59fddab09b13ca9053e55af12f2bb0bb59353b3f7cbdf69d4a5e12",
  "loss-only":"8aa478f1a08ad84bec95bd5a55c602000ba2714485eed3a272d6ffce53d3e29e",
  "loss-only-comma":"3d73e7b154347522ea22c5e5c54e161874d349d8dfab110aa80ccd2a1c6dd1bb",
- norm:"e620002373d23d0baf154f5065d537a025f981ac1ebd6838a24f79fcc3ed62a8",
- "norm-comma":"4cd22b93236c4f64c9b4dd1dc75b81edca4e916e1e01533efab9f796ede008c6",
- "loss-vloss":"23ee28c1fe051ffd82a8ac8f0227f6b7dcbe1ec8f829e7800739c251b4798faa",
- "loss-vloss-comma":"e2b0f4d277c22d6b1a04e9a6c5fccfb8c835c4b449e6c2934b6f9e2d55913be6",
+ norm:"53fde89a81c052d487a32f35a8e2d83802f821f031fd64629ce5257821641320",
+ "norm-comma":"79003c2fe94903f632704a9c055adb3a92514ba891a5773ca9151535c6506bc5",
+ "loss-vloss":"5a99dfd5bf45d2bd48d15984ae14a90661ce5a6a8ba958fd2e8fdd3de76458ad",
+ "loss-vloss-comma":"3f07cf36583a9f30c666a8586db3e324d7cc7c1b06047a350ddabd6b48974eaa",
  "loss-only-ru":"324e1ab40b958973a4da3b0b1b942257b84c71c3f7e894f2b157263809d9dda3",
  "loss-only-comma-ru":"bea7e3948317b5684d7c1138b684e49c95980542038fd321dd895a4d12edbfd7",
 };
@@ -764,14 +766,39 @@ const CHARGED=["discharge","battery","residual"].includes(fixtures);
 // The battery is low from the start or, with "drained", once a result is shown.
 // Other modes check the screens before that.
 const DRAINED=mode==="drained",LOW_BATTERY=DRAINED||mode==="low";
+// Text keeps the first and the last column of the display free. Only three drawings use
+// them. They are recognized by their shape, so a text there fails on any screen.
+function checkEdges(name){
+ const ink=(x,y)=>!!(display[(y>>3)*132+x]&(1<<(y&7))),card=d[sym.cardShown];
+ const filled=(x,y,w,h)=>Array.from({length:w*h},(_,i)=>ink(x+i%w,y+(i/w|0))).every(Boolean);
+ // The title bar of a card is as wide as the display. Its text is inverted, so the bar
+ // stays filled at both ends.
+ const bar=card&&filled(0,0,128,1)?filled(0,10,128,1)?11:10:0;
+ // The box around the pin number left of the symbol on a card starts in column 0, because
+ // the symbol and the values need the rest of the width.
+ const box=(x,y)=>card&&x===0&&filled(0,y,11,1)&&filled(0,y+8,11,1)&&filled(0,y,1,9)&&filled(10,y,1,9)?9:0;
+ // The box of an inverted pin number right of the symbol on a text screen needs all eight
+ // columns of the last character. The characters 8 to 11 are 1, 2, 3 and x.
+ const pin=(x,y)=>!card&&x===127&&y%8===0&&[8,9,10,11].some(c=>
+  flash.subarray(sym.FontData+8*c,sym.FontData+8*c+8).equals(display.subarray(y/8*132+120,y/8*132+128)))?8:0;
+ for(const x of [0,127]){
+  assert(!bar||filled(x,0,1,bar),`${name}.pgm: the title touches column ${x}`);
+  for(let y=bar;y<64;y++)if(ink(x,y)){
+   const drawing=box(x,y)||pin(x,y);
+   assert(drawing,`${name}.pgm: text in column ${x}, line ${y}`);
+   y+=drawing-1;
+  }
+ }
+}
 function screenshot(name){
  let pic=Buffer.alloc(128*64);
  for(let y=0;y<64;y++)for(let x=0;x<128;x++)pic[y*128+x]=display[(y>>3)*132+x]&(1<<(y%8))?0:255;
  fs.writeFileSync(name+'.pgm',Buffer.concat([Buffer.from('P5\n128 64\n255\n'),pic]));
+ checkEdges(name);
  // Remove the expected label pixel by pixel. Any difference still changes the hash.
  if(name==="boot"){
   const label=fs.readFileSync("build-version.inc","ascii").match(/"([^"]+)"/)[1];
-  assert(label.length<=16);
+  assert(label.length<=15);
   const font=sym.FontData+(/^#define UI_BATTERY\b/m.test(CONFIG)?16:12)*8;
   for(let i=0;i<label.length;i++)for(let x=0;x<7;x++){
    const bits=flash[font+(label.charCodeAt(i)-32)*7+x];
@@ -856,7 +883,6 @@ entry('TestKey',()=>{
    assert.deepEqual(columns(49),range(36,91));
    assert(columns(58).length>0);
  }
- if(!text)for(let y=CHARGED?11:10;y<64;y++)assert(!ink(127,y),"Line "+y+" is cut off");
  // rows between the main value, two lines of other values and the symbol
  for(const y of {schottky:[25,34,43],wide:[25,34,43],esr:[27,36,45]}[fixtures]??[])
    for(let x=0;x<128;x++)assert(!ink(x,y),"No gap in line "+y);
@@ -1150,14 +1176,18 @@ if(TOOL){
  }
  if(mode==="ir"){
   // A receiver is connected. It gets a code of the NEC protocol, 04:08, and the
-  // signal for a button that is still held. Then TEST ends the tool.
+  // signal for a button that is still held. The code of the Kaseikyo protocol behind
+  // it, 2002:0-01:3d, fills a whole line. Then TEST ends the tool.
   let waiting=true;
   const DATA=2; // probe 3
-  const signal=[[1,50000],[0,9000],[1,4500]]; // level and microseconds
-  for(const byte of [0x04,0xfb,0x08,0xf7])for(let i=0;i<8;i++)signal.push([0,560],[1,byte>>i&1?1690:560]);
-  signal.push([0,560],[1,250000],[0,9000],[1,2250],[0,560],[1,250000]);
+  // each pulse with the pause behind it, the lowest bit of a byte first
+  const bits=(bytes,pulse)=>bytes.flatMap(byte=>[0,1,2,3,4,5,6,7].flatMap(i=>[[0,pulse],[1,byte>>i&1?3*pulse:pulse]]));
+  const signal=[[1,50000], // level and microseconds, or a screen to check
+   [0,9000],[1,4500],...bits([0x04,0xfb,0x08,0xf7],560),[0,560],[1,250000],[0,9000],[1,2250],[0,560],[1,250000],"ir",
+   [0,3456],[1,1728],...bits([0x02,0x20,0x00,0x01,0x3d,0x3c],432),[0,432],[1,250000],"ir-kaseikyo"];
   const send=i=>{
-   if(i===signal.length){checkScreen("ir");p.setPin(7,false);cpu.addClockEvent(()=>p.setPin(7,true),800000);return}
+   if(i===signal.length){p.setPin(7,false);cpu.addClockEvent(()=>p.setPin(7,true),800000);return}
+   if(typeof signal[i]==="string"){checkScreen(signal[i]);return send(i+1)}
    portC.setPin(DATA,!!signal[i][0]);cpu.addClockEvent(()=>send(i+1),signal[i][1]*8);
   };
   portC.setPin(DATA,false);

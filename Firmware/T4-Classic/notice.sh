@@ -71,12 +71,13 @@ case ${1:-} in
       *-dev-*) label=${version##*-dev-} ;;
       *) label=$version ;;
     esac
-    # The label goes into a C string and has to fit on one LCD line.
+    # The label goes into a C string and has to fit on one LCD line. With 15 characters
+    # both edges of the display stay free, also behind a wide letter such as "m".
     case $label in
       '' | *[!a-zA-Z0-9.*-]*) echo "Invalid startup label: $label" >&2; exit 1 ;;
     esac
-    [ "${#label}" -le 16 ] || { echo "Startup label too long: $label" >&2; exit 1; }
-    if [ "${#label}" -le 9 ]; then
+    [ "${#label}" -le 15 ] || { echo "Startup label longer than 15 characters: $label" >&2; exit 1; }
+    if [ "${#label}" -le 8 ]; then
       printf 'LCR-T4 %7s\n' "$label"
     else
       echo "$label"

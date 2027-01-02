@@ -653,6 +653,8 @@
 #define LCD_CONTRAST     11             /* default contrast (0-63) */
 //#define LCD_LONG_RESET                   /* long reset for NT7538 */
 /* font and symbols: vertically aligned & flipped, bank-wise grouping */
+/* With the other 8x8 fonts, which are wider than Rounded Bold, a line of 16
+ * characters can touch the right edge. */
 //#define FONT_6X8_VF                      /* 6x8 font */
 #define FONT_8X8_T4_BOLD                /* 8x8 font Rounded Bold, English & Russian */
 //#define FONT_8X8_T4                     /* 8x8 font, English only */

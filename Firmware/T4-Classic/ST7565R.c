@@ -142,6 +142,9 @@
   #define LCD_SYMBOL_CHAR_X   ((SYMBOL_SIZE_X + FONT_SIZE_X - 1) / FONT_SIZE_X)
   #define LCD_SYMBOL_CHAR_Y   ((SYMBOL_SIZE_Y + CHAR_PAGES * 8 - 1) / (CHAR_PAGES * 8))
 
+  /* position of the pin numbers left of a symbol at the right side */
+  #define LCD_SYMBOL_PINS_X   (LCD_CHAR_X - LCD_SYMBOL_CHAR_X - 1)
+
   /* check y size: we need at least 2 lines */
   #if LCD_SYMBOL_CHAR_Y < 2
     #error <<< Symbols too small! >>>
@@ -349,6 +352,12 @@ void LCD_CharPos(uint8_t x, uint8_t y)
   /* horizontal position (column) */
   x--;                             /* columns start at 0 */
   x *= FONT_SIZE_X;                /* offset for character */
+  /* Keep the first column free. A symbol at the right side and its pin numbers
+   * stay, because their boxes need all eight columns of the last character. */
+  #ifdef SW_SYMBOLS
+  if (UI.CharPos_X < LCD_SYMBOL_PINS_X)
+  #endif
+    x++;
   #ifdef LCD_OFFSET_X
   x += 4;                          /* x offset of 4 dots */
   #endif
@@ -376,15 +385,18 @@ void LCD_CharPos(uint8_t x, uint8_t y)
 void LCD_ClearLine(uint8_t Line)
 {
   uint8_t           MaxPage;            /* page limit */
-  uint8_t           n = 1;              /* counter */
+  uint8_t           Start;              /* first column to clear */
+  uint8_t           n;                  /* counter */
 
   if (Line == 0)         /* special case: rest of current line */
   {
-    Line = UI.CharPos_Y;      /* get current line */
-    n = UI.CharPos_X;         /* get current character position */
+    Start = X_Start;          /* behind the last character */
   }
-
-  LCD_CharPos(n, Line);       /* set char position */
+  else                   /* complete line */
+  {
+    LCD_CharPos(1, Line);     /* set char position */
+    Start = 0;                /* also the free column */
+  }
 
   /* calculate pages */
   Line = Y_Start;                       /* get start page */
@@ -393,10 +405,10 @@ void LCD_ClearLine(uint8_t Line)
   /* clear line */
   while (Line < MaxPage)           /* loop through pages */
   {
-    LCD_DotPos(X_Start, Line);     /* set dot position */
+    LCD_DotPos(Start, Line);       /* set dot position */
 
     /* clear page */
-    n = X_Start;              /* reset counter */
+    n = Start;                /* reset counter */
     while (n < 132)           /* up to internal RAM size */
     {
       LCD_Data(0);            /* send empty byte */
