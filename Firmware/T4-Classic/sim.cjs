@@ -307,6 +307,7 @@ const SCREENS={
  pwm:"b85ca0976beba3459517a9a0184365e3d5173df7fa3e198665d6d51ee1eede45",
  "ir-pins":"736b1e91a2a42cccc5c0059929744048bb813073b826add593582e01480de2b8",
  ir:"ccfa18929ff0cad1615f829b4ffbaca1e531c741503e614d961de87209938e02",
+ "ir-kaseikyo":"181ebc41ff64de6a041ec35d99b5b3fe9d04af424a91d056cb3c4cace61bd25f",
  "opto-start":"8858a74c66b5d24367bfe98e803387ab3a7c6becd10943e60494fd45d3627715",
  opto:"8093f533460d70e5f43ccc3ab82f153b5f3b3ec83fa7a8d001104b3e4fd8c202",
  "opto-comma":"7735ff457516a7b94cf37788716324ac1254c6935c599ec2219becbea41c8624",
@@ -376,6 +377,7 @@ const SCREENS={
  "pwm-ru":"eeb0ec5b236a188bc81f37a8caf288e3e57069f5b39f270b4b8f7e502ab4a4b3",
  "ir-pins-ru":"0db7cbeb4242de9f5c1abfc7a154c82b076a0e357d06250422c84d60f0238b90",
  "ir-ru":"579b689f5ff2fcbc19cf8e67d454611ed7050b2f83ccb8b004e2360c6aca330e",
+ "ir-kaseikyo-ru":"fd26e63d026a17f5f6bd182157c583fdb89eb8d52f7f6f3b6240b28e10c8022b",
  "opto-start-ru":"68835c59f54931bc1c84d3696adc85a0780922cceabda895f71c4deaf58de247",
  "opto-ru":"e55eba09fd7821235679f2ee04f3b2ae68f9d17484b72489be06e13f985abd9d",
  "opto-comma-ru":"3d10aa3ac5a14f8b76cd97273a2bf7d67de1ea5672b3d73ee092fded89195d86",
@@ -1174,14 +1176,18 @@ if(TOOL){
  }
  if(mode==="ir"){
   // A receiver is connected. It gets a code of the NEC protocol, 04:08, and the
-  // signal for a button that is still held. Then TEST ends the tool.
+  // signal for a button that is still held. The code of the Kaseikyo protocol behind
+  // it, 2002:0-01:3d, fills a whole line. Then TEST ends the tool.
   let waiting=true;
   const DATA=2; // probe 3
-  const signal=[[1,50000],[0,9000],[1,4500]]; // level and microseconds
-  for(const byte of [0x04,0xfb,0x08,0xf7])for(let i=0;i<8;i++)signal.push([0,560],[1,byte>>i&1?1690:560]);
-  signal.push([0,560],[1,250000],[0,9000],[1,2250],[0,560],[1,250000]);
+  // each pulse with the pause behind it, the lowest bit of a byte first
+  const bits=(bytes,pulse)=>bytes.flatMap(byte=>[0,1,2,3,4,5,6,7].flatMap(i=>[[0,pulse],[1,byte>>i&1?3*pulse:pulse]]));
+  const signal=[[1,50000], // level and microseconds, or a screen to check
+   [0,9000],[1,4500],...bits([0x04,0xfb,0x08,0xf7],560),[0,560],[1,250000],[0,9000],[1,2250],[0,560],[1,250000],"ir",
+   [0,3456],[1,1728],...bits([0x02,0x20,0x00,0x01,0x3d,0x3c],432),[0,432],[1,250000],"ir-kaseikyo"];
   const send=i=>{
-   if(i===signal.length){checkScreen("ir");p.setPin(7,false);cpu.addClockEvent(()=>p.setPin(7,true),800000);return}
+   if(i===signal.length){p.setPin(7,false);cpu.addClockEvent(()=>p.setPin(7,true),800000);return}
+   if(typeof signal[i]==="string"){checkScreen(signal[i]);return send(i+1)}
    portC.setPin(DATA,!!signal[i][0]);cpu.addClockEvent(()=>send(i+1),signal[i][1]*8);
   };
   portC.setPin(DATA,false);
