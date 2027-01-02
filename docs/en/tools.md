@@ -46,7 +46,7 @@ The output is too weak for motors, relays and LED strips. They need a transistor
 
 The order of the leads depends on the module, so look it up in its data sheet. A TSOP38238 has OUT, GND and VS, so it needs wires to get to the right holes. Use a module that also works with 3 V, because the resistor lowers the voltage a little.
 
-The TSOP38238 is made for signals with a carrier frequency of 38 kHz. It also receives remote controls with a nearby frequency, such as 36 or 40 kHz, but only from a shorter distance.
+The TSOP38238 is made for signals with a carrier frequency of 38 kHz. It can also receive signals at 36 or 40 kHz, but only at shorter range.
 
 1. Start **IR detector** with an empty socket. It shows `1:- 2:+ 3:d` for ground, supply and data.
 2. Connect the module. When the tester finds it, this line disappears.
@@ -89,11 +89,13 @@ The values after the name are hexadecimal, with the digits `0` to `9` and `a` to
 | Sharp | `Sharp 01:16` | Address, button. If the tester can't decode the signal, it shows only a `?` without the name |
 | Sony | `SIRC12 15:01` | **Button first**, then the address. `SIRC15` has the same order. In `SIRC20 15:1a:2b`, 8 bits of extended data follow, here `2b`. 12, 15 and 20 are the number of bits |
 
-To copy a button, first make sure that its code is the same each time, as described above. Some protocols also send bits for detecting errors, but the tester doesn't check them, so a damaged signal can show a wrong code without a `?`. Then choose the same protocol on the other device, for Sony also the same number of bits, and enter each value where the device asks for it. The button is often called the command there, and hexadecimal numbers often start with `0x`: `NEC 04:08` is address `0x04` and command `0x08`.
+To copy a button, first make sure that its code is the same each time, as described above. The tester can miss errors even when the protocol includes check bits. A damaged signal can give a wrong code without a `?`.
+
+Choose the same protocol on the other device. For Sony, also select the same number of bits. Then enter each value in the corresponding field. The button is often called the command there, and hexadecimal numbers often start with `0x`: `NEC 04:08` is address `0x04` and command `0x08`.
 
 Some libraries combine several of the values into one address. In [Arduino-IRremote](https://github.com/Arduino-IRremote/Arduino-IRremote), the address for Kaseikyo is the device × 16 + the system, and for `SIRC20` the extended data × 32 + the address. For the examples in the table, that's `0x010` and `0x57a`.
 
-The tester doesn't show the bits for detecting errors, or the bit that changes with each press for RC-5 and RC-6. The other device normally adds them itself. If the copied button doesn't work, the remote control may use a variant with more data than the tester shows.
+The tester doesn't show check bits as a separate value. For RC-5 and RC-6, it also leaves out the bit that changes with each press. The other device normally adds all these bits itself. If the copied button doesn't work, the remote control may use a variant with more data than the tester shows.
 
 If the tester doesn't know the protocol, it shows three numbers. In `35:121-59`, it counted 35 pulses and pauses. The first pulse took 121 steps of 50 µs, about 6 ms, and the first pause 59 steps, about 3 ms. If the first number is the same for all buttons, the code is most likely in the length of the pulses or pauses. If it changes from button to button, that points to bi-phase modulation (Manchester coding), which RC-5 and RC-6 use too. The count stops at 100, so it doesn't help with longer codes.
 
