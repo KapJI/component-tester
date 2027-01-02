@@ -796,7 +796,7 @@ function screenshot(name){
  // Remove the expected label pixel by pixel. Any difference still changes the hash.
  if(name==="boot"){
   const label=fs.readFileSync("build-version.inc","ascii").match(/"([^"]+)"/)[1];
-  assert(label.length<=16);
+  assert(label.length<=15);
   const font=sym.FontData+(/^#define UI_BATTERY\b/m.test(CONFIG)?16:12)*8;
   for(let i=0;i<label.length;i++)for(let x=0;x<7;x++){
    const bits=flash[font+(label.charCodeAt(i)-32)*7+x];

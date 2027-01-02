@@ -264,6 +264,13 @@ check_build() {
     }
   fi
 
+  save_images "$name"
+}
+
+# Save the images of the current folder and what else the tests need from it.
+# usage: save_images NAME
+save_images() {
+  name=$1
   mkdir "$images/$name"
   avr-objcopy -Iihex -Obinary ComponentTester.hex "$images/$name/flash.bin"
   avr-objcopy -Iihex -Obinary ComponentTester.eep "$images/$name/eeprom.bin"
@@ -525,6 +532,7 @@ run_tests() {
     monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust pwm ir opto selftest low"
   fixtures default $examples drained-r drained-cap drained-none erased damaged defaults tap menu hold continuous timeout profiles profiles-continuous \
     tap-none menu-none hold-none continuous-none
+  fixtures long-label none
   fixtures loss cap leak scr loss loss-only discharge battery adjust
   fixtures combined scr loss loss-only \
     monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust
@@ -847,7 +855,12 @@ done
 # the notice of an archive comes first
 printf 'Version:  %s\nCommit:   fedcba9 with local changes\n' "$release-modified" > NOTICE.txt
 version "$release-modified" "LCR-T4 fedcba9*"
-for label in 'v0.1.0-0123456789' 'v0.1.0-rc"'; do
+# up to 15 characters, with the board name if it fits too
+for label in 'LCR-T4 v0.10.10' v10.10.10 v0.1.0-platform; do
+  echo "Version: ${label#* }" > NOTICE.txt
+  version "${label#* }" "$label"
+done
+for label in v0.1.0-platforms 'v0.1.0-rc"'; do
   echo "Version: $label" > NOTICE.txt
   if make build-version.inc > /dev/null 2>&1; then fail "accepted invalid startup label $label"; fi
 done
@@ -871,6 +884,16 @@ for f in ignored.h local-test.h; do
 done
 echo >> T4.inc
 version "$release-modified" "LCR-T4 $short*"
+# The simulator checks that the longest label with a wide letter at its end leaves both
+# edges free. Only the file with the label is compiled again.
+cp -Rp "$tmp/default" "$tmp/long-label"
+cd "$tmp/long-label"
+echo "Version: v0.1.0-platform" > NOTICE.txt
+make ComponentTester.hex ComponentTester.eep > build.log 2>&1 || {
+  cat build.log
+  fail "no build with a long label"
+}
+save_images long-label
 
 echo "== Source ZIP"
 # GitHub creates its source ZIPs with "git archive". Commit the current files in
