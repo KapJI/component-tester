@@ -876,7 +876,9 @@ version "$release-dev-$short" "LCR-T4 $short"
 for tag in "$release-rc.2" "$release-rc.10" "$release-beta.3"; do git_test tag "$tag"; done
 version "$release-rc.10" "$release-rc.10"
 git_test tag "$release"
-version "$release" "$(printf 'LCR-T4 %7s' "$release")"
+label=$release
+[ ${#label} -gt 8 ] || label=$(printf 'LCR-T4 %7s' "$label")
+version "$release" "$label"
 for f in ignored.h local-test.h; do
   : > $f
   version "$release-modified" "LCR-T4 $short*"
