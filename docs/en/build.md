@@ -76,7 +76,7 @@ Open `config.h` in the same folder with a text editor and look for `UI_ENGLISH`.
 | Russian | `#define UI_RUSSIAN` |
 | Both, with **Language** in the menu | `#define UI_ENGLISH_RUSSIAN` |
 
-With both languages, also put `//` in front of `UI_CENTER_ALIGN`, because the firmware is too large otherwise. Some messages then start at the left edge instead of the centre.
+With both languages, also put `//` in front of `UI_CENTER_ALIGN`, because the firmware is too large otherwise. Some messages then start at the left instead of the centre.
 
 Run `make ComponentTester.hex ComponentTester.eep` again after each change. The two builds with Russian have only been tested in the simulator so far. The other languages in the list come from ComponentTester 1.57m. They need another font, show the new screens in English and aren't tested.
 
