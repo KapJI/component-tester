@@ -65,7 +65,7 @@ const SCENARIOS = {
   'menu-end-late': {time: 3, part: () => atEnd, atEnd: true, press: [[0.1, 0.2], [0.28, 0.38]], end: 'MainMenu'},
   'menu-end-long': {time: 3, part: () => atEnd, atEnd: true, press: [[0.05, 0.15], [0.22, 0.4]], end: 'MainMenu'},
   'hold-end': {time: 3, part: () => atEnd, atEnd: true, press: [[0.02, 0.8]], end: 'PowerOff'},
-  battery: {time: 3, part: () => still, battery: t => t < 1 ? 2.16 : 1.0719, end: 'card 204'},
+  battery: {time: 3, part: () => still, battery: t => t < 1 ? 2.16 : 1.0719, end: 'card 207'},
 };
 const S = SCENARIOS[scenario];
 assert(S, 'usage: node live.cjs BUILD_DIR ' + Object.keys(SCENARIOS).join('|'));
@@ -157,7 +157,6 @@ entry('CheckVoltageRefs', () => {
 entry('LCD_Clear', event('clear'));
 entry('MainMenu', event('MainMenu'));
 entry('PowerOff', event('PowerOff'));
-entry('Show_Error', event('error'));
 entry('show', () => {
   const type = d[24];
   if (type !== 205) return event('card ' + type)();
@@ -268,5 +267,5 @@ switch (S.next || S.end || scenario) {
     assert(names.includes(S.next === 'none' ? 'card 0' : 'card 10') && !again.length, names.join());
     break;
   case 'error':
-    assert(names.includes('error') && !again.length, names.join());
+    assert(names.includes('card 206') && !again.length, names.join());
 }

@@ -70,7 +70,7 @@ The tester measures the leakage at only about 0.3 to 1.3 V. A capacitor can look
 | A resistor | The capacitor has a short circuit or leaks a lot |
 | One or two diodes | An electrolytic capacitor [leaks a lot](troubleshooting.md#a-capacitor-is-shown-as-a-diode), or it's a capacitor for memory backup (supercapacitor), which the tester can't measure |
 | No ESR for 10 nF or more, or 0.00 Ω above 1,000 µF | The ESR isn't above the resistance of the socket that the tester subtracts. If this happens with ordinary capacitors, repeat the [adjustment](adjust.md) with a short solid wire |
-| [Battery?](troubleshooting.md#battery) | The capacitor is still charged. Take it out and discharge it |
+| [Remove part](troubleshooting.md#remove-part) | The capacitor is still charged. Take it out and discharge it |
 | About 50 µF without a part | This can happen when a power adapter or voltage converter powers the tester. Use a 9 V battery |
 
 ## How it measures

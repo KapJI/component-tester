@@ -15,13 +15,13 @@ The tester found nothing between the three pins. Press TEST once to measure agai
 - The part may be outside the range. Very small capacitors, very large resistors, crystals and integrated circuits are not recognised. See [what the tester can't test](parts.md#what-it-cant-test) for more examples.
 - The tester uses 5 V at most. It shows a [Zener diode](diodes.md#zener-diodes) for a higher voltage as an ordinary diode, and some LEDs with several chips in series as nothing.
 
-## Battery?
+## Remove part
 
-![Text screen: Battery?, pin 3 with 765 millivolts](images/lcd/battery.png)
+![Screen: warning sign, Remove part, pin 3 with 765 millivolts](images/lcd/discharge-failed.png)
 
-There's a voltage at the pin shown, here 0.765 V at pin 3, and the tester can't discharge it. This is about the part in the socket, not the battery of the tester. It's usually a charged capacitor. If there are other values above this message, they were measured before the problem appeared, so don't rely on them.
+There's a voltage at the pin shown, here 0.765 V at pin 3, and the tester can't discharge it. It's usually a charged capacitor. If the tester has already measured something about the part, it doesn't show these values, because they may be wrong.
 
-Take the part out, discharge it with a resistor, check it with a multimeter and measure again. If the message also appears with an empty socket, the tester may be damaged. After a charged capacitor, [check the tester](self-test.md).
+Take the part out, discharge it with a resistor, check it with a multimeter and measure again. If the warning also appears with an empty socket, the tester may be damaged. After a charged capacitor, [check the tester](self-test.md).
 
 ## The display stays empty
 
@@ -31,17 +31,19 @@ Take the part out, discharge it with a resistor, check it with a multimeter and 
 
 ## It turns off right after it starts
 
-The battery is below 6.4 V. Replace it, also if a multimeter shows more, because the voltage drops while the tester runs.
+![Screen: warning sign, Battery low, an empty battery and 4.6 volts](images/lcd/battery-low.png)
+
+The battery is below 6.4 V. The tester shows its voltage for three seconds and turns off. Replace the battery, even if a multimeter shows more, because the voltage drops while the tester runs.
 
 Turning off [after 60 seconds](measure.md#turning-off) is normal.
 
 ## EEPROM mismatch
 
-![Text screen: EEPROM mismatch, Flash .eep file](images/lcd/eeprom.png)
+![Screen: warning sign, EEPROM mismatch, Flash the .eep file](images/lcd/eeprom.png)
 
-The firmware and the data in the EEPROM belong to different builds, for example after you changed the language or restored an old backup. It can also mean that the EEPROM is damaged. The tester turns off, also if you hold TEST, because it needs these data to discharge the probes and to measure.
+The firmware and the data in the EEPROM belong to different builds, for example after flashing a different language version or restoring an old backup. It can also mean that the EEPROM is damaged. The tester turns off, even if you hold TEST, because it needs these data to discharge the probes and to measure.
 
-[Write the firmware](install.md#5-write-the-firmware) together with the `.eep` file from the same ZIP or build. This replaces your calibration with default values. You can [move the calibration](move-calibration.md) from a backup or [adjust the tester](adjust.md) again.
+[Write the firmware](install.md#5-write-the-firmware) together with its `.eep` file. Both files have to be from the same ZIP or build and in the same language. This replaces your calibration with default values. You can [move the calibration](move-calibration.md) from a backup or [adjust the tester](adjust.md) again.
 
 ## The values are suddenly different
 

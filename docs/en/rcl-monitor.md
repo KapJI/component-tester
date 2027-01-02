@@ -18,4 +18,4 @@ It shows the resistance of a resistor, the inductance and resistance (R) of an i
 
 **The tester doesn't turn itself off while the monitor runs**, unless the battery is low. To turn it off, go back to the menu, select **Exit** and hold TEST when it shows "done!".
 
-If the tester can't discharge the part, the monitor shows "Battery?" with a pin number and the voltage. See [Battery? in Troubleshooting](troubleshooting.md#battery).
+If the tester can't discharge the part, the monitor shows "Remove part" with the pin number and voltage. Remove the part and discharge it before reconnecting it. The monitor keeps running. See [Remove part in Troubleshooting](troubleshooting.md#remove-part).

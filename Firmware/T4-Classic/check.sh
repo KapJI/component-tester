@@ -528,18 +528,18 @@ run_tests() {
   fixtures loss cap leak scr loss loss-only discharge battery adjust
   fixtures combined scr loss loss-only \
     monitor-r monitor-l monitor-cap monitor-none monitor-battery adjust
-  fixtures no-battery battery-none
+  fixtures no-battery battery-none battery
   fixtures battery-symbol battery-voltage battery-external low drained-r continuous-none
-  fixtures battery-last none battery-none low drained-r continuous-none
+  fixtures battery-last none battery battery-none low drained-r continuous-none
   # all screens with a decimal point, except those of other options
   decimals="r cap glyph unit ecap esr leak loss discharge wide l $pots nmos pmos vth
     monitor-l monitor-cap adjust pwm opto low"
   fixtures comma $decimals
   fixtures norm norm
-  values="r cap ecap esr l pot pot1 pot-wide diode dual nmos pmos monitor-l"
+  values="r cap ecap esr l pot pot1 pot-wide diode dual nmos pmos battery monitor-l low"
   fixtures rounded $values
   fixtures compact $values
-  fixtures serial r $pots
+  fixtures serial r $pots battery
   fixtures classic adjust selftest
   fixtures russian $examples profiles erased damaged tap-none menu-none hold-none continuous-none
   fixtures russian-loss cap leak scr loss loss-only discharge battery adjust
