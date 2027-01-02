@@ -36,7 +36,7 @@ The output is too weak for motors, relays and LED strips. They need a transistor
 
 ## Remote control
 
-**IR detector** shows which code a remote control sends. You can check with it if a remote control and its buttons work. It needs an infrared receiver module with three leads, such as a TSOP38238. A plain photodiode or infrared LED doesn't work.
+**IR detector** shows which code a remote control sends, so you can check if the remote control and its buttons work. It needs an infrared receiver module with three leads, such as a TSOP38238. A plain photodiode or infrared LED doesn't work.
 
 | Hole | Lead of the receiver module |
 | --- | --- |
@@ -46,23 +46,58 @@ The output is too weak for motors, relays and LED strips. They need a transistor
 
 The order of the leads depends on the module, so look it up in its data sheet. A TSOP38238 has OUT, GND and VS, so it needs wires to get to the right holes. Use a module that also works with 3 V, because the resistor lowers the voltage a little.
 
+The TSOP38238 is made for signals with a carrier frequency of 38 kHz. It can also receive signals at 36 or 40 kHz, but only at shorter range.
+
 1. Start **IR detector** with an empty socket. It shows `1:- 2:+ 3:d` for ground, supply and data.
 2. Connect the module. When the tester finds it, this line disappears.
-3. Point the remote control at the module and press a button.
+3. Point the remote control at the module and press a button briefly.
 4. Press TEST once to go back to the menu.
 
 ![IR detector screen: NEC 04:08 and below it NEC R](images/lcd/ir.png)
 
-This remote control uses the NEC protocol. `04` is the address of the device and `08` the button, both as hexadecimal numbers. `R` means that the button is still held down.
+A line with a protocol name and numbers means the remote responded to the button press. Before copying a code, press the button several times and check that the first new line is the same each time.
 
-The tester knows JVC, Kaseikyo (`Kas`), Matsushita (`Mat`), Motorola (`Mot`), NEC, Proton (`Prot`), RC-5, RC-6, Samsung (`Sams`), Sharp and Sony (`SIRC`). Most of them show the address first, but Sony shows the button first.
+Each button has its own code, but you don't need to understand it to check if the buttons work. If the other buttons work and one changes nothing on the screen, press it a few more times. Wait about half a second between presses. If there's still no new line and no new `?`, the button is probably faulty.
+
+Look only at the first new line after you press a button. While you hold it, the remote control repeats the code, and the tester often starts to listen in the middle of a repeat. Then it adds lines with only numbers, such as `3:21-44`, or with a `?`. With Sharp, even a wrong button code can follow, such as `Sharp 01:e9` after `Sharp 01:16`. These lines don't mean that something is wrong. `NEC R` means that a button is still held down.
 
 | What you see | What it means |
 | --- | --- |
 | The line `1:- 2:+ 3:d` stays | The tester doesn't find the module. Check its leads and the wires |
-| A name with `?`, such as `Sams ?` | The signal was damaged. Go closer and try again |
-| Only numbers, such as `67:179-89` | The remote control works, but its protocol is unknown. These are the number of pulses and pauses and the length of the first two, in steps of 50 µs |
+| A name with `?`, such as `Sams ?` | The signal was damaged, or the tester doesn't know this variant of the protocol. Go closer and try again. If the `?` stays, the remote control sends a signal, but the tester can't decode it |
+| Only a `?`, over the first letter of the title (`?R detector`) or after the last code (`Sharp 01:16?`) | The tester couldn't decode a signal that looks like Sharp. This can also happen while you hold a button of another remote control. The `?` says nothing about the code before it. Go closer and press the button briefly. If only another `?` appears, the remote control sends a signal, but the tester can't decode it |
+| Only numbers right after you press a button, such as `35:121-59` | The signal was damaged, or the tester doesn't know the protocol. Go closer and try again. If you still get only numbers, the remote control sends a signal, but the tester can't decode it |
 | Nothing | Try fresh batteries and another remote control. Some remote controls use radio instead of infrared |
+
+### What the codes mean
+
+You need the values only to compare remote controls or to copy a button to another device, such as a programmable remote control or a microcontroller with an infrared LED. The name at the start is the protocol, which isn't always the brand.
+
+The values after the name are hexadecimal, with the digits `0` to `9` and `a` to `f`. Only the number of bits for Sony and the numbers in lines without a name are decimal.
+
+| Protocol | Example | Values, in this order |
+| --- | --- | --- |
+| JVC | `JVC 03:17` | Address of the device, button |
+| Kaseikyo | `Kas 2002:0-01:3d` | Manufacturer, system, device, button |
+| Matsushita (Panasonic) | `Mat-6 12:2a` | Address, button. The `6` means that both have 6 bits, so neither is higher than `3f` |
+| Motorola | `Mot 1a5` | Button only, with three digits. There is no address |
+| NEC | `NEC 04:08` | Address, button. The address can also have four digits, as in `NEC 1234:08` |
+| Proton | `Prot 15:2c` | Address, button |
+| RC-5 | `RC-5 05:35` | Address up to `1f`, button up to `3f`. Buttons with a higher code (RC-5X) show only numbers, such as `17:35-17` |
+| RC-6 | `RC-6 04:0c` | Address, button. This is the basic variant, mode 0. Variants with a longer code show `RC-6 ?` |
+| Samsung | `Sams 07:02` | Address, button |
+| Sharp | `Sharp 01:16` | Address, button. If the tester can't decode the signal, it shows only a `?` without the name |
+| Sony | `SIRC12 15:01` | **Button first**, then the address. `SIRC15` has the same order. In `SIRC20 15:1a:2b`, 8 bits of extended data follow, here `2b`. 12, 15 and 20 are the number of bits |
+
+To copy a button, first make sure that its code is the same each time, as described above. The tester can miss errors even when the protocol includes check bits. A damaged signal can give a wrong code without a `?`.
+
+Choose the same protocol on the other device. For Sony, also select the same number of bits. Then enter each value in the corresponding field. The button is often called the command there, and hexadecimal numbers often start with `0x`: `NEC 04:08` is address `0x04` and command `0x08`.
+
+Some libraries combine several of the values into one address. In [Arduino-IRremote](https://github.com/Arduino-IRremote/Arduino-IRremote), the address for Kaseikyo is the device × 16 + the system, and for `SIRC20` the extended data × 32 + the address. For the examples in the table, that's `0x010` and `0x57a`.
+
+The tester doesn't show check bits as a separate value. For RC-5 and RC-6, it also leaves out the bit that changes with each press. The other device normally adds all these bits itself. If the copied button doesn't work, the remote control may use a variant with more data than the tester shows.
+
+If the tester doesn't know the protocol, it shows three numbers. In `35:121-59`, it counted 35 pulses and pauses. The first pulse took 121 steps of 50 µs, about 6 ms, and the first pause 59 steps, about 3 ms. If the first number is the same for all buttons, the code is most likely in the length of the pulses or pauses. If it changes from button to button, that points to bi-phase modulation (Manchester coding), which RC-5 and RC-6 use too. The count stops at 100, so it doesn't help with longer codes.
 
 ## Optocoupler
 
@@ -96,4 +131,4 @@ A solid-state relay with MOSFETs is shown as BJT. A CTR means nothing for it, an
 
 ---
 
-This page is based on the firmware's source code and on the chapter "Operation" of the [ComponentTester 1.57m manual](https://github.com/madires/Transistortester-Warehouse/blob/f179bb71ac35fdba88ae77c8d99fa48bf65704ab/Documentation/English/ctester-1.57m.pdf) by Markus Reschke. The screens come from the simulator.
+This page is based on the firmware's source code and on the chapter "Operation" of the [ComponentTester 1.57m manual](https://github.com/madires/Transistortester-Warehouse/blob/f179bb71ac35fdba88ae77c8d99fa48bf65704ab/Documentation/English/ctester-1.57m.pdf) by Markus Reschke. The screens and the example codes come from the simulator.
