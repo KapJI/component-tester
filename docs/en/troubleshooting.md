@@ -26,31 +26,40 @@ Take the part out, discharge it with a resistor, check it with a multimeter and 
 ## The display stays empty
 
 - Try a fresh 9 V battery.
-- Turn the tester on with the default contrast: disconnect the battery for a few seconds, connect it again, and then press TEST and hold it for about 3 seconds. If you can read the display now, the saved contrast is wrong. Don't save anything yet, because the tester is using the default calibration now. Go to [The display is too pale or too dark](#the-display-is-too-pale-or-too-dark) and continue with step 3 of the second list.
-- If this started after flashing, the display may be [wired differently](board.md#3-check-the-display-wiring), or the firmware was not written completely. [Write it again](install.md#5-write-the-firmware) and check that both files are verified.
+- The saved contrast may be wrong. Follow [the steps for an unreadable display](#the-display-is-unreadable-after-a-normal-start).
+- If this started after flashing, the display may be [wired differently](board.md#3-check-the-display-wiring), or the firmware was not written completely. Writing it again **replaces your calibration with default values**. So start at [Connect the programmer](install.md#3-connect-the-programmer), and make a backup before you write. At the end, check that both files are verified.
 
 ## The display is too pale or too dark
 
 Change the contrast. It's a number from 0 to 63, and a higher number makes the display darker. The default is 11.
 
-The tester saves the contrast together with the calibration that it's using at that moment. **This overwrites your saved calibration.** So follow the steps in order: they load your own calibration before you save.
+**Empty the socket first, and don't save anything until the tester has loaded your calibration.** **Save** stores the contrast together with the calibration that the tester is using at that moment, and both replace what was in **Socket**. If "Checksum Error!" appears, don't save, and [read this first](#checksum-error).
 
-**If you can read the display after turning the tester on with a brief press:**
+### The display is readable after a normal start
 
-1. Turn the tester off, and then turn it on with a brief press. This loads your calibration for the socket.
-2. Open the [menu](measure.md#the-menu) and select **Contrast**.
-3. Press TEST briefly to make the display darker, or hold it to make the display paler. Pause between brief presses, because two quick presses close this screen.
-4. Press TEST twice quickly to return to the menu.
-5. Select **Adjustment**, then **Save** and then **Socket**. Otherwise the old contrast returns the next time you turn the tester on.
+1. Turn the tester off, and then turn it on with a brief press. This loads your calibration.
+2. When "No component" appears, press TEST twice quickly to open the menu.
+3. Select **Contrast**, and then release TEST.
+4. Change the number. A brief press adds 1, and holding TEST subtracts 1 about every 0.6 seconds. Pause between brief presses.
+5. When you can read the display clearly, pause, and then press TEST twice quickly to return to the menu.
+6. Select **Adjustment**, then **Save** and then **Socket**.
 
-**If you still can't read the display after that:**
+### The display is unreadable after a normal start
 
-1. Disconnect the battery for a few seconds, connect it again and turn the tester on with a brief press. If you can read the display now, the wrong contrast wasn't saved, and you don't need the other steps.
-2. Otherwise disconnect the battery for a few seconds again and connect it. Then press TEST and hold it for about 3 seconds. The tester starts with a contrast of 11, but also with the default calibration instead of yours. **Don't save anything yet, because that overwrites your saved calibration with the default values.**
-3. When a result or "No component" appears, press TEST twice quickly to open the menu. The tester is in [continuous mode](measure.md#measure-many-parts) now. If the socket is empty, it turns off after five attempts in total, and it goes on counting after step 4. If it turns off before you have finished, start again from step 2.
-4. Select **Adjustment**, then **Load** and then **Socket**. The tester shows "done!" and uses your calibration again, and you can still read the display.
-5. Press TEST twice quickly to open the menu again, and select **Contrast**. The number on the screen is the wrong contrast that you saved, and the tester applies it with your next press. If it's above 11, keep holding TEST until you can read the display well. The number goes down by one about every 0.6 seconds, so this can take half a minute. If it's below 11, press TEST briefly again and again, with a pause after each press, until you can read the display well.
-6. Press TEST twice quickly. Then select **Adjustment**, **Save** and **Socket**. This saves the new contrast together with your calibration.
+1. Disconnect the battery for a few seconds.
+2. Connect it again, and turn the tester on with a brief press. If you can read the display now, the wrong contrast wasn't saved, and you don't need the other steps.
+3. Disconnect the battery for a few seconds again, and then connect it.
+4. Press TEST and hold it for about 3 seconds. The tester starts with the default contrast and the default calibration. If you still can't read the display, the contrast isn't the cause. Check the other causes in [The display stays empty](#the-display-stays-empty).
+5. When "No component" appears, press TEST twice quickly to open the menu.
+6. Select **Adjustment**, then **Load** and then **Socket**.
+7. Wait for "done!". The tester is using your calibration again.
+8. Press TEST twice quickly to open the menu again.
+9. Select **Contrast**, and then release TEST. The screen shows the number that you saved, but the display still has a contrast of 11. Your next press changes the number and applies it.
+10. If the number is above 11, hold TEST. If it's below 11, press TEST briefly several times, with pauses. Stop when you can read the display clearly. From 63, this takes about half a minute.
+11. Pause, and then press TEST twice quickly to return to the menu.
+12. Select **Adjustment**, then **Save** and then **Socket**.
+
+During these steps, the tester is in [continuous mode](measure.md#measure-many-parts) and turns off after it finds nothing five times in a row. After step 7, you may have only about 3 seconds to open the menu. If it turns off, start again from step 3.
 
 ## It turns off right after it starts
 
@@ -60,11 +69,11 @@ The battery is below 6.4 V. The tester shows its voltage for three seconds and t
 
 ## It turns off while you're using it
 
-Try a fresh 9 V battery first, and check that the battery clip is clean and sits firmly. What the tester shows before it turns off tells you more:
+Try a fresh 9 V battery, and check that the battery clip is clean and fits firmly. The last message on the display helps to narrow down the cause:
 
-- **"Battery low":** the battery is below 6.4 V. The tester checks it before each measurement and about every 10 seconds while it shows a result or a menu.
-- **No message, in the middle of a measurement:** the battery voltage probably drops for a moment. If it also happens with a fresh battery, [open an issue](#something-else).
-- **"Bye!":** this is normal. The tester turns off if you don't press TEST for [60 seconds](measure.md#turning-off), if you hold TEST while it shows a result, or if it finds nothing five times in a row in [continuous mode](measure.md#measure-many-parts).
+- **"Battery low":** the battery is below 6.4 V. The tester checks it before each measurement, and about every 10 seconds while it waits for you to press TEST.
+- **No message:** the power may have been interrupted for a moment. If this also happens with a fresh battery and a firm clip, [open an issue](#something-else).
+- **"Bye!" without "Battery low" before it:** this is normal. The tester turns off if you hold TEST while it shows a result, or if a result or menu is open and you don't press TEST for [60 seconds](measure.md#turning-off). In [continuous mode](measure.md#measure-many-parts), there's no such limit, but the tester turns off after it finds nothing five times in a row.
 
 ## EEPROM mismatch
 
@@ -72,27 +81,27 @@ Try a fresh 9 V battery first, and check that the battery clip is clean and sits
 
 The firmware and the data in the EEPROM belong to different builds, for example after flashing a different language version or restoring an old backup. It can also mean that the EEPROM is damaged. The tester turns off, even if you hold TEST, because it needs these data to discharge the probes and to measure.
 
-[Write the firmware](install.md#5-write-the-firmware) together with its `.eep` file. Both files have to be from the same ZIP or build and in the same language. This replaces your calibration with default values. You can [move the calibration](move-calibration.md) from a backup or [adjust the tester](adjust.md) again.
+To fix this, write the firmware and its `.eep` file again. This **replaces your calibration with default values**. So start at [Connect the programmer](install.md#3-connect-the-programmer), make a [backup](install.md#4-back-up-the-tester), and then [write both files](install.md#5-write-the-firmware). Both files have to be from the same ZIP or build and in the same language. Afterwards you can [move the calibration](move-calibration.md) from a backup or [adjust the tester](adjust.md) again.
 
 ## Checksum Error!
 
-The saved calibration is damaged, so the tester uses the default values instead. Adjust the tester again and save the new values, as described in [The tester shows "Checksum Error!"](adjust.md#the-tester-shows-checksum-error).
+The saved calibration is damaged, and the tester is using default values instead. [Checksum Error! on the adjustment page](adjust.md#the-tester-shows-checksum-error) explains what to do.
 
-If the message appeared after you moved the calibration from a backup, one of the two addresses was wrong. [Move the calibration again](move-calibration.md#1-find-both-addresses) with the right ones.
+If you have just moved the calibration from a backup, don't write anything yet. First [check both addresses](move-calibration.md#1-find-both-addresses).
 
 ## The values are suddenly different
 
 - If you held TEST for more than 2 seconds when turning it on, the tester uses default values instead of your calibration. Hold TEST for about 0.3 seconds on the result screen to turn it off, and then turn it on with a brief press.
-- After flashing, the calibration may be back at the default values. **Show Values** in the **Adjustment** menu shows them. Restore the full backup only if it's from exactly the same version, language and build options as the firmware that is now on the tester. The tester rejects most other backups. From another build, [move only the calibration](move-calibration.md). If you have no backup or don't know which build it's from, [adjust the tester](adjust.md) again.
+- After flashing, the calibration may be back at the default values. **Show Values** in the **Adjustment** menu shows them. Write back the whole EEPROM backup only if it's from exactly the same version, language and build options as the firmware that is now on the tester. Build options can change or move the data even within one version and language. The tester rejects most backups that don't match. Otherwise [move only the calibration](move-calibration.md), if that page covers both builds. If it doesn't, or if you have no backup, [adjust the tester](adjust.md) again.
 - If neither applies, [check the tester itself](self-test.md).
 
 ## Small resistances or capacitances are too high
 
-The socket and leads have a little resistance and capacitance themselves. [Adjustment](adjust.md) measures them so that the tester can subtract them. Don't forget to save the values.
+The socket and leads have a little resistance and capacitance themselves. [Adjustment](adjust.md) measures them so that the tester can subtract them. Don't forget to save the values. Test leads need [their own adjustment](adjust.md#adjust-with-the-test-leads).
 
 ## Adjustment shows "Error!"
 
-Check the wire first. Usually it doesn't connect all three pins well enough, or something touched the pins after you removed it. Use a short solid wire, repeat the [adjustment](adjust.md#2-run-the-adjustment) and don't press TEST during the measurements. Until it succeeds, the tester keeps using the previous values.
+Check the wire first. It may have made poor contact with one of the three pins, or something may have touched the pins after you removed the wire. Use a short solid wire, repeat the [adjustment](adjust.md#2-run-the-adjustment) and don't press TEST during the measurements. Until it succeeds, the tester keeps using the previous values.
 
 If it fails again, [compare the readings with the limits](adjust.md#if-the-adjustment-fails). They help you find out whether the cause is the wire, the socket or the tester itself.
 

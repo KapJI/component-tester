@@ -19,7 +19,7 @@ Testers sold as LCR-T4 look alike but don't all have the same parts. The wrong f
 It should say **ATmega328P**, often with more letters such as `MEGA328P-U`. These chips are not supported:
 
 - **LGT8F328**, a chip from another maker that is only partly compatible.
-- **APT32F172K8T6**, a completely different chip. Some have a fake Atmel marking, so the marking alone isn't enough. An **LCR-T4 marked FNIRSI** may have an APT32F172K8T6 instead of an ATmega328P, according to [indman's comparison of testers](https://github.com/madires/Transistortester-Warehouse/blob/f179bb71ac35fdba88ae77c8d99fa48bf65704ab/Documentation/English/Clone-Comparison-Chart.pdf). This firmware only runs on the ATmega328P, so check the marking before you buy a programmer, and [the signature](#2-read-the-chip-signature) before you write anything.
+- **APT32F172K8T6**, a completely different chip. Some have a fake Atmel marking, so the marking alone isn't enough. An **LCR-T4 marked FNIRSI** may have an APT32F172K8T6 with a fake ATmega328 marking, according to [indman's comparison of testers](https://github.com/madires/Transistortester-Warehouse/blob/f179bb71ac35fdba88ae77c8d99fa48bf65704ab/Documentation/English/Clone-Comparison-Chart.pdf). This firmware only runs on the ATmega328P, so read the marking before you buy a programmer. Even if it says ATmega328P, check [the signature](#2-read-the-chip-signature) before you write anything.
 
 ## 2. Read the chip signature
 
