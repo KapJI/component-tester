@@ -10,7 +10,7 @@ The socket, its connections and the microcontroller have a small resistance and 
 
 - A good battery.
 - Short pieces of solid wire to connect holes 1, 2 and 3 with each other.
-- A **film capacitor** between 100 nF and 3.3 µF. If you don't have one, skip step 1. Once you have one, repeat the whole adjustment from step 1.
+- A **film capacitor** between 100 nF and 3.3 µF, preferably 470 nF or 1 µF. A capacitor marked 100 nF can measure a little under 100 nF, and the tester then skips the correction in step 1 without a message. If you don't have a film capacitor, skip step 1. Once you have one, repeat the whole adjustment from step 1.
 
 Disconnect the programmer and remove any part from the socket.
 
@@ -26,7 +26,7 @@ These measurements set the tester's internal voltage offsets, so the first readi
 
 ## 2. Run the adjustment
 
-1. If the tester is off, turn it on with a brief press and wait for a result or "No component". If the tester turned off after you measured the capacitor but before you saved the adjustment, repeat step 1 first. Press TEST twice quickly to open the menu. Press it briefly until `*` marks **Adjustment**, and then hold it to select the item. Release the button when the menu disappears. The adjustment menu opens:
+1. Press TEST twice quickly to open the menu. Press it briefly until `*` marks **Adjustment**. Hold TEST until the menu disappears, and then release it. The adjustment menu opens:
 
     ![Menu screen: Adjustment, with Start marked by an asterisk, Save, Load, Show Values and Back](images/lcd/adjust-menu.png)
 
@@ -123,7 +123,7 @@ First adjust the tester without the test leads and save the values to **Socket**
 
 Whenever you adjust the socket again, repeat the adjustment with the test leads too. Otherwise **Leads** keeps the old values.
 
-1. Turn the tester on with a brief press so that it loads the adjustment of the socket.
+1. Turn the tester on with a brief press so that it loads the adjustment of the socket. Wait for "No component".
 2. Put the test leads into holes 1, 2 and 3 and close the lever. Use three leads of the same type and length, because the tester subtracts the same values for every pair of holes. Keep them short, because the [limits for resistance and capacitance](#if-the-adjustment-fails) include the test leads.
 3. [Run the adjustment](#2-run-the-adjustment), but use the clips instead of the wire. When the tester shows "Create Short Circuit!", connect all three clips with each other. When it shows "Remove Short Circuit!", separate them so that they don't touch each other or anything else.
 4. When the new values appear, press TEST. In the **Save** menu, **Socket** is marked first. Don't select it, because that overwrites the adjustment of the socket. Press TEST briefly to move `*` to **Leads**, and then hold TEST to select it.
