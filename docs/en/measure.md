@@ -71,7 +71,7 @@ With a potentiometer, the screen [follows the wiper](resistors.md#turn-it-in-con
 - **PWM**, **IR detector** and **Opto Coupler** are [other tools](tools.md) for signals, remote controls and optocouplers.
 - **Test** [checks the tester itself](self-test.md).
 - **Adjustment** measures the tester's own resistance and capacitance, to [correct the readings](adjust.md). You also save, load and check these values there.
-- **Contrast** changes the contrast of the display.
+- **Contrast** changes the contrast of the display. Press TEST briefly to make it darker, hold TEST to make it paler, and press twice quickly to finish. To keep the new contrast after turning the tester off, [save it](troubleshooting.md#the-display-is-too-pale-or-too-dark).
 - **Exit** closes the menu and shows "done!". Press TEST to measure again.
 
 ## Battery
