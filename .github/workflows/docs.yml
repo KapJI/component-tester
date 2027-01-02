@@ -46,7 +46,7 @@ jobs:
       - name: Build the preview
         id: preview
         if: github.event_name == 'pull_request'
-        uses: KapJI/docs-preview/preview@93a39b66f7a2def410a47de067eb3e1c58b23c66
+        uses: KapJI/docs-preview/preview@93a39b66f7a2def410a47de067eb3e1c58b23c66 # v0.2.0
         with:
           build: docs/build.sh
           site: docs/site
