@@ -26,7 +26,7 @@ Take the part out, discharge it with a resistor, check it with a multimeter and 
 ## The display stays empty
 
 - Try a fresh 9 V battery.
-- The saved contrast may be wrong. Follow [the steps for an unreadable display](#the-display-is-unreadable-after-a-normal-start).
+- The saved contrast may be wrong. Go to [The display is too pale or too dark](#the-display-is-too-pale-or-too-dark) and use the steps for a display that you can't read.
 - If this started after flashing, the display may be [wired differently](board.md#3-check-the-display-wiring), or the firmware was not written completely. Writing it again **replaces your calibration with default values**. So start at [Connect the programmer](install.md#3-connect-the-programmer), and make a backup before you write. At the end, check that both files are verified.
 
 ## The display is too pale or too dark
@@ -35,7 +35,7 @@ Change the contrast. It's a number from 0 to 63, and a higher number makes the d
 
 **Empty the socket first, and don't save anything until the tester has loaded your calibration.** **Save** stores the contrast together with the calibration that the tester is using at that moment, and both replace what was in **Socket**. If "Checksum Error!" appears, don't save, and [read this first](#checksum-error).
 
-### The display is readable after a normal start
+**If you can read the display after a normal start:**
 
 1. Turn the tester off, and then turn it on with a brief press. This loads your calibration.
 2. When "No component" appears, press TEST twice quickly to open the menu.
@@ -44,12 +44,12 @@ Change the contrast. It's a number from 0 to 63, and a higher number makes the d
 5. When you can read the display clearly, pause, and then press TEST twice quickly to return to the menu.
 6. Select **Adjustment**, then **Save** and then **Socket**.
 
-### The display is unreadable after a normal start
+**If you can't read the display after a normal start:**
 
 1. Disconnect the battery for a few seconds.
 2. Connect it again, and turn the tester on with a brief press. If you can read the display now, the wrong contrast wasn't saved, and you don't need the other steps.
 3. Disconnect the battery for a few seconds again, and then connect it.
-4. Press TEST and hold it for about 3 seconds. The tester starts with the default contrast and the default calibration. If you still can't read the display, the contrast isn't the cause. Check the other causes in [The display stays empty](#the-display-stays-empty).
+4. Press TEST and hold it for about 3 seconds. The tester starts with the default contrast and the default calibration. If you still can't read the display, stop here, save nothing, and check [the other possible causes](#the-display-stays-empty).
 5. When "No component" appears, press TEST twice quickly to open the menu.
 6. Select **Adjustment**, then **Load** and then **Socket**.
 7. Wait for "done!". The tester is using your calibration again.
